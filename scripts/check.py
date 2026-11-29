@@ -4,6 +4,8 @@
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
                                   [outline]
   check.py tests [<file or dir>...] [coverage]
+  check.py render <feature> [<out dir>]   docs/ with the feature applied,
+                                  in a new temporary folder by default
 
 `--base` is the last commit before the increment (default: HEAD); it
 sets which operations count as changed. `tests` reads the given files,
@@ -14,8 +16,10 @@ Prints one line per finding and exits 1 if there is any.
 """
 import argparse
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -148,10 +152,18 @@ def apply_feature(base, feature_dir):
         if rel == "BACKLOG.md":
             continue
         cur = tree.setdefault(rel, [])
-        pos = -1
+        pos, fence = -1, False   # fence: inside a code block the patch adds
         for raw, origin in read_lines(path):
             text = raw.rstrip()
-            if text.startswith("×"):
+            if text.startswith("×") and H2.match(text[1:].strip()):
+                content = text[1:].strip()
+                k = next((k for k, (t, _) in enumerate(cur) if t.rstrip() == content), None)
+                if k is None:
+                    report("overlap", origin, "removed section not found in docs/")
+                    continue
+                del cur[k:section_end(cur, k)]
+                pos = k - 1
+            elif text.startswith("×"):
                 content = text[1:].strip()
                 k = find(cur, pos, lambda t: t.strip() == content)
                 if k is None:
@@ -159,7 +171,7 @@ def apply_feature(base, feature_dir):
                     continue
                 del cur[k]
                 pos = k - 1
-            elif text.endswith("…"):
+            elif text.endswith("…") and not fence:
                 prefix = text[:-1].strip()
                 k = find(cur, pos, lambda t: t.strip().startswith(prefix))
                 if k is None:
@@ -175,6 +187,7 @@ def apply_feature(base, feature_dir):
                     cur.insert(k, (raw, origin))
                 pos = k
             else:
+                fence ^= is_fence(text)
                 cur.insert(pos + 1, (raw, origin))
                 pos += 1
     return tree
@@ -363,7 +376,7 @@ def check_outline(feature_dir):
     backlog = feature_dir / "BACKLOG.md"
     if not backlog.exists():
         return
-    items, parts, starts, shaped, inside, span = [], [], [], [], False, False
+    items, parts, starts, shaped, inside, span, last = [], [], [], [], False, False, None
     for text, origin in read_lines(backlog):
         if text.startswith("#"):
             inside = bool(re.match(r"^##\s+Outline\s*$", text))
@@ -371,7 +384,7 @@ def check_outline(feature_dir):
         if not inside:
             continue
         if not text.strip():
-            span = False
+            span, last = False, None
         if re.match(r"^\s*\d+\.\s", text):
             items.append(set())
             parts.append(set())
@@ -379,9 +392,16 @@ def check_outline(feature_dir):
             shaped.append(bool(DONE.match(text)))
         plain, span = strip_code(text, span)
         if items:
+            # `(part)` may start the line after its path
+            if last and not re.match(r"^\s*\d+\.\s", text) and PART.match(plain):
+                items[-1].discard(last)
+                parts[-1].add(last)
+            last = None
             for m in CITE.finditer(plain):
                 part = PART.match(plain, m.end())
                 (parts if part else items)[-1].add(m.group(0))
+                if not part and not plain[m.end():].strip():
+                    last = m.group(0)
             shaped[-1] = shaped[-1] or bool(NO_SECTION_SHAPE.search(text))
     for k, cited in enumerate(items):
         if not cited and not parts[k] and not shaped[k]:
@@ -491,6 +511,49 @@ def cmd_spec(args):
             list_changes(f"feature {feature.name}", findex, operations(docs), operations(applied))
 
 
+def tidy(lines):
+    """One blank line before a heading and between paragraphs, outside code."""
+    out, fence = [], False
+    for t in lines:
+        if not fence and not t.strip() and (not out or not out[-1].strip()):
+            continue
+        if not fence and t.startswith("#") and out and out[-1].strip():
+            out.append("")
+        fence ^= is_fence(t)
+        out.append(t.rstrip())
+    while out and not out[-1].strip():
+        out.pop()
+    return "".join(t + "\n" for t in out)
+
+
+def cmd_render(args):
+    feature = Path(args.feature)
+    if not feature.is_dir():
+        feature = FUTURE / args.feature
+    if not feature.is_dir():
+        sys.exit(f"No feature {args.feature} in {FUTURE}/.")
+    if args.out:
+        out = Path(args.out)
+        if out.exists() and any(out.iterdir()):
+            sys.exit(f"{out} is not empty.")
+    else:
+        out = Path(tempfile.mkdtemp(prefix=f"dev43-{feature.name}-"))
+    if DOCS.is_dir():
+        shutil.copytree(DOCS, out, dirs_exist_ok=True)
+    for rel in load_tree(DOCS):
+        (out / rel).unlink()
+    for rel, lines in apply_feature(load_tree(DOCS), feature).items():
+        if lines:
+            (out / rel).parent.mkdir(parents=True, exist_ok=True)
+            (out / rel).write_text(tidy([t for t, _ in lines]), encoding="utf-8")
+    for p in sorted(feature.rglob("*")):   # a mockup of the feature replaces the whole file
+        rel = p.relative_to(feature)
+        if p.is_file() and "_design" in rel.parts[:-1]:
+            (out / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, out / rel)
+    print(f"Rendered {feature.as_posix()} in {out}")
+
+
 # tests
 
 def default_test_files():
@@ -544,8 +607,11 @@ def main():
     spec.add_argument("--base", default="HEAD")
     tests = sub.add_parser("tests")
     tests.add_argument("files", nargs="*")
+    render = sub.add_parser("render")
+    render.add_argument("feature")
+    render.add_argument("out", nargs="?")
     args = parser.parse_args()
-    {"spec": cmd_spec, "tests": cmd_tests}[args.cmd](args)
+    {"spec": cmd_spec, "tests": cmd_tests, "render": cmd_render}[args.cmd](args)
     for f in findings:
         print(f)
     print(f"{len(findings)} finding(s)." if findings else "All checks pass.")

@@ -24,7 +24,7 @@ that the specification is proved.
   threats and boundaries the change touches.
   `check.py spec` lists the changed operations with their dependent
   domains and extensions. For a future version, check `docs/` with the
-  feature applied.
+  feature applied, as `check.py render <feature>` writes it.
 - Called by the human: all of `docs/`, or the part they name.
 
 ## Obligations
