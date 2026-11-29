@@ -10,7 +10,8 @@ Discuss first, before the scope:
 1. Purpose: what the software is for, for whom, the main use cases.
 2. Constraints: technical, legal, platform, budget, hosting.
 3. Security context: the exposure and the sensitive data, with the
-   legal constraints. It sets the depth of the threat model.
+   legal constraints. One point: it sets the depth of the threat
+   model, whose threats come later, with the features.
 4. Out of scope: what it will explicitly not do.
 5. Stack: the structuring choices (language, framework, database).
    Raise a real trade-off when there is one; build a throwaway preview
@@ -42,11 +43,10 @@ later increment.
   test and quality policy, with the dependency audit of the stack when
   the software is exposed. Decide only what is costly to change later.
   On existing code, it describes them as they are.
-- Write `docs/security.md` from the security context, except on
-  existing code: there it stays empty, and "write the threat model"
-  waits in the backlog.
-- Write `docs/overview.md`: what the software is for, for whom, and
-  its non-goals.
+- Write `docs/overview.md`: what the software is for, for whom, its
+  security context, and its non-goals.
+- Leave `docs/security.md` empty. On existing code, "write the threat
+  model" waits in the backlog.
 - Write or update the project's `README.md`: a few lines on what the
   software is for, and how to run it and its tests. It is context, not
   specification: no tags.

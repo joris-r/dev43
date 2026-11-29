@@ -39,9 +39,9 @@ may break needs a migration.
 
 A change that adds an asset, an actor, an entry point or a boundary
 has `security.md` in its scope, takes `full` or `specify-existing`,
-and has the Exploration of Specification as a gate. While
-`security.md` is empty, propose "write the threat model" first when
-the change adds an entry point.
+and has the Exploration of Specification as a gate. On existing
+code, while `security.md` is empty, propose "write the threat model"
+first when the change adds an entry point.
 
 A change too large for one increment (a new domain, a reshaped model,
 several concepts or operations) is first written ahead, in a `future`

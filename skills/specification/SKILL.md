@@ -27,7 +27,8 @@ the `future` shape.
    scope that looks too big goes back to the plan.
 5. Agree with the human on the name of a new domain, document or
    concept.
-6. Compare the change with `security.md`. A new asset, actor, entry
+6. Once the model and the operations of the change are agreed,
+   compare the change with `security.md`. A new asset, actor, entry
    point or boundary brings the threats you propose, derived from the
    model and the operations; the catalogs of the field (STRIDE, OWASP)
    are for you to search with, never to copy. The human rules on
