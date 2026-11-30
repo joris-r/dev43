@@ -25,7 +25,9 @@ Release only when the human asks. A release:
 
 - sets `version` in [plugin.json](.claude-plugin/plugin.json);
 - adds the version to [CHANGELOG.md](CHANGELOG.md), with its date and
-  its changes in one or two lines; a new minor version also gets its
+  its main changes in one or two lines, then one sub-item per other
+  change of a rule, a script or a migration step, so that a project
+  sees every change of its process; a new minor version also gets its
   subsection, a new major version its section and its impact;
 - is the commit `vX.Y.Z: <summary>`, its body listing the changes,
   tagged `vX.Y.Z`.

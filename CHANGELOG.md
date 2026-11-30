@@ -13,6 +13,29 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.11: a word after each tag, rendered future versions
+
+- 4.11.0 (2026-11-30): a tag is followed by a word, checked as
+  [tag-start]; `check.py render` applies a feature to `docs/`, and
+  [soundness] checks that version and that no threat is missing.
+  - future.md: `× ## Name` removes a whole section; `…` is not context
+    in a code block the feature adds; a `_design/` file replaces a
+    whole mockup; `(part)` may start the line after its path.
+  - [soundness] coverage walks only the reachable pairs, the change's
+    pairs at Verification.
+  - Framing asks only the security context and leaves `security.md`
+    empty; each feature proposes its threats once its model and
+    operations are agreed.
+  - A shared UI component goes at the top level or in the lowest
+    domain.
+  - An existing heading with nothing under it is in no increment of
+    the outline.
+  - Every test file, verifier included, has `test` in its path.
+  - `check.py` runs from any folder of the project, and fails without
+    `docs/`.
+  - The migration to 4.3 states which refusal comes first across the
+    `## General` sections of several domains.
+
 ### 4.10: threats read without their paths
 
 - 4.10.0 (2026-11-24): a threat's `Mitigated:` says how in a few
