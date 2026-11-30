@@ -158,6 +158,13 @@ In `security.md`:
   same thing: those cases become a rule of `## General`, as in 4.9,
   and the threat cites the rule.
 
+### To 4.11: a word after each tag
+
+- A tag directly followed by a bracket, as the script lists them in
+  [tag-start], gets a word between them, the one the project uses
+  elsewhere for that element: `- [save] [Save] runs …` becomes
+  `- [save] Clicking [Save] runs …`. Tags and paths stay.
+
 ## Tests
 
 - Existing tests change only their citations: each name, rule ID or

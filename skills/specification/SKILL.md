@@ -174,6 +174,8 @@ Final review).
   and every value shown is a field, a definition or a result.
 - An exact text the user sees is written with placeholders:
   `No task <number>.`
+- A tag is followed by a word, never by a bracket:
+  `- [save] Clicking [Save] runs …`.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one an operation sends (an email, a notice). That
   element, or the case that sends it, cites the section. A section
@@ -256,6 +258,7 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   its outline without `(part)`, and in its `(part)` increments only
   before it; an increment without sections names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
+- [tag-start] Every tag is followed by a word, never by a bracket.
 
 Agent checks, by you, on the change:
 

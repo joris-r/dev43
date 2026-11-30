@@ -2,7 +2,7 @@
 """Dev43 script checks. Run from the project root.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
-                                  [outline]
+                                  [outline] [tag-start]
   check.py tests [<file or dir>...] [coverage]
   check.py render <feature> [<out dir>]   docs/ with the feature applied,
                                   in a new temporary folder by default
@@ -252,6 +252,8 @@ class Index:
                     report("paths", origin, f"tag [{m.group(1)}] already used in this section, line {seen[tag][1]}")
                     continue
                 seen[tag] = origin
+                if text[m.end():].lstrip().startswith("["):
+                    report("tag-start", origin, f"tag [{m.group(1)}] is followed by a bracket; start the statement with a word")
                 path = sec_path + "/" + tag
                 self.targets.add(path)
                 self.tags.append((path, origin, self.statement(lines, i), stem))
