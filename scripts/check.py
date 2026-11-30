@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Dev43 script checks. Run from the project root.
+"""Dev43 script checks. Run from anywhere in the project: the checks
+run in the nearest directory holding docs/, up to the git root.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
                                   [outline] [tag-start]
@@ -15,6 +16,7 @@ docs_future/ whose path contains "test".
 Prints one line per finding and exits 1 if there is any.
 """
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -601,6 +603,20 @@ def cmd_tests(args):
             report("coverage", origin, f"scenario {path} has no test")
 
 
+def project_root():
+    """The nearest directory holding docs/, from here up to the git root."""
+    out = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                         capture_output=True, text=True)
+    top = Path(out.stdout.strip()).resolve() if out.returncode == 0 else None
+    here = Path.cwd().resolve()
+    for root in [here, *here.parents]:
+        if (root / DOCS).is_dir():
+            return root
+        if root == top:
+            break
+    sys.exit(f"No specification: no {DOCS}/ in {here} or above it.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -613,6 +629,16 @@ def main():
     render.add_argument("feature")
     render.add_argument("out", nargs="?")
     args = parser.parse_args()
+    root = project_root()
+    # the paths given are read from where the script runs, before moving to the root
+    if args.cmd == "tests":
+        args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
+    if args.cmd == "render":
+        if Path(args.feature).is_dir():
+            args.feature = os.path.relpath(Path(args.feature).resolve(), root)
+        if args.out:
+            args.out = str(Path(args.out).resolve())
+    os.chdir(root)
     {"spec": cmd_spec, "tests": cmd_tests, "render": cmd_render}[args.cmd](args)
     for f in findings:
         print(f)
