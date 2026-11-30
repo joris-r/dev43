@@ -373,10 +373,11 @@ def check_reach(index, origins_from=None):
         report("reach", origin, f"{path} is run by no ui.md, extends no reached operation and has no Trigger line")
 
 
-def check_outline(feature_dir):
+def check_outline(docs, feature_dir):
     """Every section of a feature is in exactly one increment of its outline
     without `(part)`, and in its `(part)` increments only before it; an
-    increment without sections names its shape or is done."""
+    increment without sections names its shape or is done. An existing
+    heading with nothing under it is context, not a section."""
     backlog = feature_dir / "BACKLOG.md"
     if not backlog.exists():
         return
@@ -417,9 +418,19 @@ def check_outline(feature_dir):
             continue
         base = doc_parts(rel)[2]
         lines = read_lines(path)
-        units = [(base + "/" + slug(m.group(1)), origin)
-                 for text, origin in lines for m in [H2.match(text)] if m]
-        if not units and lines:
+        existing = {t.rstrip() for t, _ in docs.get(rel, [])}
+        units, heads = [], 0
+        for k, (text, origin) in enumerate(lines):
+            m = H2.match(text)
+            if not m:
+                continue
+            heads += 1
+            body = next((t for t, _ in lines[k + 1:] if t.strip()), "#")
+            # An existing heading with nothing under it only places the next section.
+            if text.rstrip() in existing and body.startswith("#"):
+                continue
+            units.append((base + "/" + slug(m.group(1)), origin))
+        if not heads and lines:
             units = [(base, lines[0][1])]
         for unit, origin in units:
             # A file's path covers its sections not cited whole on their own.
@@ -511,7 +522,7 @@ def cmd_spec(args):
             check_names(findex, prefix)
             check_depends(findex, prefix)
             check_reach(findex, prefix)
-            check_outline(feature)
+            check_outline(docs, feature)
             list_changes(f"feature {feature.name}", findex, operations(docs), operations(applied))
 
 

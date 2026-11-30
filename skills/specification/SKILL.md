@@ -260,7 +260,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [outline] Every section of a feature is in exactly one increment of
   its outline without `(part)`, and in its `(part)` increments only
   before it; an increment without sections names its shape,
-  `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
+  `code-only`, `tests-only` or `direct`, or reads `<Name> done`. An
+  existing heading with nothing under it is context, in no increment.
 - [tag-start] Every tag is followed by a word, never by a bracket.
 
 Agent checks, by you, on the change:

@@ -12,7 +12,9 @@ mirrors the layout of `docs/` and holds only what changes:
   with the same text, as context, except in a code block the feature
   adds;
 - a heading that exists in `docs/` is context; a new section goes
-  after the section above it, or at the end of the file;
+  after the section above it, or at the end of the file; an existing
+  heading with nothing under it only places the next section, and is
+  in no increment of the outline;
 - a file under `_design/` replaces the whole mockup; the feature's
   `BACKLOG.md` lists the mockups it removes.
 
