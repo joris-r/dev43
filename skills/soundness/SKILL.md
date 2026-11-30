@@ -76,10 +76,12 @@ In scope:
   `## Boundaries` and is ruled: the words after `Mitigated:` say what
   its paths state, each path a statement that mitigates it, and
   `Accepted:` states what remains.
-- [coverage] For each boundary, each of its actors and each asset
-  they reach across it: a threat of that boundary covers the pair, or
-  the specification makes plain the actor gains nothing there. A
-  missing threat is a finding: the threat to propose.
+- [coverage] For each actor of a boundary and each asset an
+  operation reachable across it reads or changes for that actor: a
+  threat of that boundary covers the pair. At Verification, check
+  the pairs the change adds or alters: a new actor, asset or
+  reachable operation, or a changed effect of one. A missing threat
+  is a finding: the threat to propose.
 - [access] Every operation reachable across a boundary states who may
   run it, in its cases or by applying a rule of `## General`.
 - [applies] A case applying a rule of `## General` carries the rule's
