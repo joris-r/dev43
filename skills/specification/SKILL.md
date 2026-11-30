@@ -106,6 +106,9 @@ Final review).
 - The top level spans domains. A domain folder holds what is specific
   to it; its `README.md` declares the domains it depends on:
   `Depends on: /tasks, /users.`
+- A UI component shared across domains goes at the top level, or in
+  the lowest domain the others depend on; each screen that uses it
+  places it.
 - A folder of one kind of document starts with `_`; a domain folder
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
