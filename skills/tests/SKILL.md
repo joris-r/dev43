@@ -86,7 +86,8 @@ phase, hand over for the final review instead.
 Script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
 
 - [coverage] Every tag and every scenario has a test, or is marked
-  `(not testable)`; every test path resolves.
+  `(not testable)`; every test path resolves. Every test file,
+  verifier included, has `test` in its path, where the check reads it.
 
 Run:
 
