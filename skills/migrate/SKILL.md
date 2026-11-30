@@ -82,6 +82,10 @@ commit, without an increment.
 5. A refused case states its message only if `technical.md` says the
    project specifies messages. If it does not, ask the human in
    Exploration whether to add that line or to drop the messages.
+6. When `## General` sections of several domains refuse (a malformed
+   body, no session, an unknown id), state which refusal comes first
+   where they meet. Probe the code with a request for each pair of
+   refusals; its order stands, marked.
 
 The open cases are the decisions of Exploration: the human settles
 them, or the code's behavior stands, marked.
