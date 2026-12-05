@@ -13,6 +13,16 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.12: tags that no test cites
+
+- 4.12.0 (2026-12-05): a tag starting with `!` marks a statement no
+  test cites, in place of `(not testable)`; a technical statement may
+  carry one, so that a document can cite it.
+  - [coverage] reports a test that cites a `!` tag.
+  - The migration to 4.12 turns each `(not testable)` into a `!` tag.
+  - A future specification adds a blank line only before an added
+    line; an existing `###` heading is context in its section.
+
 ### 4.11: a word after each tag, rendered future versions
 
 - 4.11.0 (2026-11-30): a tag is followed by a word, checked as
