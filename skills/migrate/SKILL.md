@@ -169,6 +169,12 @@ In `security.md`:
   elsewhere for that element: `- [save] [Save] runs …` becomes
   `- [save] Clicking [Save] runs …`. Tags and paths stay.
 
+### To 4.12: tags that no test cites
+
+- A statement ending with `(not testable)` loses it, and its tag
+  starts with `!`: `[x] … (not testable)` becomes `[!x] …`. Paths
+  stay.
+
 ## Tests
 
 - Existing tests change only their citations: each name, rule ID or

@@ -20,10 +20,9 @@ before the implementation and are read-only during it.
    them, edges included.
 3. Raise to the human only what the specification must settle: a
    state or an input no case settles, a statement that cannot be
-   tested, a
-   new test or quality need for the policy. Each one is a change of
-   the specification (see `dev43:core`, Specification); a statement
-   accepted as not testable ends with `(not testable)`.
+   tested, a new test or quality need for the policy. Each one is a
+   change of the specification (see `dev43:core`, Specification); a
+   statement accepted as not testable gets a `!` tag.
 
 ## Production
 
@@ -85,9 +84,10 @@ phase, hand over for the final review instead.
 
 Script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
 
-- [coverage] Every tag and every scenario has a test, or is marked
-  `(not testable)`; every test path resolves. Every test file,
-  verifier included, has `test` in its path, where the check reads it.
+- [coverage] Every tag without `!` and every scenario has a test, and
+  no test cites a tag with `!`; every test path resolves. Every test
+  file, verifier included, has `test` in its path, where the check
+  reads it.
 
 Run:
 

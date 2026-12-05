@@ -261,7 +261,8 @@ and records that they must act on it.
   statement of behavior as an outcome observable over the specified
   domain; an absence only when a test can observe it. Behavior outside
   that domain is left unspecified. Technical statements constrain the
-  implementation directly and are checked in review, not by tests.
+  implementation directly and are checked in review, not by tests;
+  one may carry a `!` tag, so that a document can cite it.
 - Traceability:
   - A tag is a short name in brackets starting a line, unique in its
     section, on every statement of behavior (something the software
@@ -276,7 +277,9 @@ and records that they must act on it.
   - Bindings (route, command, HTTP, `Trigger:`), inputs, fields and
     definitions carry no tag.
   - Tests cite paths in a comment; documents cite them as plain text.
-  - A statement no test can check ends with `(not testable)`.
+  - A tag starting with `!` marks a statement no test cites: one no
+    test can check, or a technical statement: `[!datastar-js]`. Its
+    path drops the `!`, like other punctuation.
   - A scenario is one end-to-end test, cited by its section path; its
     steps carry no tags.
   - A threat of `security.md` is tagged and cites the path of its

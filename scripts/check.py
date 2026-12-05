@@ -31,7 +31,7 @@ FUTURE = Path("docs_future")
 H1 = re.compile(r"^#\s")
 H2 = re.compile(r"^##\s+(.*?)\s*$")
 SUBHEAD = re.compile(r"^###+\s")
-TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[([^\W_][\w-]*)\]")  # letters of any script
+TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[(!?)([^\W_][\w-]*)\]")  # letters of any script; ! = no test
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
 EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
@@ -214,7 +214,7 @@ class Index:
         self.targets = set()
         self.domains = set()
         self.sections = []   # (domain, document kind, name, slug, origin, section path)
-        self.tags = []       # (path, origin, statement, document kind)
+        self.tags = []       # (path, origin, statement, document kind, no test)
         self.cites = []      # (path, origin, file rel)
         self.depends = {}    # domain -> [(path, origin)]
         self.extends = []    # (domain, extended path, own path, origin)
@@ -259,17 +259,17 @@ class Index:
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
             m = TAG.match(text)
-            if m and m.group(1) == m.group(1).lower():
-                tag = slug(m.group(1))
+            if m and m.group(2) == m.group(2).lower():
+                tag = slug(m.group(2))
                 if tag in seen:
-                    report("paths", origin, f"tag [{m.group(1)}] already used in this section, line {seen[tag][1]}")
+                    report("paths", origin, f"tag [{m.group(2)}] already used in this section, line {seen[tag][1]}")
                     continue
                 seen[tag] = origin
                 if text[m.end():].lstrip().startswith("["):
-                    report("tag-start", origin, f"tag [{m.group(1)}] is followed by a bracket; start the statement with a word")
+                    report("tag-start", origin, f"tag [{m.group(2)}] is followed by a bracket; start the statement with a word")
                 path = sec_path + "/" + tag
                 self.targets.add(path)
-                self.tags.append((path, origin, self.statement(lines, i), stem))
+                self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
 
     @staticmethod
     def statement(lines, i):
@@ -616,9 +616,11 @@ def cmd_tests(args):
                 else:
                     report("coverage", (f.as_posix(), n), f"{c} does not resolve")
     # a rule of `## General` applied by cases is covered by their tests
-    applied = {m.group(1) for _, _, stmt, _ in index.tags if (m := APPLIES.match(stmt))}
-    for path, origin, stmt, stem in index.tags:   # a threat is covered by its mitigation
-        if stem != "security" and path not in cited | applied and "(not testable)" not in stmt:
+    applied = {m.group(1) for _, _, stmt, _, _ in index.tags if (m := APPLIES.match(stmt))}
+    for path, origin, stmt, stem, untested in index.tags:   # a threat is covered by its mitigation
+        if untested and path in cited:
+            report("coverage", origin, f"{path} has a test; drop the ! of its tag")
+        elif stem != "security" and path not in cited | applied and not untested:
             report("coverage", origin, f"{path} has no test")
     for domain, stem, name, s, origin, path in index.sections:
         if stem == "scenarios" and path not in cited:

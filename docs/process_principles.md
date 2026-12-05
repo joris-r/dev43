@@ -105,7 +105,7 @@ pass.
 
 Every statement of behavior in the specification carries a tag, and
 its path (file, section, tag) names it. Every test cites the paths it
-checks, and every tag has a test or is marked not testable.
+checks, and every tag has a test or is marked as cited by no test.
 
 The paths link each decision to the tests that check it. They show
 that the specification is fully covered, which tests a change of the
