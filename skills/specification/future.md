@@ -4,17 +4,18 @@ A large change is written ahead in `docs_future/<feature>/`, one
 `future` increment per subject (see `dev43:planning`, Scope). It
 mirrors the layout of `docs/` and holds only what changes:
 
-- a plain line is added, right after the line above it;
+- a plain line is added, right after the line above it; a blank line
+  is added only before an added line;
 - a line starting with `×` is removed (code blocks included);
   `× ## Name` removes the whole section, and a `## Name` right after
   it writes the section anew in its place;
 - a line ending with `…` stands for the existing line that starts
   with the same text, as context, except in a code block the feature
   adds;
-- a heading that exists in `docs/` is context; a new section goes
-  after the section above it, or at the end of the file; an existing
-  heading with nothing under it only places the next section, and is
-  in no increment of the outline;
+- a heading that exists in `docs/` is context, a `###` one in its
+  section; a new section goes after the section above it, or at the
+  end of the file; an existing heading with nothing under it only
+  places the next section, and is in no increment of the outline;
 - a file under `_design/` replaces the whole mockup; the feature's
   `BACKLOG.md` lists the mockups it removes.
 

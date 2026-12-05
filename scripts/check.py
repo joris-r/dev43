@@ -30,6 +30,7 @@ FUTURE = Path("docs_future")
 
 H1 = re.compile(r"^#\s")
 H2 = re.compile(r"^##\s+(.*?)\s*$")
+SUBHEAD = re.compile(r"^###+\s")
 TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[([^\W_][\w-]*)\]")  # letters of any script
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
@@ -155,8 +156,13 @@ def apply_feature(base, feature_dir):
             continue
         cur = tree.setdefault(rel, [])
         pos, fence = -1, False   # fence: inside a code block the patch adds
+        blank = None   # a blank line is added only before an added line
         for raw, origin in read_lines(path):
             text = raw.rstrip()
+            if not text and not fence:
+                blank = blank or (raw, origin)
+                continue
+            pending, blank = blank, None
             if text.startswith("×") and H2.match(text[1:].strip()):
                 content = text[1:].strip()
                 k = next((k for k, (t, _) in enumerate(cur) if t.rstrip() == content), None)
@@ -188,7 +194,12 @@ def apply_feature(base, feature_dir):
                     k = section_end(cur, pos)
                     cur.insert(k, (raw, origin))
                 pos = k
+            elif not fence and SUBHEAD.match(text) and find(cur, pos, lambda t: t.rstrip() == text) is not None:
+                pos = find(cur, pos, lambda t: t.rstrip() == text)
             else:
+                if pending and not fence:
+                    cur.insert(pos + 1, pending)
+                    pos += 1
                 fence ^= is_fence(text)
                 cur.insert(pos + 1, (raw, origin))
                 pos += 1
