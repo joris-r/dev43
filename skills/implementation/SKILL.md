@@ -49,8 +49,10 @@ Work without interrupting until all tests pass, except disputed ones.
 - Never modify a test written in a Tests phase. If one seems wrong,
   leave it, mark it, and continue: it is a disputed test. In a
   `code-only` increment, you may edit a test without changing what it
-  checks (e.g. a moved import); mark each such edit. Tests that the
-  test and quality policy leaves to Implementation are code.
+  checks (e.g. a moved import); mark each such edit. One mark at the
+  top of a test file covers all its mechanical renames: an identifier
+  of the code renamed the same way at each use. Tests that the test
+  and quality policy leaves to Implementation are code.
 - Mark the technical choices you are unsure of.
 - A doubt on what the specification means, which the tests do not
   settle, is an opening in the specification: an Amendment, or a
@@ -86,7 +88,8 @@ Run:
 - Tests written in a Tests phase are unchanged since the last Tests
   commit (`git diff <that commit>` on them shows nothing but marks).
   In a `code-only` increment, it shows only marked edits that leave
-  what each test checks unchanged.
+  what each test checks unchanged, a file's mechanical renames under
+  its one mark.
 
 Agent checks, in a fresh context (see `dev43:core`, Agent checks), on
 the code changed by the increment:
