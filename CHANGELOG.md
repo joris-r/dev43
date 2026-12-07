@@ -13,6 +13,21 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.13: one patch per increment of a feature
+
+- 4.13.0 (2026-12-07): a future feature is its `BACKLOG.md` and one
+  git patch of `docs/` per increment, in place of the `×`/`…` form
+  and `(part)` sections; `/dev43:open` and `/dev43:save` edit a patch.
+  - `check.py`: `open`, `save`, `integrate`, `render --to`;
+    [overlap] applies the patches in order, [outline] matches patches
+    and entries, [open] flags an open feature; the checks of `docs/`
+    run after each patch.
+  - An outline entry gives its goal, not its sections.
+  - The migration to 4.13 turns each feature into its patches.
+  - A changed security context brings back each `Accepted:` ruling
+    for the human, with an Exploration gate.
+  - One mark at the top of a test file covers its mechanical renames.
+
 ### 4.12: tags that no test cites
 
 - 4.12.0 (2026-12-05): a tag starting with `!` marks a statement no
