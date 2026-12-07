@@ -4,12 +4,10 @@ Tasks get tags, and the list can be filtered by one.
 
 ## Outline
 
-1. Tagging: /overview/non-goals, /model/task, /model/tag,
-   /operations/general, /operations/add-task, /operations/tag-task,
-   /operations/untag-task, /operations/migrate, /ui/tag-task,
-   /ui/untag-task.
-2. Filtering: /operations/list-tasks, /ui/list-tasks,
-   /scenarios/shopping.
+1. Tagging: a task gets and loses tags, one at a time; texts lose
+   their `#`.
+2. Filtering: the list shows the tags and filters by one; the
+   shopping scenario.
 3. Fixtures: `tests-only`, the list tests share one store.
 
 ## Lessons

@@ -59,16 +59,14 @@ When you have nothing left to raise, propose to end Exploration.
 Work without interrupting. By shape:
 
 - Most shapes: edit `docs/` in place. Rewrite the affected passages so
-  they read as one document, and keep it minimal. Update the future
-  versions the change breaks.
-- An increment of a feature: move its sections from
-  `docs_future/<feature>/` into `docs/`, as they read with the
-  feature applied, and remove them from the feature. For a `(part)`
-  section, write in `docs/` the version that the increment needs and
-  that keeps `docs/` closed, and rewrite the rest of the section in
-  the feature to apply to it. In the outline,
+  they read as one document, and keep it minimal. Fix the patches of
+  the features the change breaks, as [overlap] lists them (see
+  [future.md](future.md)).
+- An increment of a feature: `check.py integrate <feature>` applies
+  its patch to `docs/` and deletes it; resolve any conflict marker or
+  `.rej` file, keeping the decisions of both sides. In the outline,
   replace the increment's text by `<Name> done`, so that the numbers
-  of the increments stay stable; an increment without sections only
+  of the increments stay stable; an increment without a patch only
   does that. The last increment deletes `docs_future/<feature>/`,
   moving any open lesson and the points kept for the human to
   `docs_future/BACKLOG.md`.
@@ -233,7 +231,9 @@ Starts at your hand-over, once the checks below pass.
 
 1. The human reviews the changes (`git diff`), staging each file or
    hunk once read, and rules on each mark or edits the artifacts
-   directly.
+   directly. A patch of a feature reads as a change of `docs/`
+   once opened: `/dev43:open <feature> <n>`, then `git diff -- docs`
+   shows the feature up to it; `/dev43:save` closes it.
 2. Apply the rulings, remove the marks, and run the checks again. The
    review is done when all changes are staged, new files included.
 
@@ -247,8 +247,9 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   in `docs_future/`.
 - [names] A concept or operation has the same section name in every
   document.
-- [overlap] Every future version applies to `docs/`: each `×` and `…`
-  line matches an existing line.
+- [overlap] Every patch of a feature applies to `docs/` with the
+  patches before it. [paths], [names], [depends] and [reach] also
+  run on `docs/` after each patch, and report what the patch brings.
 - [depends] A domain cites only itself, the top level and the domains
   it declares, and the top-level `security.md` any domain;
   dependencies have no cycle; each `Extends` path is an operation of
@@ -257,11 +258,10 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   are the input of [soundness].
 - [reach] Every operation is run by a `ui.md`, extends an operation
   that is, or has a `Trigger:` line.
-- [outline] Every section of a feature is in exactly one increment of
-  its outline without `(part)`, and in its `(part)` increments only
-  before it; an increment without sections names its shape,
-  `code-only`, `tests-only` or `direct`, or reads `<Name> done`. An
-  existing heading with nothing under it is context, in no increment.
+- [outline] Every patch of a feature is an increment of its outline,
+  not done; an increment without a patch names its shape,
+  `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
+- [open] No feature is open.
 - [tag-start] Every tag is followed by a word, never by a bracket.
 
 Agent checks, by you, on the change:

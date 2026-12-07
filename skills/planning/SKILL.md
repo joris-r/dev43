@@ -101,8 +101,8 @@ commit (see `dev43:core`, State).
   instead.
 
 An increment of a feature usually takes `full`; its Specification
-only moves the increment's sections from `docs_future/<feature>/` into
-`docs/`. An increment without sections takes the shape its outline
+only applies the increment's patch, `docs_future/<feature>/<n>.patch`,
+to `docs/`. An increment without a patch takes the shape its outline
 names; a `direct` one updates the feature in its Direct phase, as a
 Specification would (see `dev43:specification`, Production).
 
@@ -125,8 +125,7 @@ size:
 - no specified behavior changes: the final review alone;
 - behavior changes, and the human reviewed it in
   `docs_future/<feature>/`: no Specification gate;
-- behavior changes, and the increment writes it, the intermediate
-  version of a `(part)` section included: Specification
+- behavior changes, and the increment writes it: Specification
   Verification;
 - the change holds a decision the human may not share (a statement
   open to debate, a new concept, a choice hard to reverse):

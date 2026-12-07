@@ -3,10 +3,24 @@
 run in the nearest directory holding docs/, up to the git root.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
-                                  [outline] [tag-start]
+                                  [outline] [tag-start] [open]
   check.py tests [<file or dir>...] [coverage]
-  check.py render <feature> [<out dir>]   docs/ with the feature applied,
-                                  in a new temporary folder by default
+  check.py open <feature> [<n>]   docs/ with the patches of the feature
+                                  before n applied, and n.patch on top
+  check.py save                   n.patch from the edits, docs/ restored,
+                                  the later patches rebased
+  check.py integrate <feature>    applies the feature's first patch to
+                                  docs/ and deletes it
+  check.py render <feature> [<out dir>] [--to <n>]   docs/ with the
+                                  feature applied, up to n.patch, in a
+                                  new temporary folder by default
+  check.py render-legacy <feature> [<out dir>]   a feature in the
+                                  `×`/`…` form of Dev43 4.12 applied,
+                                  for the migration to 4.13
+
+A feature is docs_future/<feature>/: its BACKLOG.md, and <n>.patch for
+each increment n of its outline that changes docs/, each applying to
+docs/ with the patches before it.
 
 `--base` is the last commit before the increment (default: HEAD); it
 sets which operations count as changed. `tests` reads the given files,
@@ -16,11 +30,14 @@ docs_future/ whose path contains "test".
 Prints one line per finding and exits 1 if there is any.
 """
 import argparse
+import io
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unicodedata
 from pathlib import Path
@@ -39,23 +56,34 @@ EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
 APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+(?:applies|s'applique)\.?\s*$")
 DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
 INLINE_CODE = re.compile(r"`[^`]*`")
-# The shapes of an increment of an outline that integrates no section.
+# The shapes of an increment of an outline that changes no specified behavior.
 NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|direct)`")
-# A section cited `(part)` in an increment of an outline: the increment
-# integrates part of it, and a later increment the rest.
-PART = re.compile(r"\s*\(part\)")
 # A done increment of an outline keeps its number: `<n>. <Name> done`.
 DONE = re.compile(r"^\s*\d+\.\s+[^:]*\sdone\.?\s*$")
+ENTRY = re.compile(r"^(\d+)\.\s")
+PATCH = re.compile(r"^(\d+)\.patch$")
+CONFLICT = re.compile(r"^(?:<{7}|>{7})(?:\s|$)")
 # The sections of operations.md that are not operations, in English and French.
 NOT_OPERATIONS = {"general", "generalites", "initial-state", "etat-initial"}
 
-findings = []
+findings = []   # (check, file, line, message)
 
 
 def report(check, origin, message):
-    line = f"[{check}] {origin[0]}:{origin[1]}: {message}"
-    if line not in findings:
-        findings.append(line)
+    finding = (check, origin[0], origin[1], message)
+    if finding not in findings:
+        findings.append(finding)
+
+
+def capture(run):
+    """The findings of run(), kept apart from the others."""
+    global findings
+    saved, findings = findings, []
+    try:
+        run()
+        return findings
+    finally:
+        findings = saved
 
 
 def slug(text):
@@ -85,9 +113,9 @@ def is_fence(text):
 # A tree maps a path relative to its root ("tasks/operations.md") to its
 # lines, each a (text, origin) pair, origin being (file, line number).
 
-def read_lines(path):
+def read_lines(path, label=None):
     text = path.read_text(encoding="utf-8")
-    return [(t, (path.as_posix(), n)) for n, t in enumerate(text.splitlines(), 1)]
+    return [(t, (label or path.as_posix(), n)) for n, t in enumerate(text.splitlines(), 1)]
 
 
 def md_files(root):
@@ -109,10 +137,15 @@ def doc_parts(rel):
     return domain, kind, base
 
 
-def load_tree(root):
+def load_tree(root, label=None):
+    """A tree from a folder; its origins start with label instead, if given."""
     if not root.is_dir():
         return {}
-    return {p.relative_to(root).as_posix(): read_lines(p) for p in md_files(root)}
+    tree = {}
+    for p in md_files(root):
+        rel = p.relative_to(root).as_posix()
+        tree[rel] = read_lines(p, f"{label}/{rel}" if label else None)
+    return tree
 
 
 def tree_from_git(rev):
@@ -132,7 +165,265 @@ def tree_from_git(rev):
     return tree
 
 
-# Applying a future version to docs/.
+# Features as patches. The git commands run at the git root, where
+# DOCS_GIT is the path of docs/; a temporary index holds each tree, so
+# that the human's index stays untouched.
+
+TOP = None        # the git root
+DOCS_GIT = "docs"  # docs/ from the git root
+PREFIX = ""       # the project from the git root, "" or "<dir>/"; a patch
+                  # holds paths from the project
+
+
+def git(*args, index=None, data=None, check=True):
+    env = dict(os.environ)
+    if index:
+        env["GIT_INDEX_FILE"] = str(index)
+    out = subprocess.run(["git", *args], cwd=TOP, env=env, capture_output=True,
+                         input=data.encode() if isinstance(data, str) else data)
+    if check and out.returncode:
+        sys.exit(f"git {' '.join(args)}: {out.stderr.decode(errors='replace').strip()}")
+    return out
+
+
+def need_git():
+    if TOP is None:
+        sys.exit("Features need git: no git repository here.")
+
+
+class TempIndex:
+    """A temporary git index, read from a tree."""
+
+    def __init__(self, tree):
+        self.dir = tempfile.mkdtemp(prefix="dev43-index-")
+        self.path = Path(self.dir) / "index"
+        git("read-tree", tree, index=self.path)
+
+    def __enter__(self):
+        return self.path
+
+    def __exit__(self, *exc):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def worktree_tree():
+    """The tree of HEAD with docs/ as it is in the worktree."""
+    with TempIndex("HEAD") as index:
+        git("add", "-A", "--", DOCS_GIT, index=index)
+        return git("write-tree", index=index).stdout.decode().strip()
+
+
+def apply_args(patch):
+    return [f"--directory={PREFIX}"] * bool(PREFIX) + [str(patch.resolve())]
+
+
+def tree_with(tree, patch):
+    """The tree with the patch applied, or None if it does not apply."""
+    with TempIndex(tree) as index:
+        if git("apply", "--cached", *apply_args(patch), index=index, check=False).returncode:
+            if git("apply", "--cached", "--3way", *apply_args(patch), index=index,
+                   check=False).returncode:
+                return None
+        out = git("write-tree", index=index, check=False)
+        return out.stdout.decode().strip() if out.returncode == 0 else None
+
+
+def diff_trees(a, b):
+    return git("diff-tree", "-p", "--binary", "--full-index", *[f"--relative={PREFIX}"] * bool(PREFIX),
+               a, b, "--", DOCS_GIT).stdout
+
+
+def patches(feature):
+    """The patches of a feature, by increment number."""
+    out = {}
+    for p in feature.iterdir() if feature.is_dir() else []:
+        m = PATCH.match(p.name)
+        if m and p.is_file():
+            out[int(m.group(1))] = p
+    return dict(sorted(out.items()))
+
+
+def stack(feature, base, upto=None):
+    """[(n, patch, tree after it)], in order, stopping at the first patch
+    that does not apply, whose tree is None."""
+    out = []
+    for n, patch in patches(feature).items():
+        if upto is not None and n > upto:
+            break
+        base = tree_with(base, patch)
+        out.append((n, patch, base))
+        if base is None:
+            break
+    return out
+
+
+def docs_files(tree=None):
+    """The files of docs/ in the tree, or in the worktree as git sees them."""
+    args = (["ls-tree", "-r", "--name-only", tree] if tree
+            else ["ls-files", "-co", "--exclude-standard"])
+    return set(git(*args, "--", DOCS_GIT).stdout.decode().splitlines())
+
+
+def set_docs(tree):
+    """Writes docs/ of the tree into the worktree; the index stays."""
+    keep = docs_files(tree)
+    for name in docs_files() - keep:
+        (TOP / name).unlink(missing_ok=True)
+    with TempIndex(tree) as index:
+        git("checkout-index", "-f", "--stdin", index=index, data="\n".join(sorted(keep)) + "\n")
+    for d in sorted((TOP / DOCS_GIT).rglob("*"), reverse=True):
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
+
+
+def apply_worktree(patch):
+    """Applies the patch to docs/ in the worktree: cleanly, else with
+    conflict markers, else its hunks that apply, the rest in .rej files.
+    Returns how."""
+    p = apply_args(patch)
+    if git("apply", *p, check=False).returncode == 0:
+        return "applied"
+    with TempIndex(worktree_tree()) as index:
+        git("update-index", "-q", "--refresh", index=index, check=False)
+        if git("apply", "--3way", *p, index=index, check=False).returncode == 0:
+            return "applied by a 3-way merge"
+        if any(CONFLICT.match(t) for f in docs_files() if (TOP / f).is_file()
+               for t in read_text(TOP / f).splitlines()):
+            return "applied with conflict markers to resolve"
+    git("apply", "--reject", *p, check=False)
+    return "applied in part: the hunks that failed are in .rej files beside their files"
+
+
+def read_text(path):
+    try:
+        return path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return ""
+
+
+def extract(tree, dest):
+    """docs/ of the tree, written into dest."""
+    data = git("archive", "--format=tar", tree, "--", DOCS_GIT).stdout
+    with tempfile.TemporaryDirectory(prefix="dev43-tree-") as tmp:
+        with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+            tar.extractall(tmp, filter="data")
+        src = Path(tmp) / DOCS_GIT
+        if src.is_dir():
+            shutil.copytree(src, dest, dirs_exist_ok=True)
+
+
+def load_git_tree(tree, label):
+    with tempfile.TemporaryDirectory(prefix="dev43-docs-") as tmp:
+        extract(tree, tmp)
+        return load_tree(Path(tmp), label)
+
+
+def marker():
+    return TOP / git("rev-parse", "--git-path", "dev43-open").stdout.decode().strip()
+
+
+def feature_dir(name):
+    feature = Path(name)
+    if not feature.is_dir() or feature.resolve().parent != FUTURE.resolve():
+        feature = FUTURE / Path(name).name
+    return feature
+
+
+def cmd_open(args):
+    need_git()
+    if marker().exists():
+        sys.exit(f"A feature is open: {json.loads(marker().read_text())['feature']}. "
+                 "Save it first.")
+    feature = feature_dir(args.feature)
+    if not (feature / "BACKLOG.md").exists():
+        sys.exit(f"No feature {args.feature} in {FUTURE}/.")
+    numbers = list(patches(feature))
+    n = args.n if args.n is not None else (numbers[0] if numbers else 1)
+    base = worktree_tree()
+    tree = base
+    for k, patch, tree in stack(feature, base, n - 1):
+        if tree is None:
+            sys.exit(f"{patch.as_posix()} does not apply: open {k} first.")
+    set_docs(tree)
+    patch = feature / f"{n}.patch"
+    how = apply_worktree(patch) if patch.exists() else "new"
+    marker().write_text(json.dumps({"feature": feature.as_posix(), "n": n,
+                                    "base": base, "start": tree}))
+    print(f"Opened {patch.as_posix()} ({how}) on docs/ with the patches before it. "
+          "Edit docs/, then run save.")
+
+
+def cmd_save(args):
+    need_git()
+    if not marker().exists():
+        sys.exit("No feature is open.")
+    state = json.loads(marker().read_text())
+    feature, n = Path(state["feature"]), state["n"]
+    left = [f for f in docs_files() if f.endswith(".rej")
+            or any(CONFLICT.match(t) for t in read_text(TOP / f).splitlines())]
+    if left:
+        sys.exit("Resolve first: " + ", ".join(sorted(left)))
+    end = worktree_tree()
+    patch = feature / f"{n}.patch"
+    diff = diff_trees(state["start"], end)
+    if diff:
+        patch.write_bytes(diff)
+    else:
+        patch.unlink(missing_ok=True)
+    set_docs(state["base"])
+    marker().unlink()
+    print(f"Saved {patch.as_posix()}" + ("" if diff else ": empty, removed") + "; docs/ restored.")
+    for k, later in patches(feature).items():
+        if k <= n:
+            continue
+        tree = tree_with(end, later)
+        if tree is None:
+            print(f"{later.as_posix()} no longer applies: open {k} and fix it.")
+            break
+        later.write_bytes(diff_trees(end, tree))
+        end = tree
+
+
+def cmd_integrate(args):
+    need_git()
+    if marker().exists():
+        sys.exit("A feature is open. Save it first.")
+    feature = feature_dir(args.feature)
+    ps = patches(feature)
+    if not ps:
+        sys.exit(f"{feature.as_posix()} has no patch.")
+    n, patch = next(iter(ps.items()))
+    how = apply_worktree(patch)
+    patch.unlink()
+    print(f"Integrated {patch.as_posix()} into docs/ ({how}), and deleted it.")
+
+
+def cmd_render(args):
+    need_git()
+    feature = feature_dir(args.feature)
+    if not feature.is_dir():
+        sys.exit(f"No feature {args.feature} in {FUTURE}/.")
+    out = new_out(args.out, feature)
+    tree = worktree_tree()
+    for k, patch, tree in stack(feature, tree, args.to):
+        if tree is None:
+            sys.exit(f"{patch.as_posix()} does not apply.")
+    extract(tree, out)
+    print(f"Rendered {feature.as_posix()}" + (f" up to {args.to}.patch" if args.to else "")
+          + f" in {out}")
+
+
+def new_out(out, feature):
+    if out:
+        out = Path(out)
+        if out.exists() and any(out.iterdir()):
+            sys.exit(f"{out} is not empty.")
+        return out
+    return Path(tempfile.mkdtemp(prefix=f"dev43-{feature.name}-"))
+
+
+# A feature in the `×`/`…` form of 4.12, applied to docs/, for the
+# migration to 4.13.
 
 def section_end(lines, pos):
     for k in range(pos + 1, len(lines)):
@@ -294,10 +585,8 @@ class Index:
 
 # spec
 
-def check_paths(index, origins_from=None):
+def check_paths(index):
     for path, origin, rel in index.cites:
-        if origins_from and not origin[0].startswith(origins_from):
-            continue
         if path not in index.targets:
             report("paths", origin, f"{path} does not resolve")
 
@@ -309,33 +598,28 @@ def check_no_future_in_docs():
                 report("paths", origin, "docs/ cites docs_future/")
 
 
-def check_names(index, origins_from=None):
+def check_names(index):
     by_slug = {}
     for domain, stem, name, s, origin, _ in index.sections:
         by_slug.setdefault(s, {}).setdefault(name, origin)
     for s, names in by_slug.items():
         if len(names) > 1:
             for name, origin in names.items():
-                if origins_from and not origin[0].startswith(origins_from):
-                    continue
                 others = ", ".join(f'"{n}"' for n in names if n != name)
                 report("names", origin, f'section "{name}" also named {others}')
 
 
-def check_depends(index, origins_from=None):
-    def mine(origin):
-        return not origins_from or origin[0].startswith(origins_from)
-
+def check_depends(index):
     for d, deps in index.depends.items():
         for c, origin in deps:
-            if c.strip("/") not in index.domains and mine(origin):
+            if c.strip("/") not in index.domains:
                 report("depends", origin, f"{c} is not a domain")
     for path, origin, rel in index.cites:
         if rel in ("BACKLOG.md", "security.md"):   # the outline and the threat model span the domains
             continue
         own = doc_parts(rel)[0]
         target = index.domain_of(path)
-        if target and target != own and target not in index.deps(own) and mine(origin):
+        if target and target != own and target not in index.deps(own):
             report("depends", origin, f"{path}: /{own or '(top level)'} does not declare /{target}")
     state = {}
 
@@ -354,15 +638,13 @@ def check_depends(index, origins_from=None):
             visit(d, [d])
     for domain, path, own, origin in index.extends:
         target = index.domain_of(path)
-        if not mine(origin):
-            continue
         ok = (path in index.targets and target and target in index.deps(domain)
               and path.startswith(f"/{target}/operations/"))
         if not ok:
             report("depends", origin, f"Extends {path}: not an operation of a declared domain")
 
 
-def check_reach(index, origins_from=None):
+def check_reach(index):
     run = {c for c, _, rel in index.cites if rel.split("/")[-1] == "ui.md"}
     if not any(rel.split("/")[-1] == "ui.md" for rel in index.tree):
         return
@@ -379,82 +661,38 @@ def check_reach(index, origins_from=None):
             break
         reached |= more
     for path, origin in ops.items():
-        if path in reached or (origins_from and not origin[0].startswith(origins_from)):
+        if path in reached:
             continue
         report("reach", origin, f"{path} is run by no ui.md, extends no reached operation and has no Trigger line")
 
 
-def check_outline(docs, feature_dir):
-    """Every section of a feature is in exactly one increment of its outline
-    without `(part)`, and in its `(part)` increments only before it; an
-    increment without sections names its shape or is done. An existing
-    heading with nothing under it is context, not a section."""
-    backlog = feature_dir / "BACKLOG.md"
+def check_outline(feature):
+    """Every patch is an increment of the outline, not done; an increment
+    without a patch names its shape or is done."""
+    backlog = feature / "BACKLOG.md"
     if not backlog.exists():
+        report("outline", (feature.as_posix(), 0), "the feature has no BACKLOG.md")
         return
-    items, parts, starts, shaped, inside, span, last = [], [], [], [], False, False, None
+    entries, inside = {}, False
     for text, origin in read_lines(backlog):
         if text.startswith("#"):
             inside = bool(re.match(r"^##\s+Outline\s*$", text))
             continue
-        if not inside:
-            continue
-        if not text.strip():
-            span, last = False, None
-        if re.match(r"^\s*\d+\.\s", text):
-            items.append(set())
-            parts.append(set())
-            starts.append(origin)
-            shaped.append(bool(DONE.match(text)))
-        plain, span = strip_code(text, span)
-        if items:
-            # `(part)` may start the line after its path
-            if last and not re.match(r"^\s*\d+\.\s", text) and PART.match(plain):
-                items[-1].discard(last)
-                parts[-1].add(last)
-            last = None
-            for m in CITE.finditer(plain):
-                part = PART.match(plain, m.end())
-                (parts if part else items)[-1].add(m.group(0))
-                if not part and not plain[m.end():].strip():
-                    last = m.group(0)
-            shaped[-1] = shaped[-1] or bool(NO_SECTION_SHAPE.search(text))
-    for k, cited in enumerate(items):
-        if not cited and not parts[k] and not shaped[k]:
-            report("outline", starts[k],
-                   f"increment {k + 1} of the outline has no section and no shape")
-    for path in md_files(feature_dir):
-        rel = path.relative_to(feature_dir).as_posix()
-        if rel == "BACKLOG.md":
-            continue
-        base = doc_parts(rel)[2]
-        lines = read_lines(path)
-        existing = {t.rstrip() for t, _ in docs.get(rel, [])}
-        units, heads = [], 0
-        for k, (text, origin) in enumerate(lines):
-            m = H2.match(text)
-            if not m:
-                continue
-            heads += 1
-            body = next((t for t, _ in lines[k + 1:] if t.strip()), "#")
-            # An existing heading with nothing under it only places the next section.
-            if text.rstrip() in existing and body.startswith("#"):
-                continue
-            units.append((base + "/" + slug(m.group(1)), origin))
-        if not heads and lines:
-            units = [(base, lines[0][1])]
-        for unit, origin in units:
-            # A file's path covers its sections not cited whole on their own.
-            own = any(unit in cited for cited in items)
-            keys = {unit} if own else {unit, base}
-            whole = [k for k, cited in enumerate(items) if keys & cited]
-            part = [k for k, cited in enumerate(parts) if keys & cited]
-            if len(whole) != 1:
-                report("outline", origin, f"{unit} is in {len(whole)} increments of the outline"
-                       + (" without (part)" if part else ""))
-            elif part and max(part) >= whole[0]:
-                report("outline", origin,
-                       f"{unit} is (part) in increment {max(part) + 1}, not before increment {whole[0] + 1}")
+        m = ENTRY.match(text) if inside else None
+        if m:
+            entries[int(m.group(1))] = [text, origin]
+        elif inside and entries and text.strip():
+            entries[max(entries)][0] += " " + text.strip()
+    ps = patches(feature)
+    for n, (text, origin) in entries.items():
+        done = DONE.match(text)
+        if done and n in ps:
+            report("outline", origin, f"increment {n} is done, but {n}.patch remains")
+        elif not done and n not in ps and not NO_SECTION_SHAPE.search(text):
+            report("outline", origin, f"increment {n} has no patch and no shape")
+    for n, patch in ps.items():
+        if n not in entries:
+            report("outline", (patch.as_posix(), 0), f"no increment {n} in the outline")
 
 
 def dependents(index, domain):
@@ -505,36 +743,70 @@ def list_changes(label, index, before, after):
         print("\n".join(lines))
 
 
+def spec_checks(tree):
+    """The index of a tree, and the findings of its checks."""
+    held = {}
+
+    def run():
+        index = held["index"] = Index(tree)
+        check_paths(index)
+        check_names(index)
+        check_depends(index)
+        check_reach(index)
+    found = capture(run)
+    return held["index"], found
+
+
 def cmd_spec(args):
     docs = load_tree(DOCS)
-    index = Index(docs)
-    check_paths(index)
+    index, found = spec_checks(docs)
+    findings.extend(found)
     check_no_future_in_docs()
-    check_names(index)
-    check_depends(index)
-    check_reach(index)
     base_ops = operations(tree_from_git(args.base))
     list_changes(f"docs/ since {args.base}", index, base_ops, operations(docs))
-    if FUTURE.is_dir():
-        for feature in sorted(p for p in FUTURE.iterdir() if p.is_dir()):
-            applied = apply_feature(docs, feature)
-            prefix = feature.as_posix() + "/"
-            findex = Index(applied)
-            backlog = feature / "BACKLOG.md"
-            if backlog.exists():
-                span = False
-                for text, origin in read_lines(backlog):
-                    if not text.strip() or text.startswith("#"):
-                        span = False
-                    plain, span = strip_code(text, span)
-                    for c in CITE.findall(plain):
-                        findex.cites.append((c, origin, "BACKLOG.md"))
-            check_paths(findex, prefix)
-            check_names(findex, prefix)
-            check_depends(findex, prefix)
-            check_reach(findex, prefix)
-            check_outline(docs, feature)
-            list_changes(f"feature {feature.name}", findex, operations(docs), operations(applied))
+    if TOP is not None and marker().exists():
+        state = json.loads(marker().read_text())
+        report("open", (state["feature"], 0),
+               f"increment {state['n']} is open in docs/: run save before any commit")
+    if not FUTURE.is_dir():
+        return
+    features = sorted(p for p in FUTURE.iterdir() if p.is_dir())
+    if features:
+        need_git()
+        base = worktree_tree()
+    for feature in features:
+        check_outline(feature)
+        tree, ops, known = base, operations(docs), {key(f) for f in found}
+        last = index
+        for n, patch, tree in stack(feature, base):
+            if tree is None:
+                report("overlap", (patch.as_posix(), 0),
+                       "does not apply to docs/ with the patches before it")
+                break
+            applied = load_git_tree(tree, "docs")
+            last, step = spec_checks(applied)
+            for f in step:   # only what the patch brings
+                if key(f) not in known:
+                    report(f[0], (f"{patch.as_posix()}: {f[1]}", f[2]), f[3])
+            known = {key(f) for f in step}
+            after = operations(applied)
+            list_changes(f"{patch.as_posix()}", last, ops, after)
+            ops = after
+        backlog = feature / "BACKLOG.md"
+        if backlog.exists():
+            span = False
+            for text, origin in read_lines(backlog):
+                if not text.strip() or text.startswith("#"):
+                    span = False
+                plain, span = strip_code(text, span)
+                for c in CITE.findall(plain):
+                    if c not in last.targets and c not in index.targets:
+                        report("paths", origin, f"{c} does not resolve")
+
+
+def key(finding):
+    """A finding without its line number, which a patch shifts."""
+    return finding[0], finding[1], finding[3]
 
 
 def tidy(lines):
@@ -552,18 +824,11 @@ def tidy(lines):
     return "".join(t + "\n" for t in out)
 
 
-def cmd_render(args):
-    feature = Path(args.feature)
-    if not feature.is_dir():
-        feature = FUTURE / args.feature
+def cmd_render_legacy(args):
+    feature = feature_dir(args.feature)
     if not feature.is_dir():
         sys.exit(f"No feature {args.feature} in {FUTURE}/.")
-    if args.out:
-        out = Path(args.out)
-        if out.exists() and any(out.iterdir()):
-            sys.exit(f"{out} is not empty.")
-    else:
-        out = Path(tempfile.mkdtemp(prefix=f"dev43-{feature.name}-"))
+    out = new_out(args.out, feature)
     if DOCS.is_dir():
         shutil.copytree(DOCS, out, dirs_exist_ok=True)
     for rel in load_tree(DOCS):
@@ -649,24 +914,43 @@ def main():
     spec.add_argument("--base", default="HEAD")
     tests = sub.add_parser("tests")
     tests.add_argument("files", nargs="*")
+    opened = sub.add_parser("open")
+    opened.add_argument("feature")
+    opened.add_argument("n", nargs="?", type=int)
+    sub.add_parser("save")
+    integrate = sub.add_parser("integrate")
+    integrate.add_argument("feature")
     render = sub.add_parser("render")
     render.add_argument("feature")
     render.add_argument("out", nargs="?")
+    render.add_argument("--to", type=int)
+    legacy = sub.add_parser("render-legacy")
+    legacy.add_argument("feature")
+    legacy.add_argument("out", nargs="?")
     args = parser.parse_args()
     root = project_root()
     # the paths given are read from where the script runs, before moving to the root
     if args.cmd == "tests":
         args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
-    if args.cmd == "render":
+    if args.cmd in ("open", "integrate", "render", "render-legacy"):
         if Path(args.feature).is_dir():
             args.feature = os.path.relpath(Path(args.feature).resolve(), root)
-        if args.out:
+        if getattr(args, "out", None):
             args.out = str(Path(args.out).resolve())
     os.chdir(root)
-    {"spec": cmd_spec, "tests": cmd_tests, "render": cmd_render}[args.cmd](args)
-    for f in findings:
-        print(f)
-    print(f"{len(findings)} finding(s)." if findings else "All checks pass.")
+    global TOP, DOCS_GIT, PREFIX
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if top.returncode == 0:
+        TOP = Path(top.stdout.strip()).resolve()
+        DOCS_GIT = (root.relative_to(TOP) / DOCS).as_posix()
+        PREFIX = DOCS_GIT[:-len(DOCS.as_posix())]
+    {"spec": cmd_spec, "tests": cmd_tests, "open": cmd_open, "save": cmd_save,
+     "integrate": cmd_integrate, "render": cmd_render,
+     "render-legacy": cmd_render_legacy}[args.cmd](args)
+    for check, file, line, message in findings:
+        print(f"[{check}] {file}:{line}: {message}")
+    if findings or args.cmd in ("spec", "tests"):
+        print(f"{len(findings)} finding(s)." if findings else "All checks pass.")
     sys.exit(1 if findings else 0)
 
 

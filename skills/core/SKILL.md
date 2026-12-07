@@ -244,8 +244,9 @@ and records that they must act on it.
 ## Specification
 
 - `docs/` is the specification of the software as it exists.
-  `docs_future/<feature>/` is a large change written ahead, with its
-  outline in `docs_future/<feature>/BACKLOG.md`.
+  `docs_future/<feature>/` is a large change written ahead, one git
+  patch of `docs/` per increment of its outline, in
+  `docs_future/<feature>/BACKLOG.md`.
   `docs_future/BACKLOG.md` is the project backlog. The
   `dev43:specification` skill gives their forms.
 - The specification is closed: the model declares all the data, the

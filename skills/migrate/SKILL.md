@@ -175,6 +175,25 @@ In `security.md`:
   starts with `!`: `[x] … (not testable)` becomes `[!x] …`. Paths
   stay.
 
+### To 4.13: one patch per increment of a feature
+
+Each feature of `docs_future/` in the `×`/`…` form becomes its
+patches (see `dev43:specification`, [future.md](../specification/future.md)):
+
+1. `check.py render-legacy <feature> <dir>` writes it applied.
+2. For each increment of the outline that lists sections, in order:
+   `check.py open <feature> <n>`, write into `docs/` its sections as
+   `<dir>` reads them, a `(part)` section in the version the
+   increment needs, so that `docs/` is closed; then `check.py save`.
+   A mockup the increment lists goes in its patch.
+3. Delete the other files of the feature, and rewrite each outline
+   entry as `<n>. <Name>: <its goal>`, without its paths.
+4. `check.py render <feature>` matches `<dir>`: `diff -r` of the two
+   differs only in blank lines.
+
+No test changes. When this is the only step, the increment is a
+Specification phase alone, its Verification the one gate.
+
 ## Tests
 
 - Existing tests change only their citations: each name, rule ID or
