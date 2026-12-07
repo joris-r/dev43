@@ -11,7 +11,10 @@ Discuss first, before the scope:
 2. Constraints: technical, legal, platform, budget, hosting.
 3. Security context: the exposure and the sensitive data, with the
    legal constraints. One point: it sets the depth of the threat
-   model, whose threats come later, with the features.
+   model, whose threats come later, with the features. When it
+   changes on a project with a threat model, propose again each
+   `Accepted:` ruling of `security.md` in the new context (e.g. the
+   service goes public): the human rules each again.
 4. Out of scope: what it will explicitly not do.
 5. Stack: the structuring choices (language, framework, database).
    Raise a real trade-off when there is one; build a throwaway preview

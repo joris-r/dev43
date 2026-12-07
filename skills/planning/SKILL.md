@@ -37,8 +37,9 @@ of behavior, the model, the domains that depend on them (their
 break, open features included. A changed invariant that stored data
 may break needs a migration.
 
-A change that adds an asset, an actor, an entry point or a boundary
-has `security.md` in its scope, takes `full` or `specify-existing`,
+A change that adds an asset, an actor, an entry point or a boundary,
+or that changes the security context of `overview.md`, has
+`security.md` in its scope, takes `full` or `specify-existing`,
 and has the Exploration of Specification as a gate. On existing
 code, while `security.md` is empty, propose "write the threat model"
 first when the change adds an entry point.
