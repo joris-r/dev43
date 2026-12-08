@@ -26,9 +26,6 @@ Examples from Gilda:
 
 ## Next
 
-1. A test case from scratch, written in the form of
-   [layout-v5.md](layout-v5.md). Suggested: a small room booking app,
-   with accounts, a web page, a confirmation email and a nightly
-   cleanup. It uses the three interfaces and extension between
-   domains.
+1. Settle the findings of the test case,
+   [booking/](booking/README.md), in [layout-v5.md](layout-v5.md).
 2. If convinced: the rules in the skills and `check.py` on a branch.

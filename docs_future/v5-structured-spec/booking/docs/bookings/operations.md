@@ -1,0 +1,123 @@
+# Operations
+
+## Initial state
+
+- [empty] No room and no booking.
+
+## Add room
+
+Inputs:
+- `name: /bookings/model/room-name`
+- `capacity: /bookings/model/capacity`
+
+Cases:
+1. [duplicate] When a room has `name`:
+   - Change: skip.
+   - Result: none.
+2. [added] Otherwise:
+   - Change: a new room `<room>`, with an id no room has, `name` and
+     `capacity`.
+   - Result: `room: /bookings/model/room`, `<room>`.
+
+## Show day
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `session: optional string`
+- `now: /model/instant`
+- `date: /model/date`
+
+Definitions:
+- [of-day] The bookings of the day: those whose `start` is on `date`.
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [day] Otherwise:
+   - Change: skip.
+   - Result:
+     - `rooms: list of /bookings/model/room`, every room, by name;
+     - `own: list of /bookings/model/booking`, the bookings of the
+       day of the user, by start;
+     - `busy: list of /bookings/model/busy-slot`, the other bookings
+       of the day, by start.
+
+## Book
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `session: optional string`
+- `now: /model/instant`
+- `room: /bookings/model/room`
+- `start: /model/instant`
+- `end: /model/instant`
+- `title: /bookings/model/title`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown-room] When no room has the id `room`:
+   - Change: skip.
+   - Result: none.
+3. [invalid] When `start` and `end` do not form a valid slot:
+   - Change: skip.
+   - Result: none.
+4. [past] When `start` is before `now`:
+   - Change: skip.
+   - Result: none.
+5. [taken] When a booking of the room overlaps `start` to `end`:
+   - Change: skip.
+   - Result: none.
+6. [booked] Otherwise:
+   - Change: a new booking `<booking>` of the room, with an id no
+     booking has, for the user, from `start` to `end`, with `title`.
+   - Result: `booking: /bookings/model/booking`, `<booking>`.
+
+## Cancel
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `session: optional string`
+- `now: /model/instant`
+- `id: /bookings/model/booking`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] When no booking has `id`:
+   - Change: skip.
+   - Result: none.
+3. [not-owner] When the booking is not the user's:
+   - Change: skip.
+   - Result: none.
+4. [started] When the booking starts before `now`:
+   - Change: skip.
+   - Result: none.
+5. [cancelled] Otherwise:
+   - Change: the booking is deleted.
+   - Result: none.
+
+## Delete account
+
+Extends /accounts/operations/delete-account.
+
+Inputs:
+- `session: optional string`
+- `now: /model/instant`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [deleted] /accounts/operations/delete-account/deleted applies, and:
+   - Change: the user's bookings are deleted.
+
+## Clean up
+
+Extends /accounts/operations/clean-up.
+
+Inputs:
+- `now: /model/instant`
+
+Cases:
+1. [cleaned] /accounts/operations/clean-up/cleaned applies, and:
+   - Change: every booking ending 90 days or more before `now` is
+     deleted.
