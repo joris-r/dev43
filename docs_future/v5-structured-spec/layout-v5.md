@@ -33,15 +33,29 @@ A draft of the specification of a Dev43 5 project.
   - `outbound.md`: the software calls something: email, a third-party
     API, files.
 - Interfaces cite operations, never the reverse.
+- An interface checks a call before the first case of the operation
+  it runs: its format, then the type of each input. A call failing a
+  check reaches no operation, whatever its session.
 - Safety and liveness: `model.md` and `operations.md` define what is
   safe, the interfaces make it happen. An operation nothing runs is
   allowed.
+  - An operation's cases hold whoever calls it, and however: an
+    interface holds no condition on the model. The soundness agent
+    checks it.
+  - Nothing reaches the state but through an operation; a data fix is
+    a migration. The review of the code checks it.
 - Four documents are non-functional:
   - `technical.md`: how it is built and tested;
   - `security.md`: what is defended, from whom;
   - `performance.md`: how fast, and up to what size;
   - `design.md`, with `_design/`: the look.
 - The scenarios illustrate the behaviour.
+- A part built, released or owned apart has its own specification.
+  Its `api.md` is the contract; the `outbound.md` of a caller cites it
+  and says what it does on each answer.
+- Inside one software, an inner interface, e.g. the calls of a page to
+  its server, has an `api.md` only when something outside relies on
+  it; its parts are in the Architecture of `technical.md`.
 
 ## Documents
 
@@ -52,21 +66,34 @@ A domain is a folder of `docs/` holding its own documents; its
 `README.md` says `Depends on: /tasks, /users.` The top level spans
 domains.
 
-| Document                        | Holds                                      | Tags                    |
-|---------------------------------|--------------------------------------------|-------------------------|
-| `README.md`                     | index of the documents                     | none                    |
-| `overview.md`                   | purpose, non-goals                         | none                    |
-| `technical.md`                  | stack, conventions, test levels and policy | only `!`                |
-| `security.md`                   | threat model                               | threats                 |
-| `performance.md`                | optional: performance                      | points                  |
-| `model.md`                      | all the data, types, invariants            | invariants, definitions |
-| `operations.md`                 | guards, changes, results                   | cases, definitions      |
-| `ui.md`                         | displays and their actions                 | displays, actions       |
-| `api.md`                        | calls into the software                    | answers                 |
-| `outbound.md`                   | calls the software makes                   | channels                |
-| `contents.md`                   | authored texts                             | none                    |
-| `design.md`, `_design/`         | look rules, mockups                        | none                    |
-| `scenarios.md` or `_scenarios/` | end-to-end tests the human controls        | by section              |
+Each document, what it holds, and what its tags mark:
+
+- `README.md`: the index of the documents
+  - no tags.
+- `overview.md`: the purpose, the non-goals
+  - no tags.
+- `technical.md`: the stack, the conventions, the test levels
+  - tags only for `!`.
+- `security.md`: the threat model
+  - tags for threats.
+- `performance.md`, optional: sizes and points
+  - tags for points.
+- `model.md`: all the data, types, invariants
+  - tags for invariants and definitions.
+- `operations.md`: guards, changes, results
+  - tags for cases and definitions.
+- `ui.md`: display states and transitions
+  - tags for states and transitions.
+- `api.md`: calls into the software
+  - tags for answers.
+- `outbound.md`: calls the software makes
+  - tags for channels.
+- `contents.md`: authored texts
+  - no tags.
+- `design.md`, `_design/`: look rules, mockups
+  - no tags.
+- `scenarios.md` or `_scenarios/`: end-to-end tests the human controls
+  - tags by section.
 
 ## Shared rules
 
@@ -191,6 +218,25 @@ Cases:
   to the interfaces.
 - A migration is an operation.
 
+### Time
+
+- An operation reading the time has the input `now`, typed in
+  `model.md`; the interface gives the clock, a test any time.
+- A deadline is a guard on `now`, e.g. a session 6 hours past its
+  `created_at`: refused.
+- An instant, a date, a time zone or a week is a type or a definition
+  of `model.md`.
+
+### Concurrency
+
+- An operation is atomic: calls at the same time act as if one after
+  the other, in some order. `technical.md` says how the code ensures
+  it; review checks it, unless a test level covers it.
+- A display may be stale: the operation guards on the state as it is,
+  e.g. renaming a deleted card is `[unknown]`.
+- The last write wins, unless the human cares: then the operation takes
+  the version seen as an input, and a case refuses a changed item.
+
 ### Extension
 
 Extension is declared by `Extends <operation>.` The other relation
@@ -267,32 +313,100 @@ Cases:
 ```
 ## General
 
-- [<tag>] <Display of an inherited case, once.>
+- [<case>] <State and display of an inherited case, once.>
 
-## <Page or component>
+## <Page>
 
 At `<route of the page>`.
 
+States:
+1. [<tag>] <What tells it apart.>
+
 Shows, top to bottom:
-1. [<tag>] <Content.>
+1. [<tag>] <Content, or a component>, <in which states, if not all>.
 
 - [<tag>] <Rule on those contents.>
 
-Actions:
-- [<tag>] <Trigger>: runs <operation> with <inputs>, by its case:
-  - [<tag>:<case>] <Display.>
+Transitions:
+- [<tag>] In <state>, <trigger>: to <state>, <display>.
+- [<tag>] In <state>, <trigger>: runs <operation> with <inputs>, by its
+  case:
+  - [<tag>:<case>] To <state>, <display>.
+
+## <Component>
+
+Component, given <values>.
+
+States, Shows and Transitions, as a page; a transition may end with
+`sends <event>`.
 ```
 
 - It changes only what is on display: what is open, shown or typed. A
   condition on the model, a change of it, or a computed input is an
   operation's.
-- Every outcome of an operation it runs has a display, and every
+- A state is what a person tells apart and what changes the triggers
+  or the contents. The first is the state on arrival. A hover, a focus
+  or a wait is a state only when the human cares.
+- A transition leaves one state, or `any state`, and goes to one
+  state, `the same state`, or a state of another page: `to <Page>,
+  <state>`.
+- Every case of an operation it runs has its own transition, also
+  when two say the same; nothing visible is `to the same state`. Every
   value shown is a field, a definition or a result.
 - In `[<tag>:<case>]`, `<tag>` makes the path and `<case>` names a
   case of the operation, its own or inherited.
-- The display of an inherited case is stated once, under
+- The transition of an inherited case is stated once, under
   `## General`, for an action and for a refresh; it holds for every
   operation inheriting the case.
+- A component has its own states. Its transitions change only them,
+  or send an event; only the element holding it takes the event, as a
+  trigger: `when <component> sends <event>`.
+- The state of a page is its own and that of each component, never
+  listed together.
+- Every state is reached from the first.
+
+A page holding a dialog:
+
+```
+## Board
+
+At `/boards/<id>`.
+
+States:
+1. [viewing] No dialog open.
+2. [renaming] The rename dialog open.
+
+Shows, top to bottom:
+1. [title] The board's title.
+2. [cards] Its cards, in order, each with a "Rename" button.
+3. [dialog] Rename dialog, given the card whose "Rename" was
+   pressed, in renaming.
+
+Transitions:
+- [open] In viewing, "Rename" on a card: to renaming.
+- [close] In renaming, when Rename dialog sends `done`: to viewing.
+
+## Rename dialog
+
+Component, given `card: /boards/model/card`.
+
+States:
+1. [editing] The title field holds the card's title.
+2. [gone] The card no longer exists.
+
+Shows, top to bottom:
+1. [field] A field holding the title, in editing.
+2. [message] "This card was deleted.", in gone.
+
+Transitions:
+- [cancel] In any state, "Cancel": sends `done`.
+- [save] In editing, "Save": runs /boards/operations/rename with
+  `card` as `id` and the field as `title`, by its case:
+  - [save:renamed] Sends `done`.
+  - [save:unknown] To gone.
+```
+
+The other cases of Rename have their transition under `## General`.
 
 ## api.md
 
@@ -300,7 +414,7 @@ Actions:
 ## General
 
 - [<tag>] <Format of bodies, how the caller is identified.>
-- [<tag>:<case>] <Answer to an inherited case, once.>
+- [<case>] <Answer to an inherited case, once.>
 - [<tag>] <Request that reaches no operation, e.g. a value not of its type.>
 
 ## <Operation>
@@ -308,7 +422,7 @@ Actions:
 `<method> <route>` with `<body>`, or `<command> <arguments>`.
 Runs <operation>.
 
-- [<tag>:<case>] <Status and body, or output and exit code.>
+- [<case>] <Status and body, or output and exit code.>
 ```
 
 A call by the system:
@@ -316,8 +430,23 @@ A call by the system:
 ```
 ## <Operation>
 
-<The cron job or event, and when>. Runs <operation>.
+[<tag>] <The cron job or event, and when>. Runs <operation>.
 ```
+
+- A line is tagged with the case it answers: its section runs one
+  operation.
+- Every case of the operation gets its own line, also when two say the
+  same; an inherited one may get it under `## General`. A case nothing
+  answers says `No answer.`
+- A call by the system has no answer lines: nobody receives them.
+- A call at a time does only work no other call needs, e.g. deleting
+  expired sessions: late, it leaves nothing wrong.
+- What must happen is a call by the system, at its time or on its
+  event. Its operation finds its work in the state, e.g. each booking
+  starting within 24 hours with no reminder sent: run late or twice,
+  it does the work once.
+- Its trigger is tagged, covered by a test of the schedule where the
+  stack allows it, otherwise `!`.
 
 Log out, in both documents:
 
@@ -328,7 +457,7 @@ operations.md                     api.md
 
 Extends …/signed-in-request.      `POST /api/logout`, runs …/log-out.
 
-Inputs:                           - [ended:ended] 204, clearing the
+Inputs:                           - [ended] 204, clearing the
 - `session: optional string`        cookie `session`.
 
 Cases:
@@ -353,6 +482,8 @@ For <case of an operation>.
 
 - The case says what is sent; `outbound.md` says how, and cites the
   text of `contents.md`.
+- It is sent once the change of the case is stored; its failure
+  leaves that change.
 
 ## technical.md
 
@@ -402,8 +533,7 @@ For <case of an operation>.
 
 ## performance.md
 
-Optional. **Open**: its layout; a first proposal, after
-`security.md`:
+Optional:
 
 ```
 ## Sizes
@@ -416,6 +546,12 @@ Optional. **Open**: its layout; a first proposal, after
   - Met: <how>.
   - Accepted: <what gets slow, and when>.
 ```
+
+- `## Sizes` gives the expected size of each collection of `model.md`
+  with no maximum, and of each input that can be large.
+- A point goes with each operation or display going through such a
+  collection, unless it is fast at that size.
+- The soundness agent checks both.
 
 ## contents.md and design
 
@@ -460,6 +596,8 @@ Then:
   level, citing its path, e.g. `/scenarios/first-board`.
 - A cited case is covered on each operation that lists it, under that
   operation's path, e.g. `/boards/operations/rename/owner`.
+- A transition is covered from the state it leaves, at the black box
+  level.
 - A definition is covered through the statements that use it.
 - The validity of a type is covered once, through one interface or
   operation; the code check confirms each input is declared with its
@@ -475,10 +613,14 @@ By `check.py`:
   inherited case;
 - an extension lists every inherited case, in order;
 - cases are numbered, the last one `Otherwise`;
-- `<case>` in `[<tag>:<case>]` is a case of the operation named above
-  it;
+- `<case>`, in `[<tag>:<case>]` of `ui.md` or `[<case>]` of `api.md`,
+  is a case of the operation named above it, and each case has its
+  line;
 - a list "the first that holds:" or "in turn:" is numbered;
 - a `<word>` stands in backticks or quotes.
+
+As a notice, not an error: the operations no interface runs, no
+`Change:` line runs and no operation extends.
 
 One clause per line, rules after contents, and each placeholder saying
 what it stands for are checked by the author and the soundness agent.
@@ -492,35 +634,3 @@ docs_future/
     BACKLOG.md          description, ## Outline, ## Lessons, ## For the human
     <n>.patch           git patch of docs/ for increment n
 ```
-
-## Open points
-
-Interfaces:
-
-- The order between the checks of an interface and the cases of an
-  operation, e.g. bad JSON before the session, bad fields after it.
-- How `[<tag>:<case>]` says "every other case", and "no answer".
-- The tag often repeats the case: `[ended:ended]`.
-- Whether `check.py` lists the operations nothing runs.
-- in ui.md, where the action leads to
-
-Performance:
-
-- performance: what is unbounded?
-
-Cost:
-
-- A line and a test path per operation for each inherited case: 25 on
-  Minikan, against 5 in v4.
-- Separating contents from their rules adds tags.
-
-Topics of their own:
-
-- Time.
-- Liveness: what must happen.
-- Concurrency.
-- Composition: software made of several parts, with contracts between
-  them. An inner interface is specified when something relies on it
-  from the other side.
-- Safety, a rule to state: an operation's cases hold whoever calls it
-  and however; nothing reaches the state but through an operation.
