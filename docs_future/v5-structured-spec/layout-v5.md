@@ -157,7 +157,7 @@ Cases:
 ```
 
 - A definition, here or in `model.md`, is a pure function of the
-  inputs and the state: it has one value and changes nothing.
+  inputs and the state: it always has one value and changes nothing.
 - A condition shared by several operations is a definition of
   `model.md`, which their guards name.
 
@@ -457,6 +457,7 @@ Cases and operations:
 - Whether an extension under the same name may add a case, and where.
 - How an extension narrows an inherited input.
 - A nested result, e.g. a board with its columns, each with its cards.
+- definition: totally defined (also for model.md)
 
 Interfaces:
 
@@ -465,6 +466,11 @@ Interfaces:
 - How `[<tag>:<case>]` says "every other case", and "no answer".
 - The tag often repeats the case: `[ended:ended]`.
 - Whether `check.py` lists the operations nothing runs.
+- in ui.md, where the action leads to
+
+Performance:
+
+- performance: what is unbounded?
 
 Cost:
 
