@@ -60,7 +60,7 @@ domains.
 | `security.md`                   | threat model                               | threats                 |
 | `performance.md`                | optional: performance                      | points                  |
 | `model.md`                      | all the data, types, invariants            | invariants, definitions |
-| `operations.md`                 | who may, what changes, what is returned    | cases, definitions      |
+| `operations.md`                 | guards, changes, results                   | cases, definitions      |
 | `ui.md`                         | displays and their actions                 | displays, actions       |
 | `api.md`                        | calls into the software                    | answers                 |
 | `outbound.md`                   | calls the software makes                   | channels                |
@@ -75,15 +75,17 @@ domains.
 - One `##` section per concept, operation, element or scenario; a
   concept or operation has the same name across documents.
 - `###` groups items inside a section, in place of a prefix every
-  item repeats.
+  item repeats. A section holds either items or groups, never both.
+- The one `#` heading is the title of the document.
 
 ### Tags and paths
 
-- A tag starts a line, unique in its section, `###` groups included:
-  `- [empty] …`. It is followed by a word, never by a bracket.
+- A tag starts a line, unique under its heading: `- [empty] …`. It is
+  followed by a word, never by a bracket.
 - A `!` tag marks what no test cites.
-- A path is `/<domain>/<file>/<section>/<tag>`; `###` groups stay out
-  of it.
+- A path follows the headings under the title:
+  `/<domain>/<file>/<section>/<tag>`, or
+  `/<domain>/<file>/<section>/<group>/<tag>`.
 
 ### Writing
 
@@ -160,6 +162,9 @@ Cases:
   inputs and the state: it always has one value and changes nothing.
 - A condition shared by several operations is a definition of
   `model.md`, which their guards name.
+- A change shared by several operations is an operation of its own,
+  which keeps the invariants alone. A `Change:` line runs it:
+  `Change: runs /core/operations/give-name with member, name.`
 
 ### Cases
 
@@ -168,8 +173,14 @@ Cases:
 - Cases are numbered: each guard includes "and none above holds". The
   last one is "Otherwise", so that every call has a case.
 - Every case writes both lines, unless it cites an inherited one. What
-  `Change:` does not name stays as it was. A value the human does not care about is left free, and
-  said so: `an id no card has`.
+  `Change:` does not name stays as it was, within the state of its
+  domain and of the domains it depends on.
+- A change or a result may be any value such that a condition holds,
+  e.g. `an id no card has`: the human does not care which. Its test
+  accepts every such value.
+- `Change: free.` and `Result: free.` are the widest: any change
+  keeping the invariants, any result. A case left to extensions says
+  so.
 - The change and the result read the state before; a new thing gets a
   `<name>`.
 - A result is typed like an input, case by case; several values take
@@ -182,16 +193,28 @@ Cases:
 
 ### Extension
 
-Extension is the one relation between operations, always declared by
-`Extends <operation>.`
+Extension is declared by `Extends <operation>.` The other relation
+between operations is a `Change:` line running one.
 
-- Same name, in another domain: the same operation, adding to its
-  changes, e.g. deleting a user also deletes their tasks.
+An extension is a refinement of the operation it extends. Every
+operation can be extended, and each one is a specification: tests cite
+its cases, run through any operation extending it.
+
+- Same name, in another domain: the same operation. It adds to the
+  changes of its cases, on its own domain's state alone, and never a
+  case, e.g. deleting a user also deletes their tasks. It keeps the
+  invariants linking the two domains. A new refusal goes in a new
+  operation.
 - New name: a new operation, starting with the cases of the one it
-  extends, then its own.
-- An extension is explicit: it names its inputs again, and lists every
-  inherited case, in order. A listed case cites the one stating it:
-  `[<tag>] <path> applies.`
+  extends; its own cases take the place of an inherited free case.
+- An extension is explicit: it names its inputs again, each with its
+  inherited type or a wider one, and lists every inherited case, in
+  order. Its cases read in order for every value, the inherited ones
+  first. It restricts an input by a refusing case. A listed case cites
+  the one stating it: `[<tag>] <path> applies.`
+- An extension may add an input or a result: for every value of a new
+  input, it refines the operation it extends. Only its own cases read
+  a new input.
 - To add to a case: `[<tag>] <path> applies, and:`, then the
   `Change:` it adds.
 - The extended operation says nothing of its extensions: what it
@@ -201,6 +224,26 @@ Extension is the one relation between operations, always declared by
 - A new case has a tag different from every inherited one.
 
 ```
+## Item request
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `session: optional string`
+- `id: /boards/model/item`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] When no item has `id`:
+   - Change: skip.
+   - Result: none.
+3. [owner] When the item is not the user's:
+   - Change: skip.
+   - Result: none.
+4. [other] Otherwise:
+   - Change: free.
+   - Result: free.
+
 ## Rename
 
 Extends /boards/operations/item-request.
@@ -218,20 +261,6 @@ Cases:
    - Change: the item has `title`.
    - Result: `item: /boards/model/item`, that item.
 ```
-
-### Access
-
-- An abstract operation is one that nothing runs, extended under
-  other names. It ends with `[open] Otherwise: as the operation
-  extending it says.`, which marks it as abstract.
-- Every operation an interface runs extends an abstract one: its
-  header says who runs it.
-- Access is a chain of abstract operations, e.g. Signed-in request,
-  then Item request. It holds only decisions of the project.
-- Who needs no check has an abstract operation too, holding `[open]`
-  alone: e.g. Anyone, or System for what the system runs.
-- A role that depends on an input stays a case, first among the
-  operation's own; the chain gives the least role.
 
 ## ui.md
 
@@ -325,6 +354,32 @@ For <case of an operation>.
 - The case says what is sent; `outbound.md` says how, and cites the
   text of `contents.md`.
 
+## technical.md
+
+```
+# Technical
+
+## Stack
+
+- <Languages, frameworks, storage, main dependencies, where it runs.>
+
+## Architecture
+
+- <The parts and how they talk.>
+
+## Conventions
+
+- <A code rule the human cares about.>
+
+## Tests
+
+- <A test level, and what it observes.>
+- The full check: `<command>`, running <tests, lint, types, audit>.
+```
+
+- Architecture only when there is more than one part.
+- A convention the human does not care about is left to the agent.
+
 ## security.md
 
 ```
@@ -386,7 +441,6 @@ Optional. **Open**: its layout; a first proposal, after
 - <An action through an interface, or what the actor then gets back.>
 ```
 
-- Each scenario is one end-to-end test.
 - In plain words; an exact value only when it is the point of the
   step.
 - An abuse scenario has an attacker of `security.md` as its actor and
@@ -402,6 +456,8 @@ It follows the test levels of `technical.md`:
 
 Then:
 
+- Each scenario is covered by one end-to-end test, at the black box
+  level, citing its path, e.g. `/scenarios/first-board`.
 - A cited case is covered on each operation that lists it, under that
   operation's path, e.g. `/boards/operations/rename/owner`.
 - A definition is covered through the statements that use it.
@@ -418,10 +474,7 @@ By `check.py`:
 - every case has its `Change:` and `Result:` lines, or cites an
   inherited case;
 - an extension lists every inherited case, in order;
-- cases are numbered, the last one `Otherwise` or `[open]`;
-- no interface runs an operation ending with `[open]`;
-- every operation an interface runs has an `Extends`, leading to an
-  abstract one;
+- cases are numbered, the last one `Otherwise`;
 - `<case>` in `[<tag>:<case>]` is a case of the operation named above
   it;
 - a list "the first that holds:" or "in turn:" is numbered;
@@ -441,23 +494,6 @@ docs_future/
 ```
 
 ## Open points
-
-Layout:
-
-- `###` groups: they stay out of paths, which breaks the logic of a
-  path following the headings. We lean to drop them, for more `##`
-  sections.
-  `security.md` keeps its `###` per boundary, ignored by paths. The
-  catch: two boundaries look like two sections, yet the same tag in
-  both is a conflict.
-
-Cases and operations:
-
-- Where a change shared by some operations only is stated.
-- Whether an extension under the same name may add a case, and where.
-- How an extension narrows an inherited input.
-- A nested result, e.g. a board with its columns, each with its cards.
-- definition: totally defined (also for model.md)
 
 Interfaces:
 

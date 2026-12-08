@@ -24,21 +24,11 @@ Examples from Gilda:
   others, as cases citing `## General`; the role of an operation is
   lost among its cases.
 
-## Experiments
-
-Both predate the present form of cases, and name its former
-candidates by letter (listed here at commit `5d4b6bb`).
-
-- [gilda-rewrites.md](gilda-rewrites.md): the densest rules of Gilda,
-  rewritten.
-- [trial/](trial/README.md): Minikan, rewritten before operations
-  were separated from interfaces.
-
 ## Next
 
 1. A test case from scratch, written in the form of
    [layout-v5.md](layout-v5.md). Suggested: a small room booking app,
    with accounts, a web page, a confirmation email and a nightly
-   cleanup. It uses the three interfaces, access chains and extension
-   between domains.
+   cleanup. It uses the three interfaces and extension between
+   domains.
 2. If convinced: the rules in the skills and `check.py` on a branch.
