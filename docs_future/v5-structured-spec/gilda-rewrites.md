@@ -1,7 +1,7 @@
 # Gilda rewrites
 
 The densest rules of Gilda, as they are and rewritten with the
-candidates of [README.md](README.md). The meaning is unchanged, but
+former candidates. The meaning is unchanged, but
 where a finding says otherwise.
 
 ## Findings
