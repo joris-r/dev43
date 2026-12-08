@@ -2,35 +2,54 @@
 
 The densest rules of Gilda, as they are and rewritten with the
 candidates of [README.md](README.md). The meaning is unchanged, but
-where a rewrite had to choose a reading.
+where a finding says otherwise.
 
 ## Findings
 
 - C does most of the work: what a dialog holds as a list, then its
   outcomes, one per line.
-- Conditions take three shapes: "any of:", "all of:" and "the first
-  that holds:" (numbered). Gilda already uses the third for cases.
-- E fails: a table wider than the text wraps in the editor and
-  reads worse than a list. What helped in it stays as lists:
-  - the operation named once, its cases by tag alone;
-  - what shows, grouped by state.
-- A `###` group in a section (G) replaces a prefix that every rule
-  repeats, e.g. "In an operation that applies it". The editor's
-  outline shows and folds it.
+- `## General` of `core/operations.md` held five kinds of
+  statement; each finds its place:
+  - what the notation means, `refused` and `malformed`: stated by
+    Dev43 (A, I), no longer by the project;
+  - the role of the user: core's abstract operations (I);
+  - the session lifecycle: the domain `request`, a case and a
+    triggered operation;
+  - `[trimmed]`: the types (A);
+  - rules some operations apply, `not-member` and `suffixes`: they
+    stay in `## General`, under a `###` group (F).
+- With H, an operation no longer repeats its inputs `user` and
+  `association`, nor its role as a case: its header names it.
+- Register's role depends on an input: the member is the user, or
+  a manager proposes. Its header gives the least role, Member
+  request; the rest stays a case.
+- Get schedule's `range` and `default` were not outcomes: they
+  computed the range. As a definition of the operation (B), the
+  cases hold only the refusal and the result.
+- The refresh of a screen, `new-day` and `preferences-again`,
+  repeated its signed-out and failing displays: stated once (J).
+  - Changed: `preferences-again-signed-out` led to Sign in; it now
+    shows as /core/ui/access/action. To check that they are the
+    same.
+- Grouping what a menu shows by state reorders it: the Occurrence
+  menu keeps its order, one item per condition.
+- A rule in a list of contents read as one more content: in
+  `delete` and `local-name`, the contents are numbered, the rules
+  bulleted after them (G).
 - The layout makes a reader settle each ambiguity:
   - `suffixes`: whose member name is cut;
   - Schedule `past`: where "This day is past." shows.
+- The layout shows what is missing:
+  - Get schedule, the default range: without a planning period,
+    the end of the range has no second term. Unstated in the
+    original as well.
+- A sentence the layout makes a consequence goes, by the silver
+  rule: `saved-value`'s "A refused or failed save does not change
+  it".
 
-Open points:
-- A case given by its tag alone, under a line that names its
-  operation, is not a path: `check.py` must join the two to check it.
-- A definition tagged like an invariant (B): is it cited by tests,
-  or by no test?
-- A `###` group stays out of the path, as `check.py` does today:
-  renaming a group breaks no citation; tags stay unique in the `##`
-  section.
+## request: the request
 
-## core/operations.md: General
+New domain, from `## General` of `core/operations.md`.
 
 Original:
 
@@ -77,42 +96,41 @@ association of the screen.
   member name the same as the result. The order among those members is left free.
 ```
 
-Rewrite, with A (types as in [README.md](README.md)), C, D and G:
+Rewrite, `request/operations.md`:
+
+```
+## Signed-in request
+
+Abstract.
+
+Inputs:
+- `user: /core/model/user`, the user of the request's session.
+
+Cases:
+1. [signed-out] Refused, any of:
+   - no session;
+   - a shared session, 6 hours past its `created_at`.
+2. [open] Otherwise: as the operation extending it says.
+
+Then:
+- [stays-deleted] A session deleted while the request runs is not
+  stored again by it.
+
+## Expire shared session
+
+Trigger: 6 hours after a shared session's `created_at`.
+
+Cases:
+- [expired] The session is deleted.
+```
+
+Rewrite, `core/operations.md`:
 
 ```
 ## General
 
-The screens run every operation on the server. Two inputs come from
-the request:
-- `user`: the signed-in user of the request;
-- `association`: the association of the screen.
-
-- [refused] A refused operation changes nothing, but what its case
-  says.
-
-### Inputs
-
-- [malformed] An input other than `user` and `association`, missing
-  or not valid for its type: refused.
-  - An id naming nothing, whatever its form, is not malformed when a
-    case refuses it for that.
-- [signed-out] Signed out, an operation with an input `user`:
-  refused.
-- [unknown-association] An input `association` that does not exist:
-  refused.
-
-### Sessions
-
-- [stays-deleted] A deleted session is never stored again, not even
-  by a request made with it before its deletion.
-- [shared-expiry] A shared session:
-  - is deleted 6 hours after its `created_at`;
-  - a request made with it then is signed out.
-
 ### Rules an operation applies by citing them
 
-- [manager] The user is not a manager of the association: refused.
-- [member] The user is not a member of the association: refused.
 - [not-member] The `member` given is no user, or not a member of the
   association: refused.
 - [suffixes] When a member gets the member name N in an association:
@@ -127,9 +145,90 @@ the request:
     - <n>: the smallest number from 1 such that no member there
       has a member name the same as `<base>-<n>`.
   - The order among the renamed members is left free.
+
+## Association request
+
+Abstract.
+
+Extends /request/operations/signed-in-request.
+
+Inputs:
+- `association: /core/model/association`, the association of the
+  screen.
+
+Cases:
+1. [unknown-association] The association does not exist: refused.
+2. [open] Otherwise: as the operation extending it says.
+
+## Member request
+
+Abstract.
+
+Extends /core/operations/association-request.
+
+Cases:
+1. [member] The user is not a member of the association: refused.
+2. [open] Otherwise: as the operation extending it says.
+
+## Manager request
+
+Abstract.
+
+Extends /core/operations/member-request.
+
+Cases:
+1. [manager] The user is not a manager of the association: refused.
+2. [open] Otherwise: as the operation extending it says.
 ```
 
-`[trimmed]` moves into the types (A).
+Notes:
+- `[refused]` and `[malformed]` go: Dev43 states them, as the
+  meaning of a refused case and of a typed input.
+- `[trimmed]`, the validity of names and emails, and `[id]` move
+  into the types (A).
+- Manager request extends Member request: a manager is assumed to
+  be a member. If not, it extends Association request.
+- The two expiry statements of `[shared-expiry]` become a case of
+  Signed-in request and a triggered operation.
+
+## core/model.md: types
+
+Original:
+
+```
+## Name
+
+A string naming an association or a user.
+
+- [trimmed] Neither empty nor starting or ending with a blank
+  character.
+- [long] At most 100 characters (Unicode code points).
+```
+
+Rewrite, with A:
+
+```
+## Name
+
+A string naming an association or a user.
+
+- [trimmed] Neither empty nor starting or ending with a blank
+  character.
+- [long] At most 100 characters (Unicode code points).
+- [input] Given as input: valid when its trimmed form is a Name;
+  stored as that trimmed form.
+
+## Email
+
+- [input] Valid as an email, at most 320 characters.
+
+## Id
+
+- [input] Any string. One naming nothing is refused by a case of
+  the operation, not as not of its type.
+```
+
+A display name and a local name are inputs of type Name.
 
 ## planning/model.md: Registration definitions
 
@@ -156,10 +255,10 @@ Definitions:
   - dated within the planning period, both dates included;
   - `proposed` or `confirmed`;
   - not obsolete.
-- [name] A registration's name:
-  - while its user is a member of the association: their member
-    name in it;
-  - else: their display name.
+- [name] A registration's name, the first that holds:
+  1. while its user is a member of the association: their member
+     name in it;
+  2. their display name.
 ```
 
 ## planning/operations.md: Get schedule, Register
@@ -232,76 +331,73 @@ Then:
   that was not cancelled before, if any, becomes `cancelled`.
 ```
 
-Rewrite, with C:
+Rewrite, with B, C and H:
 
 ```
 ## Get schedule
 
-The occurrences, obsolete registrations, closures and closed days
-between two dates, both included.
+The occurrences, obsolete registrations, closures and closed days of
+a range of dates.
+
+Extends /core/operations/member-request.
 
 Inputs:
-- `user: /core/model/user`
-- `association: /core/model/association`
 - `first: optional date`
 - `last: optional date`
 
-Cases:
-1. [member] /core/operations/general/member applies.
-2. [reversed] Both dates, last before first: refused.
-3. [range] Both dates: that range.
-4. [default] Otherwise, the range:
-   - starts on the Monday of the week before today's;
-   - ends at the later of:
+Definitions:
+- [range] The range, both dates included, the first that holds:
+  1. both dates given: from first to last;
+  2. from the Monday of the week before today's, to the later of:
      - the end of its sixth week;
      - the end of the week after the one that holds the planning
        period's last date.
 
-Then:
-- [result] After /planning/operations/get-schedule/range or
-  /planning/operations/get-schedule/default:
-  - [registration] An occurrence's registration, the first that
-    holds:
-    1. its registration that is not cancelled;
-    2. its cancelled registration created last;
-    3. none.
-  - [closures] The closures: those that cover at least one date of
-    the range.
-  - [closed-days] The closed days: the dates of the range that are,
-    all of:
-    - covered by a closure;
-    - on the weekday of a slot.
-  - [order] Occurrences and obsolete registrations: by date, then
-    start.
+Cases:
+1. [reversed] Both dates, last before first: refused.
+2. [listed] Otherwise, for the range:
+   - [registration] An occurrence's registration, the first that
+     holds:
+     1. its registration that is not cancelled;
+     2. its cancelled registration created last;
+     3. none.
+   - [closures] The closures: those that cover at least one date of
+     the range.
+   - [closed-days] The closed days: the dates of the range that are,
+     all of:
+     - covered by a closure;
+     - on the weekday of a slot.
+   - [order] Occurrences and obsolete registrations: by date, then
+     start.
 
 ## Register
 
+Extends /core/operations/member-request.
+
 Inputs:
-- `user: /core/model/user`
-- `association: /core/model/association`
 - `member: /core/model/user`
 - `date: date`
 - `start: time`
 - `end: time`
-- `replacing: optional /planning/model/registration`, the registration
-  it replaces.
+- `replacing: optional /planning/model/registration`, the
+  registration it replaces.
 
 Cases:
-1. [member] /core/operations/general/member applies.
-2. [other] /planning/operations/general/other applies.
-3. [not-member] /core/operations/general/not-member applies.
-4. [past] The date is before today: refused.
-5. [no-occurrence] No occurrence has this date, start and end:
+1. [other] /planning/operations/general/other applies.
+2. [not-member] /core/operations/general/not-member applies.
+3. [past] The date is before today: refused.
+4. [no-occurrence] No occurrence has this date, start and end:
    refused.
-6. [taken] The occurrence holds a registration that is not
-   cancelled: refused, unless, all of:
-   - that registration is `replacing`;
-   - its user is not the member.
-7. [self] The member is the user: a registration is stored:
+5. [taken] The occurrence holds a registration that is not
+   cancelled: refused.
+   - Unless, all of:
+     - that registration is `replacing`;
+     - its user is not the member.
+6. [self] The member is the user: a registration is stored:
    - for them, on the occurrence;
    - `confirmed`, created now;
    - with an id no registration has.
-8. [proposed] Otherwise, the user being a manager: stored the same,
+7. [proposed] Otherwise, the user being a manager: stored the same,
    `proposed`.
 
 Then:
@@ -309,6 +405,20 @@ Then:
   /planning/operations/register/proposed: the occurrence's
   registration that was not cancelled before, if any, becomes
   `cancelled`.
+```
+
+## core/ui.md: General
+
+New, J:
+
+```
+- [refresh] A refresh: the screen shows its data again from the
+  operation it names, without a reload. Its outcomes:
+  - success: as the rule that names it says;
+  - refused as /request/operations/signed-in-request/signed-out: as
+    /core/ui/access/action;
+  - otherwise refused, or failing: the screen stays as it was, with
+    no message.
 ```
 
 ## planning/ui.md: Slots
@@ -338,35 +448,26 @@ Original:
      showed again with for the value it opened with.
 ```
 
-Rewrite, with C:
+Rewrite, with C and J:
 
 ```
   - [follow] Changing From moves To by the same amount, around the
     clock:
-    - e.g. from 09:00–10:00, From set to 23:30 puts To at 00:30;
     - From emptied in between: the amount counts from From's last
       time;
     - an empty To stays empty.
+
+    E.g. from 09:00–10:00, From set to 23:30 puts To at 00:30.
 ```
 
 ```
-- [preferences-again] When, all of:
-  - the screen was opened by a manager;
-  - it shows again after being hidden;
-  - no save of "Members' preferences" runs;
-
-  the first that holds:
-  1. [preferences-again-signed-out] Signed out by then: it leads to
-     Sign in.
-  2. [preferences-again-failed] The user no longer a manager of the
-     association, or failing: the screen stays as it was, with no
-     message.
-  3. [preferences-again-shown] Otherwise:
-     - "Members' preferences" shows again as it now is, its members,
-       slots and values, without a reload;
-     - each selector then shows its value as
-       /planning/ui/my-availability/saved-value, the value it showed
-       again with standing for the value it opened with.
+- [preferences-again] The screen, opened by a manager, refreshes
+  "Members' preferences" when it shows again after being hidden,
+  once no save of it runs. On success:
+  - it shows as it now is: its members, slots and values;
+  - each selector then shows its value as
+    /planning/ui/my-availability/saved-value, the value it showed
+    again with standing for the value it opened with.
 ```
 
 ## planning/ui.md: My availability
@@ -389,8 +490,6 @@ Rewrite, with C:
       1. the value of the save that succeeded last, in the order the
          answers came;
       2. the value it opened with.
-
-    A refused or failed save does not change it.
 ```
 
 ## planning/ui.md: Schedule
@@ -430,7 +529,7 @@ Original:
     as it was, with no message.
 ```
 
-Rewrite, with C:
+Rewrite, with C, E and J:
 
 ```
 - [period-lines] With a planning period set:
@@ -444,34 +543,28 @@ Rewrite, with C:
 ```
 
 ```
-- [past] In the Occurrence menu, on
-  /planning/operations/register/past or
-  /planning/operations/change-registration/past:
-  - "This day is past." shows:
-    - in the confirmation, when the try came from that of "Cancel
-      registration…", /planning/ui/occurrence-menu/move or
-      /planning/ui/occurrence-menu/take-over-ask;
-    - else in the menu;
+- [past] In the Occurrence menu, on register's or
+  change-registration's case `past`:
+  - "This day is past." shows, the first that holds:
+    1. the try came from a confirmation, that of "Cancel
+       registration…", /planning/ui/occurrence-menu/move or
+       /planning/ui/occurrence-menu/take-over-ask: in it;
+    2. in the menu;
   - the Schedule shows its weeks again at once, as
     /planning/ui/schedule/new-day.
-- [taken] In the Occurrence menu, on
-  /planning/operations/register/taken: the Schedule shows its weeks
-  again at once, as /planning/ui/schedule/new-day.
-- [new-day] When today changes while the Schedule is open:
+- [taken] In the Occurrence menu, on register's case `taken`: the
+  Schedule shows its weeks again at once, as
+  /planning/ui/schedule/new-day.
+- [new-day] When today changes while the Schedule is open, it
+  refreshes the same weeks, More weeks included, from
+  /planning/operations/get-schedule with their dates:
   - within a minute of the change, or of the screen showing again
-    when it was hidden then, it shows the same weeks again:
-    - More weeks included;
-    - from /planning/operations/get-schedule with their dates;
-    - without a reload;
-  - its Today line, its days before today and the occurrences that
-    open the menu follow the new today;
+    when it was hidden then;
+  - on success, its Today line, its days before today and the
+    occurrences that open the menu follow the new today;
   - an open menu or confirmation stays open;
-  - More weeks running at the same time: which weeks it then shows is
-    left free.
-  - [new-day-signed-out] Refused as
-    /core/operations/general/signed-out: as /core/ui/access/action.
-  - [new-day-failed] Otherwise refused, or failing: the Schedule
-    stays as it was, with no message.
+  - More weeks running at the same time: which weeks it then shows
+    is left free.
 ```
 
 ## planning/ui.md: Occurrence menu
@@ -517,7 +610,7 @@ Shows:
   is another member's, to a volunteer: "Take over this slot…".
 ```
 
-Rewrite, with C:
+Rewrite, with C, D and F:
 
 ```
 ## Occurrence menu
@@ -525,40 +618,38 @@ Rewrite, with C:
 Opened on an occurrence or an obsolete registration of Schedule;
 mockup in `_design/occurrence-menu.html`.
 
-Shows:
+Shows, top to bottom:
 - [title] Its day and times, e.g. "Thu 29 Oct · 10–13".
+- [free] Its registration none or cancelled: "Sign up"; to a
+  manager, also the members' names, under "Propose to:".
+- [confirm] Its registration proposed and not obsolete, to a
+  manager or on the user's own: "Confirm".
+- [cancel] Its registration not cancelled, to a manager or on the
+  user's own: "Cancel registration…".
+- [taken-names] Its registration not cancelled, to a manager: the
+  members' names, but the registered member's.
+- [take-over] Its registration not cancelled and another member's,
+  to a volunteer: "Take over this slot…".
 
-Then, by its registration:
-- None or cancelled:
-  - [free] "Sign up"; to a manager, also the members' member names,
-    under "Propose to:".
-- Not cancelled:
-  - [cancel] "Cancel registration…", to a manager, or on the user's
-    own.
-  - [confirm] Proposed and not obsolete: "Confirm", to a manager, or
-    on the user's own.
-  - [taken-names] To a manager: the members' member names, but the
-    registered member's.
-  - [take-over] Another member's, to a volunteer: "Take over this
-    slot…".
+### The members' names
 
-The members' names:
 - [count] Each is followed by the member's registration count in
   parentheses, e.g. "Alice (2)"; without a planning period, no count.
 - [absent] A member is absent when one of their absences covers the
-  occurrence's date. Their name has an absence icon, whose text is:
-  - "Absent <first> – <last>", the absence covering the date, e.g.
-    "Absent Mon 9 Nov 2026 – Sun 15 Nov 2026"; in French, "Absent du
-    lun. 9 nov. 2026 au dim. 15 nov. 2026";
-  - [absent-day] for an absence of a single day: "Absent <date>".
+  occurrence's date. Their name has an absence icon, whose text, the
+  first that holds:
+  1. [absent-day] for an absence of a single day: "Absent <date>";
+  2. "Absent <first> – <last>", the absence covering the date.
+
+  E.g. "Absent Mon 9 Nov 2026 – Sun 15 Nov 2026"; in French, "Absent
+  du lun. 9 nov. 2026 au dim. 15 nov. 2026".
 - [note] A member who has a note: a note icon named "Note", in French
   "Note", whose text is the note, given as its description.
 - [order] Sorted by, in turn:
   1. the member's preference for the occurrence's slot: Preferred,
      Possible, none stated, Unavailable; absent members last,
      whatever their preference;
-  2. fewest registrations, as /planning/model/registration defines
-     the count;
+  2. fewest registrations, as /planning/model/registration/count;
   3. member name, as /ui/name-order.
 ```
 
@@ -614,7 +705,7 @@ Original:
     with the association's name it answers.
 ```
 
-Rewrite, with C and D:
+Rewrite, with C, D, E and G:
 
 ```
 - [password] "Set a password" and "Change my password" open the
@@ -624,9 +715,9 @@ Rewrite, with C and D:
   2. New password;
   3. "Save".
 
-  The proof:
-  - [current] a user with a password: Current password;
-  - [code] a user without one:
+  - [current] The proof, for a user with a password: Current
+    password.
+  - [code] The proof, for a user without one:
     - at first: "To confirm it's you, we will send a code to
       <email>." and "Send me a code";
     - once a code is sent, in their place: "We sent a 6-digit code
@@ -653,20 +744,22 @@ Rewrite, with C and D:
     code.";
   - [wrong-code] wrong-code: "Wrong code."
 
-- [change-name] "Change my name" opens the dialog "Change my name":
-  - Display name, filled with the user's display name;
-  - "Save", enabled only when Display name is not blank.
+- [change-name] "Change my name" opens the dialog "Change my name",
+  top to bottom:
+  1. Display name, filled with the user's display name;
+  2. "Save", enabled only when Display name is not blank.
 
-  "Save", by the trimmed form of Display name:
-  - the user's display name, letter for letter: closes the dialog and
-    changes nothing;
-  - another: runs /core/operations/change-display-name with Display
-    name:
+  - [same-name] "Save" with a Display name whose trimmed form is the
+    user's display name, letter for letter: closes the dialog and
+    changes nothing.
+  - [run] "Save" with another: runs
+    /core/operations/change-display-name with Display name, by its
+    case:
     - [changed] success: the header shows the new display name, and
       "You are now <name>.", <name> as stored;
-    - [taken] /core/operations/change-display-name/taken: "Another
-      member of <association> already has this name, or one too close
-      to it.", <association> being the association's name it answers.
+    - [taken] taken: "Another member of <association> already has
+      this name, or one too close to it.", <association> the
+      association's name it answers.
 ```
 
 ## core/ui.md: Association, delete and local name
@@ -703,42 +796,45 @@ Original:
     member already has this name here, or one too close to it."
 ```
 
-Rewrite, with C and D:
+Rewrite, with C, D and G:
 
 ```
-- [delete] "Delete the association" asks:
-  - "Delete <name>? Its schedule and its members' registrations are
-    erased. This cannot be undone.";
-  - a field "Type the association's name to confirm";
-  - "Delete", enabled only when the field holds exactly <name>.
+- [delete] "Delete the association" asks, top to bottom, <name>
+  being the name the screen shows, even when the association was
+  renamed since the screen opened:
+  1. "Delete <name>? Its schedule and its members' registrations are
+     erased. This cannot be undone.";
+  2. a field "Type the association's name to confirm";
+  3. "Delete", enabled only when the field holds exactly <name>.
 
-  <name>: the name the screen shows, even when the association was
-  renamed since the screen opened.
-
-  Confirming:
-  - runs /core/operations/delete-association;
-  - leads to My associations;
-  - shows "<name> is deleted.".
   - [delete-focus] It opens with the focus on that field.
-  - [delete-refused] Refused: Association shows again, as it now is.
+  - [delete-confirmed] Confirming runs
+    /core/operations/delete-association, by its case:
+    - success: leads to My associations and shows "<name> is
+      deleted.";
+    - [delete-refused] refused: Association shows again, as it now
+      is.
   - [deleted-name] The <name> of "<name> is deleted." is the
     association's name when it was deleted.
 - [local-name] "Change my name here" opens the dialog "My name in
-  <association>":
-  - "Other members see this name here.";
-  - Name, filled with the user's member name;
-  - "Save", enabled only when Name is not blank;
-  - with a local name: "Use my display name (<display name>)".
-  - [local-saved] /core/operations/set-local-name runs:
-    - on "Save", with Name, when its trimmed form is other than the
-      user's member name, letter for letter;
-    - on "Use my display name", without a name.
+  <association>", top to bottom:
+  1. "Other members see this name here.";
+  2. Name, filled with the user's member name;
+  3. "Save", enabled only when Name is not blank;
+  4. with a local name: "Use my display name (<display name>)".
 
-    On success: the list shows the user's new member name, and "You
-    are <name> here.", <name> as stored.
   - [local-same] "Save" with a Name whose trimmed form is the user's
     member name, letter for letter: closes the dialog and changes
     nothing.
+  - [local-saved] /core/operations/set-local-name runs:
+    - with Name, on "Save" with another Name;
+    - without a name, on "Use my display name".
+
+    On success: the list shows the user's new member name, and "You
+    are <name> here.", <name> as stored.
   - [local-taken] /core/operations/set-local-name/taken: "Another
     member already has this name here, or one too close to it."
 ```
+
+Tags added: `same-name`, `run`, `delete-confirmed`, so that no rule
+sits untagged among tagged ones.
