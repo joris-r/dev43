@@ -27,6 +27,15 @@ Examples from Gilda:
 - The language stays prose: no formal notation, no executable
   specification.
 - More lines for the same words is not a cost.
+- H and I are adopted: extension is the one relation between
+  operations, and access is a chain of abstract operations.
+- A is adopted, without naming a framework: Dev43 states the meaning
+  of a typed input and of an entity given by its id.
+- D is adopted, in one form: `<word>`.
+- C and G are adopted, as one rule: the kind of list says whether
+  order matters.
+- K is adopted as structural checks, not a grammar.
+- B, E, F and J are adopted as they are.
 
 ## Candidates
 
@@ -35,8 +44,11 @@ Layout:
 - A. Types carry their validity and normalization. An input
   declaring a type means, by Dev43, that a value not of that type is
   refused: the project states what each type accepts, never the
-  refusal. The framework implements it, e.g. Litestar's schema
-  validation.
+  refusal. An input whose type is an entity of the model is given by
+  its id: any id is of the type, and one naming nothing is refused by
+  a case of the operation, which the operation must have. Dev43
+  states both, the project only what its types accept and how an
+  input is normalized.
 - B. Definitions are named, citable items: member name, variant,
   obsolete, registration count. An operation may have definitions
   of its own, for a value its cases compute and its statements use.
@@ -44,20 +56,31 @@ Layout:
   condition becomes a list, in one of three shapes:
   - "any of:";
   - "all of:";
-  - "the first that holds:", numbered.
+  - "the first that holds:", numbered, as G says.
 
   An exception gets its own line. An example follows the rules it
   illustrates.
-- D. Named placeholders (`N`, `<base>`) for a value a rule speaks of
-  more than once.
+- D. Named placeholders for a value a rule speaks of more than once,
+  always `<word>`: in backticks alone, inside the quotes in a
+  displayed text. The statement using one says what it stands for,
+  before or after it: "a member gets the member name `<name>`",
+  "`<name>` as stored".
 - E. Lists where items share a shape: the operation named once
-  ("runs X, by its case:"), then its cases by tag alone.
+  ("runs X, by its case:"), then one item per case,
+  `[<tag>:<case>]` followed by what it shows:
+  - `<tag>` is the statement's tag, its path the section's;
+  - `<case>` is a case of the operation, its own or inherited, or a
+    keyword: `success`, every case that does not refuse; `refused`,
+    every refusal not listed;
+  - an inherited refusal left out takes its display from J.
 - F. `###` groups in a section, in place of a prefix every rule
   repeats; the path stays file, `##` section, tag.
-- G. List types carry meaning:
-  - numbered: an order, of display ("top to bottom") or of
-    evaluation ("the first that holds");
-  - bulleted: rules, or a set without order.
+- G. The kind of list says whether order matters:
+  - numbered, an order: of display ("top to bottom"), of evaluation
+    ("the first that holds", cases where the first that applies
+    wins), of sorting ("sorted by, in turn");
+  - bulleted, no order: rules, cases where exactly one applies,
+    "any of", "all of".
 
   What an element holds is a numbered list, its rules a bulleted
   list after it: a rule never sits in a list of contents.
@@ -87,33 +110,63 @@ Structure:
   silver rule. What the notation means (a typed input, a refused
   case changing nothing) is stated once by Dev43, in the skill.
 - J. The displays of the abstract refusals are stated once in
-  `ui.md`, e.g. a refresh refused or failing.
-- K. A grammar of these shapes, checked by `check.py`.
+  `ui.md`, for an action and for a refresh; they count as displays
+  of every operation that inherits them.
+- K. Structural checks of these shapes by `check.py`, only what a
+  script can check without guessing:
+  - an operation's header: `Abstract.`, `Extends <path>.` to an
+    operation, `Public.` or `Trigger:`;
+  - an abstract operation ends with `[open] Otherwise: …`, and
+    `ui.md` runs none;
+  - every operation `ui.md` runs extends an abstract one or says
+    `Public.`; one with a `Trigger:` extends none;
+  - in `[<tag>:<case>]`, `<case>` is a case of the operation named
+    above it, or `success` or `refused`;
+  - a list "the first that holds:" or "in turn:" is numbered;
+  - a `<word>` outside backticks and quotes is an error.
 
-## Open points
+  One clause per line, no rule among contents, a placeholder saying
+  what it stands for: checked by the author and the soundness agent.
 
-- Tests and inherited cases (H): an abstract refusal is tested on
-  each operation that extends it. `check.py` derives its path on the
-  operation, e.g. `/core/operations/register/member`, for tests to
-  cite.
-- A case given by its tag alone (E) is not a path: `check.py` joins
-  it with the operation named above.
-- A definition (B): cited by tests, or by no test?
-- A `###` group (F) stays out of the path: renaming a group breaks no
-  citation; tags stay unique in the `##` section.
-- Order between the refusals that two domains add to one operation
-  under the same name (H): unstated, today as well.
-- A role that depends on an input (Register: the member is the user,
-  or a manager proposes) stays a case; the header gives the least
-  role.
-- Tests of the types (A): each type's validity is tested once,
-  through one operation, not on every operation.
-- Operations no request runs (triggered, migrations) extend nothing.
+## Settled points
+
+- an inherited case (H) is tested on each operation that
+  extends it. `check.py` derives its path from the extending
+  operation's path and the inherited tag, e.g.
+  `/planning/operations/register/member`, and coverage requires a
+  test for it. An operation's own tag the same as one it inherits
+  along its chain is an error.
+- in `[<tag>:<case>]` (E), only `<tag>` makes a path;
+  `check.py` joins `<case>` with the operation named above, to check
+  it resolves.
+- a definition (B) is cited by tests like any tagged
+  statement, through the statements that use it; its cases are
+  covered by them.
+- a `###` group (F) stays out of the path, so renaming or
+  moving one breaks no citation; tags stay unique in the `##`
+  section, groups included.
+- the order of cases follows the chain (H): those of the
+  extended operation first, then those of its extension. Between two
+  extensions from domains that do not depend on each other, it is
+  left free, by Dev43: a test meeting both accepts either refusal. A
+  project that cares makes one domain depend on the other.
+- a role that depends on an input (Register: the member is
+  the user, or a manager proposes) stays a case, first among the
+  operation's own cases; the header gives the least role. The header
+  guarantees the least role; the stronger one is a case, tested and
+  checked for soundness like any other.
+- a type's validity (A) is tested once, through one
+  operation. The code check confirms that each input is declared
+  with its type in the code.
+- an operation with a `Trigger:`, a migration included,
+  extends no abstract operation; it may be extended under its own
+  name, the extension inheriting its trigger.
 
 ## Next
 
 Done: rewrites of the densest rules of Gilda, with their findings, in
 [gilda-rewrites.md](gilda-rewrites.md).
 
-Then: choose the candidates, settle the open points, and write the
-rules into the skills and `check.py`.
+Done: the candidates chosen, the open points settled.
+
+Then: write the rules into the skills and `check.py`.

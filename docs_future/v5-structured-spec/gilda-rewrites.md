@@ -133,16 +133,16 @@ Rewrite, `core/operations.md`:
 
 - [not-member] The `member` given is no user, or not a member of the
   association: refused.
-- [suffixes] When a member gets the member name N in an association:
+- [suffixes] When a member gets the member name `<name>` in an association:
   - Clash, any of:
-    - another member there has a member name the same as N;
-    - another member whose display name is the same as N has a
-      variant of N as member name.
+    - another member there has a member name the same as `<name>`;
+    - another member whose display name is the same as `<name>` has a
+      variant of `<name>` as member name.
   - On a clash, each other member whose member name is the same
-    as N, then the member, gets the local name `<base>-<n>`:
-    - <base>: their member name, cut to its longest start such
+    as `<name>`, then the member, gets the local name `<base>-<n>`:
+    - `<base>`: their member name, cut to its longest start such
       that `<base>-<n>` fits /core/model/name/long, then trimmed;
-    - <n>: the smallest number from 1 such that no member there
+    - `<n>`: the smallest number from 1 such that no member there
       has a member name the same as `<base>-<n>`.
   - The order among the renamed members is left free.
 
@@ -184,8 +184,8 @@ Cases:
 Notes:
 - `[refused]` and `[malformed]` go: Dev43 states them, as the
   meaning of a refused case and of a typed input.
-- `[trimmed]`, the validity of names and emails, and `[id]` move
-  into the types (A).
+- `[trimmed]` and the validity of names and emails move into the
+  types (A); an id naming nothing is stated by Dev43.
 - Manager request extends Member request: a manager is assumed to
   be a member. If not, it extends Association request.
 - The two expiry statements of `[shared-expiry]` become a case of
@@ -221,11 +221,6 @@ A string naming an association or a user.
 ## Email
 
 - [input] Valid as an email, at most 320 characters.
-
-## Id
-
-- [input] Any string. One naming nothing is refused by a case of
-  the operation, not as not of its type.
 ```
 
 A display name and a local name are inputs of type Name.
@@ -610,7 +605,7 @@ Shows:
   is another member's, to a volunteer: "Take over this slot…".
 ```
 
-Rewrite, with C, D and F:
+Rewrite, with C, D, F and G:
 
 ```
 ## Occurrence menu
@@ -619,17 +614,17 @@ Opened on an occurrence or an obsolete registration of Schedule;
 mockup in `_design/occurrence-menu.html`.
 
 Shows, top to bottom:
-- [title] Its day and times, e.g. "Thu 29 Oct · 10–13".
-- [free] Its registration none or cancelled: "Sign up"; to a
-  manager, also the members' names, under "Propose to:".
-- [confirm] Its registration proposed and not obsolete, to a
-  manager or on the user's own: "Confirm".
-- [cancel] Its registration not cancelled, to a manager or on the
-  user's own: "Cancel registration…".
-- [taken-names] Its registration not cancelled, to a manager: the
-  members' names, but the registered member's.
-- [take-over] Its registration not cancelled and another member's,
-  to a volunteer: "Take over this slot…".
+1. [title] Its day and times, e.g. "Thu 29 Oct · 10–13".
+2. [free] Its registration none or cancelled: "Sign up"; to a
+   manager, also the members' names, under "Propose to:".
+3. [confirm] Its registration proposed and not obsolete, to a
+   manager or on the user's own: "Confirm".
+4. [cancel] Its registration not cancelled, to a manager or on the
+   user's own: "Cancel registration…".
+5. [taken-names] Its registration not cancelled, to a manager: the
+   members' names, but the registered member's.
+6. [take-over] Its registration not cancelled and another member's,
+   to a volunteer: "Take over this slot…".
 
 ### The members' names
 
@@ -728,21 +723,21 @@ Rewrite, with C, D, E and G:
 ```
 - [save] "Save" runs /core/operations/set-password with New password,
   and Current password or Code when shown, by its case:
-  - [set] success: "Your password is set. Your other sessions are
+  - [set:success] "Your password is set. Your other sessions are
     signed out."; the menu then has "Change my password", whose
     dialog shows Current password;
-  - [short] short-password: "Use at least 8 characters.";
-  - [long] long-password: "Use at most 128 characters.";
-  - [common] common-password: "This password is too common. Choose
+  - [short:short-password] "Use at least 8 characters.";
+  - [long:long-password] "Use at most 128 characters.";
+  - [common:common-password] "This password is too common. Choose
     another.";
-  - [no-proof] no-proof: the dialog shows the proof for the user as
+  - [no-proof:no-proof] the dialog shows the proof for the user as
     they are then, with "Confirm it's you to continue." above "Save";
-  - [wrong-password] wrong-password: "Wrong password.";
-  - [paused] paused: "Too many wrong passwords. Sign in again with a
+  - [wrong-password:wrong-password] "Wrong password.";
+  - [paused:paused] "Too many wrong passwords. Sign in again with a
     code, or try again in 15 minutes.";
-  - [invalid] invalid: "This code is no longer valid. Send a new
+  - [invalid:invalid] "This code is no longer valid. Send a new
     code.";
-  - [wrong-code] wrong-code: "Wrong code."
+  - [wrong-code:wrong-code] "Wrong code."
 
 - [change-name] "Change my name" opens the dialog "Change my name",
   top to bottom:
@@ -755,10 +750,10 @@ Rewrite, with C, D, E and G:
   - [run] "Save" with another: runs
     /core/operations/change-display-name with Display name, by its
     case:
-    - [changed] success: the header shows the new display name, and
-      "You are now <name>.", <name> as stored;
-    - [taken] taken: "Another member of <association> already has
-      this name, or one too close to it.", <association> the
+    - [changed:success] the header shows the new display name, and
+      "You are now <name>.", `<name>` as stored;
+    - [taken:taken] "Another member of <association> already has
+      this name, or one too close to it.", `<association>` the
       association's name it answers.
 ```
 
@@ -799,22 +794,22 @@ Original:
 Rewrite, with C, D and G:
 
 ```
-- [delete] "Delete the association" asks, top to bottom, <name>
+- [delete] "Delete the association" asks, top to bottom, `<name>`
   being the name the screen shows, even when the association was
   renamed since the screen opened:
   1. "Delete <name>? Its schedule and its members' registrations are
      erased. This cannot be undone.";
   2. a field "Type the association's name to confirm";
-  3. "Delete", enabled only when the field holds exactly <name>.
+  3. "Delete", enabled only when the field holds exactly `<name>`.
 
   - [delete-focus] It opens with the focus on that field.
   - [delete-confirmed] Confirming runs
     /core/operations/delete-association, by its case:
-    - success: leads to My associations and shows "<name> is
+    - [deleted:success] leads to My associations and shows "<name> is
       deleted.";
-    - [delete-refused] refused: Association shows again, as it now
+    - [delete-refused:refused] Association shows again, as it now
       is.
-  - [deleted-name] The <name> of "<name> is deleted." is the
+  - [deleted-name] The `<name>` of "<name> is deleted." is the
     association's name when it was deleted.
 - [local-name] "Change my name here" opens the dialog "My name in
   <association>", top to bottom:
@@ -831,7 +826,7 @@ Rewrite, with C, D and G:
     - without a name, on "Use my display name".
 
     On success: the list shows the user's new member name, and "You
-    are <name> here.", <name> as stored.
+    are <name> here.", `<name>` as stored.
   - [local-taken] /core/operations/set-local-name/taken: "Another
     member already has this name here, or one too close to it."
 ```
