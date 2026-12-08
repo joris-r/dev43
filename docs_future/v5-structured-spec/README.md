@@ -2,6 +2,9 @@
 
 Exploratory draft, a possible Dev43 5.
 
+Document structure: [today](layout-v4.md),
+[as envisioned](layout-v5.md).
+
 ## Problem
 
 Agents read and write the specification well. The human finds it
@@ -24,6 +27,9 @@ Examples from Gilda:
 ## Decided
 
 - The goal is human reading, through a clearer visual structure.
+- Operations are separate from interfaces, as in
+  [layout-v5.md](layout-v5.md). It is a change of its own, ahead of
+  the candidates.
 - The language stays prose: no formal notation, no executable
   specification.
 - More lines for the same words is not a cost.
@@ -115,11 +121,11 @@ Structure:
 - K. Structural checks of these shapes by `check.py`, only what a
   script can check without guessing:
   - an operation's header: `Abstract.`, `Extends <path>.` to an
-    operation, `Public.` or `Trigger:`;
+    operation, or `Public.`;
   - an abstract operation ends with `[open] Otherwise: …`, and
     `ui.md` runs none;
-  - every operation `ui.md` runs extends an abstract one or says
-    `Public.`; one with a `Trigger:` extends none;
+  - every operation `ui.md` or `api.md` runs extends an abstract
+    one or says `Public.`;
   - in `[<tag>:<case>]`, `<case>` is a case of the operation named
     above it, or `success` or `refused`;
   - a list "the first that holds:" or "in turn:" is numbered;
@@ -158,9 +164,9 @@ Structure:
 - a type's validity (A) is tested once, through one
   operation. The code check confirms that each input is declared
   with its type in the code.
-- an operation with a `Trigger:`, a migration included,
-  extends no abstract operation; it may be extended under its own
-  name, the extension inheriting its trigger.
+- an operation run by the system, a migration included, extends no
+  abstract operation of access; an extension under its own name is
+  run with it.
 
 ## Next
 
@@ -169,4 +175,16 @@ Done: rewrites of the densest rules of Gilda, with their findings, in
 
 Done: the candidates chosen, the open points settled.
 
-Then: write the rules into the skills and `check.py`.
+Done: Minikan's specification rewritten by hand with the
+candidates, in [trial/](trial/README.md), before operations were
+separated from interfaces. The candidates await a ruling on its
+findings.
+
+Done: the document structure [as envisioned](layout-v5.md), with its
+open points.
+
+Then: Minikan rewritten with the separation alone, then with the
+candidates, each judged on its own.
+
+Then, if convinced: the rules in the skills and `check.py` on a
+branch, and one small increment on a clone of Minikan.
