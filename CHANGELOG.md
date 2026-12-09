@@ -15,6 +15,9 @@ Projects on Dev43 3 migrate with `dev43:migrate`.
 
 ### 4.13: one patch per increment of a feature
 
+- 4.13.1 (2026-12-09): `check.py spec` reports a `(not testable)` left
+  in `docs/`, even across a line break.
+  - [not-testable], cited by the migration to 4.12.
 - 4.13.0 (2026-12-07): a future feature is its `BACKLOG.md` and one
   git patch of `docs/` per increment, in place of the `×`/`…` form
   and `(part)` sections; `/dev43:open` and `/dev43:save` edit a patch.
