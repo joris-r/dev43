@@ -29,11 +29,13 @@ Gaps of the layout, with what the trial did:
    which has no interface to cite. Cookie put in `ui.md` `## General`.
 6. `ui.md` has no slot for what every call takes implicitly (session,
    clock), as `api.md` has. Put as `[session]` in `## General`.
+   Closed: the skeleton of `## General` has it.
 7. `## General` of `accounts/ui.md` holds `[unauthenticated]` for
    the pages of `bookings/` too: across domains, unstated.
 8. A trigger outside any state: on arrival, every 60 seconds. The
    form is "In <state>, <trigger>". Written "On arrival".
-9. A case the UI cannot reach still needs its transition
+   Closed: `Data:` says when it runs.
+9. A case the UI cannot reach still needs its outcome line
    (`[!book:invalid]`): a `!` tag only to satisfy the rule.
 10. A dependent domain cannot add to an element of the UI it extends:
     the deletion dialog cannot say "and all your bookings".
@@ -41,14 +43,20 @@ Gaps of the layout, with what the trial did:
     the accounts path, of the same operation. Either reads, the
     choice is free.
 12. Shown from the clock, not a field nor a result: greyed quarter
-    hours, the "Cancel" button of a started booking.
+    hours, the "Cancel" button of a started booking. Closed: an
+    element shown only sometimes may read the clock.
 13. `security.md` threats are grouped by boundary; a stolen database
     crosses none. Added a boundary "Stored data".
+14. A component held by pages of two domains (Header, on Day and
+    Account): a domain cannot hold it for the other. The whole UI
+    merged at the top level, paths `/ui/…`, as finding 1;
+    this also closes 7. The layout leaves the split to the project:
+    here, the screens do not follow the domains.
 
 What fits well:
 
 - The cases of Book and Cancel read as a checklist; the UI lists one
-  transition per case, so no outcome is forgotten.
+  outcome per case, so none is forgotten.
 - Same-name extension: deleting an account deletes its bookings in
   two lines, without accounts knowing bookings.
 - Liveness: the nightly job is late-tolerant by construction.

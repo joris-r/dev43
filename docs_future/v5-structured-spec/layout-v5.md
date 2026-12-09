@@ -82,8 +82,9 @@ Each document, what it holds, and what its tags mark:
   - tags for invariants and definitions.
 - `operations.md`: guards, changes, results
   - tags for cases and definitions.
-- `ui.md`: display states and transitions
-  - tags for states and transitions.
+- `ui.md` or `_ui/`: the elements of each page, what they show and
+  run
+  - tags for elements and outcomes.
 - `api.md`: calls into the software
   - tags for answers.
 - `outbound.md`: calls the software makes
@@ -119,8 +120,8 @@ Each document, what it holds, and what its tags mark:
 - One clause per line: a condition, then its outcome.
 - A compound condition is a list, "any of:", "all of:" or "the first
   that holds:".
-- Numbered list: order matters (display, evaluation, sorting).
-  Bulleted list: it does not.
+- Numbered list: order matters (evaluation, sorting). Bulleted
+  list: it does not, except a tree of `ui.md`, in display order.
 - What an element holds is a numbered list; its rules are a bulleted
   list after it.
 - An exception gets its own line.
@@ -310,103 +311,116 @@ Cases:
 
 ## ui.md
 
+ui.md comes first: it gives the structure of the interface, and the
+mockups of `_design/` are drawn from it. It links the screen to the
+operations: what each element shows, and what each control runs.
+
 ```
 ## General
 
-- [<case>] <State and display of an inherited case, once.>
+- [<tag>] <What every page does, e.g. what each operation takes
+  implicitly.>
+- [<case>] <Outcome of an inherited case, once, for every page.>
 
-## <Page>
+## Page <name>
 
-At `<route of the page>`.
+At `<route>`.
 
-States:
-1. [<tag>] <What tells it apart.>
+Data: <operation>, <when>.
 
-Shows, top to bottom:
-1. [<tag>] <Content, or a component>, <in which states, if not all>.
+- [<tag>] <Element>: <what it shows>, <if not always>.
+  - [<tag>] <Element inside it.>
+- [<tag>] <Control> "<label>": <opens, closes, or goes to>.
+- [<tag>] <Control> "<label>".
+  - Runs <operation> with:
+    - `<input>`: <its source, when not by name>.
+- [<tag>] Dialog <name> or Component <name>, <given values>.
 
-- [<tag>] <Rule on those contents.>
+- [<tag>] <Rule on those elements.>
 
-Transitions:
-- [<tag>] In <state>, <trigger>: to <state>, <display>.
-- [<tag>] In <state>, <trigger>: runs <operation> with <inputs>, by its
-  case:
-  - [<tag>:<case>] To <state>, <display>.
-
-## <Component>
-
-Component, given <values>.
-
-States, Shows and Transitions, as a page; a transition may end with
-`sends <event>`.
+<Operation>, by case:
+- [<control>:<case>] <What changes on the screen.>
 ```
 
-- It changes only what is on display: what is open, shown or typed. A
-  condition on the model, a change of it, or a computed input is an
-  operation's.
-- A state is what a person tells apart and what changes the triggers
-  or the contents. The first is the state on arrival. A hover, a focus
-  or a wait is a state only when the human cares.
-- A transition leaves one state, or `any state`, and goes to one
-  state, `the same state`, or a state of another page: `to <Page>,
-  <state>`.
-- Every case of an operation it runs has its own transition, also
-  when two say the same; nothing visible is `to the same state`. Every
-  value shown is a field, a definition or a result.
-- In `[<tag>:<case>]`, `<tag>` makes the path and `<case>` names a
-  case of the operation, its own or inherited.
-- The transition of an inherited case is stated once, under
-  `## General`, for an action and for a refresh; it holds for every
-  operation inheriting the case.
-- A component has its own states. Its transitions change only them,
-  or send an event; only the element holding it takes the event, as a
-  trigger: `when <component> sends <event>`.
-- The state of a page is its own and that of each component, never
-  listed together.
-- Every state is reached from the first.
+- A section is named after its kind, then its name: `Page <name>`,
+  `Dialog <name>` or `Component <name>`. A dialog or a component
+  starts with `Given <values>.` in place of `At`, when it has values.
+- A section is a tree of elements, in display order: top to bottom,
+  then left to right. Nesting follows the screen.
+- An element is tagged when a mockup, a test or a rule points at it.
+  A tag is unique in its section; an element cites another as
+  `[<tag>]`.
+- Every value shown is a field, a definition, or a result of the
+  operation that loaded it.
+- An element shown only sometimes says when: from its data, the
+  clock, or a case, e.g. `if not started`, `after [book:taken]`. What
+  a case shows stays until the next action in its section.
+- The project chooses where the UI lives: one `ui.md` per domain when
+  its domains have screens of their own, or one top-level `ui.md`.
+- A large UI is a folder `_ui/` in place of `ui.md`: one file per
+  section, named after it, `general.md` included; its `#` title is
+  the section's name. The paths stay those of `ui.md`:
+  `/ui/page-day/grid` for `_ui/page-day.md`. `_ui/README.md` is the
+  map: the pages, under each the dialogs it opens, then the
+  components.
+- A component is a part held by several sections, e.g. a header. The
+  element holding it names it, with its values. One held across
+  domains goes in the top-level `ui.md` or `_ui/`.
+- A control does one of:
+  - runs an operation, on a line of its own under the control,
+    untagged: `Runs <operation>.`;
+  - opens a dialog, given values;
+  - closes its dialog;
+  - goes to a page.
+- An input of an operation takes the element, the given value or the
+  value of the route of its name, or what `## General` gives. Any
+  other input is listed under `Runs … with:` or `Data: … with:`, one
+  per line: `` `<input>`: <source>``.
+- `Data:` runs an operation on arrival, and again when an outcome
+  says so; the elements show its results. Its outcomes are tagged
+  `[data:<case>]`.
+- Every case of an operation the section runs has its outcome line,
+  also when two say the same, unless `## General` gives it. An outcome
+  changes its section, closes it, or reloads the page holding it.
+- Under `## General`, the outcome of an inherited case holds for every
+  operation inheriting it, on any page.
+- It changes only what is on display. A condition on the model, a
+  change of it, or a computed input belongs to an operation.
 
-A page holding a dialog:
+A page and its dialog:
 
 ```
-## Board
+## Page Board
 
 At `/boards/<id>`.
 
-States:
-1. [viewing] No dialog open.
-2. [renaming] The rename dialog open.
+Data: /boards/operations/show-board, on arrival.
 
-Shows, top to bottom:
-1. [title] The board's title.
-2. [cards] Its cards, in order, each with a "Rename" button.
-3. [dialog] Rename dialog, given the card whose "Rename" was
-   pressed, in renaming.
+- [title] The board's title.
+- [cards] Its cards, in order.
+  - [card] A card: its title.
+    - [rename] Button "Rename": opens [dialog] with the card.
+- [dialog] Dialog Rename.
 
-Transitions:
-- [open] In viewing, "Rename" on a card: to renaming.
-- [close] In renaming, when Rename dialog sends `done`: to viewing.
+Show board, by case:
+- [data:shown] Shown.
+- [data:unknown] [title] says "This board no longer exists."
 
-## Rename dialog
+## Dialog Rename
 
-Component, given `card: /boards/model/card`.
+Given `card: /boards/model/card`.
 
-States:
-1. [editing] The title field holds the card's title.
-2. [gone] The card no longer exists.
+- [title] Text field for a title, holding the card's title.
+- [message] "This card was deleted.", after [save:unknown].
+- [save] Button "Save".
+  - Runs /boards/operations/rename with:
+    - `id`: `card`.
+- [cancel] Button "Cancel": closes.
 
-Shows, top to bottom:
-1. [field] A field holding the title, in editing.
-2. [message] "This card was deleted.", in gone.
-
-Transitions:
-- [cancel] In any state, "Cancel": sends `done`.
-- [save] In editing, "Save": runs /boards/operations/rename with
-  `card` as `id` and the field as `title`, by its case:
-  - [save:renamed] Sends `done`.
-  - [save:unknown] To gone.
+Rename, by case:
+- [save:renamed] Closes; Page Board reloads its data.
+- [save:unknown] [message] shown, [save] disabled.
 ```
-
-The other cases of Rename have their transition under `## General`.
 
 ## api.md
 
@@ -563,9 +577,10 @@ Optional:
 
 - Wording is free, except text in backticks. The element of `ui.md`
   or the entry of `outbound.md` that uses a text cites its section.
-- `_design/` holds one mockup per element of `ui.md` with a look of
-  its own, showing every state of it; `design.md`, the look rules
-  mockups cannot show.
+- `_design/` holds one mockup per page or dialog of `ui.md` with a
+  look of its own, named after its section and drawn from it: each
+  tagged element, labelled by its tag, in each of its variants;
+  `design.md`, the look rules mockups cannot show.
 
 ## Scenarios
 
@@ -596,8 +611,8 @@ Then:
   level, citing its path, e.g. `/scenarios/first-board`.
 - A cited case is covered on each operation that lists it, under that
   operation's path, e.g. `/boards/operations/rename/owner`.
-- A transition is covered from the state it leaves, at the black box
-  level.
+- An outcome line of `ui.md` is covered at the black box level, as
+  each variant of an element.
 - A definition is covered through the statements that use it.
 - The validity of a type is covered once, through one interface or
   operation; the code check confirms each input is declared with its
@@ -616,6 +631,9 @@ By `check.py`:
 - `<case>`, in `[<tag>:<case>]` of `ui.md` or `[<case>]` of `api.md`,
   is a case of the operation named above it, and each case has its
   line;
+- a `[<tag>]` cited in `ui.md` names an element of its section;
+- each input of an operation `ui.md` runs has a source, by name or
+  listed;
 - a list "the first that holds:" or "in turn:" is numbered;
 - a `<word>` stands in backticks or quotes.
 
