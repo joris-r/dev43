@@ -171,9 +171,9 @@ In `security.md`:
 
 ### To 4.12: tags that no test cites
 
-- A statement ending with `(not testable)` loses it, and its tag
-  starts with `!`: `[x] … (not testable)` becomes `[!x] …`. Paths
-  stay.
+- A statement ending with `(not testable)`, as the script lists them
+  in [not-testable], loses it, and its tag starts with `!`:
+  `[x] … (not testable)` becomes `[!x] …`. Paths stay.
 
 ### To 4.13: one patch per increment of a feature
 

@@ -3,7 +3,8 @@
 run in the nearest directory holding docs/, up to the git root.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
-                                  [outline] [tag-start] [open]
+                                  [outline] [tag-start] [not-testable]
+                                  [open]
   check.py tests [<file or dir>...] [coverage]
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied, and n.patch on top
@@ -65,6 +66,9 @@ PATCH = re.compile(r"^(\d+)\.patch$")
 CONFLICT = re.compile(r"^(?:<{7}|>{7})(?:\s|$)")
 # The sections of operations.md that are not operations, in English and French.
 NOT_OPERATIONS = {"general", "generalites", "initial-state", "etat-initial"}
+# The marker of Dev43 4.11 for a statement no test cites, now a `!` tag;
+# it may wrap onto the next line.
+NOT_TESTABLE = re.compile(r"\(not\s+testable\)", re.IGNORECASE)
 
 findings = []   # (check, file, line, message)
 
@@ -523,6 +527,7 @@ class Index:
     def parse(self, rel, domain, stem, base, lines):
         self.targets.add(base)
         section, sec_path, seen, code, span = None, base, {}, False, False
+        prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
         for i, (text, origin) in enumerate(lines):
             if is_fence(text):
                 code, span = not code, False
@@ -531,6 +536,7 @@ class Index:
                 continue
             if not text.strip() or text.startswith("#"):
                 span = False
+            prose.append((strip_code(text, span)[0], origin))
             m = H2.match(text)
             if m:
                 section, sec_path, seen = m.group(1), base + "/" + slug(m.group(1)), {}
@@ -561,6 +567,14 @@ class Index:
                 path = sec_path + "/" + tag
                 self.targets.add(path)
                 self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
+        self.not_testable(prose)
+
+    @staticmethod
+    def not_testable(prose):
+        joined = "\n".join(t for t, _ in prose)
+        for m in NOT_TESTABLE.finditer(joined):
+            origin = prose[joined.count("\n", 0, m.start())][1]
+            report("not-testable", origin, "(not testable) is left; start the tag with ! instead")
 
     @staticmethod
     def statement(lines, i):

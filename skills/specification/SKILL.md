@@ -263,6 +263,7 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
 - [open] No feature is open.
 - [tag-start] Every tag is followed by a word, never by a bracket.
+- [not-testable] No statement keeps `(not testable)`: a `!` tag marks it.
 
 Agent checks, by you, on the change:
 
