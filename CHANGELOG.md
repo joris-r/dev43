@@ -13,6 +13,18 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.14: configurable specification and future folders
+
+- 4.14.0 (2026-12-11): `.dev43.toml` at the project root may declare
+  the folders of the specification and of the future features; without
+  it, `docs/` and `docs_future/` as before. No migration step.
+  - `check.py`: the project root is the nearest folder holding
+    `.dev43.toml` or `docs/`; `tests` skips the declared folders.
+  - core: `docs/` and `docs_future/` in the skills name the declared
+    folders.
+  - `/dev43:init` asks where the folders go, and writes `.dev43.toml`
+    for a layout other than the default.
+
 ### 4.13: one patch per increment of a feature
 
 - 4.13.1 (2026-12-09): `check.py spec` reports a `(not testable)` left
