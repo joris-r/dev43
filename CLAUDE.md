@@ -13,6 +13,10 @@ changed principle. Never copy skill details into it.
 backlog in [BACKLOG.md](docs_future/BACKLOG.md), and one folder per
 future feature.
 
+[tests/](tests/) holds the tests of [scripts/check.py](scripts/check.py):
+`python3 -m unittest discover tests`. A change of the script comes
+with its tests, and they pass before a commit.
+
 ## Commits
 
 - Propose a commit once your changes are complete and coherent.

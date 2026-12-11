@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
 """Dev43 script checks. Run from anywhere in the project: the checks
-run in the nearest directory holding docs/, up to the git root.
+run in the project root, the nearest directory holding .dev43.toml or
+docs/, up to the git root. A docs/ inside the folders declared by a
+.dev43.toml above it does not count.
+
+.dev43.toml, at the project root, declares where the specification and
+the future features are, relative to the root; each key is optional:
+
+  specification = "docs"          # the specification, docs/ below
+  future = "docs_future"          # the future features, docs_future/ below
+
+Below, docs/ and docs_future/ name these folders.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
                                   [outline] [tag-start] [not-testable]
@@ -43,8 +53,9 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-DOCS = Path("docs")
-FUTURE = Path("docs_future")
+DOCS = Path("docs")            # the specification, from the project root
+FUTURE = Path("docs_future")   # the future features, from the project root
+CONFIG = ".dev43.toml"
 
 H1 = re.compile(r"^#\s")
 H2 = re.compile(r"^##\s+(.*?)\s*$")
@@ -353,8 +364,8 @@ def cmd_open(args):
     how = apply_worktree(patch) if patch.exists() else "new"
     marker().write_text(json.dumps({"feature": feature.as_posix(), "n": n,
                                     "base": base, "start": tree}))
-    print(f"Opened {patch.as_posix()} ({how}) on docs/ with the patches before it. "
-          "Edit docs/, then run save.")
+    print(f"Opened {patch.as_posix()} ({how}) on {DOCS}/ with the patches before it. "
+          f"Edit {DOCS}/, then run save.")
 
 
 def cmd_save(args):
@@ -376,7 +387,7 @@ def cmd_save(args):
         patch.unlink(missing_ok=True)
     set_docs(state["base"])
     marker().unlink()
-    print(f"Saved {patch.as_posix()}" + ("" if diff else ": empty, removed") + "; docs/ restored.")
+    print(f"Saved {patch.as_posix()}" + ("" if diff else ": empty, removed") + f"; {DOCS}/ restored.")
     for k, later in patches(feature).items():
         if k <= n:
             continue
@@ -399,7 +410,7 @@ def cmd_integrate(args):
     n, patch = next(iter(ps.items()))
     how = apply_worktree(patch)
     patch.unlink()
-    print(f"Integrated {patch.as_posix()} into docs/ ({how}), and deleted it.")
+    print(f"Integrated {patch.as_posix()} into {DOCS}/ ({how}), and deleted it.")
 
 
 def cmd_render(args):
@@ -462,7 +473,7 @@ def apply_feature(base, feature_dir):
                 content = text[1:].strip()
                 k = next((k for k, (t, _) in enumerate(cur) if t.rstrip() == content), None)
                 if k is None:
-                    report("overlap", origin, "removed section not found in docs/")
+                    report("overlap", origin, f"removed section not found in {DOCS}/")
                     continue
                 del cur[k:section_end(cur, k)]
                 pos = k - 1
@@ -470,7 +481,7 @@ def apply_feature(base, feature_dir):
                 content = text[1:].strip()
                 k = find(cur, pos, lambda t: t.strip() == content)
                 if k is None:
-                    report("overlap", origin, "removed line not found in docs/")
+                    report("overlap", origin, f"removed line not found in {DOCS}/")
                     continue
                 del cur[k]
                 pos = k - 1
@@ -478,7 +489,7 @@ def apply_feature(base, feature_dir):
                 prefix = text[:-1].strip()
                 k = find(cur, pos, lambda t: t.strip().startswith(prefix))
                 if k is None:
-                    report("overlap", origin, "context line not found in docs/")
+                    report("overlap", origin, f"context line not found in {DOCS}/")
                     continue
                 pos = k
             elif H1.match(text) and any(t.strip() == text for t, _ in cur):
@@ -606,10 +617,11 @@ def check_paths(index):
 
 
 def check_no_future_in_docs():
+    needles = {FUTURE.as_posix(), FUTURE.name + "/"}
     for rel, lines in load_tree(DOCS).items():
         for text, origin in lines:
-            if "docs_future" in text:
-                report("paths", origin, "docs/ cites docs_future/")
+            if any(n in text for n in needles):
+                report("paths", origin, f"{DOCS}/ cites {FUTURE}/")
 
 
 def check_names(index):
@@ -777,11 +789,11 @@ def cmd_spec(args):
     findings.extend(found)
     check_no_future_in_docs()
     base_ops = operations(tree_from_git(args.base))
-    list_changes(f"docs/ since {args.base}", index, base_ops, operations(docs))
+    list_changes(f"{DOCS}/ since {args.base}", index, base_ops, operations(docs))
     if TOP is not None and marker().exists():
         state = json.loads(marker().read_text())
         report("open", (state["feature"], 0),
-               f"increment {state['n']} is open in docs/: run save before any commit")
+               f"increment {state['n']} is open in {DOCS}/: run save before any commit")
     if not FUTURE.is_dir():
         return
     features = sorted(p for p in FUTURE.iterdir() if p.is_dir())
@@ -795,9 +807,9 @@ def cmd_spec(args):
         for n, patch, tree in stack(feature, base):
             if tree is None:
                 report("overlap", (patch.as_posix(), 0),
-                       "does not apply to docs/ with the patches before it")
+                       f"does not apply to {DOCS}/ with the patches before it")
                 break
-            applied = load_git_tree(tree, "docs")
+            applied = load_git_tree(tree, DOCS.as_posix())
             last, step = spec_checks(applied)
             for f in step:   # only what the patch brings
                 if key(f) not in known:
@@ -864,8 +876,8 @@ def cmd_render_legacy(args):
 def default_test_files():
     out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"],
                          capture_output=True, text=True).stdout.splitlines()
-    return [Path(p) for p in out
-            if not p.startswith(("docs/", "docs_future/")) and "test" in p.lower()]
+    skip = (DOCS.as_posix() + "/", FUTURE.as_posix() + "/")
+    return [Path(p) for p in out if not p.startswith(skip) and "test" in p.lower()]
 
 
 def expand(paths):
@@ -906,18 +918,55 @@ def cmd_tests(args):
             report("coverage", origin, f"scenario {path} has no test")
 
 
+def read_config(root):
+    """The folders declared by root/.dev43.toml, checked."""
+    path = root / CONFIG
+    try:
+        import tomllib
+    except ImportError:
+        sys.exit(f"{path}: reading it needs Python 3.11 or later.")
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, OSError, UnicodeDecodeError) as e:
+        sys.exit(f"{path}: {e}")
+    folders = {"specification": DOCS, "future": FUTURE}
+    for k, v in data.items():
+        if k not in folders:
+            sys.exit(f"{path}: unknown key {k}; the keys are {', '.join(folders)}.")
+        p = Path(v) if isinstance(v, str) else None
+        if (p is None or p.is_absolute() or ".." in p.parts
+                or not (root / p).resolve().is_relative_to(root) or (root / p).resolve() == root):
+            sys.exit(f"{path}: {k} must be a folder below the project root, given as a relative path.")
+        folders[k] = Path((root / p).resolve().relative_to(root).as_posix())
+    spec, future = (root / folders["specification"]), (root / folders["future"])
+    if spec.is_relative_to(future) or future.is_relative_to(spec):
+        sys.exit(f"{path}: specification and future must be two separate folders.")
+    return folders["specification"], folders["future"]
+
+
 def project_root():
-    """The nearest directory holding docs/, from here up to the git root."""
+    """The project root and its folders: the nearest directory holding
+    .dev43.toml or docs/, from here up to the git root; a docs/ inside a
+    folder declared by a .dev43.toml above it does not count."""
     out = subprocess.run(["git", "rev-parse", "--show-toplevel"],
                          capture_output=True, text=True)
     top = Path(out.stdout.strip()).resolve() if out.returncode == 0 else None
     here = Path.cwd().resolve()
-    for root in [here, *here.parents]:
-        if (root / DOCS).is_dir():
-            return root
-        if root == top:
+    dirs = [here]
+    for d in here.parents:
+        if dirs[-1] == top:
             break
-    sys.exit(f"No specification: no {DOCS}/ in {here} or above it.")
+        dirs.append(d)
+    declared = []   # the folders declared above, by the nearest .dev43.toml
+    for d in reversed(dirs):
+        if (d / CONFIG).is_file():
+            declared = [d / f for f in read_config(d)]
+    for root in dirs:
+        if (root / CONFIG).is_file():
+            return (root, *read_config(root))
+        if (root / DOCS).is_dir() and not any((root / DOCS).is_relative_to(f) for f in declared):
+            return root, DOCS, FUTURE
+    sys.exit(f"No specification: no {CONFIG} or {DOCS}/ in {here} or above it.")
 
 
 def main():
@@ -942,7 +991,8 @@ def main():
     legacy.add_argument("feature")
     legacy.add_argument("out", nargs="?")
     args = parser.parse_args()
-    root = project_root()
+    global TOP, DOCS_GIT, PREFIX, DOCS, FUTURE
+    root, DOCS, FUTURE = project_root()
     # the paths given are read from where the script runs, before moving to the root
     if args.cmd == "tests":
         args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
@@ -952,12 +1002,12 @@ def main():
         if getattr(args, "out", None):
             args.out = str(Path(args.out).resolve())
     os.chdir(root)
-    global TOP, DOCS_GIT, PREFIX
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
     if top.returncode == 0:
         TOP = Path(top.stdout.strip()).resolve()
         DOCS_GIT = (root.relative_to(TOP) / DOCS).as_posix()
-        PREFIX = DOCS_GIT[:-len(DOCS.as_posix())]
+        rel = root.relative_to(TOP).as_posix()
+        PREFIX = "" if rel == "." else rel + "/"
     {"spec": cmd_spec, "tests": cmd_tests, "open": cmd_open, "save": cmd_save,
      "integrate": cmd_integrate, "render": cmd_render,
      "render-legacy": cmd_render_legacy}[args.cmd](args)
