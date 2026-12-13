@@ -305,7 +305,8 @@ Cases:
   `- When any of:`, its conditions under it.
 - A case has one tag: its conditions share it. Conditions the
   interfaces answer differently are separate cases.
-- `Effect:` changes the state. A case without it changes nothing.
+- `Effect:` changes the state, one line each when several, as its
+  items. A case without it changes nothing.
   What it does not name stays as it was, within the state of its
   domain and of the domains it depends on.
 - `Result:` gives values back, each typed like an input, one line
@@ -370,7 +371,15 @@ line runs it:
   select.
 - It runs in parallel with the other effects of the case: all read
   the state before, and change different data.
+- Its inputs may name a new thing of the case, e.g. `<account>`: the
+  run reads the state before, where that thing is not yet.
 - Its result is not used.
+
+```
+- Effect:
+  - a new account `<account>` with `email`;
+  - runs /accounts/operations/start-session with `<account>`, `now`.
+```
 
 Extension: declared by `Extends <operation>.` It is a refinement of
 the operation it extends. Every operation can be extended, and each

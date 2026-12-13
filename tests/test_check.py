@@ -77,6 +77,12 @@ class DefaultLayout(Project):
         out = self.check("tests", code=1)
         self.assertIn("/operations/add/adds has no test", out)
 
+    def test_a_quoted_path_is_no_citation(self):
+        self.write("tests/test_add.py", TEST + 'ROUTE = "/operations/signin"\n')
+        self.assertIn("All checks pass.", self.check("tests"))
+        self.write("tests/test_add.py", TEST + "# /operations/signin\n")
+        self.assertIn("/operations/signin does not resolve", self.check("tests", code=1))
+
     def test_a_file_of_docs_future_is_no_test(self):
         self.write(f"{self.future}/test-notes/BACKLOG.md", "# Notes\n\n/operations/nothing\n")
         out = self.check("tests")
@@ -501,6 +507,17 @@ class Operations(Project):
                    "- [add] Runs /operations/add.\n")
         self.boards("   - Effect: the item has `title`.",
                     "   - Effect: runs /boards/operations/count.", code=0)
+        self.assertNotIn("Notice", self.check("spec"))
+
+    def test_a_mark_does_not_break_a_case(self):
+        self.boards("3. [owner]\n   - When any of:", "3. [owner]\n   <!-- @dev43:unsure -->\n   - When any of:", code=0)
+        self.boards("When no item has `id`.", "When no item has `id`. <!-- @dev43:unsure -->", code=0)
+
+    def test_a_run_is_an_item_of_effect(self):
+        self.write("docs/ui.md", "# UI\n\n## Page\n\n- [rename] Runs /boards/operations/rename.\n"
+                   "- [add] Runs /operations/add.\n")
+        self.boards("   - Effect: the item has `title`.",
+                    "   - Effect:\n     - the item has `title`;\n     - runs /boards/operations/count.", code=0)
         self.assertNotIn("Notice", self.check("spec"))
 
 

@@ -65,6 +65,8 @@ SUBHEAD = re.compile(r"^###+\s")
 TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[(!?)([^\W_][\w-]*)\]")  # letters of any script; ! = no test
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
+# A citation in a test, in a comment: a quoted path is a string of the code, e.g. a route.
+TEST_CITE = re.compile(r"(?<![\w/.:~<>%'\"`-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
 EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
 # A case an extension lists: `[unknown] /boards/operations/item-request/unknown applies.`
 APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+applies\.?\s*$")
@@ -76,7 +78,9 @@ CASE = re.compile(r"^(?:(\d+)\.|[-*])\s+\[(!?[^\W_][\w-]*)\]\s*(.*)$")
 LISTED = re.compile(r"^(/\S+?)\s+applies(\.|,\s*and:)\s*$")
 COMPOUND = re.compile(r"^\s*[-*]\s+When\s+(?:all|any)\s+of:\s*$")
 FREE = re.compile(r"\b(?:Effect|Result):\s*free\.")
-RUNS = re.compile(r"Effect:\s*runs\s+(/\S+)")
+# A run, on the Effect: line or as one of its items.
+RUNS = re.compile(r"(?:Effect:\s*|^\s*[-*]\s+)runs\s+(/\S+)")
+HTML_COMMENT = re.compile(r"<!--.*?-->")
 DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
 INLINE_CODE = re.compile(r"`[^`]*`")
 # A typed name in backticks, a field, an input or a result: `user: /accounts/model/user`.
@@ -792,6 +796,9 @@ def parse_operations(tree):
                 continue
             if op is None or not text.strip():
                 continue
+            text = HTML_COMMENT.sub("", text).rstrip()   # a mark
+            if not text.strip():
+                continue
             m = OP_LABEL.match(text)
             if m:
                 label = m.group(1)
@@ -1220,7 +1227,7 @@ def cmd_tests(args):
         except (UnicodeDecodeError, OSError):
             continue
         for n, text in enumerate(lines, 1):
-            for c in CITE.findall(text):
+            for c in TEST_CITE.findall(text):
                 if c.strip("/").split("/")[0] not in known:
                     continue
                 if c in index.targets:
