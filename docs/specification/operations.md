@@ -4,9 +4,9 @@ How the state changes, and what each call gets back. An operation
 takes inputs, and its cases settle every input in every state: each
 case is a guard, an effect on the state, a result.
 
-An operation holds whoever calls it, and however: the interfaces run
-it, and hold no condition on the model. Nothing reaches the state but
-through an operation or a migration.
+An operation holds however it is called: the interfaces run it, give
+its inputs, and hold no condition on the model. Nothing reaches the
+state but through an operation or a migration.
 
 ## Skeleton
 
@@ -65,6 +65,9 @@ Cases:
   `- When any of:`, its conditions under it.
 - A case has one tag: its conditions share it. Conditions the
   interfaces answer differently are separate cases.
+- An `Effect:` or a `Result:` holds no condition: a change or a value
+  that depends on one is a case of its own, even when the interfaces
+  answer both the same.
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
   What it does not name stays as it was, within the state of its
@@ -106,6 +109,15 @@ Cases:
 
 **zone**, **price** and **delivery days** are definitions of its
 `model.md`.
+
+## The caller
+
+- An operation that reads or changes state kept per caller takes the
+  caller as an input, e.g. `visitor: /accounts/model/visitor`. The
+  interface gives it.
+- An access rule is a guard on the caller input: a case with its own
+  tag, e.g. ``[not-admin] When `visitor` is not signed in as an
+  admin.`` An operation without one is open to anyone.
 
 ## Definitions
 
@@ -175,7 +187,7 @@ in Event-B composition, each domain acting on its own state.
 Extends /accounts/operations/delete-account.
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
@@ -203,7 +215,7 @@ in Event-B, refining its free case.
 Extends /accounts/operations/signed-in-request.
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 - `id: /boards/model/item`
 
 Cases:
@@ -219,7 +231,7 @@ Cases:
 Extends /boards/operations/item-request.
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 - `id: /boards/model/item`
 - `title: /boards/model/title`
 

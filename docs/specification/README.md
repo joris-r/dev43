@@ -12,6 +12,7 @@ Documents:
   and their cases.
 - [patterns.md](patterns.md): common shapes of `model.md` and
   `operations.md`.
+- [ui.md](ui.md): the pages, their elements and their events.
 
 ## Documents
 
@@ -94,6 +95,35 @@ The items of a section or of a statement are a list:
 - The keywords of the form are in English: the labels, e.g.
   `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
   `applies`. The content is in the project's language.
+
+## Interfaces
+
+The interfaces say how information and actions flow between the
+software and the outside: `ui.md`, `api.md`, `outbound.md`.
+
+- An interface cites operations; an operation never cites an
+  interface.
+- `## General`, when needed, is its first section: what holds for
+  every other one.
+- It gives every input of the operation it runs, the caller included,
+  e.g. `visitor`, and `now` when the operation takes it.
+- It maps what it receives to inputs by type alone, e.g. a language
+  kept by the browser that is not a /model/language is read as no
+  `language`. A condition on the state is a definition or a guard of
+  the operation.
+- A value not of its input's type reaches no operation: the interface
+  says what it answers.
+- Serving a static page or asset runs no operation. In `ui.md`, the
+  route of a page says it; in `api.md`, a static file something
+  outside relies on is a tagged line.
+- The part that runs an operation holds only its binding and one
+  line per case of the operation, its tag naming the case, also when
+  two say the same: its tags name exactly the cases, and the reserved
+  tags of its document. Under `## General`, the answer to an
+  inherited case holds for every operation inheriting it, in place of
+  its line.
+- An interface does not restate what the model and the operations
+  say, e.g. that a chosen value stays until changed.
 
 ## Examples
 
