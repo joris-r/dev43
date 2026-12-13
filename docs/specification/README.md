@@ -105,9 +105,14 @@ The items of a section or of a statement are a list:
   for its whole operation or domain.
 - It is a pure function of its arguments and the state: it always has
   one value and changes nothing.
-- It puts its name in bold, and so does every use of it:
-  `[office] An **office email**: …`, then
-  ``When `email` is not an **office email**:``.
+- Its arguments follow its name: `The **normal form** of a string`.
+  A use gives each one: ``the **normal form** of `title` ``.
+- It puts its name in bold, and so does its first use in each
+  statement: `[office] An **office email**: …`, then
+  ``When `email` is not an **office email**:``. This holds in
+  `model.md`, `operations.md`, the interfaces, `security.md` and
+  `performance.md`; a displayed text, e.g. a label of a mockup, is
+  not a use.
 - A definition of constants by keys may be a Markdown table, after
   its line; each column besides the keys is a value it names.
 - A use names a definition of its operation or of the one it extends,

@@ -2,8 +2,8 @@
 
 All the data, and only the data. The state of a domain, when it stores
 anything, is one type: everything the domain stores. It is the first
-section, named after the domain. A type outside that state, e.g. the
-result of an operation, is data too.
+section, named after the domain; at the top level, `State`. A type
+outside that state, e.g. the result of an operation, is data too.
 
 The properties of `model.md` are invariants: true of every value, in
 every state. A property of one operation, e.g. which values it
@@ -11,7 +11,9 @@ returns, is in its cases.
 
 ## Skeleton
 
-Each section defines a type, in one of four shapes.
+Each section defines a type, in one of four shapes. A type, a field
+or a variant states its meaning, unless its name makes it obvious:
+then its line ends after its type.
 
 A product, made of fields:
 
@@ -92,6 +94,8 @@ Definitions:
 - A variant of a sum is a name, with a type when it carries data; a
   product variant has a section of its own. `one of a, b, c` is the
   short form of a sum whose variants carry nothing.
+- A variant has no tag: a test of the values of a sum cites its
+  section, e.g. `/model/language`.
 
 ## Entities
 

@@ -30,6 +30,11 @@ A section of `ui.md` has two parts: its elements, each with its
 initial value or what it follows; then its events, each with what it
 changes. What an event changes stays until another event changes it.
 
+## Migration to 5
+
+- Paths that move, e.g. a threat under a `###` group: rewrite their
+  citations; `check.py` reports each one left.
+
 ## Next
 
 1. Settle the findings of the test cases, [booking/](booking/README.md)
