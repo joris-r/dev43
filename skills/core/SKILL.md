@@ -284,7 +284,7 @@ and records that they must act on it.
     `/operations/add-task/empty`, `État à vérifier` gives
     `etat-a-verifier`, `[générée]` gives `generee`.
   - Bindings (route, command, HTTP, `Trigger:`), inputs and fields
-    carry no tag; definitions do.
+    carry no tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.
   - A tag starting with `!` marks a statement no test cites: one no
     test can check, or a technical statement: `[!datastar-js]`. Its

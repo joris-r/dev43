@@ -41,6 +41,9 @@ Work without interrupting.
   - the initial state: what the software gives before any operation;
   - an invariant: one check of it, citing its path, run on the state
     after each operation test;
+  - a definition: its value in each of its cases, by its own tests
+    or by the tests of the statements that use it, which then also
+    cite its path;
   - a display: what is shown in that state or after that outcome;
   - a trigger: it runs its operation, each input from its source;
   - a migration: from stored data of the earlier form, the state
