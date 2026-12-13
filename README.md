@@ -54,6 +54,14 @@ This creates and commits:
 - `docs/`, for the specification
 - `docs_future/BACKLOG.md`, for future work
 
+To put these two folders elsewhere, e.g. under `DOCS/`, `init`
+writes `.dev43.toml` at the project root:
+
+```toml
+specification = "DOCS/current"
+future = "DOCS/future"
+```
+
 Git is mandatory, the agent will init the repository if absent.
 
 The agent records where the process stands in trailers at the end of

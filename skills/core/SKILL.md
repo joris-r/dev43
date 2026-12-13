@@ -243,6 +243,12 @@ and records that they must act on it.
 
 ## Specification
 
+- `docs/` and `docs_future/`, in the Dev43 skills and commands, name
+  the folders that `.dev43.toml` at the project root declares as
+  `specification` and `future`, relative to the root; without the file
+  or the key, `docs/` and `docs_future/`. Use the declared paths in
+  commands and citations of files. The project root holds the code and
+  the tests.
 - `docs/` is the specification of the software as it exists.
   `docs_future/<feature>/` is a large change written ahead, one git
   patch of `docs/` per increment of its outline, in
