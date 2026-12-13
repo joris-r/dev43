@@ -258,6 +258,13 @@ class Model(Project):
         out = self.findings("docs/users/model.md", USERS_MODEL.replace("## Users", "## People"))
         self.assertIn("named after the domain /users", out)
 
+    def test_the_top_level_state_is_named_state(self):
+        model = USERS_MODEL.replace("/users/model", "/model")
+        out = self.findings("docs/model.md", model.replace("## Users", "## Installation"))
+        self.assertIn("named State at the top level", out)
+        self.write("docs/model.md", model.replace("## Users", "## State"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
     def test_an_entity_is_held_in_the_state(self):
         out = self.findings("docs/users/model.md", USERS_MODEL.replace(
             "- `users: set of /users/model/user`", "- `count: integer`"))

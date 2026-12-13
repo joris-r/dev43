@@ -216,8 +216,9 @@ project's UI, next to this skill: [cli.md](cli.md) for a command line,
 
 All the data, and only the data. The state of a domain, when it
 stores anything, is one type: everything the domain stores. It is the
-first section, named after the domain. A type outside that state,
-e.g. the result of an operation, is data too.
+first section, named after the domain; at the top level, `State`. A
+type outside that state, e.g. the result of an operation, is data
+too.
 
 The properties of `model.md` are invariants: true of every value, in
 every state. A property of one operation, e.g. which values it
@@ -225,7 +226,9 @@ returns, is in its cases.
 
 Each section defines a type: its meaning, then its body in one of
 four shapes, then its `Invariants:` list, then its `Definitions:`
-list, each only when needed:
+list, each only when needed. A type, a field or a variant states its
+meaning, unless its name makes it obvious: then its line ends after
+its type.
 
 - a product, made of fields: `` - `<field>: <type>`, <meaning>. ``;
 - an entity, a product with an identity of its own: `Entity:`, then
@@ -258,6 +261,8 @@ Definitions:
 - A variant of a sum is a name, with a type when it carries data; a
   product variant has a section of its own. `one of a, b, c` is the
   short form of a sum whose variants carry nothing.
+- A variant has no tag: a test of the values of a sum cites its
+  section, e.g. `/model/language`.
 - An entity's fields follow `Entity:`. It has an identity of its own:
   two entities with the same fields are still two. It is held in the
   state type of its domain; any other field typed as an entity refers
@@ -308,7 +313,7 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [model] In `model.md`, a tag is in an `Invariants:` or
   `Definitions:` list; the labels of a type keep their order, each
   once; an entity is held in a field of the state, the first
-  section, named after its domain; a path used as a type is a section
+  section, named after its domain, or `State` at the top level; a path used as a type is a section
   of a `model.md`, and cites like any other.
 - [definitions] A name in bold names a definition of its domain or of
   a domain it depends on, a plural included.
@@ -326,8 +331,8 @@ Agent checks, by you, on the change:
 - [closed] The model declares every value the operations use; every
   operation declares its inputs; exactly one case applies to each
   state and input.
-- [meaning] Every type and field states its meaning, unless its name
-  makes it obvious.
+- [meaning] Every type, field and variant states its meaning, unless
+  its name makes it obvious.
 - [duplicate] Nothing is stated twice or derivable from another line.
 - [examples] Every example illustrates a statement ambiguous without
   it.

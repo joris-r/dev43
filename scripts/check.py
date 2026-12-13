@@ -729,7 +729,7 @@ def check_reach(index):
 def check_model(index):
     """The form of model.md: each type section in its shape, tags in its
     Invariants: and Definitions: lists, entities held in the state, the
-    first section, named after the domain; types are sections of a
+    first section, named after the domain, or State at the top level; types are sections of a
     model.md."""
     for path, origin in index.types:
         if not re.search(r"(?:^|/)model/[a-z0-9-]+$", path):
@@ -772,6 +772,8 @@ def check_model(index):
         state = sections[0]
         if domain and slug(state[0]) != slug(domain.split("/")[-1]):
             report("model", state[1], f"the first section, the state, is named after the domain /{domain}")
+        elif not domain and slug(state[0]) != "state":
+            report("model", state[1], "the first section, the state, is named State at the top level")
         held = "\n".join(state[2])
         for name, origin, *_ in entities:
             path = base + "/" + slug(name)
