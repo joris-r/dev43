@@ -2,18 +2,17 @@
 
 At `/account`.
 
-Data: /accounts/operations/show-account, on arrival.
-
 - [header] Component Header.
-- [identity] The user's `name` and `email`.
+- [identity] The `name` and `email` of the last [data:shown]; empty
+  before it.
 - [logout] Button "Log out".
-  - Runs /accounts/operations/log-out.
-- [delete] Button "Delete account": opens [dialog].
-- [dialog] Dialog Delete account.
+- [delete] Button "Delete account".
+- [dialog] Dialog Delete account, closed.
 
-Show account, by case:
-- [data:shown] Shown.
-
-Log out, by case:
+Events:
+- [arrive] Runs /accounts/operations/show-account.
+- [data:shown] [identity] shows its result.
+- [logout:click] Runs /accounts/operations/log-out.
 - [logout:ended] The browser drops its cookie `session`; goes to
   Page Log in.
+- [delete:click] Opens [dialog].

@@ -5,6 +5,6 @@
 - [cookie] The cookie `session` is `HttpOnly`, `Secure`,
   `SameSite=Lax`, and lasts 7 days.
 - [field] A field not of its type is marked with what its type
-  accepts, and its control runs nothing.
-- [unauthenticated] On any page, for a control or for its data: goes
-  to Page Log in, returning afterwards to the page left.
+  accepts, and a click in its section runs no operation.
+- [unauthenticated] On any page, for an operation run by any event:
+  goes to Page Log in, returning afterwards to the page left.

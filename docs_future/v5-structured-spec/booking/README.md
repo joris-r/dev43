@@ -34,8 +34,8 @@ Gaps of the layout, with what the trial did:
    the pages of `bookings/` too: across domains, unstated.
 8. A trigger outside any state: on arrival, every 60 seconds. The
    form is "In <state>, <trigger>". Written "On arrival".
-   Closed: `Data:` says when it runs.
-9. A case the UI cannot reach still needs its outcome line
+   Closed: the events `[arrive]` and `Every <duration>:`.
+9. A case the UI cannot reach still needs its event line
    (`[!book:invalid]`): a `!` tag only to satisfy the rule.
 10. A dependent domain cannot add to an element of the UI it extends:
     the deletion dialog cannot say "and all your bookings".
@@ -44,7 +44,7 @@ Gaps of the layout, with what the trial did:
     choice is free.
 12. Shown from the clock, not a field nor a result: greyed quarter
     hours, the "Cancel" button of a started booking. Closed: an
-    element shown only sometimes may read the clock.
+    element may follow the clock.
 13. `security.md` threats are grouped by boundary; a stolen database
     crosses none. Added a boundary "Stored data".
 14. A component held by pages of two domains (Header, on Day and
@@ -56,7 +56,10 @@ Gaps of the layout, with what the trial did:
 What fits well:
 
 - The cases of Book and Cancel read as a checklist; the UI lists one
-  outcome per case, so none is forgotten.
+  event per case, so none is forgotten.
+- The UI as elements, then events: each event names what it changes,
+  the rest stays. It brought out a gap: what [end] holds when
+  [start] changes.
 - Same-name extension: deleting an account deletes its bookings in
   two lines, without accounts knowing bookings.
 - Liveness: the nightly job is late-tolerant by construction.

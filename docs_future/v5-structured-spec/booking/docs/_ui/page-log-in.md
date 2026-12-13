@@ -2,14 +2,16 @@
 
 At `/login`.
 
-- [email] Email field.
-- [password] Password field.
-- [message] "Wrong email or password.", after [submit:rejected].
+- [email] Email field; initially empty.
+- [password] Password field; initially empty.
+- [message] Initially hidden.
 - [submit] Button "Log in".
-  - Runs /accounts/operations/log-in.
-- [signup] Link "Sign up": goes to Page Sign up.
+- [signup] Link "Sign up".
 
-Log in, by case:
-- [submit:rejected] [message] shown, [password] emptied.
+Events:
+- [submit:click] Runs /accounts/operations/log-in.
+- [submit:rejected] [message] shows "Wrong email or password.";
+  [password] emptied.
 - [submit:logged-in] The browser keeps `token` as its cookie
   `session`; goes to the page left, or else to Page Day.
+- [signup:click] Goes to Page Sign up.

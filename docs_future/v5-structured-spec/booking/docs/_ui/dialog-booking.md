@@ -4,22 +4,24 @@ Given `room: /bookings/model/room` and
 `start: /model/instant`.
 
 - [room] The room's name.
-- [start] Choice of the quarter hours of the day not started, holding
-  `start`.
-- [end] Choice of the quarter hours up to 4 hours after [start] and up
-  to 20:00, holding one hour after [start], or 20:00.
-- [title] Title field, empty.
-- [message] By case:
-  - after [book:past], "This slot has started. Choose another.";
-  - after [book:taken], "This slot was just booked. Choose another.";
-  - after [book:unknown-room], "This room no longer exists."
+- [start] Choice of the quarter hours of the day not started;
+  initially `start`.
+- [end] Choice of the quarter hours after [start], up to 4 hours after
+  it and up to 20:00; initially one hour after `start`, or 20:00.
+- [title] Title field; initially empty.
+- [message] Initially hidden.
 - [book] Button "Book".
-  - Runs /bookings/operations/book.
-- [close] Button "Close": closes.
+- [close] Button "Close".
 
-Book, by case:
-- [book:booked] Closes; Page Day reloads its data.
-- [book:unknown-room] [message] shown, [book] disabled.
+Events:
+- [start:change] [end] holds one hour after [start], or 20:00.
+- [book:click] Runs /bookings/operations/book.
+- [book:booked] Closes.
+- [book:unknown-room] [message] shows "This room no longer exists.";
+  [book] disabled.
 - [!book:invalid] Nothing: [start] and [end] offer only valid slots.
-- [book:past] [message] shown.
-- [book:taken] [message] shown.
+- [book:past] [message] shows "This slot has started. Choose
+  another."
+- [book:taken] [message] shows "This slot was just booked. Choose
+  another."
+- [close:click] Closes.
