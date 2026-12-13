@@ -11,7 +11,15 @@ changed principle. Never copy skill details into it.
 
 [docs/specification/](docs/specification/README.md) documents the form
 of a project's specification: what each document holds and how it is
-written. The skills follow it.
+written. It leads, and the plugin follows it:
+
+- a change of the form changes `docs/specification/` first, and the
+  human reviews it;
+- then the skills and [check.py](scripts/check.py) follow it. The
+  skills state its rules in full, never by a link to it, so that
+  they are in the agent's context: the rules every document shares
+  in `dev43:core`, the rules of each document in
+  `dev43:specification`. They keep its order and its wording.
 
 [docs_future/](docs_future/) holds the future work on the plugin: the
 backlog in [BACKLOG.md](docs_future/BACKLOG.md), and one folder per

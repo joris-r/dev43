@@ -26,7 +26,7 @@ the `future` shape.
    that comes up beyond it is proposed as a backlog entry, and a
    scope that looks too big goes back to the plan.
 5. Agree with the human on the name of a new domain, document or
-   concept.
+   type.
 6. Once the model and the operations of the change are agreed,
    compare the change with `security.md`. A new asset, actor, entry
    point or boundary brings the threats you propose, derived from the
@@ -85,49 +85,42 @@ Final review).
 
 ## Layout
 
-- Documents, each only when needed:
-  - `README.md`: the index of the documents;
-  - `overview.md`: what the software is for, its non-goals. A
-    capability the software lacks is a non-goal, untagged;
-  - `technical.md`: stack, conventions, test and quality policy. The
-    policy names the test levels and what each can observe, nothing
-    more;
-  - `security.md`: the threat model, always present;
-  - `design.md`, `_design/`: the look;
-  - `model.md`: the data, which sets the vocabulary;
-  - `operations.md`: the actions on that data, queries included;
-  - `ui.md`: what the user meets;
-  - `contents.md`: the authored text (pages, help, emails, notices);
-  - the scenarios, in `scenarios.md` or in `_scenarios/`, never both:
-    the functional tests, the ones the human controls. Each scenario
-    is one end-to-end test.
-- The top level spans domains. A domain folder holds what is specific
-  to it; its `README.md` declares the domains it depends on:
-  `Depends on: /tasks, /users.`
-- A UI component shared across domains goes at the top level, or in
-  the lowest domain the others depend on; each screen that uses it
-  places it.
+The form shared by every document is in `dev43:core`, Specification.
+
+- Documents, each only when needed; `technical.md` and `security.md`
+  always. What each holds, and what its tags mark:
+  - `README.md`: the index of the documents; no tags;
+  - `overview.md`: the purpose, the non-goals; no tags;
+  - `technical.md`: the stack, the conventions, the test levels;
+    untagged, except a rule checked in review and not by a test,
+    tagged `!`, e.g. `[!atomic]`;
+  - `security.md`: the threat model; tags for threats;
+  - `performance.md`, optional: sizes and points; tags for points;
+  - `model.md`: all the data, types, invariants; tags for invariants
+    and definitions;
+  - `operations.md`: guards, effects, results; tags for cases and
+    definitions;
+  - `ui.md` or `_ui/`: the elements of each page, and the events that
+    change them; tags for elements and events;
+  - `api.md`: calls into the software; tags for answers;
+  - `outbound.md`: calls the software makes; tags for channels;
+  - `contents.md`: authored texts; no tags;
+  - `design.md`, `_design/`: look rules, mockups; no tags;
+  - `scenarios.md` or `_scenarios/`: documented end-to-end tests; tags
+    by section.
+- `overview.md`: a capability the software lacks is a non-goal.
+- `technical.md`: the test and quality policy names the test levels
+  and what each can observe, nothing more.
+- The scenarios are in `scenarios.md` or in `_scenarios/`, never
+  both: the functional tests, the ones the human controls. Each
+  scenario is one end-to-end test.
 - A folder of one kind of document starts with `_`; a domain folder
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
-- One `##` section per concept or operation, with the same name
-  across documents.
-- `model.md`: all the data, and only the data.
-  - A concept states its meaning, then its fields (`name: type`, its
-    meaning), then its invariants, each tagged.
-  - One concept is the state: everything the software stores. Every
-    value an operation reads or changes is in the model.
-  - A type is the path of a concept, or `integer`, `decimal`,
-    `string`, `boolean`, `date`, `time`, `one of a, b, c`,
-    `optional T`, `set of T`, `list of T`, `map from T to U`.
-  - An invariant holds in every state and reads on one state alone.
-    Invariants are only in the model. How a value is obtained or
-    changed (entered, computed, imported, initialized) is an
-    operation.
-  - A name for something derived from the fields is a definition,
-    untagged.
-  - Data read from outside is a concept of its own.
+- A UI component shared across domains goes at the top level; each
+  screen that uses it places it.
+- `model.md`: its own subsection, below.
 - `operations.md`: every way the state is read or changed.
   - `## General`: the statements that apply to every operation, before
     its cases. An input not of its type is one case there, or in
@@ -173,10 +166,6 @@ Final review).
   A condition on the model, a change of it, or a computed input is an
   operation's. Every outcome of an operation it runs has a display,
   and every value shown is a field, a definition or a result.
-- An exact text the user sees is written with placeholders:
-  `No task <number>.`
-- A tag is followed by a word, never by a bracket:
-  `- [save] Clicking [Save] runs …`.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one an operation sends (an email, a notice). That
   element, or the case that sends it, cites the section. A section
@@ -196,9 +185,9 @@ Final review).
   - `## Actors`: whom it defends against.
   - `## Boundaries`: where input comes from someone less trusted, and
     the actors at each, each boundary named first.
-  - `## Threats`: one `###` per boundary, under its name, holding the
-    threats across it; a threat across several boundaries is split
-    into one per boundary. A threat is one tagged line on an asset, then
+  - `## Threats`: one `###` group per boundary, under its name,
+    holding the threats across it; a threat across several
+    boundaries is split into one per boundary. A threat is one tagged line on an asset, then
     its ruling in nested items: `Mitigated: <how, in a few words>.`,
     then one nested item per path of a statement that mitigates it;
     `Accepted: <what the attacker still gets, and its bound>.` A
@@ -218,12 +207,70 @@ Final review).
   give it. An abuse scenario has an attacker of `security.md` as its
   actor and names the threat it plays; its steps are requests across
   a boundary, and it ends on the refusal or limit a mitigation states.
-- Use nested lists, never tables. An example only where a statement is
-  ambiguous without it.
 
 For the form of a whole specification, read the one matching the
 project's UI, next to this skill: [cli.md](cli.md) for a command line,
 [web.md](web.md) for a web application.
+
+### model.md
+
+All the data, and only the data. The state of a domain, when it
+stores anything, is one type: everything the domain stores. It is the
+first section, named after the domain. A type outside that state,
+e.g. the result of an operation, is data too.
+
+The properties of `model.md` are invariants: true of every value, in
+every state. A property of one operation, e.g. which values it
+returns, is in its cases.
+
+Each section defines a type: its meaning, then its body in one of
+four shapes, then its `Invariants:` list, then its `Definitions:`
+list, each only when needed:
+
+- a product, made of fields: `` - `<field>: <type>`, <meaning>. ``;
+- an entity, a product with an identity of its own: `Entity:`, then
+  its fields;
+- a sum, one of its variants: `One of:`, then
+  `` - `<variant>`, <meaning>. `` or
+  `` - `<variant>: <type>`, <meaning>. ``;
+- a subset of another type, by its invariants: `` - A `<type>`. ``
+
+```
+## Email
+
+An email address.
+
+- A `string`.
+
+Invariants:
+- [form] One `@`, at most 254 characters, trimmed, in lower case.
+
+Definitions:
+- [normal] The **normal form** of a string: the string trimmed and in
+  lower case.
+- [office] An **office email**: one ending in `@example.org`.
+```
+
+- A type is one of: the path of a section of `model.md`; a base type,
+  `integer`, `decimal`, `string`, `boolean`, `date`, `time`; an
+  enumeration, `one of a, b, c`; or built from another type,
+  `optional T`, `set of T`, `list of T`, `map from T to U`.
+- A variant of a sum is a name, with a type when it carries data; a
+  product variant has a section of its own. `one of a, b, c` is the
+  short form of a sum whose variants carry nothing.
+- An entity's fields follow `Entity:`. It has an identity of its own:
+  two entities with the same fields are still two. It is held in the
+  state type of its domain; any other field typed as an entity refers
+  to one held there.
+- A reference names an entity of the state; with `optional`, it may
+  name none. It reaches an entity of its domain, or of a domain it
+  depends on. An input typed as an entity may name none: a case of
+  the operation covers it.
+- An invariant holds in every state and reads on one state alone. The
+  invariants of a type are its validity: a value breaking one is not
+  of the type.
+- A condition shared by several operations is a definition of
+  `model.md`, which their guards name.
 
 ## Verification
 
@@ -245,24 +292,30 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 
 - [paths] Every path a document cites resolves; `docs/` cites nothing
   in `docs_future/`.
-- [names] A concept or operation has the same section name in every
+- [names] A type or operation has the same section name in every
   document.
 - [overlap] Every patch of a feature applies to `docs/` with the
-  patches before it. [paths], [names], [depends] and [reach] also
-  run on `docs/` after each patch, and report what the patch brings.
-- [depends] A domain cites only itself, the top level and the domains
-  it declares, and the top-level `security.md` any domain;
-  dependencies have no cycle; each `Extends` path is an operation of
-  a declared domain. The script also lists, for each
-  changed operation, its dependent domains and its extensions: they
-  are the input of [soundness].
+  patches before it. [paths], [names], [depends], [reach], [model]
+  and [definitions] also run on `docs/` after each patch, and report
+  what the patch brings.
+- [depends] A domain cites only itself and the domains it declares,
+  never the top level, which cites any domain; dependencies have no
+  cycle; each `Extends` path is an operation of a declared domain.
+  The script also lists, for each changed operation, its dependent
+  domains and its extensions: they are the input of [soundness].
 - [reach] Every operation is run by a `ui.md`, extends an operation
   that is, or has a `Trigger:` line.
+- [model] In `model.md`, a tag is in an `Invariants:` or
+  `Definitions:` list; the labels of a type keep their order, each
+  once; an entity is held in a field of the state, the first
+  section, named after its domain; a path used as a type is a section
+  of a `model.md`, and cites like any other.
+- [definitions] A name in bold names a definition of its domain or of
+  a domain it depends on, a plural included.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
 - [open] No feature is open.
-- [tag-start] Every tag is followed by a word, never by a bracket.
 - [not-testable] No statement keeps `(not testable)`: a `!` tag marks it.
 
 Agent checks, by you, on the change:
@@ -273,7 +326,7 @@ Agent checks, by you, on the change:
 - [closed] The model declares every value the operations use; every
   operation declares its inputs; exactly one case applies to each
   state and input.
-- [meaning] Every concept and field states its meaning, unless its name
+- [meaning] Every type and field states its meaning, unless its name
   makes it obvious.
 - [duplicate] Nothing is stated twice or derivable from another line.
 - [examples] Every example illustrates a statement ambiguous without

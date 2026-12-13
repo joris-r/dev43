@@ -17,3 +17,5 @@ See also https://github.com/joris-r/dev43/issues
 - Structured specification, a possible Dev43 5: a visual structure
   for human reading
   ([v5-structured-spec/](v5-structured-spec/README.md)).
+- Patterns: the shapes of `docs/specification/patterns.md` as a
+  plugin file the specification skill offers.

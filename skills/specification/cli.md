@@ -54,21 +54,26 @@ One local user, who owns the data and the machine: nothing to defend.
 ````markdown
 # Model
 
+## List
+
+Everything the tool stores.
+
+- `tasks: list of /model/task`, all the tasks.
+
+Definitions:
+- [number] The **number** of a task: its position in `tasks`, starting
+  at 1.
+
 ## Task
 
 Something the user has to do.
 
+Entity:
 - `text: string`, what to do.
-  - [nonempty] Not empty.
 - `done: boolean`, whether the user has ticked it off.
 
-## List
-
-The state: everything the tool stores.
-
-- `tasks: list of /model/task`, all the tasks.
-
-A task's number: its position in the list, starting at 1.
+Invariants:
+- [nonempty] Its `text` is not empty.
 ````
 
 ## `operations.md`
@@ -105,8 +110,10 @@ Inputs:
 - `number: integer`
 
 Cases:
-- [done] Number of an open task: the task is done; returns it.
-- [again] Number of a done task: nothing changes; returns it.
+- [done] `number` is the **number** of an open task: the task is
+  done; returns it.
+- [again] `number` is the **number** of a done task: nothing changes;
+  returns it.
 - [missing] Any other number: refused, `No task <number>.`
 
 ## Remove task
@@ -115,7 +122,7 @@ Inputs:
 - `number: integer`
 
 Cases:
-- [removed] Number of a task:
+- [removed] `number` is the **number** of a task:
   - the task is removed from the list;
   - returns the removed task.
 - [missing] Any other number: refused, `No task <number>.`
@@ -149,7 +156,8 @@ Command: `todo list` runs /operations/list-tasks.
 
 Prints, by outcome:
 - [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
-  the mark `x` when done, a space otherwise.
+  `<number>` its **number**, `<mark>` `x` when done, a space
+  otherwise.
 - [empty] No task: `Nothing to do.`
 
 ## Mark done

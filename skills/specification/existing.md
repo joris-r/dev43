@@ -9,7 +9,7 @@ skill.
 1. Agree on the zone with the human: it becomes a domain of `docs/`,
    or sections of its documents.
 2. List the entry points of the zone from the code. The human states
-   claims about the zone: concepts, operations, what the user sees,
+   claims about the zone: types, operations, what the user sees,
    who may run each operation, what is sensitive.
    Do not draft them from the code: it shows what the software does,
    not what was intended. Help with questions.

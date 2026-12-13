@@ -175,5 +175,119 @@ class Config(Project):
             self.check("spec", code=1)
 
 
+TASKS_MODEL = """# Model
+
+## Tasks
+
+- `tasks: set of /tasks/model/task`
+
+## Task
+
+Something to do.
+
+Entity:
+- `title: /tasks/model/title`
+- `owner: /users/model/user`
+
+Invariants:
+- [owned] A task is **open** or done.
+
+Definitions:
+- [open] A task is **open** when not done.
+
+## Title
+
+- A `string`.
+
+Invariants:
+- [form] 1 to 80 characters.
+"""
+USERS_MODEL = """# Model
+
+## Users
+
+- `users: set of /users/model/user`
+
+## User
+
+Entity:
+- `name: string`
+"""
+
+
+class Model(Project):
+    """model.md, the definitions, the dependencies and the groups."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/tasks/README.md", "# Tasks\n\nDepends on: /users.\n")
+        self.write("docs/tasks/model.md", TASKS_MODEL)
+        self.write("docs/users/README.md", "# Users\n\nDepends on: none.\n")
+        self.write("docs/users/model.md", USERS_MODEL)
+
+    def findings(self, rel, text):
+        self.write(rel, text)
+        return self.check("spec", code=1)
+
+    def test_a_model_in_its_shapes_passes(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_type_resolves(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("/tasks/model/title", "/tasks/model/name"))
+        self.assertIn("[paths]", out)
+        self.assertIn("/tasks/model/name does not resolve", out)
+
+    def test_a_type_names_a_declared_domain(self):
+        self.write("docs/tasks/README.md", "# Tasks\n\nDepends on: none.\n")
+        self.assertIn("/tasks does not declare /users", self.check("spec", code=1))
+
+    def test_a_type_is_a_section_of_a_model(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("/tasks/model/title", "/tasks/operations/add"))
+        self.assertIn("is no section of a model.md", out)
+
+    def test_a_tag_is_in_a_list_of_invariants_or_definitions(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace(
+            "- `title: /tasks/model/title`", "- [title] `title: /tasks/model/title`"))
+        self.assertIn("tag [title] outside the Invariants: and Definitions: lists", out)
+
+    def test_the_labels_keep_their_order(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\nInvariants:\n- [more] More.\n")
+        self.assertIn("Invariants: out of place in Title", out)
+
+    def test_the_state_is_named_after_the_domain(self):
+        out = self.findings("docs/users/model.md", USERS_MODEL.replace("## Users", "## People"))
+        self.assertIn("named after the domain /users", out)
+
+    def test_an_entity_is_held_in_the_state(self):
+        out = self.findings("docs/users/model.md", USERS_MODEL.replace(
+            "- `users: set of /users/model/user`", "- `count: integer`"))
+        self.assertIn("entity /users/model/user is held in no field of the state", out)
+
+    def test_a_bold_name_is_a_definition_in_reach(self):
+        out = self.findings("docs/users/model.md", USERS_MODEL + "\nInvariants:\n- [named] Every user is **open**.\n")
+        self.assertIn("**open** names no definition of /users", out)
+
+    def test_a_plural_names_its_definition(self):
+        self.write("docs/tasks/model.md", TASKS_MODEL + "- [some] Some tasks are **opens**.\n")
+        self.write("docs/security.md", "# Security\n\n## Threats\n\n- [x] Reads the **open** tasks.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_no_domain_depends_on_the_top_level(self):
+        self.write("docs/model.md", "# Model\n\n## Shared\n\n- A `string`.\n")
+        out = self.findings("docs/users/model.md", USERS_MODEL + "- `nick: /model/shared`\n")
+        self.assertIn("/model/shared: no domain depends on the top level", out)
+
+    def test_the_top_level_depends_on_every_domain(self):
+        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nAbout /users/model/user.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_group_is_in_the_path(self):
+        self.write("docs/security.md", "# Security\n\n## Threats\n\n### The page\n\n- [read] Reads.\n")
+        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays /security/threats/the-page/read.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays /security/threats/read.\n")
+        self.assertIn("/security/threats/read does not resolve", self.check("spec", code=1))
+
+
 if __name__ == "__main__":
     unittest.main()

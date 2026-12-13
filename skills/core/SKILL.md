@@ -271,18 +271,20 @@ and records that they must act on it.
   implementation directly and are checked in review, not by tests;
   one may carry a `!` tag, so that a document can cite it.
 - Traceability:
-  - A tag is a short name in brackets starting a line, unique in its
-    section, on every statement of behavior (something the software
+  - A tag is a short name in brackets starting a line, unique under
+    its heading, on every statement of behavior (something the software
     could be seen to break): `- [empty] Add an empty text: refused.`
     It is written in the project's language, accents included:
     `[générée]`.
   - A path is `/<file>/<section>/<tag>` or `/<file>/<section>`,
-    prefixed by `/<domain>` if any. Segments: lowercase, accents
+    with `/<group>` before the tag under a `###` group, prefixed by
+    `/<domain>` in a domain; at the top level, no domain:
+    `/operations/quote/too-heavy`. Segments: lowercase, accents
     removed, spaces to hyphens, punctuation dropped:
     `/operations/add-task/empty`, `État à vérifier` gives
     `etat-a-verifier`, `[générée]` gives `generee`.
-  - Bindings (route, command, HTTP, `Trigger:`), inputs, fields and
-    definitions carry no tag.
+  - Bindings (route, command, HTTP, `Trigger:`), inputs and fields
+    carry no tag; definitions do.
   - Tests cite paths in a comment; documents cite them as plain text.
   - A tag starting with `!` marks a statement no test cites: one no
     test can check, or a technical statement: `[!datastar-js]`. Its
@@ -294,6 +296,42 @@ and records that they must act on it.
   - `_design/`, `design.md` and `contents.md` have no tags: the look
     and the text are checked by eye at review, and the mockups and
     the contents against `ui.md` and `operations.md` by [soundness].
+- Form, in every document:
+  - A domain is a folder of `docs/` holding its own documents; its
+    `README.md` says `Depends on: /tasks, /users.` The top level is
+    the whole software: it may depend on every domain, and no domain
+    depends on it. It holds what spans the domains, e.g. the UI, the
+    scenarios, the threat model. What several domains use, e.g.
+    shared types, is a domain of its own, which they depend on.
+  - One `#` heading, the title of the document. One `##` section per
+    type, operation, element or scenario; a type or operation has the
+    same name across documents. `###` groups items inside a section,
+    in place of a prefix every item repeats; a section holds either
+    items or groups, never both.
+  - One clause per line: a condition, then its outcome. A compound
+    condition is a list, "any of:" or "all of:".
+  - The items of a section or of a statement are a list: numbered
+    when their order matters (the cases of an operation, read in
+    order; the keys of a sort; the elements of a page, in display
+    order), bulleted otherwise (fields, inputs, invariants,
+    definitions, the conditions of "any of:" or "all of:").
+  - An example only where a statement is ambiguous without it, after
+    the rules it illustrates.
+  - A local name, `<word>`, names a value within one case or one
+    statement: a new thing a change makes, e.g. `<session>`, or a
+    value a displayed text shows, e.g. "No task <number>.". The
+    statement that introduces it says what it stands for. It stands
+    in backticks, or inside the quotes of a displayed text.
+  - A definition names a value computed from the inputs and the
+    state, for its whole operation or domain. It is a pure function
+    of its arguments and the state: it always has one value and
+    changes nothing. It puts its name in bold, and so does every use
+    of it: `[office] An **office email**: …`, then
+    ``When `email` is not an **office email**:``. A definition of
+    constants by keys may be a Markdown table, after its line; each
+    column besides the keys is a value it names. A use names a
+    definition of its operation or of the one it extends, of its
+    domain's `model.md`, or of a domain it depends on.
 - A decision states what is decided, not why. Give reasons in your
   hand-over message and in the commit message of the phase.
 - The `Dev43-Specification` trailer says whether `docs/` covers the

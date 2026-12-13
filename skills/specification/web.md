@@ -91,32 +91,44 @@ for a single user on their own machine: cards move from To do to Done.
 ````markdown
 # Model
 
-## Column
+## Board
 
-One of three fixed stages of work.
+Everything the application stores.
 
-- [stages] `todo`, `doing` or `done`, in that order.
+- `cards: set of /model/card`, all the cards.
+
+Invariants:
+- [contiguous] In each column, the positions of its cards run from 1
+  to their number, each used once.
+
+Definitions:
+- [order] The **board order**: the cards by column, in **column
+  order**, then by position.
 
 ## Card
 
 Something the user has to do.
 
-- `id: integer`, identifies the card.
-  - [unique] No two cards share it.
+Entity:
 - `title: string`, what to do.
-  - [trimmed] Not empty, with no whitespace at its start or end.
 - `column: /model/column`, the card's stage.
 - `position: integer`, the card's place in its column, 1 at the top.
-  - [contiguous] In each column, the positions run from 1 to the
-    number of cards in it, each used once.
 
-## Board
+Invariants:
+- [trimmed] Its `title` is not empty, with no whitespace at its start
+  or end.
 
-The state: everything the application stores.
+## Column
 
-- `cards: set of /model/card`, all the cards.
+A stage of work.
 
-Board order: the cards by column, in column order, then by position.
+One of:
+- `todo`
+- `doing`
+- `done`
+
+Definitions:
+- [order] The **column order**: `todo`, `doing`, then `done`.
 ````
 
 ## `operations.md`
@@ -128,7 +140,8 @@ Board order: the cards by column, in column order, then by position.
 
 The page runs every operation on the server. JSON in and out; a card
 reads `{"id": 1, "title": "write tests", "column": "todo",
-"position": 1}`.
+"position": 1}`, with an id no other card has; an input typed as a
+card is its id.
 
 - [origin] A request whose `Host` is not `127.0.0.1:8000` or
   `localhost:8000`, or whose `Origin`, when present, is not
@@ -146,7 +159,7 @@ reads `{"id": 1, "title": "write tests", "column": "todo",
 
 HTTP: `GET /cards`.
 
-- [result] Answers 200 with all cards, in board order.
+- [result] Answers 200 with all cards, in **board order**.
 
 ## Add card
 
@@ -157,8 +170,8 @@ Inputs:
 
 Cases:
 - [accepted] Title not empty once trimmed:
-  - a new card is stored: an id no card has, the trimmed title, in
-    `todo`, at the position after its last card;
+  - a new card is stored: the trimmed title, in `todo`, at the
+    position after its last card;
   - answers 201 with the new card.
 - [empty] Title empty once trimmed: refused, 400, `Title is empty.`
 
@@ -169,43 +182,45 @@ Records the progress or the priority of a card.
 HTTP: `PATCH /cards/<id>` with `{"direction": "up"}`.
 
 Inputs:
-- `id: integer`
+- `card: /model/card`
 - `direction: one of up, down, left, right`
 
 Cases:
-- [up] Known id, `up`, card not at the top of its column:
+- [up] A card, `up`, card not at the top of its column:
   - it swaps positions with the card above it;
   - answers 200 with the card.
-- [down] Known id, `down`, card not at the bottom of its column:
+- [down] A card, `down`, card not at the bottom of its column:
   - it swaps positions with the card below it;
   - answers 200 with the card.
-- [left] Known id, `left`, card not in `todo`:
+- [left] A card, `left`, card not in `todo`:
   - the card is in the previous column, at the position after its
     last card;
   - in the column it left, the cards below it move up one position;
   - answers 200 with the card.
-- [right] Known id, `right`, card not in `done`:
+- [right] A card, `right`, card not in `done`:
   - the card is in the next column, at the position after its last
     card;
   - in the column it left, the cards below it move up one position;
   - answers 200 with the card.
-- [edge] Known id, any other move: refused, 400,
+- [edge] A card, any other move: refused, 400,
   `Cannot move <direction>.`
-- [missing] Unknown id: refused, 404, `No card <id>.`
+- [missing] No card: refused, 404, `No card <id>.`, `<id>` the id
+  given.
 
 ## Delete card
 
 HTTP: `DELETE /cards/<id>`.
 
 Inputs:
-- `id: integer`
+- `card: /model/card`
 
 Cases:
-- [removed] Known id:
+- [removed] A card:
   - the card is no longer stored;
   - in its column, the cards below it move up one position;
   - answers 204.
-- [missing] Unknown id: refused, 404, `No card <id>.`
+- [missing] No card: refused, 404, `No card <id>.`, `<id>` the id
+  given.
 ````
 
 ## `ui.md`
@@ -225,7 +240,7 @@ At `/`.
 
 Shows, top to bottom:
 - [banner] the Error banner;
-- [columns] the three Columns, side by side, in column order.
+- [columns] the three Columns, side by side, in **column order**.
 
 ## Error banner
 
@@ -240,7 +255,7 @@ Shows, top to bottom:
 - [name] its name: "To do" for `todo`, "Doing" for `doing`, "Done"
   for `done`;
 - [add] the Add form, in To do only;
-- [cards] its Cards, in board order.
+- [cards] its Cards, in **board order**.
 
 ## Add form
 
@@ -260,7 +275,7 @@ Shows:
 - [title] its title, then a "×" button.
 
 Actions:
-- [delete] "×" clicked: runs /operations/delete-card with its id,
+- [delete] "×" clicked: runs /operations/delete-card with the card,
   without confirmation.
 - [pad] Clicked elsewhere: opens the Move pad on it.
 
@@ -275,8 +290,8 @@ Shows, by state:
   outside the pad and the cards: hidden.
 
 Actions:
-- [move] An arrow clicked: runs /operations/move-card with the card's
-  id and the arrow's direction: `up` for "↑", `down` for "↓", `left`
+- [move] An arrow clicked: runs /operations/move-card with the card
+  and the arrow's direction: `up` for "↑", `down` for "↓", `left`
   for "←", `right` for "→".
 ````
 
@@ -312,7 +327,7 @@ To do holds "write tests", then "fix bug".
 
 ## Foreign page
 
-Plays /security/threats/foreign-page. The board holds "write tests" in
+Plays /security/threats/the-http-interface/foreign-page. The board holds "write tests" in
 To do.
 
 - A foreign page sends `POST /cards` with `{"title": "spam"}` as plain

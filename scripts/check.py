@@ -13,8 +13,8 @@ the future features are, relative to the root; each key is optional:
 Below, docs/ and docs_future/ name these folders.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
-                                  [outline] [tag-start] [not-testable]
-                                  [open]
+                                  [model] [definitions] [outline]
+                                  [not-testable] [open]
   check.py tests [<file or dir>...] [coverage]
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied, and n.patch on top
@@ -59,6 +59,7 @@ CONFIG = ".dev43.toml"
 
 H1 = re.compile(r"^#\s")
 H2 = re.compile(r"^##\s+(.*?)\s*$")
+H3 = re.compile(r"^###\s+(.*?)\s*$")   # a group of items inside a section
 SUBHEAD = re.compile(r"^###+\s")
 TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[(!?)([^\W_][\w-]*)\]")  # letters of any script; ! = no test
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
@@ -68,6 +69,16 @@ EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
 APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+(?:applies|s'applique)\.?\s*$")
 DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
 INLINE_CODE = re.compile(r"`[^`]*`")
+# A typed name in backticks, a field, an input or a result: `user: /accounts/model/user`.
+TYPED = re.compile(r"^[\w-]+:\s+(.+)$")
+# A type in backticks alone in model.md: `- A \`/time/model/instant\`.`
+WHOLE_PATH = re.compile(r"^/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*$")
+# The labels of a type section of model.md, in their order.
+LABEL = re.compile(r"^(Entity|One of|Invariants|Definitions):\s*$")
+LABEL_RANK = {"Entity": 0, "One of": 0, "Invariants": 1, "Definitions": 2}
+BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
+# The documents whose bold names a definition.
+DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "security", "performance"}
 # The shapes of an increment of an outline that changes no specified behavior.
 NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|direct)`")
 # A done increment of an outline keeps its number: `<n>. <Name> done`.
@@ -525,6 +536,7 @@ class Index:
         self.depends = {}    # domain -> [(path, origin)]
         self.extends = []    # (domain, extended path, own path, origin)
         self.triggers = set()  # paths of the operations with a Trigger line
+        self.types = []      # (path, origin): a path used as a type
         for rel, lines in tree.items():
             domain, kind, base = doc_parts(rel)
             if domain:
@@ -538,6 +550,7 @@ class Index:
     def parse(self, rel, domain, stem, base, lines):
         self.targets.add(base)
         section, sec_path, seen, code, span = None, base, {}, False, False
+        head = base   # the section or group a tag is under
         prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
         for i, (text, origin) in enumerate(lines):
             if is_fence(text):
@@ -551,9 +564,17 @@ class Index:
             m = H2.match(text)
             if m:
                 section, sec_path, seen = m.group(1), base + "/" + slug(m.group(1)), {}
+                head = sec_path
                 self.targets.add(sec_path)
                 self.sections.append((domain, stem, section, slug(section), origin, sec_path))
                 continue
+            m = H3.match(text)
+            if m and section:
+                head, seen = sec_path + "/" + slug(m.group(1)), {}
+                self.targets.add(head)
+                continue
+            if not span:
+                self.typed(text, origin, rel, stem)
             plain, span = strip_code(text, span)
             m = DEPENDS.match(text)
             if m and stem == "readme":
@@ -573,12 +594,21 @@ class Index:
                     report("paths", origin, f"tag [{m.group(2)}] already used in this section, line {seen[tag][1]}")
                     continue
                 seen[tag] = origin
-                if text[m.end():].lstrip().startswith("["):
-                    report("tag-start", origin, f"tag [{m.group(2)}] is followed by a bracket; start the statement with a word")
-                path = sec_path + "/" + tag
+                path = head + "/" + tag
                 self.targets.add(path)
                 self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
         self.not_testable(prose)
+
+    def typed(self, text, origin, rel, stem):
+        """The paths a line uses as types, in backticks."""
+        for m in INLINE_CODE.finditer(text):
+            code = m.group(0)[1:-1].strip()
+            t = TYPED.match(code)
+            found = (CITE.findall(t.group(1)) if t
+                     else [code] if stem == "model" and WHOLE_PATH.match(code) else [])
+            for c in found:
+                self.cites.append((c, origin, rel))
+                self.types.append((c, origin))
 
     @staticmethod
     def not_testable(prose):
@@ -644,9 +674,13 @@ def check_depends(index):
         if rel in ("BACKLOG.md", "security.md"):   # the outline and the threat model span the domains
             continue
         own = doc_parts(rel)[0]
+        if not own:   # the top level may depend on every domain
+            continue
         target = index.domain_of(path)
-        if target and target != own and target not in index.deps(own):
-            report("depends", origin, f"{path}: /{own or '(top level)'} does not declare /{target}")
+        if not target:
+            report("depends", origin, f"{path}: no domain depends on the top level")
+        elif target != own and target not in index.deps(own):
+            report("depends", origin, f"{path}: /{own} does not declare /{target}")
     state = {}
 
     def visit(d, trail):
@@ -690,6 +724,102 @@ def check_reach(index):
         if path in reached:
             continue
         report("reach", origin, f"{path} is run by no ui.md, extends no reached operation and has no Trigger line")
+
+
+def check_model(index):
+    """The form of model.md: each type section in its shape, tags in its
+    Invariants: and Definitions: lists, entities held in the state, the
+    first section, named after the domain; types are sections of a
+    model.md."""
+    for path, origin in index.types:
+        if not re.search(r"(?:^|/)model/[a-z0-9-]+$", path):
+            report("model", origin, f"{path} is used as a type, but is no section of a model.md")
+    for rel, lines in index.tree.items():
+        domain, kind, base = doc_parts(rel)
+        if kind != "model":
+            continue
+        sections, code = [], False   # [name, origin, lines, labels, entity]
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H2.match(text)
+            if m:
+                sections.append([m.group(1), origin, [], [], False])
+                continue
+            if not sections:
+                continue
+            name, _, body, labels, _ = sec = sections[-1]
+            body.append(text)
+            m = LABEL.match(text)
+            if m:
+                label = m.group(1)
+                if labels and LABEL_RANK[label] <= LABEL_RANK[labels[-1]]:
+                    report("model", origin, f"{label}: out of place in {name}: Entity: or One of:, "
+                           "then Invariants:, then Definitions:, each once")
+                labels.append(label)
+                sec[4] = sec[4] or label == "Entity"
+                continue
+            current = labels[-1] if labels else None
+            t = TAG.match(text)
+            if t and current not in ("Invariants", "Definitions"):
+                report("model", origin, f"tag [{t.group(2)}] outside the Invariants: and Definitions: lists")
+        entities = [s for s in sections[1:] if s[4]]
+        if not entities and not (sections and sections[0][4]):
+            continue
+        state = sections[0]
+        if domain and slug(state[0]) != slug(domain.split("/")[-1]):
+            report("model", state[1], f"the first section, the state, is named after the domain /{domain}")
+        held = "\n".join(state[2])
+        for name, origin, *_ in entities:
+            path = base + "/" + slug(name)
+            if not re.search(re.escape(path) + r"(?![\w-])", held):
+                report("model", origin, f"entity {path} is held in no field of the state "
+                       f"{base}/{slug(state[0])}")
+
+
+def bold_name(text):
+    return " ".join(text.lower().split())
+
+
+def check_definitions(index):
+    """A name in bold names a definition of its domain or of a domain it
+    depends on; at the top level, of any domain."""
+    defined, uses = {}, []   # domain -> names; (domain, name, origin)
+    for rel, lines in index.tree.items():
+        domain, kind, _ = doc_parts(rel)
+        if kind not in DEFINITION_USERS:
+            continue
+        prose, code, span, label = [], False, False, None
+        for i, (text, origin) in enumerate(lines):
+            if is_fence(text):
+                code, span = not code, False
+                continue
+            if code:
+                continue
+            if not text.strip() or text.startswith("#"):
+                span = False
+            if text.startswith("#") or LABEL.match(text):
+                label = LABEL.match(text) and LABEL.match(text).group(1)
+            plain, span = strip_code(text, span)
+            prose.append((plain, origin))
+            if label == "Definitions" and TAG.match(text):
+                stmt = strip_code(Index.statement(lines, i), False)[0]
+                head = stmt.split(":", 1)[0]
+                for m in BOLD.finditer(head):
+                    defined.setdefault(domain, set()).add(bold_name(m.group(1)))
+        joined = "\n".join(t for t, _ in prose)
+        for m in BOLD.finditer(joined):
+            uses.append((domain, bold_name(m.group(1)), prose[joined.count("\n", 0, m.start())][1]))
+    for domain, name, origin in uses:
+        scope = (set().union(*defined.values()) if not domain else
+                 set().union(*(defined.get(d, set()) for d in [domain, *index.deps(domain)])))
+        forms = {name, name[:-1] if name.endswith("s") else name, name[:-2] if name.endswith("es") else name}
+        if not forms & scope:
+            where = f"/{domain} or a domain it depends on" if domain else "any domain"
+            report("definitions", origin, f"**{name}** names no definition of {where}")
 
 
 def check_outline(feature):
@@ -779,6 +909,8 @@ def spec_checks(tree):
         check_names(index)
         check_depends(index)
         check_reach(index)
+        check_model(index)
+        check_definitions(index)
     found = capture(run)
     return held["index"], found
 
