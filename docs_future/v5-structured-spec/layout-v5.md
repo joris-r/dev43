@@ -39,11 +39,6 @@ A draft of the specification of a Dev43 5 project.
 - Safety and liveness: `model.md` and `operations.md` define what is
   safe, the interfaces make it happen. An operation nothing runs is
   allowed.
-  - An operation's cases hold whoever calls it, and however: an
-    interface holds no condition on the model. The soundness agent
-    checks it.
-  - Nothing reaches the state but through an operation; a data fix is
-    a migration. The review of the code checks it.
 - Four documents are non-functional:
   - `technical.md`: how it is built and tested;
   - `security.md`: what is defended, from whom;
@@ -59,172 +54,8 @@ A draft of the specification of a Dev43 5 project.
 
 ## Moved
 
-Documents, shared rules and `model.md`: now in
+Documents, shared rules, `model.md` and `operations.md`: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## operations.md
-
-**Open**, to settle when `operations.md` moves to
-`docs/specification/`:
-
-- `Effect:` in place of `Change:`.
-- Cases with the same effect and result grouped under one guard,
-  "When any of:". How its list sits beside the `Effect:` and `Result:`
-  items (finding 3 of the trial), and whether each condition keeps a
-  tag for the interfaces.
-- A result typed as an entity: its fields before or after the change.
-- An operation of a domain with no state: `Change: skip.` on every
-  case is noise (finding 2 of the shipping trial).
-
-```
-## Initial state
-
-- [<tag>] <State before the first operation.>
-
-## <Operation>
-
-<Purpose, only if unclear.>
-
-<Extends <operation>., if needed.>
-
-Inputs:
-- `<name>: <type>`
-
-Definitions:
-- [<tag>] <A value the cases compute.>
-
-Cases:
-1. [<tag>] When <guard>:
-   - Change: <substitution, or skip>.
-   - Result: `<name>: <type>`, <value>; or none.
-2. [<tag>] Otherwise:
-   - Change: …
-   - Result: …
-```
-
-- A definition, here or in `model.md`, is a pure function of the
-  inputs and the state: it always has one value and changes nothing.
-- A condition shared by several operations is a definition of
-  `model.md`, which their guards name.
-- A change shared by several operations is an operation of its own,
-  which keeps the invariants alone. A `Change:` line runs it:
-  `Change: runs /core/operations/give-name with member, name.`
-
-### Cases
-
-- A case is a guarded command: a guard, a change of the state, a
-  result. The result varies from case to case.
-- Cases are numbered: each guard includes "and none above holds". The
-  last one is "Otherwise", so that every call has a case.
-- Every case writes both lines, unless it cites an inherited one. What
-  `Change:` does not name stays as it was, within the state of its
-  domain and of the domains it depends on.
-- A change or a result may be any value such that a condition holds,
-  e.g. `an id no card has`: the human does not care which. Its test
-  accepts every such value.
-- `Change: free.` and `Result: free.` are the widest: any change
-  keeping the invariants, any result. A case left to extensions says
-  so.
-- The change and the result read the state before; a new thing gets a
-  `<name>`.
-- A result is typed like an input, case by case; several values take
-  one line each. Interfaces refer to them by name.
-- A call that cannot succeed is an ordinary case: it returns nothing
-  from the state.
-- A case is known by its name; its status, message or display belong
-  to the interfaces.
-- A migration is an operation.
-
-### Time
-
-Time is written in prose, like the rest; a project adds a type to
-`model.md` where it needs a precise one.
-
-- An operation reading the time has the input `now`; the interface
-  gives the clock, a test any time.
-- A deadline is a guard on `now`, e.g. a session 6 hours past its
-  `created_at`: refused.
-
-### Concurrency
-
-- An operation is atomic: calls at the same time act as if one after
-  the other, in some order. `technical.md` says how the code ensures
-  it; review checks it, unless a test level covers it.
-- A display may be stale: the operation guards on the state as it is,
-  e.g. renaming a deleted card is `[unknown]`.
-- The last write wins, unless the human cares: then the operation takes
-  the version seen as an input, and a case refuses a changed item.
-
-### Extension
-
-Extension is declared by `Extends <operation>.` The other relation
-between operations is a `Change:` line running one.
-
-An extension is a refinement of the operation it extends. Every
-operation can be extended, and each one is a specification: tests cite
-its cases, run through any operation extending it.
-
-- Same name, in another domain: the same operation. It adds to the
-  changes of its cases, on its own domain's state alone, and never a
-  case, e.g. deleting a user also deletes their tasks. It keeps the
-  invariants linking the two domains. A new refusal goes in a new
-  operation.
-- New name: a new operation, starting with the cases of the one it
-  extends; its own cases take the place of an inherited free case.
-- An extension is explicit: it names its inputs again, each with its
-  inherited type or a wider one, and lists every inherited case, in
-  order. Its cases read in order for every value, the inherited ones
-  first. It restricts an input by a refusing case. A listed case cites
-  the one stating it: `[<tag>] <path> applies.`
-- An extension may add an input or a result: for every value of a new
-  input, it refines the operation it extends. Only its own cases read
-  a new input.
-- To add to a case: `[<tag>] <path> applies, and:`, then the
-  `Change:` it adds.
-- The extended operation says nothing of its extensions: what it
-  states remains true whatever they add.
-- An extension keeps the changes it extends, and narrows what they
-  leave open.
-- A new case has a tag different from every inherited one.
-
-```
-## Item request
-
-Extends /accounts/operations/signed-in-request.
-
-Inputs:
-- `session: optional string`
-- `id: /boards/model/item`
-
-Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
-2. [unknown] When no item has `id`:
-   - Change: skip.
-   - Result: none.
-3. [owner] When the item is not the user's:
-   - Change: skip.
-   - Result: none.
-4. [other] Otherwise:
-   - Change: free.
-   - Result: free.
-
-## Rename
-
-Extends /boards/operations/item-request.
-
-Inputs:
-- `session: optional string`
-- `id: /boards/model/item`
-- `title: /boards/model/title`
-
-Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
-2. [unknown] /boards/operations/item-request/unknown applies.
-3. [owner] /boards/operations/item-request/owner applies.
-4. [renamed] Otherwise:
-   - Change: the item has `title`.
-   - Result: `item: /boards/model/item`, that item.
-```
 
 ## ui.md
 
@@ -395,6 +226,7 @@ A call by the system:
 
 - A line is tagged with the case it answers: its section runs one
   operation.
+- A line cites the values of the result by their names, e.g. `token`.
 - Every case of the operation gets its own line, also when two say the
   same; an inherited one may get it under `## General`. A case nothing
   answers says `No answer.`
@@ -424,9 +256,8 @@ Cases:
 1. [unauthenticated]
    …/unauthenticated applies.
 2. [ended] Otherwise:
-   - Change: the session is
+   - Effect: the session is
      deleted.
-   - Result: none.
 ```
 
 ## outbound.md
@@ -570,10 +401,9 @@ Then:
 
 By `check.py`:
 
-- every case has its `Change:` and `Result:` lines, or cites an
-  inherited case;
 - an extension lists every inherited case, in order;
-- cases are numbered, the last one `Otherwise`;
+- several cases are numbered, the last one `Otherwise`; one case is
+  unnumbered, without a guard;
 - `<case>`, in `[<control>:<case>]` or `[data:<case>]` of `ui.md`, is
   a case of the operation that event runs, and each case has its
   line; in `[<case>]` of `api.md`, of the operation named above it;
@@ -586,7 +416,7 @@ By `check.py`:
 - a `<word>` stands in backticks or quotes.
 
 As a notice, not an error: the operations no interface runs, no
-`Change:` line runs and no operation extends.
+`Effect:` line runs and no operation extends.
 
 One clause per line, rules after contents, and each placeholder saying
 what it stands for are checked by the author and the soundness agent.

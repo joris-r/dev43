@@ -1,0 +1,224 @@
+# operations.md
+
+How the state changes, and what each call gets back. An operation
+takes inputs, and its cases settle every input in every state: each
+case is a guard, an effect on the state, a result.
+
+An operation holds whoever calls it, and however: the interfaces run
+it, and hold no condition on the model. Nothing reaches the state but
+through an operation or a migration.
+
+## Skeleton
+
+```
+## Initial state
+
+- [<tag>] <State before the first operation.>
+
+## <Operation>
+
+<Purpose, only if unclear.>
+
+Extends <operation>.
+
+Inputs:
+- `<name>: <type>`
+
+Definitions:
+- [<tag>] <**Name**>: <rule>.
+
+Cases:
+1. [<tag>] When <condition>.
+2. [<tag>]
+   - When any of:
+     - <condition>;
+     - <condition>.
+   - Result: `<name>: <type>`, <value>.
+3. [<tag>] Otherwise:
+   - Effect: <change of the state>.
+   - Result: `<name>: <type>`, <value>.
+```
+
+An operation with one case:
+
+```
+Cases:
+- [<tag>] Effect: <change of the state>.
+```
+
+- `## Initial state` is the first section, when the domain stores
+  anything.
+- `Extends`, `Inputs:` and `Definitions:` only when needed.
+
+## Cases
+
+- A case is a guarded command: a guard, an effect, a result. The
+  result varies from case to case.
+- Cases are numbered, read in order: each guard includes "and none
+  above holds". The last one is `Otherwise:`, so that every call has a
+  case.
+- An operation with one case writes it unnumbered, without a guard.
+- A guard of one condition is on the case's line:
+  `When <condition>:` when items follow, `When <condition>.`
+  otherwise.
+  A guard of several is the case's first item, `- When all of:` or
+  `- When any of:`, its conditions under it.
+- A case has one tag: its conditions share it. Conditions the
+  interfaces answer differently are separate cases.
+- `Effect:` changes the state. A case without it changes nothing.
+  What it does not name stays as it was, within the state of its
+  domain and of the domains it depends on.
+- `Result:` gives values back, each typed like an input, one line
+  each when several. A case without it returns nothing.
+- An effect or a result may be any value such that a condition holds,
+  e.g. `an id no card has`: the human does not care which. Its test
+  accepts every such value.
+- `Effect: free.` and `Result: free.` are the widest: any change
+  keeping the invariants, any result.
+- The effect and the result read the state before; a new thing may
+  take a local name, e.g. `<session>`.
+
+A compound guard, in a domain with no state:
+
+```
+## Quote
+
+Inputs:
+- `parcel: /model/parcel`
+- `to: /model/country`
+- `service: /model/service`
+
+Cases:
+1. [too-heavy] When `parcel` is a box or a tube over 30 kg.
+2. [no-express]
+   - When all of:
+     - `service` is `express`;
+     - any of:
+       - `parcel` is a letter;
+       - the **zone** of `to` is `world`.
+3. [quoted] Otherwise:
+   - Result:
+     - `price: /model/price`, the **price** of `parcel` to `to` by
+       `service`;
+     - `days: integer`, its **delivery days**.
+```
+
+**zone**, **price** and **delivery days** are definitions of its
+`model.md`.
+
+## Definitions
+
+- The rules of every definition are in
+  [the shared rules](README.md#definitions).
+- A condition shared by several operations is a definition of
+  `model.md`, which their guards name.
+
+## Concurrency
+
+- An operation is atomic: calls at the same time act as if one after
+  the other, in some order. `technical.md` says how the code ensures
+  it; review checks it, unless a test level covers it.
+- The last write wins, unless the human cares: then the operation
+  takes the version seen as an input, and a case of its own covers
+  an item changed since.
+
+## Running an operation
+
+An effect shared by several operations is an operation of its own,
+which keeps the invariants alone. An `Effect:` line runs it:
+`Effect: runs /core/operations/give-name with member, name.`
+
+- It stands for the effect of the case of that operation its inputs
+  select.
+- It runs in parallel with the other effects of the case: all read
+  the state before, and change different data.
+- Its result is not used.
+
+## Extension
+
+An extension is declared by `Extends <operation>.` It is a refinement
+of the operation it extends. Every operation can be extended, and
+each one is a specification: tests cite its cases, run through any
+operation extending it.
+
+- An extension is explicit: it names its inputs again, each with its
+  inherited type or a wider one, and lists every inherited case, in
+  order. A listed case cites the one stating it:
+  `[<tag>] <path> applies.`
+- To add to a case: `[<tag>] <path> applies, and:`, then the
+  `Effect:` it adds. It changes only state outside the frame of that
+  case: of a domain the extended operation does not reach.
+
+## Same-name extension
+
+The same operation, completed by another domain: a shared event, as
+in Event-B composition, each domain acting on its own state.
+
+- It is in a domain depending on the one of the operation it extends.
+- It adds to the effects of the inherited cases, on its own domain's
+  state alone, and never a case, e.g. deleting a user also deletes
+  their tasks. A new case goes in a new-name extension.
+- It keeps the invariants linking the two domains.
+
+```
+## Delete account
+
+Extends /accounts/operations/delete-account.
+
+Inputs:
+- `session: optional string`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [deleted] /accounts/operations/delete-account/deleted applies, and:
+   - Effect: the **user**'s bookings are deleted.
+```
+
+## New-name extension
+
+A new operation, derived from the one it extends: a split event, as
+in Event-B, refining its free case.
+
+- It starts with the inherited cases; its own cases follow them and
+  take the place of an inherited free case. Its cases read in order
+  for every value, the inherited ones first.
+- It restricts an input by a case with no effect.
+- It may add an input or a result: for every value of a new input, it
+  refines the operation it extends. Only its own cases read a new
+  input.
+- A new case has a tag different from every inherited one.
+
+```
+## Item request
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `session: optional string`
+- `id: /boards/model/item`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] When no item has `id`.
+3. [owner] When the item is not the user's.
+4. [other] Otherwise:
+   - Effect: free.
+   - Result: free.
+
+## Rename
+
+Extends /boards/operations/item-request.
+
+Inputs:
+- `session: optional string`
+- `id: /boards/model/item`
+- `title: /boards/model/title`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] /boards/operations/item-request/unknown applies.
+3. [owner] /boards/operations/item-request/owner applies.
+4. [renamed] Otherwise:
+   - Effect: the item has `title`.
+   - Result: `item: /boards/model/item`, that item, with `title`.
+```

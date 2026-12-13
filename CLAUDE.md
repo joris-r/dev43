@@ -29,6 +29,17 @@ future feature.
 `python3 -m unittest discover tests`. A change of the script comes
 with its tests, and they pass before a commit.
 
+## Working with the human
+
+Each piece of work follows three steps:
+
+1. Exploration: discuss in plain text, one point at a time, with a
+   recommendation; the human answers in their own words. Before
+   production, ask the human whether they have a subject to raise.
+2. Production: write the change without interruption, marking each
+   choice you are unsure of.
+3. Verification: the human reviews the change and rules on the marks.
+
 ## Commits
 
 - Propose a commit once your changes are complete and coherent.

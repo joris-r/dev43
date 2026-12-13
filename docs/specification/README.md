@@ -8,7 +8,10 @@ Documents:
 
 - [model.md](model.md): the state, its types, invariants and
   definitions.
-- [patterns.md](patterns.md): common shapes of `model.md`.
+- [operations.md](operations.md): the initial state, the operations
+  and their cases.
+- [patterns.md](patterns.md): common shapes of `model.md` and
+  `operations.md`.
 
 ## Documents
 

@@ -1,6 +1,6 @@
 # Patterns
 
-Common shapes of `model.md`.
+Common shapes of `model.md` and `operations.md`.
 
 ## Checked input
 
@@ -47,6 +47,13 @@ Definitions:
 - [hash] The **hash** of a password: its Argon2id hash.
 - [matches] A string **matches** a hash when the hash verifies it.
 ```
+
+## Clock
+
+An operation reading the time: the input `now`, given by the
+interface from the clock, by a test at any time. A deadline is a
+guard on `now`; a type of `model.md`, e.g. an instant, only where the
+project needs a precise one.
 
 ## Expiry
 
