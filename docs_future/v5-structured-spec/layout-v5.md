@@ -57,108 +57,24 @@ A draft of the specification of a Dev43 5 project.
   its server, has an `api.md` only when something outside relies on
   it; its parts are in the Architecture of `technical.md`.
 
-## Documents
+## Moved
 
-In `docs/`, each only when needed; `technical.md` and `security.md`
-always.
-
-A domain is a folder of `docs/` holding its own documents; its
-`README.md` says `Depends on: /tasks, /users.` The top level spans
-domains.
-
-Each document, what it holds, and what its tags mark:
-
-- `README.md`: the index of the documents
-  - no tags.
-- `overview.md`: the purpose, the non-goals
-  - no tags.
-- `technical.md`: the stack, the conventions, the test levels
-  - tags only for `!`.
-- `security.md`: the threat model
-  - tags for threats.
-- `performance.md`, optional: sizes and points
-  - tags for points.
-- `model.md`: all the data, types, invariants
-  - tags for invariants and definitions.
-- `operations.md`: guards, changes, results
-  - tags for cases and definitions.
-- `ui.md` or `_ui/`: the elements of each page, and the events that
-  change them
-  - tags for elements and events.
-- `api.md`: calls into the software
-  - tags for answers.
-- `outbound.md`: calls the software makes
-  - tags for channels.
-- `contents.md`: authored texts
-  - no tags.
-- `design.md`, `_design/`: look rules, mockups
-  - no tags.
-- `scenarios.md` or `_scenarios/`: end-to-end tests the human controls
-  - tags by section.
-
-## Shared rules
-
-### Sections
-
-- One `##` section per concept, operation, element or scenario; a
-  concept or operation has the same name across documents.
-- `###` groups items inside a section, in place of a prefix every
-  item repeats. A section holds either items or groups, never both.
-- The one `#` heading is the title of the document.
-
-### Tags and paths
-
-- A tag starts a line, unique under its heading: `- [empty] …`. It is
-  followed by a word, never by a bracket.
-- A `!` tag marks what no test cites.
-- A path follows the headings under the title:
-  `/<domain>/<file>/<section>/<tag>`, or
-  `/<domain>/<file>/<section>/<group>/<tag>`.
-
-### Writing
-
-- One clause per line: a condition, then its outcome.
-- A compound condition is a list, "any of:", "all of:" or "the first
-  that holds:".
-- Numbered list: order matters (evaluation, sorting). Bulleted
-  list: it does not, except a tree of `ui.md`, in display order.
-- What an element holds is a numbered list; its rules are a bulleted
-  list after it.
-- An exception gets its own line.
-- A value spoken of more than once is named `<word>`: in backticks
-  alone, inside the quotes in a displayed text. The statement using
-  it says what it stands for.
-- An example only where a statement is ambiguous without it, after
-  the rules it illustrates.
-
-## model.md
-
-```
-## <Type or concept>
-
-<Meaning.>
-
-- `<field>: <type>`, <meaning>.
-  - [<tag>] <Invariant.>
-- [input] Given as input: <what is accepted>, stored as <form>.
-
-Definitions:
-- [<tag>] <Name>: <rule>.
-```
-
-- All the data, and only the data. One concept is the state:
-  everything stored.
-- A type is the path of a concept, or `integer`, `decimal`, `string`,
-  `boolean`, `date`, `time`, `one of a, b, c`, `optional T`,
-  `set of T`, `list of T`, `map from T to U`.
-- An invariant holds in every state and reads on one state alone.
-- A type carries its validity and normalization. An operation is
-  defined for values of its inputs' types; each interface says what
-  it does with others.
-- An input typed as an entity is given by its id; a case of the
-  operation covers an id naming nothing.
+Documents, shared rules and `model.md`: now in
+[docs/specification/](../../docs/specification/README.md).
 
 ## operations.md
+
+**Open**, to settle when `operations.md` moves to
+`docs/specification/`:
+
+- `Effect:` in place of `Change:`.
+- Cases with the same effect and result grouped under one guard,
+  "When any of:". How its list sits beside the `Effect:` and `Result:`
+  items (finding 3 of the trial), and whether each condition keeps a
+  tag for the interfaces.
+- A result typed as an entity: its fields before or after the change.
+- An operation of a domain with no state: `Change: skip.` on every
+  case is noise (finding 2 of the shipping trial).
 
 ```
 ## Initial state
@@ -221,12 +137,13 @@ Cases:
 
 ### Time
 
-- An operation reading the time has the input `now`, typed in
-  `model.md`; the interface gives the clock, a test any time.
+Time is written in prose, like the rest; a project adds a type to
+`model.md` where it needs a precise one.
+
+- An operation reading the time has the input `now`; the interface
+  gives the clock, a test any time.
 - A deadline is a guard on `now`, e.g. a session 6 hours past its
   `created_at`: refused.
-- An instant, a date, a time zone or a week is a type or a definition
-  of `model.md`.
 
 ### Concurrency
 
@@ -310,6 +227,10 @@ Cases:
 ```
 
 ## ui.md
+
+**To apply** when `ui.md` moves to `docs/specification/`: the tree
+of elements is a numbered list, as order matters. What an element
+holds is a numbered list; its rules are a bulleted list after it.
 
 ui.md comes first: it gives the structure of the interface, and the
 mockups of `_design/` are drawn from it. It links the screen to the
@@ -444,6 +365,10 @@ Events:
 ```
 
 ## api.md
+
+**Open**: one operation called two ways, e.g. HTTP and a command
+line, does not fit one section per operation (finding 8 of the
+shipping trial).
 
 ```
 ## General
@@ -657,7 +582,7 @@ By `check.py`:
   an element of it;
 - each input of an operation `ui.md` runs has a source, by name or
   listed;
-- a list "the first that holds:" or "in turn:" is numbered;
+- a list "in turn:" is numbered;
 - a `<word>` stands in backticks or quotes.
 
 As a notice, not an error: the operations no interface runs, no

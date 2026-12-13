@@ -10,7 +10,7 @@ Given `booking: /bookings/model/booking`.
 
 Events:
 - [confirm:click] Runs /bookings/operations/cancel with:
-  - `id`: `booking`.
+  - `booking`: `booking`.
 - [confirm:cancelled] Closes.
 - [confirm:unknown] [message] shows "This booking no longer exists.";
   [confirm] hidden.

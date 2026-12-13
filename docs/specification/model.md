@@ -1,0 +1,140 @@
+# model.md
+
+All the data, and only the data. The state of a domain, when it stores
+anything, is one type: everything the domain stores. It is the first
+section, named after the domain. A type outside that state, e.g. the
+result of an operation, is data too.
+
+The properties of `model.md` are invariants: true of every value, in
+every state. A property of one operation, e.g. which values it
+returns, is in its cases.
+
+## Skeleton
+
+Each section defines a type, in one of four shapes.
+
+A product, made of fields:
+
+```
+## <Type>
+
+<Meaning.>
+
+- `<field>: <type>`, <meaning>.
+
+Invariants:
+- [<tag>] <Invariant.>
+
+Definitions:
+- [<tag>] <**Name**>: <rule>.
+```
+
+An entity, a product with an identity of its own:
+
+```
+## <Type>
+
+<Meaning.>
+
+Entity:
+- `<field>: <type>`, <meaning>.
+
+Invariants:
+- [<tag>] <Invariant.>
+
+Definitions:
+- [<tag>] <**Name**>: <rule>.
+```
+
+A sum, one of its variants:
+
+```
+## <Type>
+
+<Meaning.>
+
+One of:
+- `<variant>`, <meaning>.
+- `<variant>: <type>`, <meaning>.
+
+Invariants:
+- [<tag>] <Invariant.>
+
+Definitions:
+- [<tag>] <**Name**>: <rule>.
+```
+
+A subset of another type, by its invariants:
+
+```
+## <Type>
+
+<Meaning.>
+
+- A `<type>`.
+
+Invariants:
+- [<tag>] <Invariant.>
+
+Definitions:
+- [<tag>] <**Name**>: <rule>.
+```
+
+## Types
+
+- A type is one of:
+  - the path of a section of `model.md`;
+  - a base type: `integer`, `decimal`, `string`, `boolean`, `date`,
+    `time`;
+  - an enumeration: `one of a, b, c`;
+  - built from another type: `optional T`, `set of T`, `list of T`,
+    `map from T to U`.
+- A variant of a sum is a name, with a type when it carries data; a
+  product variant has a section of its own. `one of a, b, c` is the
+  short form of a sum whose variants carry nothing.
+
+## Entities
+
+- An entity's fields follow `Entity:`. It has an identity of its own:
+  two entities with the same fields are still two.
+- An entity is held in the state type of its domain; any other field
+  typed as an entity refers to one held there.
+- A reference names an entity of the state; with `optional`, it may
+  name none.
+- A reference reaches an entity of its domain, or of a domain it
+  depends on.
+- An input typed as an entity may name none: a case of the operation
+  covers it.
+
+## Invariants
+
+- An invariant holds in every state and reads on one state alone.
+- The invariants of a type are its validity: a value breaking one is
+  not of the type.
+- The invariants of a type are in its `Invariants:` list, after its
+  fields or the type it is a subset of.
+
+## Definitions
+
+- The rules of every definition are in
+  [the shared rules](README.md#definitions).
+- A condition shared by several operations is a definition of
+  `model.md`, which their guards name.
+
+## Example
+
+```
+## Email
+
+An email address.
+
+- A `string`.
+
+Invariants:
+- [form] One `@`, at most 254 characters, trimmed, in lower case.
+
+Definitions:
+- [normal] The **normal form** of a string: the string trimmed and in
+  lower case.
+- [office] An **office email**: one ending in `@example.org`.
+```

@@ -1,7 +1,7 @@
 # Dialog Booking
 
 Given `room: /bookings/model/room` and
-`start: /model/instant`.
+`start: /time/model/instant`.
 
 - [room] The room's name.
 - [start] Choice of the quarter hours of the day not started;

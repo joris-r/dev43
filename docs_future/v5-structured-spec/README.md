@@ -32,6 +32,7 @@ changes. What an event changes stays until another event changes it.
 
 ## Next
 
-1. Settle the findings of the test case,
-   [booking/](booking/README.md), in [layout-v5.md](layout-v5.md).
+1. Settle the findings of the test cases, [booking/](booking/README.md)
+   (state) and [shipping/](shipping/README.md) (no state), in
+   [layout-v5.md](layout-v5.md).
 2. If convinced: the rules in the skills and `check.py` on a branch.

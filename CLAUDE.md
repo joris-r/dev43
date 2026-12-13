@@ -9,6 +9,10 @@ The operational rules live in [skills/](skills/).
 the principles. Amend it only for an important topic, such as a new or
 changed principle. Never copy skill details into it.
 
+[docs/specification/](docs/specification/README.md) documents the form
+of a project's specification: what each document holds and how it is
+written. The skills follow it.
+
 [docs_future/](docs_future/) holds the future work on the plugin: the
 backlog in [BACKLOG.md](docs_future/BACKLOG.md), and one folder per
 future feature.

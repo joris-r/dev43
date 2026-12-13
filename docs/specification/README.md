@@ -1,0 +1,114 @@
+# The specification
+
+The specification of a Dev43 project lives in its `docs/`. This folder
+documents its form: one file per document, and here the rules they
+share.
+
+Documents:
+
+- [model.md](model.md): the state, its types, invariants and
+  definitions.
+- [patterns.md](patterns.md): common shapes of `model.md`.
+
+## Documents
+
+In `docs/`, each only when needed; `technical.md` and `security.md`
+always.
+
+A domain is a folder of `docs/` holding its own documents; its
+`README.md` says `Depends on: /tasks, /users.`
+
+The top level is the whole software: it may depend on every domain,
+and no domain depends on it. It holds what spans the domains, e.g. the
+UI, the scenarios, the threat model. What several domains use, e.g.
+shared types, is a domain of its own, which they depend on.
+
+Each document, what it holds, and what its tags mark:
+
+- `README.md`: the index of the documents
+  - no tags.
+- `overview.md`: the purpose, the non-goals
+  - no tags.
+- `technical.md`: the stack, the conventions, the test levels
+  - untagged, except a rule checked in review and not by a test,
+    tagged `!`, e.g. `[!atomic]`.
+- `security.md`: the threat model
+  - tags for threats.
+- `performance.md`, optional: sizes and points
+  - tags for points.
+- `model.md`: all the data, types, invariants
+  - tags for invariants and definitions.
+- `operations.md`: guards, effects, results
+  - tags for cases and definitions.
+- `ui.md` or `_ui/`: the elements of each page, and the events that
+  change them
+  - tags for elements and events.
+- `api.md`: calls into the software
+  - tags for answers.
+- `outbound.md`: calls the software makes
+  - tags for channels.
+- `contents.md`: authored texts
+  - no tags.
+- `design.md`, `_design/`: look rules, mockups
+  - no tags.
+- `scenarios.md` or `_scenarios/`: documented end-to-end tests
+  - tags by section.
+
+## Sections
+
+- One `##` section per type, operation, element or scenario; a type
+  or operation has the same name across documents.
+- `###` groups items inside a section, in place of a prefix every
+  item repeats. A section holds either items or groups, never both.
+- The one `#` heading is the title of the document.
+
+## Tags and paths
+
+- A tag starts a line, unique under its heading: `- [empty] …`.
+- A `!` tag marks what no test cites.
+- A path follows the headings under the title:
+  `/<domain>/<file>/<section>/<tag>`, or
+  `/<domain>/<file>/<section>/<group>/<tag>`. At the top level, it
+  has no domain: `/operations/quote/too-heavy`.
+
+## Clauses
+
+- One clause per line: a condition, then its outcome.
+- A compound condition is a list, "any of:" or "all of:".
+
+## Lists
+
+The items of a section or of a statement are a list:
+
+- numbered when their order matters: the cases of an operation, read
+  in order; the keys of a sort; the elements of a page, in display
+  order;
+- bulleted otherwise: fields, inputs, invariants, definitions, the
+  conditions of "any of:" or "all of:".
+
+## Examples
+
+- An example only where a statement is ambiguous without it, after
+  the rules it illustrates.
+
+## Local names
+
+- A local name, `<word>`, names a value within one case or one
+  statement: a new thing a change makes, e.g. `<session>`, or a value
+  a displayed text shows, e.g. "No task <number>.".
+- The statement that introduces it says what it stands for.
+- It stands in backticks, or inside the quotes of a displayed text.
+
+## Definitions
+
+- A definition names a value computed from the inputs and the state,
+  for its whole operation or domain.
+- It is a pure function of its arguments and the state: it always has
+  one value and changes nothing.
+- It puts its name in bold, and so does every use of it:
+  `[office] An **office email**: …`, then
+  ``When `email` is not an **office email**:``.
+- A definition of constants by keys may be a Markdown table, after
+  its line; each column besides the keys is a value it names.
+- A use names a definition of its operation or of the one it extends,
+  of its domain's `model.md`, or of a domain it depends on.

@@ -30,10 +30,10 @@
   - Mitigated: refused.
     - /bookings/operations/cancel/not-owner
 - [outsider] An outsider opens an account.
-  - Mitigated: office emails only.
+  - Mitigated: **office emails** only.
     - /accounts/operations/sign-up/outside
 - [impersonation] Someone opens an account under a colleague's unused
-  office email.
+  **office email**.
   - Accepted: the email is not verified; the colleague finds it taken
     and asks the admin.
 - [enumeration] Someone learns who has an account.
@@ -51,10 +51,10 @@
 
 - [header-injection] A title alters the headers of the email.
   - Mitigated: a title has no line break.
-    - /bookings/model/title/input
+    - /bookings/model/title/form
 
 ### Stored data
 
 - [stolen-database] Passwords read from a copy of the database.
   - Mitigated: stored as Argon2id hashes.
-    - /accounts/model/password/input
+    - /accounts/model/password/hash

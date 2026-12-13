@@ -1,0 +1,106 @@
+# Patterns
+
+Common shapes of `model.md`.
+
+## Checked input
+
+A value typed by a person: a subset, its invariants, and a definition
+named **normal form**, from a given value to the type. What receives
+the given value, an interface or an operation, applies it before
+checking the type.
+
+```
+## Title
+
+What the booking is for.
+
+- A `string`.
+
+Invariants:
+- [form] 1 to 80 characters, trimmed, with no line break.
+
+Definitions:
+- [normal] The **normal form** of a string: the string trimmed.
+```
+
+## Secret
+
+A value the software checks but never keeps: its type, the field
+holding its hash, the definitions that hash and verify it.
+
+```
+## User
+
+Entity:
+- `password_hash: string`, the Argon2id hash of their password.
+
+## Password
+
+A secret a user chooses. Not stored: a user holds its hash.
+
+- A `string`.
+
+Invariants:
+- [length] 8 to 128 characters.
+
+Definitions:
+- [hash] The **hash** of a password: its Argon2id hash.
+- [matches] A string **matches** a hash when the hash verifies it.
+```
+
+## Expiry
+
+A thing valid for a time: when it was made, a definition of when it
+has expired, and an operation deleting what has.
+
+```
+## Session
+
+Entity:
+- `token: string`
+- `user: /accounts/model/user`
+- `created_at: /time/model/instant`
+
+Definitions:
+- [expired] A session is **expired** at an instant `t` when `t` is 7
+  days or more after its `created_at`.
+```
+
+The guards read it at `now`: "not **expired** at `now`"; Clean up
+deletes "every session **expired** at `now`".
+
+## View for others
+
+What an operation shows of an entity to someone not allowed to see
+all of it: a type outside the state, with only what they may see.
+
+```
+## Busy slot
+
+A slot of a room booked by another user, without who or why.
+
+- `room: /bookings/model/room`
+- `start: /time/model/instant`
+- `end: /time/model/instant`
+```
+
+## Lifecycle
+
+A thing that goes through states: a sum for its status, and invariants
+by status.
+
+```
+## Invoice
+
+Entity:
+- `status: one of draft, sent, cancelled`
+- `number: optional /billing/model/invoice-number`
+- `sent_at: optional /time/model/instant`
+
+Invariants:
+- [number] A `sent` or `cancelled` invoice has a `number` and a
+  `sent_at`; a `draft` has neither.
+```
+
+The operations move it from one status to the next: Send, from
+`draft` to `sent`; Cancel, from `sent` to `cancelled`.

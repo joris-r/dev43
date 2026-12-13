@@ -15,10 +15,12 @@ of Signed-in request.
 
 Gaps of the layout, with what the trial did:
 
-1. Types shared by domains (Instant, Date): no place. A top-level
-   `model.md`, paths `/model/…`.
+1. Types shared by domains (Instant, Date): no place. Closed: a
+   domain of their own, `time/`; the root is the whole software and
+   no domain depends on it.
 2. A result type not stored (Busy slot): `model.md` holds only the
-   data. Put there, marked not stored.
+   data. Closed: data not stored is data too; its section holds its
+   shape, the operation computes it.
 3. A compound guard ("When any of:" with a list) collides with the
    `Change:` and `Result:` items of its case. Named as a definition
    instead: `[signed-in]`, `[known]`, `[valid]`.

@@ -4,6 +4,8 @@
 
 - [cli] The admin runs commands on the server as `booking <command>`;
   messages go to standard output, errors to standard error.
+- [normal] An argument is put in the **normal form** of its type, when
+  it has one, before its type is checked.
 - [usage] A command with an argument missing or not of its type prints
   its usage, exit code 2.
 

@@ -2,58 +2,71 @@
 
 ## Accounts
 
-The state of the domain.
-
 - `users: set of /accounts/model/user`
-  - [user-id] No two users have the same id.
-  - [email] No two users have the same email.
 - `sessions: set of /accounts/model/session`
-  - [token] No two sessions have the same token.
-  - [owner] The user of each session is in `users`.
+
+Invariants:
+- [email] No two users have the same email.
+- [token] No two sessions have the same token.
 
 ## User
 
 A member of the staff who books rooms.
 
-- `id: integer`
+Entity:
 - `email: /accounts/model/email`
 - `name: /accounts/model/name`
-- `password: /accounts/model/password`
+- `password_hash: string`, the Argon2id hash of their password.
 
 ## Email
 
 An email address.
 
-- [input] Given as input: one `@`, at most 254 characters; stored
-  trimmed and in lower case.
+- A `string`.
+
+Invariants:
+- [form] One `@`, at most 254 characters, trimmed, in lower case.
 
 Definitions:
-- [office] An office email: one ending in `@example.org`.
+- [normal] The **normal form** of a string: the string trimmed and in lower
+  case.
+- [office] An **office email**: one ending in `@example.org`.
 
 ## Name
 
 The name a user shows to others.
 
-- [input] Given as input: 1 to 60 characters once trimmed; stored
-  trimmed.
+- A `string`.
+
+Invariants:
+- [form] 1 to 60 characters, trimmed.
+
+Definitions:
+- [normal] The **normal form** of a string: the string trimmed.
 
 ## Password
 
-- [input] Given as input: 8 to 128 characters; stored as an Argon2id
-  hash.
+A secret a user chooses. Not stored: a user holds its hash.
+
+- A `string`.
+
+Invariants:
+- [length] 8 to 128 characters.
 
 Definitions:
-- [matches] A password matches a string when its hash verifies it.
+- [hash] The **hash** of a password: its Argon2id hash.
+- [matches] A string **matches** a hash when the hash verifies it.
 
 ## Session
 
 A signed-in browser.
 
+Entity:
 - `token: string`, 64 hexadecimal characters from 32 random bytes; the
   secret the browser holds.
 - `user: /accounts/model/user`
-- `created_at: /model/instant`
+- `created_at: /time/model/instant`
 
 Definitions:
-- [expired] A session is expired at an instant `t` when `t` is 7 days
+- [expired] A session is **expired** at an instant `t` when `t` is 7 days
   or more after its `created_at`.
