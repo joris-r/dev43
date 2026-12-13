@@ -54,7 +54,7 @@ One local user, who owns the data and the machine: nothing to defend.
 ````markdown
 # Model
 
-## List
+## State
 
 Everything the tool stores.
 
@@ -81,10 +81,6 @@ Invariants:
 ````markdown
 # Operations
 
-## General
-
-- [refused] A refused operation changes nothing and gives a message.
-
 ## Initial state
 
 - [empty] The list holds no task.
@@ -95,14 +91,16 @@ Inputs:
 - `text: string`
 
 Cases:
-- [stored] Text not empty:
-  - a new task with the text, not done, is at the end of the list;
-  - returns the new task.
-- [empty] Empty text: refused, `Text is empty.`
+1. [empty] When `text` is empty.
+2. [stored] Otherwise:
+   - Effect: a new task `<task>`, with `text`, not done, is at the end
+     of the list.
+   - Result: `task: /model/task`, `<task>`.
 
 ## List tasks
 
-- [result] Returns the list.
+Cases:
+- [result] Result: `tasks: list of /model/task`, the list.
 
 ## Mark done
 
@@ -110,11 +108,12 @@ Inputs:
 - `number: integer`
 
 Cases:
-- [done] `number` is the **number** of an open task: the task is
-  done; returns it.
-- [again] `number` is the **number** of a done task: nothing changes;
-  returns it.
-- [missing] Any other number: refused, `No task <number>.`
+1. [missing] When `number` is the **number** of no task.
+2. [again] When `number` is the **number** of a done task:
+   - Result: `task: /model/task`, that task.
+3. [done] Otherwise:
+   - Effect: the task whose **number** is `number` is done.
+   - Result: `task: /model/task`, that task.
 
 ## Remove task
 
@@ -122,10 +121,11 @@ Inputs:
 - `number: integer`
 
 Cases:
-- [removed] `number` is the **number** of a task:
-  - the task is removed from the list;
-  - returns the removed task.
-- [missing] Any other number: refused, `No task <number>.`
+1. [missing] When `number` is the **number** of no task.
+2. [removed] Otherwise:
+   - Effect: the task whose **number** is `number` is removed from the
+     list.
+   - Result: `task: /model/task`, that task.
 ````
 
 ## `ui.md`
@@ -137,24 +137,25 @@ Cases:
 
 One command, `todo`, with a subcommand per operation.
 
-- [errors] Operation refused: its message on stderr, exit code 1.
-- [success] Operation succeeded: exit code 0.
+- [exit] A line on stderr: exit code 1; otherwise exit code 0.
 - [usage] No subcommand, an unknown one, or an argument missing or not
-  of its input's type: prints the usage, exit code 1.
+  of its input's type: prints the usage on stderr; no operation runs.
 
 ## Add task
 
 Command: `todo add <text>` runs /operations/add-task; the text is the
 rest of the line, words joined by spaces.
 
-Prints:
-- [added] `Added <number>: <text>`
+Prints, by case:
+- [stored] `Added <number>: <text>`, `<number>` the **number** of the
+  new task.
+- [empty] On stderr: `Text is empty.`
 
 ## List tasks
 
 Command: `todo list` runs /operations/list-tasks.
 
-Prints, by outcome:
+Prints, by result:
 - [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
   `<number>` its **number**, `<mark>` `x` when done, a space
   otherwise.
@@ -164,15 +165,18 @@ Prints, by outcome:
 
 Command: `todo done <number>` runs /operations/mark-done.
 
-Prints:
-- [done] `Done <number>: <text>`, also when it was already done.
+Prints, by case:
+- [done] `Done <number>: <text>`
+- [again] `Done <number>: <text>`
+- [missing] On stderr: `No task <number>.`
 
 ## Remove task
 
 Command: `todo rm <number>` runs /operations/remove-task.
 
-Prints:
+Prints, by case:
 - [removed] `Removed <number>: <text>`
+- [missing] On stderr: `No task <number>.`
 ````
 
 ## `scenarios.md`

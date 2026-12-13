@@ -89,6 +89,12 @@ The items of a section or of a statement are a list:
 - bulleted otherwise: fields, inputs, invariants, definitions, the
   conditions of "any of:" or "all of:".
 
+## Keywords
+
+- The keywords of the form are in English: the labels, e.g.
+  `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
+  `applies`. The content is in the project's language.
+
 ## Examples
 
 - An example only where a statement is ambiguous without it, after

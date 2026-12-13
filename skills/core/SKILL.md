@@ -273,7 +273,7 @@ and records that they must act on it.
 - Traceability:
   - A tag is a short name in brackets starting a line, unique under
     its heading, on every statement of behavior (something the software
-    could be seen to break): `- [empty] Add an empty text: refused.`
+    could be seen to break): ``1. [empty] When `text` is empty.``
     It is written in the project's language, accents included:
     `[générée]`.
   - A path is `/<file>/<section>/<tag>` or `/<file>/<section>`,
@@ -283,7 +283,7 @@ and records that they must act on it.
     removed, spaces to hyphens, punctuation dropped:
     `/operations/add-task/empty`, `État à vérifier` gives
     `etat-a-verifier`, `[générée]` gives `generee`.
-  - Bindings (route, command, HTTP, `Trigger:`), inputs and fields
+  - Bindings (route, command, HTTP), inputs and fields
     carry no tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.
   - A tag starting with `!` marks a statement no test cites: one no
@@ -315,6 +315,9 @@ and records that they must act on it.
     order; the keys of a sort; the elements of a page, in display
     order), bulleted otherwise (fields, inputs, invariants,
     definitions, the conditions of "any of:" or "all of:").
+  - The keywords of the form are in English: the labels, e.g.
+    `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
+    `applies`. The content is in the project's language.
   - An example only where a statement is ambiguous without it, after
     the rules it illustrates.
   - A local name, `<word>`, names a value within one case or one

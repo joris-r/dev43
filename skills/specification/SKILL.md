@@ -120,43 +120,7 @@ The form shared by every document is in `dev43:core`, Specification.
   `/scenarios/checkout/<scenario>`.
 - A UI component shared across domains goes at the top level; each
   screen that uses it places it.
-- `model.md`: its own subsection, below.
-- `operations.md`: every way the state is read or changed.
-  - `## General`: the statements that apply to every operation, before
-    its cases. An input not of its type is one case there, or in
-    `ui.md`.
-  - A rule shared by several operations, not all, is a tagged
-    statement of `## General`. Each operation it covers applies it in
-    a case of the same tag, which reads alone:
-    `1. [manager] /operations/general/manager applies.` The tests
-    cite these cases; other statements cite the rule.
-  - `## Initial state`: the state before the first operation.
-  - Both headings are in the project's language; the script knows
-    `General`, `Généralités`, `Initial state` and `État initial`.
-  - An operation states its purpose only if the name and cases leave
-    it unclear, then its binding (API) if any, and `Trigger: <when>`
-    if nothing in `ui.md` runs it or the operation it extends, then
-    `Inputs:`, each
-    `name: type`, then `Cases:`, one tagged case per condition,
-    errors included, then `Then:` when some statements follow the
-    cases.
-  - Cases in a bulleted list: exactly one applies to each state and
-    each input of its type. In a numbered list: the first whose
-    condition holds applies.
-  - `Then:` introduces the tagged statements that hold once the cases
-    are read, each saying after which cases, or `After no refusal`:
-    once neither `## General` nor a case refused. With such a
-    statement, the cases may leave a state and input to none.
-  - A case states its condition, then the state after it and its
-    result. What it does not state is unchanged. It leaves free a
-    value the human does not care about, and says so: `an id no card
-    has`.
-  - A refused case changes nothing. It states its message only when
-    `technical.md` says the project specifies messages.
-  - A change of an invariant that stored data may break comes with a
-    migration, an operation.
-  - An operation extending another domain's operation starts with
-    `Extends <path>.`
+- `model.md` and `operations.md`: their own subsections, below.
 - `ui.md`: one section per element the user meets (page, component,
   command), its binding first, then:
   - what it shows, in order; one tagged case per state or outcome;
@@ -192,16 +156,15 @@ The form shared by every document is in `dev43:core`, Specification.
     then one nested item per path of a statement that mitigates it;
     `Accepted: <what the attacker still gets, and its bound>.` A
     partial ruling has both.
-  - A mitigation shared by several operations is a rule of
-    `## General`, applied by their cases; the threat cites the rule.
+  - A mitigation shared by several operations is an operation they
+    extend; the threat cites its case.
   With nothing to defend, a few lines say so. Empty, it is not
   written yet.
 - A mitigation is stated where its behavior lives (e.g. a case of
   `operations.md`) and tested like any other statement.
 - An operation reachable from a less-trusted actor states who may run
-  it and refuses the others, in a tagged case, or by a rule of
-  `## General`: `[owner] Only the owner of a board runs its
-  operations.`
+  it, in a tagged case, its own or inherited by an extension:
+  ``[owner] When the item is not the user's.``
 - A scenario: its starting state, then its steps, each a trigger of
   `ui.md` or what the user then sees, as the operations and the UI
   give it. An abuse scenario has an attacker of `security.md` as its
@@ -277,6 +240,222 @@ Definitions:
 - A condition shared by several operations is a definition of
   `model.md`, which their guards name.
 
+### operations.md
+
+How the state changes, and what each call gets back. An operation
+takes inputs, and its cases settle every input in every state: each
+case is a guard, an effect on the state, a result.
+
+An operation holds whoever calls it, and however: the interfaces run
+it, and hold no condition on the model. Nothing reaches the state but
+through an operation or a migration.
+
+```
+## Initial state
+
+- [<tag>] <State before the first operation.>
+
+## <Operation>
+
+<Purpose, only if unclear.>
+
+Extends <operation>.
+
+Inputs:
+- `<name>: <type>`
+
+Definitions:
+- [<tag>] <**Name**>: <rule>.
+
+Cases:
+1. [<tag>] When <condition>.
+2. [<tag>]
+   - When any of:
+     - <condition>;
+     - <condition>.
+   - Result: `<name>: <type>`, <value>.
+3. [<tag>] Otherwise:
+   - Effect: <change of the state>.
+   - Result: `<name>: <type>`, <value>.
+```
+
+An operation with one case:
+
+```
+Cases:
+- [<tag>] Effect: <change of the state>.
+```
+
+- `## Initial state` is the first section, when the domain stores
+  anything.
+- `Extends`, `Inputs:` and `Definitions:` only when needed.
+
+Cases:
+
+- A case is a guarded command: a guard, an effect, a result. The
+  result varies from case to case.
+- Cases are numbered, read in order: each guard includes "and none
+  above holds". The last one is `Otherwise:`, so that every call has a
+  case.
+- An operation with one case writes it unnumbered, without a guard.
+- A guard of one condition is on the case's line:
+  `When <condition>:` when items follow, `When <condition>.`
+  otherwise.
+  A guard of several is the case's first item, `- When all of:` or
+  `- When any of:`, its conditions under it.
+- A case has one tag: its conditions share it. Conditions the
+  interfaces answer differently are separate cases.
+- `Effect:` changes the state. A case without it changes nothing.
+  What it does not name stays as it was, within the state of its
+  domain and of the domains it depends on.
+- `Result:` gives values back, each typed like an input, one line
+  each when several. A case without it returns nothing.
+- An effect or a result may be any value such that a condition holds,
+  e.g. `an id no card has`: the human does not care which. Its test
+  accepts every such value.
+- `Effect: free.` and `Result: free.` are the widest: any change
+  keeping the invariants, any result.
+- The effect and the result read the state before; a new thing may
+  take a local name, e.g. `<session>`.
+
+A compound guard, in a domain with no state:
+
+```
+## Quote
+
+Inputs:
+- `parcel: /model/parcel`
+- `to: /model/country`
+- `service: /model/service`
+
+Cases:
+1. [too-heavy] When `parcel` is a box or a tube over 30 kg.
+2. [no-express]
+   - When all of:
+     - `service` is `express`;
+     - any of:
+       - `parcel` is a letter;
+       - the **zone** of `to` is `world`.
+3. [quoted] Otherwise:
+   - Result:
+     - `price: /model/price`, the **price** of `parcel` to `to` by
+       `service`;
+     - `days: integer`, its **delivery days**.
+```
+
+**zone**, **price** and **delivery days** are definitions of its
+`model.md`.
+
+Definitions:
+
+- The rules of every definition are in `dev43:core`, Specification.
+- A condition shared by several operations is a definition of
+  `model.md`, which their guards name.
+
+Concurrency:
+
+- An operation is atomic: calls at the same time act as if one after
+  the other, in some order. `technical.md` says how the code ensures
+  it; review checks it, unless a test level covers it.
+- The last write wins, unless the human cares: then the operation
+  takes the version seen as an input, and a case of its own covers
+  an item changed since.
+
+Running an operation: an effect shared by several operations is an
+operation of its own, which keeps the invariants alone. An `Effect:`
+line runs it:
+`Effect: runs /core/operations/give-name with member, name.`
+
+- It stands for the effect of the case of that operation its inputs
+  select.
+- It runs in parallel with the other effects of the case: all read
+  the state before, and change different data.
+- Its result is not used.
+
+Extension: declared by `Extends <operation>.` It is a refinement of
+the operation it extends. Every operation can be extended, and each
+one is a specification: tests cite its cases, run through any
+operation extending it.
+
+- An extension is explicit: it names its inputs again, each with its
+  inherited type or a wider one, and lists every inherited case, in
+  order. A listed case cites the one stating it:
+  `[<tag>] <path> applies.`
+- To add to a case: `[<tag>] <path> applies, and:`, then the
+  `Effect:` it adds. It changes only state outside the frame of that
+  case: of a domain the extended operation does not reach.
+
+Same-name extension: the same operation, completed by another domain:
+a shared event, as in Event-B composition, each domain acting on its
+own state.
+
+- It is in a domain depending on the one of the operation it extends.
+- It adds to the effects of the inherited cases, on its own domain's
+  state alone, and never a case, e.g. deleting a user also deletes
+  their tasks. A new case goes in a new-name extension.
+- It keeps the invariants linking the two domains.
+
+```
+## Delete account
+
+Extends /accounts/operations/delete-account.
+
+Inputs:
+- `session: optional string`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [deleted] /accounts/operations/delete-account/deleted applies, and:
+   - Effect: the **user**'s bookings are deleted.
+```
+
+New-name extension: a new operation, derived from the one it extends:
+a split event, as in Event-B, refining its free case.
+
+- It starts with the inherited cases; its own cases follow them and
+  take the place of an inherited free case. Its cases read in order
+  for every value, the inherited ones first.
+- It restricts an input by a case with no effect.
+- It may add an input or a result: for every value of a new input, it
+  refines the operation it extends. Only its own cases read a new
+  input.
+- A new case has a tag different from every inherited one.
+
+```
+## Item request
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `session: optional string`
+- `id: /boards/model/item`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] When no item has `id`.
+3. [owner] When the item is not the user's.
+4. [other] Otherwise:
+   - Effect: free.
+   - Result: free.
+
+## Rename
+
+Extends /boards/operations/item-request.
+
+Inputs:
+- `session: optional string`
+- `id: /boards/model/item`
+- `title: /boards/model/title`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] /boards/operations/item-request/unknown applies.
+3. [owner] /boards/operations/item-request/owner applies.
+4. [renamed] Otherwise:
+   - Effect: the item has `title`.
+   - Result: `item: /boards/model/item`, that item, with `title`.
+```
+
 ## Verification
 
 Starts at your hand-over, once the checks below pass.
@@ -300,16 +479,24 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [names] A type or operation has the same section name in every
   document.
 - [overlap] Every patch of a feature applies to `docs/` with the
-  patches before it. [paths], [names], [depends], [reach], [model]
-  and [definitions] also run on `docs/` after each patch, and report
-  what the patch brings.
+  patches before it. [paths], [names], [depends], [model],
+  [definitions] and [operations] also run on `docs/` after each
+  patch, and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
   cycle; each `Extends` path is an operation of a declared domain.
   The script also lists, for each changed operation, its dependent
   domains and its extensions: they are the input of [soundness].
-- [reach] Every operation is run by a `ui.md`, extends an operation
-  that is, or has a `Trigger:` line.
+- [operations] In `operations.md`, each operation has `Cases:`:
+  one unnumbered case without a guard, or numbered cases, the last
+  `Otherwise`; a guard on the case's line ends with `:` when items
+  follow, `.` otherwise; a case without one starts with
+  `- When all of:` or `- When any of:`. An extension names every
+  inherited input and lists every inherited case in order, with its
+  tag, but a free one its own cases replace; its own cases have new
+  tags; `applies, and:` only in another domain than the operation it
+  extends. A same-name extension is in another domain and adds no
+  case, input or result.
 - [model] In `model.md`, a tag is in an `Invariants:` or
   `Definitions:` list; the labels of a type keep their order, each
   once; an entity is held in a field of the state, the first
@@ -323,14 +510,16 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [open] No feature is open.
 - [not-testable] No statement keeps `(not testable)`: a `!` tag marks it.
 
+As a notice, not a finding: [reach] lists the operations no `ui.md`
+or `api.md` runs, no `Effect:` line runs and no operation extends.
+
 Agent checks, by you, on the change:
 
 - [placement] Every statement is in its document: data and
   invariants in the model, conditions and effects in the operations;
   `ui.md` adds only triggers and display.
 - [closed] The model declares every value the operations use; every
-  operation declares its inputs; exactly one case applies to each
-  state and input.
+  operation declares its inputs.
 - [meaning] Every type, field and variant states its meaning, unless
   its name makes it obvious.
 - [duplicate] Nothing is stated twice or derivable from another line.

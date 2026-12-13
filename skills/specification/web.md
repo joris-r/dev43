@@ -12,8 +12,8 @@ The specification of a small kanban web application, in `docs/`. Match its form 
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
-- [operations.md](operations.md): what each action does to it, and
-  its HTTP interface.
+- [operations.md](operations.md): what each action does to it.
+- [api.md](api.md): the HTTP interface the page calls.
 - [ui.md](ui.md): the page and its actions.
 - [scenarios.md](scenarios.md): typical use.
 ````
@@ -75,7 +75,7 @@ for a single user on their own machine: cards move from To do to Done.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
     - /technical
-    - /operations/general/origin
+    - /api/general/origin
 - [local-request] A local program reads or changes the cards through
   the HTTP interface.
   - Accepted: every card, for any program the user runs.
@@ -91,7 +91,7 @@ for a single user on their own machine: cards move from To do to Done.
 ````markdown
 # Model
 
-## Board
+## State
 
 Everything the application stores.
 
@@ -136,91 +136,139 @@ Definitions:
 ````markdown
 # Operations
 
-## General
-
-The page runs every operation on the server. JSON in and out; a card
-reads `{"id": 1, "title": "write tests", "column": "todo",
-"position": 1}`, with an id no other card has; an input typed as a
-card is its id.
-
-- [origin] A request whose `Host` is not `127.0.0.1:8000` or
-  `localhost:8000`, or whose `Origin`, when present, is not
-  `http://<its Host>`: refused, 403, `Forbidden.`
-- [malformed] Any other request whose body is not JSON, or with an
-  input missing or not of its type: refused, 400, `Malformed request.`
-- [refused] A refused operation changes nothing and answers
-  `{"error": "<message>"}`.
-
 ## Initial state
 
 - [empty] The board holds no card.
 
 ## Show board
 
-HTTP: `GET /cards`.
-
-- [result] Answers 200 with all cards, in **board order**.
+Cases:
+- [result] Result: `cards: list of /model/card`, all cards, in
+  **board order**.
 
 ## Add card
-
-HTTP: `POST /cards` with `{"title": "write tests"}`.
 
 Inputs:
 - `title: string`
 
 Cases:
-- [accepted] Title not empty once trimmed:
-  - a new card is stored: the trimmed title, in `todo`, at the
-    position after its last card;
-  - answers 201 with the new card.
-- [empty] Title empty once trimmed: refused, 400, `Title is empty.`
+1. [empty] When `title` is empty once trimmed.
+2. [accepted] Otherwise:
+   - Effect: a new card `<card>`: `title` trimmed, in `todo`, at the
+     position after its last card.
+   - Result: `card: /model/card`, `<card>`.
 
 ## Move card
 
 Records the progress or the priority of a card.
-
-HTTP: `PATCH /cards/<id>` with `{"direction": "up"}`.
 
 Inputs:
 - `card: /model/card`
 - `direction: one of up, down, left, right`
 
 Cases:
-- [up] A card, `up`, card not at the top of its column:
-  - it swaps positions with the card above it;
-  - answers 200 with the card.
-- [down] A card, `down`, card not at the bottom of its column:
-  - it swaps positions with the card below it;
-  - answers 200 with the card.
-- [left] A card, `left`, card not in `todo`:
-  - the card is in the previous column, at the position after its
-    last card;
-  - in the column it left, the cards below it move up one position;
-  - answers 200 with the card.
-- [right] A card, `right`, card not in `done`:
-  - the card is in the next column, at the position after its last
-    card;
-  - in the column it left, the cards below it move up one position;
-  - answers 200 with the card.
-- [edge] A card, any other move: refused, 400,
-  `Cannot move <direction>.`
-- [missing] No card: refused, 404, `No card <id>.`, `<id>` the id
-  given.
+1. [missing] When `card` names no card.
+2. [up]
+   - When all of:
+     - `direction` is `up`;
+     - `card` is not at the top of its column.
+   - Effect: `card` swaps positions with the card above it.
+   - Result: `card: /model/card`, `card`.
+3. [down]
+   - When all of:
+     - `direction` is `down`;
+     - `card` is not at the bottom of its column.
+   - Effect: `card` swaps positions with the card below it.
+   - Result: `card: /model/card`, `card`.
+4. [left]
+   - When all of:
+     - `direction` is `left`;
+     - `card` is not in `todo`.
+   - Effect:
+     - `card` is in the previous column, at the position after its
+       last card;
+     - in the column it left, the cards below it move up one
+       position.
+   - Result: `card: /model/card`, `card`.
+5. [right]
+   - When all of:
+     - `direction` is `right`;
+     - `card` is not in `done`.
+   - Effect:
+     - `card` is in the next column, at the position after its last
+       card;
+     - in the column it left, the cards below it move up one
+       position.
+   - Result: `card: /model/card`, `card`.
+6. [edge] Otherwise.
 
 ## Delete card
-
-HTTP: `DELETE /cards/<id>`.
 
 Inputs:
 - `card: /model/card`
 
 Cases:
-- [removed] A card:
-  - the card is no longer stored;
-  - in its column, the cards below it move up one position;
-  - answers 204.
-- [missing] No card: refused, 404, `No card <id>.`, `<id>` the id
-  given.
+1. [missing] When `card` names no card.
+2. [removed] Otherwise:
+   - Effect:
+     - `card` is no longer stored;
+     - in its column, the cards below it move up one position.
+````
+
+## `api.md`
+
+````markdown
+# API
+
+## General
+
+JSON in and out; a card reads `{"id": 1, "title": "write tests",
+"column": "todo", "position": 1}`, with an id no other card has; an
+input typed as a card is its id.
+
+- [origin] A request whose `Host` is not `127.0.0.1:8000` or
+  `localhost:8000`, or whose `Origin`, when present, is not
+  `http://<its Host>`: 403, `Forbidden.`; no operation runs.
+- [malformed] Any other request whose body is not JSON, or with an
+  input missing or not of its type: 400, `Malformed request.`; no
+  operation runs.
+- [error] An answer with a message reads `{"error": "<message>"}`.
+
+## Show board
+
+`GET /cards` runs /operations/show-board.
+
+- [result] 200 with the cards.
+
+## Add card
+
+`POST /cards` with `{"title": "write tests"}` runs
+/operations/add-card.
+
+Answers, by case:
+- [accepted] 201 with the new card.
+- [empty] 400, `Title is empty.`
+
+## Move card
+
+`PATCH /cards/<id>` with `{"direction": "up"}` runs
+/operations/move-card.
+
+Answers, by case:
+- [up] 200 with the card.
+- [down] 200 with the card.
+- [left] 200 with the card.
+- [right] 200 with the card.
+- [edge] 400, `Cannot move <direction>.`
+- [missing] 404, `No card <id>.`, `<id>` the id given.
+
+## Delete card
+
+`DELETE /cards/<id>` runs /operations/delete-card.
+
+Answers, by case:
+- [removed] 204.
+- [missing] 404, `No card <id>.`, `<id>` the id given.
 ````
 
 ## `ui.md`
@@ -232,7 +280,7 @@ Cases:
 
 - [current] The page shows the board as stored: it runs
   /operations/show-board when opened, and follows each operation it
-  runs.
+  runs, through the API.
 
 ## Board page
 
@@ -246,7 +294,7 @@ Shows, top to bottom:
 
 Shows, by state:
 - [hidden] Page opened, or an operation succeeds: hidden.
-- [message] An operation is refused: its message.
+- [message] An answer with a message: that message.
 - [unreachable] An operation gets no answer: `Server unreachable.`
 
 ## Column
@@ -285,7 +333,8 @@ Shows, by state:
 - [closed] Page opened: hidden.
 - [open] Opened on a card, also when open on another: next to that
   card, four arrows in a cross, "↑" above, "↓" below, "←" left, "→"
-  right; an arrow is disabled when its move would be refused.
+  right; an arrow is disabled when its move would be the case
+  /operations/move-card/edge.
 - [dismissed] An arrow clicked, Esc, its card deleted, or a click
   outside the pad and the cards: hidden.
 

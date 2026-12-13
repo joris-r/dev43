@@ -30,26 +30,23 @@ that the specification is proved.
 
 ## Obligations
 
-The state after a case is what the case states, with the `Then:`
-statements that follow it, the rest unchanged.
+The state after a case is what its `Effect:` states, the rest
+unchanged; a case without it changes nothing.
 
 In scope:
 
 - [initial] The initial state meets every invariant.
-- [partition] In every state meeting the invariants, each input of
-  its type meets at most one case of a bulleted list, and at least one
-  case of either list unless `Then:` has a statement after no refusal.
-  A case stated as `unspecified` counts here and carries no other
-  obligation.
 - [invariants] Under the invariants and the case's condition, the
   state after a case meets every invariant of its domain.
 - [dependents] It also meets the invariants of every domain that
   depends on its domain.
 - [determined] A case fixes the state after it and its result, but
   for the values it leaves free.
-- [extension] An extension keeps or weakens the precondition of the
-  operation it extends, keeps or strengthens its effects, and the two
-  together keep the invariants.
+- [extension] An extension refines the operation it extends: where
+  an inherited case applies, it keeps that case's effect and result,
+  adding with `applies, and:` only effects outside its frame; its own
+  cases replace only an inherited free case, and refine it; the two
+  together keep the invariants linking their domains.
 - [migration] For a future version that adds or strengthens an
   invariant: its migration takes every state meeting the invariants
   of `docs/` to a state meeting the new ones.
@@ -84,10 +81,7 @@ In scope:
   reachable operation, or a changed effect of one. A missing threat
   is a finding: the threat to propose.
 - [access] Every operation reachable across a boundary states who may
-  run it, in its cases or by applying a rule of `## General`.
-- [applies] A case applying a rule of `## General` carries the rule's
-  tag; an operation the rule fits applies it, or its own cases state
-  the difference.
+  run it, in its cases, its own or inherited by an extension.
 
 ## Report
 

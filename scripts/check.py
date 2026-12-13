@@ -12,9 +12,10 @@ the future features are, relative to the root; each key is optional:
 
 Below, docs/ and docs_future/ name these folders.
 
-  check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
-                                  [model] [definitions] [outline]
-                                  [not-testable] [open]
+  check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
+                                  [model] [definitions] [operations]
+                                  [outline] [not-testable] [open];
+                                  [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied, and n.patch on top
@@ -65,8 +66,17 @@ TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[(!?)([^\W_][\w-]*)\]") 
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
 EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
-# A case applying a rule of `## General`: `[manager] /operations/general/manager applies.`
-APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+(?:applies|s'applique)\.?\s*$")
+# A case an extension lists: `[unknown] /boards/operations/item-request/unknown applies.`
+APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+applies\.?\s*$")
+# The labels of an operation of operations.md.
+OP_LABEL = re.compile(r"^(Inputs|Definitions|Cases):\s*$")
+# A case of an operation: `2. [owner] When the item is not the user's.`
+CASE = re.compile(r"^(?:(\d+)\.|[-*])\s+\[(!?[^\W_][\w-]*)\]\s*(.*)$")
+# The head of a listed case: `<path> applies.` or `<path> applies, and:`.
+LISTED = re.compile(r"^(/\S+?)\s+applies(\.|,\s*and:)\s*$")
+COMPOUND = re.compile(r"^\s*[-*]\s+When\s+(?:all|any)\s+of:\s*$")
+FREE = re.compile(r"\b(?:Effect|Result):\s*free\.")
+RUNS = re.compile(r"Effect:\s*runs\s+(/\S+)")
 DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
 INLINE_CODE = re.compile(r"`[^`]*`")
 # A typed name in backticks, a field, an input or a result: `user: /accounts/model/user`.
@@ -93,6 +103,7 @@ NOT_OPERATIONS = {"general", "generalites", "initial-state", "etat-initial"}
 NOT_TESTABLE = re.compile(r"\(not\s+testable\)", re.IGNORECASE)
 
 findings = []   # (check, file, line, message)
+notices = []    # the same, printed without failing
 
 
 def report(check, origin, message):
@@ -698,32 +709,207 @@ def check_depends(index):
             visit(d, [d])
     for domain, path, own, origin in index.extends:
         target = index.domain_of(path)
-        ok = (path in index.targets and target and target in index.deps(domain)
-              and path.startswith(f"/{target}/operations/"))
+        ok = (path in index.targets
+              and path.startswith(f"/{target}/operations/" if target else "/operations/")
+              and (target == domain or target and (not domain or target in index.deps(domain))))
         if not ok:
-            report("depends", origin, f"Extends {path}: not an operation of a declared domain")
+            report("depends", origin, f"Extends {path}: not an operation of its domain or of a declared one")
 
 
 def check_reach(index):
-    run = {c for c, _, rel in index.cites if rel.split("/")[-1] == "ui.md"}
-    if not any(rel.split("/")[-1] == "ui.md" for rel in index.tree):
+    """A notice: the operations no interface runs, no `Effect:` line runs
+    and no operation extends. A same-name extension runs with the
+    operation it extends."""
+    interfaces = ("ui", "api")
+    if not any(doc_parts(rel)[1] in interfaces for rel in index.tree):
         return
     ops = {}
     for domain, stem, name, s, origin, _ in index.sections:
         if stem == "operations" and s not in NOT_OPERATIONS:
             ops["/" + (domain + "/" if domain else "") + "operations/" + s] = origin
-    reached = {p for p in ops
-               if p in index.triggers or any(c == p or c.startswith(p + "/") for c in run)}
-    extended = {own: path for _, path, own, _ in index.extends}
-    while True:  # an extension runs whenever the operation it extends does
-        more = {own for own, path in extended.items() if path in reached} - reached
+    run = {c for c, _, rel in index.cites if doc_parts(rel)[1] in interfaces}
+    for rel, lines in index.tree.items():
+        if doc_parts(rel)[1] == "operations":
+            run |= {m.group(1).rstrip(".,") for text, _ in lines for m in RUNS.finditer(text)}
+    reached = {p for p in ops if any(c == p or c.startswith(p + "/") for c in run)}
+    reached |= {path for _, path, _, _ in index.extends}
+    same = {own: path for _, path, own, _ in index.extends
+            if own.rsplit("/", 1)[-1] == path.rsplit("/", 1)[-1]}
+    while True:
+        more = {own for own, path in same.items() if path in reached} - reached
         if not more:
             break
         reached |= more
     for path, origin in ops.items():
-        if path in reached:
+        if path not in reached:
+            notices.append(("reach", origin[0], origin[1],
+                            f"{path} is run by no ui.md or api.md, by no Effect: line, "
+                            "and extended by no operation"))
+
+
+class Operation:
+    def __init__(self, domain, name, path, origin):
+        self.domain, self.name, self.path, self.origin = domain, name, path, origin
+        self.extends = None     # (path, origin)
+        self.inputs = []        # names
+        self.has_cases = False
+        self.cases = []         # Case
+
+
+class Case:
+    def __init__(self, number, tag, head, origin):
+        self.number, self.tag, self.head, self.origin = number, tag, head, origin
+        self.items = []         # lines of its items
+        m = LISTED.match(head)
+        self.cited = m and m.group(1)
+        self.adds = bool(m) and m.group(2) != "."
+
+    @property
+    def body(self):
+        return " ".join([self.head] + self.items)
+
+
+def parse_operations(tree):
+    """The operations of every operations.md, by path."""
+    ops = {}
+    for rel, lines in tree.items():
+        domain, kind, base = doc_parts(rel)
+        if kind != "operations":
             continue
-        report("reach", origin, f"{path} is run by no ui.md, extends no reached operation and has no Trigger line")
+        op, label, code = None, None, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H2.match(text)
+            if m:
+                op, label = None, None
+                if slug(m.group(1)) not in NOT_OPERATIONS:
+                    op = Operation(domain, m.group(1), base + "/" + slug(m.group(1)), origin)
+                    ops[op.path] = op
+                continue
+            if op is None or not text.strip():
+                continue
+            m = OP_LABEL.match(text)
+            if m:
+                label = m.group(1)
+                op.has_cases = op.has_cases or label == "Cases"
+                continue
+            m = EXTENDS.match(text)
+            if m:
+                op.extends, label = (m.group(1), origin), None
+                continue
+            if label == "Inputs":
+                m = re.match(r"^[-*]\s+`([\w-]+):", text)
+                if m:
+                    op.inputs.append(m.group(1))
+            elif label == "Cases":
+                m = CASE.match(text)
+                if m:
+                    op.cases.append(Case(m.group(1), m.group(2).lstrip("!"), m.group(3).strip(), origin))
+                elif op.cases and text[:1].isspace():
+                    case = op.cases[-1]
+                    if ITEM.match(text) or case.items:
+                        case.items.append(text)
+                    else:   # the head wraps onto this line
+                        case.head = (case.head + " " + text.strip()).strip()
+                        m = LISTED.match(case.head)
+                        case.cited, case.adds = m and m.group(1), bool(m) and m.group(2) != "."
+    return ops
+
+
+def check_case_form(op):
+    if not op.has_cases:
+        report("operations", op.origin, f"{op.path} has no Cases:")
+        return
+    cases = op.cases
+    if not cases:
+        return
+    numbered = [c for c in cases if c.number]
+    if len(numbered) not in (0, len(cases)):
+        report("operations", cases[0].origin, f"{op.path}: the cases are all numbered, or one unnumbered")
+        return
+    if not numbered:
+        if len(cases) > 1:
+            report("operations", cases[1].origin, f"{op.path}: several cases are numbered")
+        elif re.match(r"^(?:When|Otherwise)\b", cases[0].head):
+            report("operations", cases[0].origin, f"{op.path}: a single case is unnumbered, without a guard")
+        return
+    for k, case in enumerate(cases):
+        last = k == len(cases) - 1
+        where = f"{op.path}/{slug(case.tag)}"
+        if case.cited:
+            if case.adds and not case.items:
+                report("operations", case.origin, f"{where}: applies, and: is followed by its Effect:")
+            continue
+        if case.head.startswith("Otherwise"):
+            if not last:
+                report("operations", case.origin, f"{where}: Otherwise is the last case")
+        elif last:
+            report("operations", case.origin, f"{where}: the last case is Otherwise")
+        if case.head.startswith(("When ", "Otherwise")):
+            end = ":" if case.items else "."
+            if not case.head.endswith(end):
+                report("operations", case.origin,
+                       f"{where}: the guard ends with {end!r}, " + ("items follow" if case.items else "no item follows"))
+        elif case.head:
+            report("operations", case.origin, f"{where}: a numbered case starts with its guard")
+        elif not case.items or not COMPOUND.match(case.items[0]):
+            report("operations", case.origin, f"{where}: its first item is - When all of: or - When any of:")
+
+
+def check_operations(index):
+    """The form of the cases of operations.md, and of the extensions."""
+    ops = parse_operations(index.tree)
+    for op in ops.values():
+        check_case_form(op)
+    for op in ops.values():
+        if not op.extends or op.extends[0] not in ops:
+            continue
+        base = ops[op.extends[0]]
+        same = op.path.rsplit("/", 1)[-1] == base.path.rsplit("/", 1)[-1]
+        for name in base.inputs:
+            if name not in op.inputs:
+                report("operations", op.extends[1], f"{op.path} does not name the inherited input {name}")
+        listed = [c for c in op.cases if c.cited]
+        own = [c for c in op.cases if not c.cited]
+        if listed and own and op.cases.index(listed[-1]) > op.cases.index(own[0]):
+            report("operations", own[0].origin, f"{op.path}: the inherited cases come first")
+        k = 0
+        for inherited in base.cases:
+            stating = inherited.cited or f"{base.path}/{slug(inherited.tag)}"
+            if k < len(listed) and listed[k].cited == stating:
+                if slug(listed[k].tag) != slug(inherited.tag):
+                    report("operations", listed[k].origin,
+                           f"{op.path}: {stating} keeps its tag [{inherited.tag}]")
+                k += 1
+            elif FREE.search(inherited.body) and not same:
+                continue
+            else:
+                report("operations", op.extends[1], f"{op.path} does not list {stating}, in order")
+        for case in listed[k:]:
+            report("operations", case.origin, f"{op.path}: {case.cited} is not the next inherited case")
+        tags = {slug(c.tag) for c in base.cases}
+        for case in own:
+            if slug(case.tag) in tags:
+                report("operations", case.origin, f"{op.path}: a new case has a new tag, not [{case.tag}]")
+        if op.domain == base.domain:
+            for case in listed:
+                if case.adds:
+                    report("operations", case.origin, f"{op.path}: applies, and: changes only another "
+                           f"domain than {base.path} reaches")
+        if same:
+            for case in own:
+                report("operations", case.origin, f"{op.path}: a same-name extension adds no case")
+            for name in op.inputs:
+                if name not in base.inputs:
+                    report("operations", op.extends[1], f"{op.path}: a same-name extension adds no input, "
+                           f"not {name}")
+            for case in listed:
+                if any(re.search(r"\bResult:", t) for t in case.items):
+                    report("operations", case.origin, f"{op.path}: a same-name extension adds no result")
 
 
 def check_model(index):
@@ -910,9 +1096,9 @@ def spec_checks(tree):
         check_paths(index)
         check_names(index)
         check_depends(index)
-        check_reach(index)
         check_model(index)
         check_definitions(index)
+        check_operations(index)
     found = capture(run)
     return held["index"], found
 
@@ -922,6 +1108,7 @@ def cmd_spec(args):
     index, found = spec_checks(docs)
     findings.extend(found)
     check_no_future_in_docs()
+    check_reach(index)
     base_ops = operations(tree_from_git(args.base))
     list_changes(f"{DOCS}/ since {args.base}", index, base_ops, operations(docs))
     if TOP is not None and marker().exists():
@@ -1145,6 +1332,8 @@ def main():
     {"spec": cmd_spec, "tests": cmd_tests, "open": cmd_open, "save": cmd_save,
      "integrate": cmd_integrate, "render": cmd_render,
      "render-legacy": cmd_render_legacy}[args.cmd](args)
+    for check, file, line, message in notices:
+        print(f"Notice [{check}] {file}:{line}: {message}")
     for check, file, line, message in findings:
         print(f"[{check}] {file}:{line}: {message}")
     if findings or args.cmd in ("spec", "tests"):

@@ -42,3 +42,5 @@ changes. What an event changes stays until another event changes it.
    [layout-v5.md](layout-v5.md).
 2. If convinced: the rules in the skills and `check.py` on a branch.
 3. Migrations: a document of their own, from one model to the next.
+4. Partial mode: the form of an `unspecified` case among numbered
+   cases, and how it differs from `free`.
