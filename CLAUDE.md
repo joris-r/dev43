@@ -59,6 +59,11 @@ Release only when the human asks. A release:
 - is the commit `vX.Y.Z: <summary>`, its body listing the changes,
   tagged `vX.Y.Z`.
 
+Until 5.0.0, the v5 branch is a beta: `version` is `5.0.0-beta.N`,
+and each commit that changes the skills or the scripts raises N, so
+that an update of the plugin installs it. A beta has no CHANGELOG
+entry and no tag.
+
 Numbering, by the impact on a project following Dev43:
 
 - major: an incompatible change of the documents or the process; the

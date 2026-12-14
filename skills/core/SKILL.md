@@ -39,7 +39,9 @@ it in trailers.
   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: a lower major
   or minor version, load `dev43:migrate`; a patch difference, tell the
   human and, on their approval, record the new version in your next
-  commit.
+  commit. A beta plugin version, e.g. `5.0.0-beta.1`, loads no
+  migration: the project follows the beta as it is, and records its
+  version in your next commit.
 - The trailers, in this order, in the message's last paragraph with any
   other trailers:
   - `Dev43:` the plugin version.
