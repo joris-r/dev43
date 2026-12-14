@@ -546,7 +546,7 @@ Sections:
   `Given <values>.`, when it has values.
 - A component that stays on screen from page to page, e.g. a header,
   then says `Kept across pages.`: it keeps what it shows when its page
-  changes, and its `[arrive]` is its first display.
+  changes, and its arrival is its first display.
 - A section has three parts, each only when needed:
   - its elements, a numbered tree in display order: top to bottom,
     then left to right; nesting follows the screen;
@@ -557,7 +557,7 @@ Elements:
 
 - An element is tagged when a mockup, a test, a rule or an event
   points at it. Its tag is unique in its section; an element cites
-  another as `[<tag>]`.
+  another by its path, `./<tag>`.
 - Every value shown is a given value, a value of the route, a result
   of an operation, or a definition of those.
 - A page's document title, when the human cares, is its first
@@ -566,7 +566,7 @@ Elements:
   - its initial value, e.g. `initially empty`, `initially hidden`;
   - what it follows, always up to date: its data, the clock or
     another element, e.g. `if not started`, `the day of the last
-    [data:day]`.
+    ./data:day`.
 - A component is a part held by several sections, e.g. a header. The
   element holding it names it, with its values.
 
@@ -577,9 +577,9 @@ Events:
     another page;
   - a timer, tagged, `Every <duration>:`;
   - a follow-up, tagged, `After <event>: <changes, or runs>.`, or
-    `<Changes, or runs> after any of:` with the events as items: an
-    event of its section cited as `[<tag>]`, one of another section
-    by its path, e.g. `/ui/dialog-rename/save:renamed`;
+    `<Changes, or runs> after any of:` with the events as items: each
+    by its path, e.g. `./save:renamed` in its section,
+    `/ui/dialog-rename/save:renamed` in another;
   - an action on a control, `[<control>:<action>]`, named by the
     project, e.g. `click`, `change` for a choice, `escape` for a key;
   - an event a component raises, `[<element>:<event>]`, on the
@@ -594,7 +594,7 @@ Events:
   - changes elements of its section;
   - runs an operation: `Runs <operation>.`;
   - raises an event to the section holding its component, with
-    values: `Raises submit with [login], [password].`;
+    values: `Raises submit with ./login, ./password.`;
   - opens a dialog, given values;
   - closes its dialog;
   - goes to a page.
@@ -639,7 +639,7 @@ A page and its dialog:
 
 At `/boards/<id>`.
 
-1. [title] The board's title of the last [data:shown]; empty before
+1. [title] The board's title of the last ./data:shown; empty before
    it.
 2. [items] Its items, in order.
    1. [item] An item: its title.
@@ -648,10 +648,10 @@ At `/boards/<id>`.
 
 Events:
 - [arrive] Runs /boards/operations/show-board.
-- [data:unknown] [title] shows "This board no longer exists."
-- [data:shown] [title] and [items] show its result.
-- [data:no-answer] [title] shows "The board cannot be shown now."
-- [rename:click] Opens [dialog] with the item.
+- [data:unknown] ./title shows "This board no longer exists."
+- [data:shown] ./title and ./items show its result.
+- [data:no-answer] ./title shows "The board cannot be shown now."
+- [rename:click] Opens ./dialog with the item.
 - [dialog:close] Runs /boards/operations/show-board.
 
 ## Dialog Rename
@@ -666,17 +666,17 @@ Given `item: /boards/model/item`.
 Events:
 - [save:click] Runs /boards/operations/rename with:
   - `id`: `item`.
-- [save:invalid-title] [message] shows "A title is not empty."
-- [save:unknown] [message] shows "This item was deleted."; [save]
+- [save:invalid-title] ./message shows "A title is not empty."
+- [save:unknown] ./message shows "This item was deleted."; ./save
   disabled.
-- [save:owner] [message] shows "This item is no longer yours.";
-  [save] disabled.
+- [save:owner] ./message shows "This item is no longer yours.";
+  ./save disabled.
 - [save:renamed] Closes.
-- [save:no-answer] [message] shows "Not saved, try again."
+- [save:no-answer] ./message shows "Not saved, try again."
 - [cancel:click] Closes.
 ```
 
-The case `[unauthenticated]` of both runs is answered once, under
+The case `unauthenticated` of both runs is answered once, under
 `## General`.
 
 Where the UI lives:
@@ -842,8 +842,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   - In `ui.md`: a section is `General`, `Page <name>`,
     `Dialog <name>` or `Component <name>`; a page starts with `At`;
     `[<control>:<action>]` names an element of its section,
-    `[<dialog>:close]` a dialog of it; a cited `[<tag>]` is an element
-    of its section, a cited `[<tag>:<outcome>]` an event of it; each
+    `[<dialog>:close]` a dialog of it; a cited `./<tag>` is an element
+    under its heading, a cited `./<tag>:<outcome>` an event of it; each
     input of a run has a source: an element, a given value, a value
     of the route, a value its event raises, `## General` or `with:`;
     an outcome runs no operation; arrival and a dialog closing run

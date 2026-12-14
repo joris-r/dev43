@@ -274,6 +274,7 @@ and records that they must act on it.
   - A tag is a short name in brackets starting a line, unique under
     its heading, on every statement of behavior (something the software
     could be seen to break): ``1. [empty] When `text` is empty.``
+    Brackets only define a tag; a citation is a path.
     It is written in the project's language, accents included:
     `[générée]`.
   - A path is `/<file>/<section>/<tag>` or `/<file>/<section>`,
@@ -285,9 +286,12 @@ and records that they must act on it.
     `etat-a-verifier`, `[générée]` gives `generee`. In a path, the
     `:` of a tag stays: `/ui/dialog-rename/save:click` for
     `[save:click]`.
+  - Under its heading, a path may start with `./`, which stands for
+    the path of that heading, the group when there is one:
+    `./title` in Page Board for `/ui/page-board/title`.
   - The items of "any of:" or "all of:" carry no tag, since the
-    statement above them carries it: an item starting with `[<tag>]`,
-    e.g. `- [title:accepted];`, cites that tag.
+    statement above them carries it: an item citing a tag gives its
+    path, e.g. `- ./title:accepted;`.
   - Bindings (route, command, HTTP), inputs and fields
     carry no tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.

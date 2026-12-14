@@ -599,7 +599,7 @@ UI_BOARD = """## Page Board
 
 At `/boards/<id>`.
 
-1. [title] The board's title of the last [data:shown]; empty before
+1. [title] The board's title of the last ./data:shown; empty before
    it.
 2. [items] Its items, in order.
    1. [item] An item: its title.
@@ -608,10 +608,10 @@ At `/boards/<id>`.
 
 Events:
 - [arrive] Runs /boards/operations/show-board.
-- [data:unknown] [title] shows "This board no longer exists."
-- [data:shown] [title] and [items] show its result.
-- [data:no-answer] [title] shows "The board cannot be shown now."
-- [rename:click] Opens [dialog] with the item.
+- [data:unknown] ./title shows "This board no longer exists."
+- [data:shown] ./title and ./items show its result.
+- [data:no-answer] ./title shows "The board cannot be shown now."
+- [rename:click] Opens ./dialog with the item.
 - [dialog:close] Runs /boards/operations/show-board.
 """
 UI_RENAME = """## Dialog Rename
@@ -626,15 +626,15 @@ Given `item: string`.
 Events:
 - [save:click] Runs /boards/operations/rename with:
   - `id`: `item`.
-- [save:invalid-title] [message] shows "A title is not empty."
-- [save:unknown] [message] shows "This item was deleted."; [save]
+- [save:invalid-title] ./message shows "A title is not empty."
+- [save:unknown] ./message shows "This item was deleted."; ./save
   disabled.
-- [save:owner] [message] shows "This item is no longer yours.";
-  [save] disabled.
+- [save:owner] ./message shows "This item is no longer yours.";
+  ./save disabled.
 - [save:renamed] Closes.
-- [save:no-answer] [message] shows "Not saved, try again."
+- [save:no-answer] ./message shows "Not saved, try again."
 - [cancel:click] Closes.
-- [title:escape] [title] empty.
+- [title:escape] ./title empty.
 """
 UI = "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + UI_RENAME
 API = """# API
@@ -698,17 +698,17 @@ class Interfaces(Project):
 
     def test_each_case_of_a_run_has_its_line(self):
         self.assertIn("/ui/page-board: [data:unknown] is missing: each case of /boards/operations/show-board",
-                      self.ui("- [data:unknown] [title] shows \"This board no longer exists.\"\n", ""))
+                      self.ui("- [data:unknown] ./title shows \"This board no longer exists.\"\n", ""))
         self.assertIn("/ui/dialog-rename: [save:owner] is missing",
-                      self.ui("- [save:owner] [message] shows \"This item is no longer yours.\";\n"
-                              "  [save] disabled.\n", ""))
+                      self.ui("- [save:owner] ./message shows \"This item is no longer yours.\";\n"
+                              "  ./save disabled.\n", ""))
 
     def test_an_outcome_is_a_case_or_reserved(self):
         self.assertIn("[save:invalid-name] is no case of /boards/operations/rename, "
                       "no-answer or invalid-<input>",
                       self.ui("[save:invalid-title]", "[save:invalid-name]"))
         self.assertIn("/ui/page-board: [data:gone] is no case of /boards/operations/show-board",
-                      self.ui("- [data:shown]", "- [data:gone] [title] shows \"Gone.\"\n- [data:shown]"))
+                      self.ui("- [data:shown]", "- [data:gone] ./title shows \"Gone.\"\n- [data:shown]"))
 
     def test_an_action_is_the_projects(self):
         self.ui("- [save:renamed] Closes.", "- [save:renamed] Closes.\n- [save:dblclick] Closes.", code=0)
@@ -737,10 +737,29 @@ class Interfaces(Project):
                       self.ui("[dialog:close]", "[item:close]"))
 
     def test_a_cited_tag_is_of_its_section(self):
-        self.assertIn("[cards] is no element of /ui/page-board",
-                      self.ui("[title] and [items] show", "[title] and [cards] show"))
-        self.assertIn("[data:day] is no event of /ui/page-board",
-                      self.ui("the last [data:shown]", "the last [data:day]"))
+        self.assertIn("./cards is no element of /ui/page-board",
+                      self.ui("./title and ./items show", "./title and ./cards show"))
+        self.assertIn("./data:day is no event of /ui/page-board",
+                      self.ui("the last ./data:shown", "the last ./data:day"))
+
+    def test_brackets_only_define_a_tag(self):
+        self.assertIn("[items]: brackets only define a tag; cite it by its path, ./items",
+                      self.ui("./title and ./items show", "./title and [items] show"))
+        self.assertIn("[rename:click]: brackets only define a tag; cite it by its path, ./rename:click",
+                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
+                              "- [dialog:close] Runs /boards/operations/show-board.\n"
+                              "- [refresh] Runs /boards/operations/show-board after any of:\n"
+                              "  - [rename:click].\n"
+                              "- [refresh:unknown] ./title shows \"Gone.\"\n"
+                              "- [refresh:shown] ./items show its result.\n"
+                              "- [refresh:no-answer] ./title shows \"Not now.\"\n"))
+
+    def test_a_relative_path_is_under_its_heading(self):
+        self.write("docs/notes.md", "# Notes\n\n## Part\n\n### One\n\n- [a] A.\n- [b] Unlike ./a.\n\n"
+                   "### Two\n\n- [c] Unlike ./b.\n")
+        out = self.check("spec", code=1)
+        self.assertNotIn("/notes/part/one/a does not resolve", out)
+        self.assertIn("/notes/part/two/b does not resolve", out)
 
     def test_an_input_has_a_source(self):
         self.assertIn("/ui/dialog-rename: input id of /boards/operations/rename has no source",
@@ -776,26 +795,26 @@ class Interfaces(Project):
     def test_a_follow_up_has_its_own_outcomes(self):
         follow = ("- [dialog:close] Runs /boards/operations/show-board.\n"
                   "- [refresh] Runs /boards/operations/show-board after any of:\n"
-                  "  - [rename:click];\n"
+                  "  - ./rename:click;\n"
                   "  - /ui/dialog-rename/save:renamed.\n"
-                  "- [refresh:unknown] [title] shows \"Gone.\"\n"
-                  "- [refresh:shown] [items] show its result.\n"
-                  "- [refresh:no-answer] [title] shows \"Not now.\"\n")
+                  "- [refresh:unknown] ./title shows \"Gone.\"\n"
+                  "- [refresh:shown] ./items show its result.\n"
+                  "- [refresh:no-answer] ./title shows \"Not now.\"\n")
         self.ui("- [dialog:close] Runs /boards/operations/show-board.\n", follow, code=0)
         self.assertIn("/ui/page-board: [refresh:shown] is missing",
                       self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
-                              follow.replace("- [refresh:shown] [items] show its result.\n", "")))
-        self.assertIn("[rename:gone] is no event of /ui/page-board",
+                              follow.replace("- [refresh:shown] ./items show its result.\n", "")))
+        self.assertIn("./rename:gone is no event of /ui/page-board",
                       self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
-                              follow.replace("  - [rename:click];", "  - [rename:gone];")))
+                              follow.replace("  - ./rename:click;", "  - ./rename:gone;")))
         self.assertIn("/ui/dialog-rename/save:gone does not resolve",
                       self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
                               follow.replace("save:renamed.", "save:gone.")))
 
     def test_an_outcome_runs_no_operation(self):
         self.assertIn("[data:shown]: an outcome runs no operation: a follow-up does",
-                      self.ui("[title] and [items] show its result.",
-                              "[title] and [items] show its result; runs /boards/operations/show-board."))
+                      self.ui("./title and ./items show its result.",
+                              "./title and ./items show its result; runs /boards/operations/show-board."))
 
     def test_arrival_and_a_dialog_closing_run_one_operation(self):
         self.assertIn("/ui/page-board: arrival and a dialog closing run the same operation",
@@ -813,10 +832,10 @@ Given `item: string`.
 Events:
 - [form:submit] Runs /boards/operations/rename with:
   - `id`: `item`.
-- [form:unknown] [message] shows "This item was deleted."
-- [form:owner] [message] shows "This item is no longer yours."
+- [form:unknown] ./message shows "This item was deleted."
+- [form:owner] ./message shows "This item is no longer yours."
 - [form:renamed] Closes.
-- [form:no-answer] [message] shows "Not saved, try again."
+- [form:no-answer] ./message shows "Not saved, try again."
 
 ## Component Title form
 
@@ -824,12 +843,12 @@ Events:
 2. [ok] Button "OK".
 
 Events:
-- [ok:click] Raises submit with [title].
+- [ok:click] Raises submit with ./title.
 """
         self.write("docs/ui.md", "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + dialog)
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/ui.md", "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n"
-                   + dialog.replace(" with [title]", ""))
+                   + dialog.replace(" with ./title", ""))
         self.assertIn("input title of /boards/operations/rename has no source", self.check("spec", code=1))
 
     def test_tests_cite_in_comments(self):

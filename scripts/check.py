@@ -70,6 +70,8 @@ TAG = re.compile(r"^(?:\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+))?\[(!?)([^\W_][\w:-]*)
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 # A citation in a test, in a comment: a quoted path is a string of the code, e.g. a route.
+# a path relative to the heading its line is under: ./title
+RELATIVE = re.compile(r"(?<![\w/.:~<>%-])\./[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 TEST_CITE = re.compile(r"(?<![\w/.:~<>%'\"`-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
 # A case an extension lists: `[unknown] /boards/operations/item-request/unknown applies.`
@@ -653,6 +655,8 @@ class Index:
                 self.triggers.add(sec_path)
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
+            for c in RELATIVE.findall(plain):
+                self.cites.append((head + c[1:], origin, rel))
             m = TAG.match(text)
             if conditions.inside(text):
                 m = None
@@ -1101,7 +1105,7 @@ def raised(secs):
                 m = RAISES.search(it.text)
                 if m:
                     comp.setdefault(tag_slug(m.group(1)), set()).update(
-                        tag_slug(t) for t in CITED_TAG.findall(m.group(2)))
+                        c[2:] for c in RELATIVE.findall(m.group(2)))
     return out
 
 
@@ -1196,10 +1200,16 @@ def check_ui_section(sec, ops, general_tags, general_inputs, raises):
     for it in its:
         text = QUOTED.sub("", INLINE_CODE.sub("", it.text))
         for raw in CITED_TAG.findall(text):
-            if ":" in raw and tag_slug(raw) not in events:
-                report("interfaces", it.origin, f"[{raw}] is no event of {sec.path}")
-            elif ":" not in raw and tag_slug(raw) not in elements:
-                report("interfaces", it.origin, f"[{raw}] is no element of {sec.path}")
+            report("interfaces", it.origin, f"[{raw}]: brackets only define a tag; cite it by its path, "
+                   f"./{tag_slug(raw)}")
+        for c in RELATIVE.findall(text):
+            seg = c[2:]
+            if "/" in seg:
+                continue
+            if ":" in seg and seg not in events:
+                report("interfaces", it.origin, f"{c} is no event of {sec.path}")
+            elif ":" not in seg and seg not in elements:
+                report("interfaces", it.origin, f"{c} is no element of {sec.path}")
 
 
 def check_api_section(sec, ops, general_tags):
