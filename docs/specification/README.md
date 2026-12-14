@@ -70,6 +70,7 @@ Each document, what it holds, and what its tags mark:
 ## Tags and paths
 
 - A tag starts a line, unique under its heading: `- [empty] …`.
+  Brackets only define a tag; a citation is a path.
 - A `!` tag marks what no test cites.
 - A path follows the headings under the title:
   `/<domain>/<file>/<section>/<tag>`, or
@@ -77,9 +78,12 @@ Each document, what it holds, and what its tags mark:
   has no domain: `/operations/quote/too-heavy`.
 - In a path, the `:` of a tag stays:
   `/ui/dialog-rename/save:click` for `[save:click]`.
+- Under its heading, a path may start with `./`, which stands for
+  the path of that heading, the group when there is one:
+  `./title` in Page Board for `/ui/page-board/title`.
 - The items of "any of:" or "all of:" carry no tag, since the
-  statement above them carries it: an item starting with `[<tag>]`,
-  e.g. `- [title:accepted];`, cites that tag.
+  statement above them carries it: an item citing a tag gives its
+  path, e.g. `- ./title:accepted;`.
 
 ## Clauses
 
