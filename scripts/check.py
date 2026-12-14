@@ -36,9 +36,10 @@ each increment n of its outline that changes docs/, each applying to
 docs/ with the patches before it.
 
 `--base` is the last commit before the increment (default: HEAD); it
-sets which operations count as changed. `tests` reads the given files,
-or by default every tracked or untracked file outside docs/ and
-docs_future/ whose path contains "test".
+sets which operations count as changed. `tests` reads the comments,
+quoted text left out, of the given files, or by default of every
+tracked or untracked file outside docs/ and docs_future/ whose path
+contains "test".
 
 Prints one line per finding and exits 1 if there is any.
 """
@@ -137,6 +138,27 @@ def slug(text):
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = re.sub(r"[^a-z0-9 -]", "", text)
     return re.sub(r" +", "-", text.strip())
+
+
+CONDITIONS = re.compile(r"\b(?:any|all)\s+of:\s*$", re.IGNORECASE)
+
+
+class Conditions:
+    """Follows the items of "any of:" or "all of:": they carry no tag."""
+    def __init__(self):
+        self.indent = None
+
+    def inside(self, text):
+        """Whether text, the next line, is such an item."""
+        if not text.strip():
+            return False
+        indent = len(text) - len(text.lstrip())
+        if self.indent is not None and (indent <= self.indent if ITEM.match(text) else indent == 0):
+            self.indent = None
+        inside = self.indent is not None and bool(ITEM.match(text))
+        if CONDITIONS.search(HTML_COMMENT.sub("", text)):
+            self.indent = indent if self.indent is None else self.indent
+        return inside
 
 
 def tag_slug(tag):
@@ -589,6 +611,7 @@ class Index:
             self.targets.add(base)
         section, sec_path, seen, code, span = None, base, {}, False, False
         head = base   # the section or group a tag is under
+        conditions = Conditions()
         prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
         for i, (text, origin) in enumerate(lines):
             if is_fence(text):
@@ -631,6 +654,8 @@ class Index:
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
             m = TAG.match(text)
+            if conditions.inside(text):
+                m = None
             if m and m.group(2) == m.group(2).lower() and part != "map":
                 tag = tag_slug(m.group(2))
                 if tag in seen:
@@ -1015,14 +1040,14 @@ def interface_sections(tree):
 
 
 def items(lines):
-    out, blank = [], True
+    out, blank, conditions = [], True, Conditions()
     for text, origin in lines:
         if not text.strip():
             blank = True
             continue
         if ITEM.match(text):
             body = ITEM_HEAD.sub("", text.strip())
-            t = LEAD_TAG.match(body)
+            t = None if conditions.inside(text) else LEAD_TAG.match(body)
             out.append(Item(len(text) - len(text.lstrip()), text.strip()[0].isdigit(),
                             t and t.group(1), body[t.end():] if t else body, origin))
         elif out and out[-1].indent is not None and text[:1].isspace() and not blank:
@@ -1063,7 +1088,24 @@ def answers(name, origin, present, ran, general_tags, reserved):
                    + (", no-answer or invalid-<input>" if reserved else ""))
 
 
-def check_ui_section(sec, ops, general_tags, general_inputs):
+RAISES = re.compile(r"\bRaises\s+([^\W_][\w-]*)\s+with\s+(.*)$")
+
+
+def raised(secs):
+    """component name -> {event: the values it raises}."""
+    out = {}
+    for sec in secs:
+        if sec.name.startswith("Component "):
+            comp = out.setdefault(sec.name[len("Component "):].strip().lower(), {})
+            for it in items(sec.lines):
+                m = RAISES.search(it.text)
+                if m:
+                    comp.setdefault(tag_slug(m.group(1)), set()).update(
+                        tag_slug(t) for t in CITED_TAG.findall(m.group(2)))
+    return out
+
+
+def check_ui_section(sec, ops, general_tags, general_inputs, raises):
     its = items(sec.lines)
     if not UI_KIND.match(sec.name):
         report("interfaces", sec.origin, f'section "{sec.name}" is General, Page <name>, Dialog <name> '
@@ -1080,23 +1122,32 @@ def check_ui_section(sec, ops, general_tags, general_inputs):
             sources |= {slug(n) for n in GIVEN_INPUT.findall(text)}
         if text.startswith("At "):
             sources |= {slug(n) for n in ROUTE_VALUE.findall(text)}
+    holding = {}       # element -> the component it holds
+    for t, text in elements.items():
+        if text.startswith("Component "):
+            name = text[len("Component "):].lower()
+            known = [c for c in raises if name.startswith(c)]
+            if known:
+                holding[t] = max(known, key=len)
     events = set()     # the event tags, as paths
     runs = {}          # source -> [(operation path, event, inputs listed)]
     outcomes = {}      # source -> {outcome: origin}
     rest = its[k + 1:]
     found = []   # (source, what, item, position): the events
+    own = {tag_slug(it.raw) for it in rest if it.indent == 0 and it.raw
+           and ":" not in it.raw and tag_slug(it.raw) != "arrive"}   # timers and follow-ups
     for i, it in enumerate(rest):
         if it.indent != 0 or not it.raw:
             continue
         events.add(tag_slug(it.raw))
         source, _, what = (tag_slug(x) for x in it.raw.partition(":"))
-        if not what:   # arrival or a timer
+        if not what and source == "arrive":
             source = "data"
         elif what == "close":
             if source not in dialogs:
                 report("interfaces", it.origin, f"[{it.raw}]: [{source}] is no dialog of {sec.path}")
             source, what = "data", ""
-        elif source != "data" and source not in elements:
+        elif what and source != "data" and source not in elements and source not in own:
             report("interfaces", it.origin, f"[{it.raw}]: [{source}] is no control of {sec.path}")
         found.append((source, what, it, i))
     # the names of the actions are the project's: an event of a control
@@ -1108,13 +1159,15 @@ def check_ui_section(sec, ops, general_tags, general_inputs):
         if m and m.group(1) in ops:
             cases.setdefault(source, set()).update(slug(c.tag) for c in ops[m.group(1)].cases)
     for source, what, it, i in found:
-        if what and (source == "data" or what == "no-answer" or what.startswith("invalid-")
-                     or what in cases.get(source, ())):
-            outcomes.setdefault(source, {})[what] = it.origin
-            continue
         m = RUN.search(it.text)
+        if what and (source == "data" or source in own or what == "no-answer"
+                     or what.startswith("invalid-") or what in cases.get(source, ())):
+            outcomes.setdefault(source, {})[what] = it.origin
+            if m:
+                report("interfaces", it.origin, f"[{it.raw}]: an outcome runs no operation: a follow-up does")
+            continue
         if m:
-            listed = set()
+            listed = set(raises.get(holding.get(source), {}).get(what, ()))
             for sub in rest[i + 1:]:
                 if not sub.indent:
                     break
@@ -1126,8 +1179,11 @@ def check_ui_section(sec, ops, general_tags, general_inputs):
         if source not in runs:
             report("interfaces", next(iter(found.values())),
                    f"{sec.path}: [{source}:…] follows no event running an operation")
+    if len({p for p, _, _ in runs.get("data", [])}) > 1:
+        report("interfaces", runs["data"][1][1].origin,
+               f"{sec.path}: arrival and a dialog closing run the same operation")
     for source, found in runs.items():
-        ran = [ops[p] for p, _, _ in found if p in ops]
+        ran = [ops[p] for p in dict.fromkeys(p for p, _, _ in found) if p in ops]
         reserved = {"no-answer"} | {"invalid-" + slug(n) for op in ran for n in op.inputs}
         if ran:
             answers(lambda tag: f"{sec.path}: [{source}:{tag}]", found[0][1].origin,
@@ -1135,8 +1191,8 @@ def check_ui_section(sec, ops, general_tags, general_inputs):
         for p, it, listed in found:
             for name in ops[p].inputs if p in ops else []:
                 if slug(name) not in sources | general_inputs | listed:
-                    report("interfaces", it.origin, f"{sec.path}: input {name} of {p} has no source: "
-                           "an element, a given value, a value of the route, ## General or with:")
+                    report("interfaces", it.origin, f"{sec.path}: input {name} of {p} has no source: an element, "
+                           "a given value, a value of the route, a raised value, ## General or with:")
     for it in its:
         text = QUOTED.sub("", INLINE_CODE.sub("", it.text))
         for raw in CITED_TAG.findall(text):
@@ -1174,6 +1230,7 @@ def check_interfaces(index):
     ops = parse_operations(index.tree)
     for (domain, kind), secs in interface_sections(index.tree).items():
         general_tags, general_inputs = general_of(secs)
+        raises = raised(secs) if kind == "ui" else {}
         seen = set()
         for sec in secs:
             if sec.general and sec.rel in seen and not interface_file(sec.rel):
@@ -1182,7 +1239,7 @@ def check_interfaces(index):
             if sec.general:
                 continue
             if kind == "ui":
-                check_ui_section(sec, ops, general_tags, general_inputs)
+                check_ui_section(sec, ops, general_tags, general_inputs, raises)
             else:
                 check_api_section(sec, ops, general_tags)
 
@@ -1486,6 +1543,31 @@ def expand(paths):
             yield p
 
 
+COMMENT = re.compile(r"#|//|/\*|<!--|^\s*\*")
+
+
+def comments(lines):
+    """The comment of each line, "" for none: after `#` or `//`, or
+    inside `/* */` or `<!-- -->`. Tests cite paths in a comment."""
+    block = False
+    for text in lines:
+        if block:
+            end = re.search(r"\*/|-->", text)
+            block = not end
+            yield text[:end.start()] if end else text
+            continue
+        m = COMMENT.search(text)
+        if not m:
+            yield ""
+            continue
+        rest = text[m.end():]
+        if m.group(0) in ("/*", "<!--"):
+            end = re.search(r"\*/|-->", rest)
+            block = not end
+            rest = rest[:end.start()] if end else rest
+        yield rest
+
+
 def cmd_tests(args):
     index = Index(load_tree(DOCS))
     known = set(index.domains) | {t.strip("/").split("/")[0] for t in index.targets}
@@ -1495,8 +1577,8 @@ def cmd_tests(args):
             lines = f.read_text(encoding="utf-8").splitlines()
         except (UnicodeDecodeError, OSError):
             continue
-        for n, text in enumerate(lines, 1):
-            for c in TEST_CITE.findall(text):
+        for n, text in enumerate(comments(lines), 1):
+            for c in TEST_CITE.findall(QUOTED.sub("", text)):
                 if c.strip("/").split("/")[0] not in known:
                     continue
                 if c in index.targets:

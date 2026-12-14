@@ -84,10 +84,10 @@ Events:
   - `[arrive]`: arrival on the page, directly by its route or from
     another page;
   - a timer, tagged, `Every <duration>:`;
-  - a follow-up, tagged, `After <event>:`, or `After any of:` with
-    the events as items: an event of its section cited as `[<tag>]`,
-    one of another section by its path, e.g.
-    `/ui/dialog-rename/save:renamed`;
+  - a follow-up, tagged, `After <event>: <changes, or runs>.`, or
+    `<Changes, or runs> after any of:` with the events as items: an
+    event of its section cited as `[<tag>]`, one of another section
+    by its path, e.g. `/ui/dialog-rename/save:renamed`;
   - an action on a control, `[<control>:<action>]`, named by the
     project, e.g. `click`, `change` for a choice, `escape` for a key;
   - an event a component raises, `[<element>:<event>]`, on the

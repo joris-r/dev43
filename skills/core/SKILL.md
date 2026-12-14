@@ -285,6 +285,9 @@ and records that they must act on it.
     `etat-a-verifier`, `[générée]` gives `generee`. In a path, the
     `:` of a tag stays: `/ui/dialog-rename/save:click` for
     `[save:click]`.
+  - The items of "any of:" or "all of:" carry no tag, since the
+    statement above them carries it: an item starting with `[<tag>]`,
+    e.g. `- [title:accepted];`, cites that tag.
   - Bindings (route, command, HTTP), inputs and fields
     carry no tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.

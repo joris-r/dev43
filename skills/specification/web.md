@@ -283,7 +283,8 @@ At `/`.
       "Done" for `done`.
    2. [title] In To do only: a text field, with the placeholder
       `New card`; initially empty.
-   3. [cards] Its cards as stored, by position.
+   3. [cards] Its cards in the last [data:result] or
+      [refresh:result], by position.
       1. [card] A card: its title.
          1. [delete] Button "×".
 3. [pad] Move pad, next to the card it is open on; initially hidden.
@@ -296,6 +297,20 @@ At `/`.
   /operations/move-card/edge.
 
 Events:
+- [arrive] Runs /operations/show-board.
+- [data:result] [cards] show its cards.
+- [data:no-answer] [banner] shows "Server unreachable."
+- [refresh] Runs /operations/show-board after any of:
+  - [title:accepted];
+  - [delete:missing];
+  - [delete:removed];
+  - [direction:missing];
+  - [direction:up];
+  - [direction:down];
+  - [direction:left];
+  - [direction:right].
+- [refresh:result] [cards] show its cards.
+- [refresh:no-answer] [banner] shows "Server unreachable."
 - [title:change] With text in [title]: Runs /operations/add-card.
 - [title:empty] [banner] shows "Title is empty."
 - [title:accepted] [title] empty; [banner] hidden.

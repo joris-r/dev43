@@ -773,6 +773,77 @@ class Interfaces(Project):
                    UI_RENAME.split("\n", 1)[1].replace("- [save:renamed] Closes.\n", ""))
         self.assertIn("/ui/dialog-rename: [save:renamed] is missing", self.check("spec", code=1))
 
+    def test_a_follow_up_has_its_own_outcomes(self):
+        follow = ("- [dialog:close] Runs /boards/operations/show-board.\n"
+                  "- [refresh] Runs /boards/operations/show-board after any of:\n"
+                  "  - [rename:click];\n"
+                  "  - /ui/dialog-rename/save:renamed.\n"
+                  "- [refresh:unknown] [title] shows \"Gone.\"\n"
+                  "- [refresh:shown] [items] show its result.\n"
+                  "- [refresh:no-answer] [title] shows \"Not now.\"\n")
+        self.ui("- [dialog:close] Runs /boards/operations/show-board.\n", follow, code=0)
+        self.assertIn("/ui/page-board: [refresh:shown] is missing",
+                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
+                              follow.replace("- [refresh:shown] [items] show its result.\n", "")))
+        self.assertIn("[rename:gone] is no event of /ui/page-board",
+                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
+                              follow.replace("  - [rename:click];", "  - [rename:gone];")))
+        self.assertIn("/ui/dialog-rename/save:gone does not resolve",
+                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
+                              follow.replace("save:renamed.", "save:gone.")))
+
+    def test_an_outcome_runs_no_operation(self):
+        self.assertIn("[data:shown]: an outcome runs no operation: a follow-up does",
+                      self.ui("[title] and [items] show its result.",
+                              "[title] and [items] show its result; runs /boards/operations/show-board."))
+
+    def test_arrival_and_a_dialog_closing_run_one_operation(self):
+        self.assertIn("/ui/page-board: arrival and a dialog closing run the same operation",
+                      self.ui("- [dialog:close] Runs /boards/operations/show-board.",
+                              "- [dialog:close] Runs /boards/operations/rename."))
+
+    def test_a_component_raises_its_values(self):
+        dialog = """## Dialog Rename
+
+Given `item: string`.
+
+1. [form] Component Title form.
+2. [message] Initially hidden.
+
+Events:
+- [form:submit] Runs /boards/operations/rename with:
+  - `id`: `item`.
+- [form:unknown] [message] shows "This item was deleted."
+- [form:owner] [message] shows "This item is no longer yours."
+- [form:renamed] Closes.
+- [form:no-answer] [message] shows "Not saved, try again."
+
+## Component Title form
+
+1. [title] Text field.
+2. [ok] Button "OK".
+
+Events:
+- [ok:click] Raises submit with [title].
+"""
+        self.write("docs/ui.md", "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + dialog)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/ui.md", "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n"
+                   + dialog.replace(" with [title]", ""))
+        self.assertIn("input title of /boards/operations/rename has no source", self.check("spec", code=1))
+
+    def test_tests_cite_in_comments(self):
+        self.write("tests/test_ui.py", 'route = "/ui/nowhere"\n'
+                   'x = 1  # /ui/page-board/data:shown\n'
+                   '# a route, "GET /ui/quoted"\n'
+                   '/* /ui/gone\n   /ui/also-gone */ y = "/ui/code"\n'
+                   'run(cmd --path /ui/flag)\n')
+        out = self.check("tests", code=1)
+        for quiet in ("/ui/nowhere", "/ui/quoted", "/ui/code", "/ui/flag", "/ui/page-board/data:shown "):
+            self.assertNotIn(quiet, out)
+        self.assertIn("/ui/gone does not resolve", out)
+        self.assertIn("/ui/also-gone does not resolve", out)
+
     def test_each_case_of_a_call_has_its_line(self):
         self.assertIn("/api/rename/owner is missing: each case of /boards/operations/rename has its line",
                       self.api("- [owner] 403, error `not-yours`.\n", ""))
