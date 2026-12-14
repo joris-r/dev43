@@ -94,6 +94,8 @@ For <case of an operation>.
 ```
 
 - Architecture only when there is more than one part.
+- **Open**: where each operation runs, e.g. on the server, so that
+  `ui.md` knows which runs cross a network and need `no-answer`.
 - A convention the human does not care about is left to the agent.
 
 ## security.md

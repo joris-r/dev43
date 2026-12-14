@@ -33,6 +33,7 @@ At `<route>`.
 Events:
 - [arrive] <Changes, or runs, on arrival.>
 - [<tag>] Every <duration>: <changes, or runs>.
+- [<tag>] After <event>: <changes, or runs>.
 - [<control>:<action>] <Changes, runs, opens, closes, goes to.>
 - [<control>:<action>] Runs <operation> with:
   - `<input>`: <its source, when not by name>.
@@ -40,6 +41,7 @@ Events:
 - [<control>:<case>] <What changes on the screen.>
 - [<control>:no-answer] <What changes on the screen.>
 - [data:<case>] <What changes on the screen.>
+- [<tag>:<case>] <What changes on the screen.>
 - [<dialog>:close] <Changes, or runs.>
 ```
 
@@ -50,6 +52,9 @@ Events:
   `Dialog <name>` or `Component <name>`.
 - A page starts with `At <route>.`; a dialog or a component with
   `Given <values>.`, when it has values.
+- A component that stays on screen from page to page, e.g. a header,
+  then says `Kept across pages.`: it keeps what it shows when its page
+  changes, and its `[arrive]` is its first display.
 - A section has three parts, each only when needed:
   - its elements, a numbered tree in display order: top to bottom,
     then left to right; nesting follows the screen;
@@ -61,8 +66,10 @@ Events:
 - An element is tagged when a mockup, a test, a rule or an event
   points at it. Its tag is unique in its section; an element cites
   another as `[<tag>]`.
-- Every value shown is a field, a definition, a given value, or a
-  result of an operation.
+- Every value shown is a given value, a value of the route, a result
+  of an operation, or a definition of those.
+- A page's document title, when the human cares, is its first
+  element.
 - An element states one of:
   - its initial value, e.g. `initially empty`, `initially hidden`;
   - what it follows, always up to date: its data, the clock or
@@ -77,18 +84,29 @@ Events:
   - `[arrive]`: arrival on the page, directly by its route or from
     another page;
   - a timer, tagged, `Every <duration>:`;
+  - a follow-up, tagged, `After <event>:`, or `After any of:` with
+    the events as items: an event of its section cited as `[<tag>]`,
+    one of another section by its path, e.g.
+    `/ui/dialog-rename/save:renamed`;
   - an action on a control, `[<control>:<action>]`, named by the
     project, e.g. `click`, `change` for a choice, `escape` for a key;
-  - an outcome of a run, `[<control>:<outcome>]` for the control
-    whose action ran it, or `[data:<outcome>]` for a run on arrival,
-    by a timer or on a dialog closing;
+  - an event a component raises, `[<element>:<event>]`, on the
+    section holding it, `<element>` the element holding the
+    component;
+  - an outcome of a run, tagged by the event that ran it:
+    `[<control>:<outcome>]` for an action, `[<tag>:<outcome>]` for a
+    timer or a follow-up, `[data:<outcome>]` for arrival or a dialog
+    closing;
   - a dialog closing, `[<dialog>:close]`, on the section holding it.
 - An event does any of, in order:
   - changes elements of its section;
   - runs an operation: `Runs <operation>.`;
+  - raises an event to the section holding its component, with
+    values: `Raises submit with [login], [password].`;
   - opens a dialog, given values;
   - closes its dialog;
   - goes to a page.
+- An outcome runs no operation: a follow-up does.
 - An event changes only the elements it names. Every other element
   keeps what it shows, also while a run waits for its answer;
   undoing a change takes an event of its own.
@@ -96,13 +114,15 @@ Events:
   their initial values. Typing in a field changes only that field.
 - An event changes only what is on display. A condition on the
   model, a change of it, or a computed input belongs to an operation.
+  An input read from what an element shows is not computed, e.g. the
+  language a button is for.
 
 ## Running an operation
 
-- An input takes, by its name, an element, a given value or a value
-  of the route, or else what `## General` gives. Any other input is
-  listed under `Runs … with:`, one per line, `` `<input>`: <source>``,
-  in place of `## General`.
+- An input takes, by its name, an element, a given value, a value of
+  the route or a value its event raises, or else what `## General`
+  gives. Any other input is listed under `Runs … with:`, one per
+  line, `` `<input>`: <source>``, in place of `## General`.
 - Each case of the operation has its outcome event, also when two say
   the same, unless `## General` answers it.
 - Two outcomes are not cases, and their tags are reserved:
@@ -111,11 +131,14 @@ Events:
     does not run. The inputs are checked in the order of `Inputs:`,
     and the first that fails gives the event. It is required for
     every input whose source can hold a value outside its type.
-  - `no-answer`: the run gets no answer, e.g. a network failure or
-    no answer within a delay. It is required for every run that
-    crosses a network, as `technical.md` says.
+  - `no-answer`: the run gets no answer naming a case, e.g. a network
+    failure, a server error, or no answer within a delay. It is
+    required for every run that crosses a network, as `technical.md`
+    says.
 - The outcome tags of a run are exactly its case tags, `no-answer`,
   and `invalid-<input>` for inputs of the operation.
+- Arrival and a dialog closing run the same operation: their
+  outcomes share `data:`.
 
 A page and its dialog:
 

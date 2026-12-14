@@ -77,6 +77,9 @@ Each document, what it holds, and what its tags mark:
   has no domain: `/operations/quote/too-heavy`.
 - In a path, the `:` of a tag stays:
   `/ui/dialog-rename/save:click` for `[save:click]`.
+- The items of "any of:" or "all of:" carry no tag, since the
+  statement above them carries it: an item starting with `[<tag>]`,
+  e.g. `- [title:accepted];`, cites that tag.
 
 ## Clauses
 
