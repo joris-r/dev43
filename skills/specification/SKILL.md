@@ -119,18 +119,8 @@ The form shared by every document is in `dev43:core`, Specification.
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
-- A UI component shared across domains goes at the top level; each
-  screen that uses it places it.
-- `model.md` and `operations.md`: their own subsections, below.
-- `ui.md`: one section per element the user meets (page, component,
-  command), its binding first, then:
-  - what it shows, in order; one tagged case per state or outcome;
-  - what the user can do: each trigger, the operation it runs, where
-    each input comes from, and when it is unavailable.
-  It changes only what is on display: what is open, shown or typed.
-  A condition on the model, a change of it, or a computed input is an
-  operation's. Every outcome of an operation it runs has a display,
-  and every value shown is a field, a definition or a result.
+- `model.md`, `operations.md`, the interfaces, `ui.md` and `api.md`:
+  their own subsections, below.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one an operation sends (an email, a notice). That
   element, or the case that sends it, cites the section. A section
@@ -138,10 +128,10 @@ The form shared by every document is in `dev43:core`, Specification.
   Wording is free, except text in backticks, which appears as is. No
   tags: the human reads the result at the final review, as for
   `_design/`. The goal is purpose, not a reason.
-- `_design/`: mockups, one per element of `ui.md` with a look of its
-  own (a page, a component), named after its section, showing every
+- `_design/`: mockups, one per section of `ui.md` with a look of its
+  own (a page, a dialog, a component), named after it, showing every
   state of it, and nothing else, values included. A component used by
-  several elements has its own mockup, and theirs show it once, in
+  several sections has its own mockup, and theirs show it once, in
   place, in one state. `design.md` holds the look rules they cannot
   show.
 - `security.md`, by the silver rule: only the threats where another
@@ -468,6 +458,313 @@ Cases:
    - Result: `item: /boards/model/item`, that item, with `title`.
 ```
 
+### The interfaces
+
+The interfaces say how information and actions flow between the
+software and the outside: `ui.md`, `api.md`, `outbound.md`.
+
+- A large interface is a folder in place of its file, `_ui/`,
+  `_api/` or `_outbound/`: one file per section, named after it,
+  `general.md` included; its `#` title is the section's name. The
+  paths stay those of the file: `/ui/page-day/grid` for
+  `_ui/page-day.md`. Its `README.md` is the map of its sections.
+- An interface cites operations; an operation never cites an
+  interface.
+- `## General`, when needed, is its first section: what holds for
+  every other one.
+- It gives every input of the operation it runs, the caller included,
+  e.g. `visitor`, and `now` when the operation takes it.
+- It maps what it receives to inputs by type alone, e.g. a language
+  kept by the browser that is not a /model/language is read as no
+  `language`. A condition on the state is a definition or a guard of
+  the operation.
+- A value not of its input's type reaches no operation: the interface
+  says what it answers.
+- Serving a static page or asset runs no operation. In `ui.md`, the
+  route of a page says it; in `api.md`, a static file something
+  outside relies on is a tagged line.
+- The part that runs an operation holds only its binding and one
+  line per case of the operation, its tag naming the case, also when
+  two say the same: its tags name exactly the cases, and the reserved
+  tags of its document. Under `## General`, the answer to an
+  inherited case holds for every operation inheriting it, in place of
+  its line.
+- An interface does not restate what the model and the operations
+  say, e.g. that a chosen value stays until changed.
+
+### ui.md
+
+What a person sees and does: the pages, their elements, and the
+events that change them or run an operation. It follows the rules of
+the interfaces, above.
+
+`ui.md` or `_ui/` comes before `design.md` or `_design/`: it gives the
+structure of the screen, and the mockups are drawn from it.
+
+```
+## General
+
+- `<input>`: <what every run gives it, e.g. the visitor of this
+  browser>.
+- [<tag>] <A mapping by type, e.g. what a value kept by the browser
+  that is not of its type is read as.>
+- [<case>] <Outcome of an inherited case, for every page.>
+
+## Page <name>
+
+At `<route>`.
+
+1. [<tag>] <Element>: <what it shows>; initially <its value>.
+   1. [<tag>] <Element inside it.>
+2. [<tag>] <Element>: <what it follows>, <if not always>.
+3. [<tag>] <Control> "<label>".
+4. [<tag>] Dialog <name> or Component <name>, closed.
+
+- [<tag>] <Rule on those elements.>
+
+Events:
+- [arrive] <Changes, or runs, on arrival.>
+- [<tag>] Every <duration>: <changes, or runs>.
+- [<control>:<action>] <Changes, runs, opens, closes, goes to.>
+- [<control>:<action>] Runs <operation> with:
+  - `<input>`: <its source, when not by name>.
+- [<control>:invalid-<input>] <What changes on the screen.>
+- [<control>:<case>] <What changes on the screen.>
+- [<control>:no-answer] <What changes on the screen.>
+- [data:<case>] <What changes on the screen.>
+- [<dialog>:close] <Changes, or runs.>
+```
+
+Sections:
+
+- `## General` comes first, then one section per page, dialog or
+  component, named after its kind, then its name: `Page <name>`,
+  `Dialog <name>` or `Component <name>`.
+- A page starts with `At <route>.`; a dialog or a component with
+  `Given <values>.`, when it has values.
+- A section has three parts, each only when needed:
+  - its elements, a numbered tree in display order: top to bottom,
+    then left to right; nesting follows the screen;
+  - its rules on those elements, a bulleted list;
+  - `Events:`, each event with what it changes.
+
+Elements:
+
+- An element is tagged when a mockup, a test, a rule or an event
+  points at it. Its tag is unique in its section; an element cites
+  another as `[<tag>]`.
+- Every value shown is a field, a definition, a given value, or a
+  result of an operation.
+- An element states one of:
+  - its initial value, e.g. `initially empty`, `initially hidden`;
+  - what it follows, always up to date: its data, the clock or
+    another element, e.g. `if not started`, `the day of the last
+    [data:day]`.
+- A component is a part held by several sections, e.g. a header. The
+  element holding it names it, with its values.
+
+Events:
+
+- An event is one of:
+  - `[arrive]`: arrival on the page, directly by its route or from
+    another page;
+  - a timer, tagged, `Every <duration>:`;
+  - an action on a control, `[<control>:<action>]`, named by the
+    project, e.g. `click`, `change` for a choice, `escape` for a key;
+  - an outcome of a run, `[<control>:<outcome>]` for the control
+    whose action ran it, or `[data:<outcome>]` for a run on arrival,
+    by a timer or on a dialog closing;
+  - a dialog closing, `[<dialog>:close]`, on the section holding it.
+- An event does any of, in order:
+  - changes elements of its section;
+  - runs an operation: `Runs <operation>.`;
+  - opens a dialog, given values;
+  - closes its dialog;
+  - goes to a page.
+- An event changes only the elements it names. Every other element
+  keeps what it shows, also while a run waits for its answer;
+  undoing a change takes an event of its own.
+- Arriving on a page or opening a dialog starts its elements from
+  their initial values. Typing in a field changes only that field.
+- An event changes only what is on display. A condition on the
+  model, a change of it, or a computed input belongs to an operation.
+
+Running an operation:
+
+- An input takes, by its name, an element, a given value or a value
+  of the route, or else what `## General` gives. Any other input is
+  listed under `Runs … with:`, one per line, `` `<input>`: <source>``,
+  in place of `## General`.
+- Each case of the operation has its outcome event, also when two say
+  the same, unless `## General` answers it.
+- Two outcomes are not cases, and their tags are reserved:
+  - `invalid-<input>`: the source of that input holds a value not of
+    its type, e.g. a text field for a `/model/login`; the operation
+    does not run. The inputs are checked in the order of `Inputs:`,
+    and the first that fails gives the event. It is required for
+    every input whose source can hold a value outside its type.
+  - `no-answer`: the run gets no answer, e.g. a network failure or
+    no answer within a delay. It is required for every run that
+    crosses a network, as `technical.md` says.
+- The outcome tags of a run are exactly its case tags, `no-answer`,
+  and `invalid-<input>` for inputs of the operation.
+
+A page and its dialog:
+
+```
+## Page Board
+
+At `/boards/<id>`.
+
+1. [title] The board's title of the last [data:shown]; empty before
+   it.
+2. [items] Its items, in order.
+   1. [item] An item: its title.
+      1. [rename] Button "Rename".
+3. [dialog] Dialog Rename, closed.
+
+Events:
+- [arrive] Runs /boards/operations/show-board.
+- [data:unknown] [title] shows "This board no longer exists."
+- [data:shown] [title] and [items] show its result.
+- [data:no-answer] [title] shows "The board cannot be shown now."
+- [rename:click] Opens [dialog] with the item.
+- [dialog:close] Runs /boards/operations/show-board.
+
+## Dialog Rename
+
+Given `item: /boards/model/item`.
+
+1. [title] Text field for a title; initially the item's title.
+2. [message] Initially hidden.
+3. [save] Button "Save".
+4. [cancel] Button "Cancel".
+
+Events:
+- [save:click] Runs /boards/operations/rename with:
+  - `id`: `item`.
+- [save:invalid-title] [message] shows "A title is not empty."
+- [save:unknown] [message] shows "This item was deleted."; [save]
+  disabled.
+- [save:owner] [message] shows "This item is no longer yours.";
+  [save] disabled.
+- [save:renamed] Closes.
+- [save:no-answer] [message] shows "Not saved, try again."
+- [cancel:click] Closes.
+```
+
+The case `[unauthenticated]` of both runs is answered once, under
+`## General`.
+
+Where the UI lives:
+
+- The project chooses: one `ui.md` per domain when its domains have
+  screens of their own, or one top-level `ui.md`. A component held
+  across domains goes in the top-level one.
+- `_ui/README.md`, the map of a large UI, lists the pages, under each
+  the dialogs it opens, then the components.
+
+### api.md
+
+The calls into the software: by another software, a person at a
+command line, or the system itself at a time or on an event. It
+follows the rules of the interfaces, above.
+
+A web application's server is reachable by anyone, not only by its
+pages: its routes are calls of `api.md`, also those only its pages
+make.
+
+```
+## General
+
+- `<input>`: <what every call gives it, e.g. the visitor of this
+  browser>.
+- [<tag>] <What holds for every answer, e.g. its format.>
+- [<tag>] <A call that reaches no operation, e.g. an input not of its
+  type, and its answer.>
+- [<case>] <Answer to an inherited case, for every call.>
+- [<tag>] <A static file something outside relies on, e.g.
+  `/robots.txt`.>
+
+## <Call>
+
+`<method> <route>` with `<body>`, or `<command> <arguments>`, runs
+<operation>.
+
+- [<case>] <Status and body, or output and exit code.>
+
+## <Call by the system>
+
+[<tag>] <When or on what event>. Runs <operation>.
+
+- [<case>] <What the system gets back, e.g. an exit code.>
+```
+
+Sections:
+
+- `## General` comes first, then one section per call, with a name of
+  its own. A call that is the only one running its operation takes
+  the operation's name.
+- Two calls running the same operation, e.g. by HTTP and by a
+  command line, are two sections, each tested on its own.
+- A call starts with its binding: what the caller sends, then
+  `runs <operation>.`. Its lines follow, a bulleted list.
+- A call by the system starts with its trigger, tagged, then
+  `Runs <operation>.`. Its lines give what the system gets back, e.g.
+  an exit code the scheduler reads to retry.
+
+Answers:
+
+- A line gives the answer to its case: a status and a body, or an
+  output and an exit code.
+- It cites the values of the result by their names, e.g.
+  `` 201 with `{"login": "<login>"}` ``.
+- `api.md` has no reserved tags: a call that reaches no operation is
+  answered under `## General`.
+
+Running an operation:
+
+- An input takes, by its name, a value of the route, of the body or
+  of the arguments, or else what `## General` gives. Any other input
+  is listed after `runs <operation> with:`, one per line,
+  `` `<input>`: <source>``.
+
+A general section, a call and a call by the system:
+
+```
+## General
+
+The pages call the server; JSON in answer.
+
+- `visitor`: the visitor of the browser, by its session cookie.
+- `now`: the server's clock when the call arrives.
+- [malformed] A call with an input missing or not of its type: 422;
+  no operation runs.
+- [error] An answer naming an error reads `{"error": "<error>"}`.
+- [unauthenticated] 401, error `signed-out`.
+
+## Rename
+
+`PATCH /api/items/<id>` with `{"title": "Groceries"}` runs
+/boards/operations/rename.
+
+- [unknown] 404, error `unknown`.
+- [owner] 403, error `not-yours`.
+- [renamed] 200 with `item`: `{"id": "<id>", "title": "<title>"}`.
+
+## Clean up sessions
+
+[nightly] Every day at 03:00. Runs /accounts/operations/clean-up.
+
+- [cleaned] Exit code 0.
+```
+
+Where the API lives:
+
+- The project chooses: one `api.md` per domain when its domains have
+  calls of their own, or one top-level `api.md`.
+- `_api/README.md`, the map of a large API, lists the calls.
+
 ## Verification
 
 Starts at your hand-over, once the checks below pass.
@@ -492,11 +789,12 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   document.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [depends], [model],
-  [definitions] and [operations] also run on `docs/` after each
+  [definitions], [operations] and [interfaces] also run on `docs/` after each
   patch, and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
-  cycle; each `Extends` path is an operation of a declared domain.
+  cycle; each `Extends` path is an operation of a declared domain;
+  an operation cites no interface.
   The script also lists, for each changed operation, its dependent
   domains and its extensions: they are the input of [soundness].
 - [operations] In `operations.md`, each operation has `Cases:`:
@@ -516,6 +814,20 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   of a `model.md`, and cites like any other.
 - [definitions] A name in bold names a definition of its domain or of
   a domain it depends on, a plural included.
+- [interfaces] In `ui.md` and `api.md`, file or folder, `## General`
+  is the first section of a file.
+  - In `ui.md`: a section is `General`, `Page <name>`,
+    `Dialog <name>` or `Component <name>`; a page starts with `At`;
+    `[<control>:<action>]` names an element of its section,
+    `[<dialog>:close]` a dialog of it; a cited `[<tag>]` is an element
+    of its section, a cited `[<tag>:<outcome>]` an event of it; each
+    input of a run has a source: an element, a given value, a value
+    of the route, `## General` or `with:`.
+  - In `api.md`: a call starts with its binding, then
+    `runs <operation>`.
+  - The lines of a run are tagged with exactly the cases of its
+    operation, and in `ui.md` the reserved `no-answer` and
+    `invalid-<input>`; a case `## General` answers has no line.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
@@ -529,7 +841,7 @@ Agent checks, by you, on the change:
 
 - [placement] Every statement is in its document: data and
   invariants in the model, conditions and effects in the operations;
-  `ui.md` adds only triggers and display.
+  the interfaces add only bindings, triggers, display and answers.
 - [closed] The model declares every value the operations use; every
   operation declares its inputs.
 - [meaning] Every type, field and variant states its meaning, unless

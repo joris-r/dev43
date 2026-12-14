@@ -12,7 +12,7 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 - [security.md](security.md): nothing to defend.
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
-- [ui.md](ui.md): the commands and their output.
+- [api.md](api.md): the commands and their output.
 - [scenarios.md](scenarios.md): typical use.
 ````
 
@@ -100,7 +100,9 @@ Cases:
 ## List tasks
 
 Cases:
-- [result] Result: `tasks: list of /model/task`, the list.
+1. [empty] When the list holds no task.
+2. [listed] Otherwise:
+   - Result: `tasks: list of /model/task`, the list.
 
 ## Mark done
 
@@ -128,14 +130,14 @@ Cases:
    - Result: `task: /model/task`, that task.
 ````
 
-## `ui.md`
+## `api.md`
 
 ````markdown
-# UI
+# API
 
 ## General
 
-One command, `todo`, with a subcommand per operation.
+One command, `todo`, with a subcommand per call.
 
 - [exit] A line on stderr: exit code 1; otherwise exit code 0.
 - [usage] No subcommand, an unknown one, or an argument missing or not
@@ -143,40 +145,36 @@ One command, `todo`, with a subcommand per operation.
 
 ## Add task
 
-Command: `todo add <text>` runs /operations/add-task; the text is the
-rest of the line, words joined by spaces.
+`todo add <text>`, `<text>` the rest of the line, its words joined by
+spaces, runs /operations/add-task.
 
-Prints, by case:
-- [stored] `Added <number>: <text>`, `<number>` the **number** of the
-  new task.
 - [empty] On stderr: `Text is empty.`
+- [stored] `Added <number>: <text>`, `<number>` the **number** of
+  `task`.
 
 ## List tasks
 
-Command: `todo list` runs /operations/list-tasks.
+`todo list` runs /operations/list-tasks.
 
-Prints, by result:
-- [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
+- [empty] `Nothing to do.`
+- [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
   `<number>` its **number**, `<mark>` `x` when done, a space
   otherwise.
-- [empty] No task: `Nothing to do.`
 
 ## Mark done
 
-Command: `todo done <number>` runs /operations/mark-done.
+`todo done <number>` runs /operations/mark-done.
 
-Prints, by case:
-- [done] `Done <number>: <text>`
-- [again] `Done <number>: <text>`
 - [missing] On stderr: `No task <number>.`
+- [again] `Done <number>: <text>`, `<text>` the text of `task`.
+- [done] `Done <number>: <text>`, `<text>` the text of `task`.
 
 ## Remove task
 
-Command: `todo rm <number>` runs /operations/remove-task.
+`todo rm <number>` runs /operations/remove-task.
 
-Prints, by case:
-- [removed] `Removed <number>: <text>`
 - [missing] On stderr: `No task <number>.`
+- [removed] `Removed <number>: <text>`, `<text>` the text of `task`.
 ````
 
 ## `scenarios.md`

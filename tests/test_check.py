@@ -385,6 +385,28 @@ Cases:
 """
 
 
+REACH_API = """# API
+
+## General
+
+- [unauthenticated] 401.
+
+## Rename
+
+`PATCH /items/<id>` runs /boards/operations/rename.
+
+- [unknown] 404.
+- [owner] 403.
+- [renamed] 200.
+
+## Add
+
+`POST /tasks` runs /operations/add.
+
+- [adds] 201.
+"""
+
+
 class Operations(Project):
     """The cases of operations.md, the extensions and [reach]."""
 
@@ -492,8 +514,7 @@ class Operations(Project):
                                   "   - Result: `count: integer`, the items deleted.\n"))
 
     def test_reach_is_a_notice(self):
-        self.write("docs/ui.md", "# UI\n\n## Page\n\n- [rename] Runs /boards/operations/rename.\n"
-                   "- [add] Runs /operations/add.\n")
+        self.write("docs/api.md", REACH_API)
         out = self.check("spec")
         self.assertIn("Notice [reach]", out)
         self.assertIn("/boards/operations/count is run by no ui.md or api.md", out)
@@ -503,8 +524,7 @@ class Operations(Project):
         self.assertIn("All checks pass.", out)
 
     def test_an_effect_line_runs_an_operation(self):
-        self.write("docs/ui.md", "# UI\n\n## Page\n\n- [rename] Runs /boards/operations/rename.\n"
-                   "- [add] Runs /operations/add.\n")
+        self.write("docs/api.md", REACH_API)
         self.boards("   - Effect: the item has `title`.",
                     "   - Effect: runs /boards/operations/count.", code=0)
         self.assertNotIn("Notice", self.check("spec"))
@@ -514,11 +534,278 @@ class Operations(Project):
         self.boards("When no item has `id`.", "When no item has `id`. <!-- @dev43:unsure -->", code=0)
 
     def test_a_run_is_an_item_of_effect(self):
-        self.write("docs/ui.md", "# UI\n\n## Page\n\n- [rename] Runs /boards/operations/rename.\n"
-                   "- [add] Runs /operations/add.\n")
+        self.write("docs/api.md", REACH_API)
         self.boards("   - Effect: the item has `title`.",
                     "   - Effect:\n     - the item has `title`;\n     - runs /boards/operations/count.", code=0)
         self.assertNotIn("Notice", self.check("spec"))
+
+
+IF_ACCOUNTS = """# Operations
+
+## Signed-in request
+
+Inputs:
+- `visitor: string`
+
+Cases:
+1. [unauthenticated] When `visitor` is signed out.
+2. [signed-in] Otherwise:
+   - Effect: free.
+   - Result: free.
+
+## Clean up
+
+Cases:
+- [cleaned] Effect: the expired sessions are deleted.
+"""
+IF_BOARDS = """# Operations
+
+## Show board
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `visitor: string`
+- `id: string`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] When no board has `id`.
+3. [shown] Otherwise:
+   - Result: `board: string`, the board.
+
+## Rename
+
+Extends /accounts/operations/signed-in-request.
+
+Inputs:
+- `visitor: string`
+- `id: string`
+- `title: string`
+
+Cases:
+1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+2. [unknown] When no item has `id`.
+3. [owner] When the item is not the user's.
+4. [renamed] Otherwise:
+   - Effect: the item has `title`.
+"""
+UI_GENERAL = """## General
+
+- `visitor`: the visitor of this browser.
+- [unauthenticated] Goes to the page Sign in.
+"""
+UI_BOARD = """## Page Board
+
+At `/boards/<id>`.
+
+1. [title] The board's title of the last [data:shown]; empty before
+   it.
+2. [items] Its items, in order.
+   1. [item] An item: its title.
+      1. [rename] Button "Rename".
+3. [dialog] Dialog Rename, closed.
+
+Events:
+- [arrive] Runs /boards/operations/show-board.
+- [data:unknown] [title] shows "This board no longer exists."
+- [data:shown] [title] and [items] show its result.
+- [data:no-answer] [title] shows "The board cannot be shown now."
+- [rename:click] Opens [dialog] with the item.
+- [dialog:close] Runs /boards/operations/show-board.
+"""
+UI_RENAME = """## Dialog Rename
+
+Given `item: string`.
+
+1. [title] Text field for a title; initially the item's title.
+2. [message] Initially hidden.
+3. [save] Button "Save".
+4. [cancel] Button "Cancel".
+
+Events:
+- [save:click] Runs /boards/operations/rename with:
+  - `id`: `item`.
+- [save:invalid-title] [message] shows "A title is not empty."
+- [save:unknown] [message] shows "This item was deleted."; [save]
+  disabled.
+- [save:owner] [message] shows "This item is no longer yours.";
+  [save] disabled.
+- [save:renamed] Closes.
+- [save:no-answer] [message] shows "Not saved, try again."
+- [cancel:click] Closes.
+- [title:escape] [title] empty.
+"""
+UI = "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + UI_RENAME
+API = """# API
+
+## General
+
+- `visitor`: the visitor of the browser, by its session cookie.
+- [malformed] A call with an input missing or not of its type: 422.
+- [unauthenticated] 401, error `signed-out`.
+
+## Rename
+
+`PATCH /api/items/<id>` with `{"title": "Groceries"}` runs
+/boards/operations/rename.
+
+- [unknown] 404, error `unknown`.
+- [owner] 403, error `not-yours`.
+- [renamed] 200.
+
+## Clean up sessions
+
+[nightly] Every day at 03:00. Runs /accounts/operations/clean-up.
+
+- [cleaned] Exit code 0.
+"""
+
+
+class Interfaces(Project):
+    """ui.md and api.md: their sections, and one line per case run."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/accounts/README.md", "# Accounts\n\nDepends on: none.\n")
+        self.write("docs/accounts/operations.md", IF_ACCOUNTS)
+        self.write("docs/boards/README.md", "# Boards\n\nDepends on: /accounts.\n")
+        self.write("docs/boards/operations.md", IF_BOARDS)
+        self.write("docs/ui.md", UI)
+        self.write("docs/api.md", API)
+
+    def ui(self, old, new, code=1):
+        self.assertIn(old, UI)
+        self.write("docs/ui.md", UI.replace(old, new))
+        return self.check("spec", code=code)
+
+    def api(self, old, new, code=1):
+        self.assertIn(old, API)
+        self.write("docs/api.md", API.replace(old, new))
+        return self.check("spec", code=code)
+
+    def test_the_interfaces_in_their_form_pass(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_an_event_tag_has_a_path(self):
+        self.write("tests/test_ui.py", "# /ui/dialog-rename/save:click\n# /ui/page-board/data:no-answer\n")
+        out = self.check("tests", code=1)
+        self.assertNotIn("/ui/dialog-rename/save:click", out)
+        self.assertNotIn("data:no-answer", out)
+        self.assertIn("/ui/dialog-rename/save:renamed has no test", out)
+        self.write("docs/notes.md", "# Notes\n\nSee /ui/dialog-rename/save:click: it runs.\n")
+        self.assertNotIn("does not resolve", self.check("spec"))
+
+    def test_each_case_of_a_run_has_its_line(self):
+        self.assertIn("/ui/page-board: [data:unknown] is missing: each case of /boards/operations/show-board",
+                      self.ui("- [data:unknown] [title] shows \"This board no longer exists.\"\n", ""))
+        self.assertIn("/ui/dialog-rename: [save:owner] is missing",
+                      self.ui("- [save:owner] [message] shows \"This item is no longer yours.\";\n"
+                              "  [save] disabled.\n", ""))
+
+    def test_an_outcome_is_a_case_or_reserved(self):
+        self.assertIn("[save:invalid-name] is no case of /boards/operations/rename, "
+                      "no-answer or invalid-<input>",
+                      self.ui("[save:invalid-title]", "[save:invalid-name]"))
+        self.assertIn("/ui/page-board: [data:gone] is no case of /boards/operations/show-board",
+                      self.ui("- [data:shown]", "- [data:gone] [title] shows \"Gone.\"\n- [data:shown]"))
+
+    def test_an_action_is_the_projects(self):
+        self.ui("- [save:renamed] Closes.", "- [save:renamed] Closes.\n- [save:dblclick] Closes.", code=0)
+        out = self.ui("[save:renamed]", "[save:renamd]")
+        self.assertIn("/ui/dialog-rename: [save:renamed] is missing", out)
+
+    def test_general_answers_an_inherited_case(self):
+        self.assertIn("/ui/dialog-rename: [save:unauthenticated]: ## General answers this case",
+                      self.ui("- [save:renamed] Closes.",
+                              "- [save:renamed] Closes.\n- [save:unauthenticated] Closes."))
+        self.write("docs/ui.md", UI.replace("- [unauthenticated] Goes to the page Sign in.\n", ""))
+        self.assertIn("[save:unauthenticated] is missing", self.check("spec", code=1))
+
+    def test_a_dialog_closing_runs_for_data(self):
+        self.ui("- [arrive] Runs /boards/operations/show-board.\n", "", code=0)
+        self.write("docs/ui.md", UI.replace("- [arrive] Runs /boards/operations/show-board.\n", "")
+                   .replace("- [dialog:close] Runs /boards/operations/show-board.", "- [dialog:close] Closes."))
+        self.assertIn("[data:…] follows no event running an operation", self.check("spec", code=1))
+
+    def test_an_event_names_a_control_or_a_dialog(self):
+        self.assertIn("[edit:click]: [edit] is no control of /ui/page-board",
+                      self.ui("[rename:click]", "[edit:click]"))
+        self.assertIn("[note:escape]: [note] is no control of /ui/dialog-rename",
+                      self.ui("[title:escape]", "[note:escape]"))
+        self.assertIn("[item:close]: [item] is no dialog of /ui/page-board",
+                      self.ui("[dialog:close]", "[item:close]"))
+
+    def test_a_cited_tag_is_of_its_section(self):
+        self.assertIn("[cards] is no element of /ui/page-board",
+                      self.ui("[title] and [items] show", "[title] and [cards] show"))
+        self.assertIn("[data:day] is no event of /ui/page-board",
+                      self.ui("the last [data:shown]", "the last [data:day]"))
+
+    def test_an_input_has_a_source(self):
+        self.assertIn("/ui/dialog-rename: input id of /boards/operations/rename has no source",
+                      self.ui(" with:\n  - `id`: `item`.", "."))
+        self.assertIn("input visitor of /boards/operations/show-board has no source",
+                      self.ui("- `visitor`: the visitor of this browser.\n", ""))
+        self.assertIn("input id of /boards/operations/show-board has no source",
+                      self.ui("At `/boards/<id>`.", "At `/boards`."))
+
+    def test_the_sections_of_ui(self):
+        self.assertIn('section "Rename" is General, Page <name>, Dialog <name> or Component <name>',
+                      self.ui("## Dialog Rename", "## Rename"))
+        self.assertIn("/ui/page-board: a page starts with At <route>.",
+                      self.ui("At `/boards/<id>`.", "On `/boards/<id>`."))
+        self.write("docs/ui.md", "# UI\n\n" + UI_BOARD + "\n" + UI_GENERAL + "\n" + UI_RENAME)
+        self.assertIn("## General is the first section", self.check("spec", code=1))
+
+    def test_a_ui_folder(self):
+        (self.root / "docs/ui.md").unlink()
+        self.write("docs/_ui/README.md", "# UI\n\n- [Page Board](page-board.md)\n  - [Dialog Rename](dialog-rename.md)\n")
+        self.write("docs/_ui/general.md", "# General\n\n" + UI_GENERAL.split("\n", 2)[2])
+        self.write("docs/_ui/page-board.md", "# Page Board\n" + UI_BOARD.split("\n", 1)[1])
+        self.write("docs/_ui/dialog-rename.md", "# Dialog Rename\n" + UI_RENAME.split("\n", 1)[1])
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("tests/test_ui.py", "# /ui/page-board/data:shown\n# /ui/readme\n")
+        out = self.check("tests", code=1)
+        self.assertIn("/ui/readme does not resolve", out)
+        self.assertNotIn("/ui/page-board/data:shown", out)
+        self.write("docs/_ui/dialog-rename.md", "# Dialog Rename\n" +
+                   UI_RENAME.split("\n", 1)[1].replace("- [save:renamed] Closes.\n", ""))
+        self.assertIn("/ui/dialog-rename: [save:renamed] is missing", self.check("spec", code=1))
+
+    def test_each_case_of_a_call_has_its_line(self):
+        self.assertIn("/api/rename/owner is missing: each case of /boards/operations/rename has its line",
+                      self.api("- [owner] 403, error `not-yours`.\n", ""))
+        self.assertIn("/api/clean-up-sessions/cleaned is missing",
+                      self.api("- [cleaned] Exit code 0.\n", ""))
+
+    def test_a_call_answers_only_cases(self):
+        self.assertIn("/api/rename/gone is no case of /boards/operations/rename",
+                      self.api("- [renamed] 200.", "- [renamed] 200.\n- [gone] 410."))
+        self.assertIn("/api/rename/unauthenticated: ## General answers this case",
+                      self.api("- [renamed] 200.", "- [renamed] 200.\n- [unauthenticated] 401."))
+
+    def test_a_call_starts_with_its_binding(self):
+        self.assertIn("/api/rename: a call starts with its binding, then runs <operation>.",
+                      self.api("runs\n/boards/operations/rename.", "calls the rename."))
+
+    def test_an_api_folder(self):
+        (self.root / "docs/api.md").unlink()
+        self.write("docs/_api/general.md", "# General\n\n" + API.split("## General\n\n", 1)[1].split("## Rename")[0])
+        self.write("docs/_api/rename.md", "# Rename\n\n`PATCH /api/items/<id>` runs /boards/operations/rename.\n\n"
+                   "- [unknown] 404.\n- [owner] 403.\n- [renamed] 200.\n")
+        self.write("docs/_api/clean-up-sessions.md", "# Clean up sessions\n\n[nightly] Every day. "
+                   "Runs /accounts/operations/clean-up.\n\n- [cleaned] Exit code 0.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/_api/rename.md", "# Rename\n\n`PATCH /api/items/<id>` runs /boards/operations/rename.\n\n"
+                   "- [unknown] 404.\n- [renamed] 200.\n")
+        self.assertIn("/api/rename/owner is missing", self.check("spec", code=1))
+
+    def test_an_operation_cites_no_interface(self):
+        self.write("docs/boards/operations.md", IF_BOARDS.replace(
+            "When no item has `id`.", "When no item has `id`, as /api/rename/unknown says."))
+        self.assertIn("/api/rename/unknown: an operation never cites an interface",
+                      self.check("spec", code=1))
 
 
 if __name__ == "__main__":

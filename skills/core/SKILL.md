@@ -282,7 +282,9 @@ and records that they must act on it.
     `/operations/quote/too-heavy`. Segments: lowercase, accents
     removed, spaces to hyphens, punctuation dropped:
     `/operations/add-task/empty`, `État à vérifier` gives
-    `etat-a-verifier`, `[générée]` gives `generee`.
+    `etat-a-verifier`, `[générée]` gives `generee`. In a path, the
+    `:` of a tag stays: `/ui/dialog-rename/save:click` for
+    `[save:click]`.
   - Bindings (route, command, HTTP), inputs and fields
     carry no tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.

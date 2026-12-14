@@ -1,6 +1,6 @@
 # Form: a web application
 
-The specification of a small kanban web application, in `docs/`. Match its form and level of detail, not its content. Its `_design/` holds one static HTML page per element of `ui.md` with a look of its own, with one frame per state and real content in every frame; the page mockup shows each component once. `_design/style.css` carries the look, its values as CSS variables at the top.
+The specification of a small kanban web application, in `docs/`. Match its form and level of detail, not its content. Its `_design/` holds one static HTML page per section of `ui.md` with a look of its own, with one frame per state and real content in every frame; the page mockup shows each component once. `_design/style.css` carries the look, its values as CSS variables at the top.
 
 ## `README.md`
 
@@ -14,7 +14,7 @@ The specification of a small kanban web application, in `docs/`. Match its form 
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
 - [api.md](api.md): the HTTP interface the page calls.
-- [ui.md](ui.md): the page and its actions.
+- [ui.md](ui.md): the page, its elements and events.
 - [scenarios.md](scenarios.md): typical use.
 ````
 
@@ -226,10 +226,10 @@ JSON in and out; a card reads `{"id": 1, "title": "write tests",
 "column": "todo", "position": 1}`, with an id no other card has; an
 input typed as a card is its id.
 
-- [origin] A request whose `Host` is not `127.0.0.1:8000` or
+- [origin] A call whose `Host` is not `127.0.0.1:8000` or
   `localhost:8000`, or whose `Origin`, when present, is not
   `http://<its Host>`: 403, `Forbidden.`; no operation runs.
-- [malformed] Any other request whose body is not JSON, or with an
+- [malformed] Any other call whose body is not JSON, or with an
   input missing or not of its type: 400, `Malformed request.`; no
   operation runs.
 - [error] An answer with a message reads `{"error": "<message>"}`.
@@ -238,37 +238,34 @@ input typed as a card is its id.
 
 `GET /cards` runs /operations/show-board.
 
-- [result] 200 with the cards.
+- [result] 200 with `cards`.
 
 ## Add card
 
 `POST /cards` with `{"title": "write tests"}` runs
 /operations/add-card.
 
-Answers, by case:
-- [accepted] 201 with the new card.
 - [empty] 400, `Title is empty.`
+- [accepted] 201 with `card`.
 
 ## Move card
 
-`PATCH /cards/<id>` with `{"direction": "up"}` runs
+`PATCH /cards/<card>` with `{"direction": "up"}` runs
 /operations/move-card.
 
-Answers, by case:
-- [up] 200 with the card.
-- [down] 200 with the card.
-- [left] 200 with the card.
-- [right] 200 with the card.
+- [missing] 404, `No card <card>.`
+- [up] 200 with `card`.
+- [down] 200 with `card`.
+- [left] 200 with `card`.
+- [right] 200 with `card`.
 - [edge] 400, `Cannot move <direction>.`
-- [missing] 404, `No card <id>.`, `<id>` the id given.
 
 ## Delete card
 
-`DELETE /cards/<id>` runs /operations/delete-card.
+`DELETE /cards/<card>` runs /operations/delete-card.
 
-Answers, by case:
+- [missing] 404, `No card <card>.`
 - [removed] 204.
-- [missing] 404, `No card <id>.`, `<id>` the id given.
 ````
 
 ## `ui.md`
@@ -276,72 +273,53 @@ Answers, by case:
 ````markdown
 # UI
 
-## General
-
-- [current] The page shows the board as stored: it runs
-  /operations/show-board when opened, and follows each operation it
-  runs, through the API.
-
-## Board page
+## Page Board
 
 At `/`.
 
-Shows, top to bottom:
-- [banner] the Error banner;
-- [columns] the three Columns, side by side, in **column order**.
+1. [banner] Error banner; initially hidden.
+2. [columns] The three columns, side by side, in **column order**.
+   1. [name] Its name: "To do" for `todo`, "Doing" for `doing`,
+      "Done" for `done`.
+   2. [title] In To do only: a text field, with the placeholder
+      `New card`; initially empty.
+   3. [cards] Its cards as stored, by position.
+      1. [card] A card: its title.
+         1. [delete] Button "×".
+3. [pad] Move pad, next to the card it is open on; initially hidden.
+   1. [direction] Four arrows in a cross, a choice of a direction:
+      "↑" for `up` above, "↓" for `down` below, "←" for `left` on
+      the left, "→" for `right` on the right.
+   2. [close] Button "Close".
 
-## Error banner
-
-Shows, by state:
-- [hidden] Page opened, or an operation succeeds: hidden.
-- [message] An answer with a message: that message.
-- [unreachable] An operation gets no answer: `Server unreachable.`
-
-## Column
-
-Shows, top to bottom:
-- [name] its name: "To do" for `todo`, "Doing" for `doing`, "Done"
-  for `done`;
-- [add] the Add form, in To do only;
-- [cards] its Cards, in **board order**.
-
-## Add form
-
-Shows:
-- [field] a text field, empty when the page opens, with the
-  placeholder `New card`.
-
-Actions:
-- [add] Enter, or focus leaving the field, with text in it: runs
-  /operations/add-card with the text as title; once it succeeds, the
-  field is empty.
-- [cancel] Esc in the field: the field is empty; nothing runs.
-
-## Card
-
-Shows:
-- [title] its title, then a "×" button.
-
-Actions:
-- [delete] "×" clicked: runs /operations/delete-card with the card,
-  without confirmation.
-- [pad] Clicked elsewhere: opens the Move pad on it.
-
-## Move pad
-
-Shows, by state:
-- [closed] Page opened: hidden.
-- [open] Opened on a card, also when open on another: next to that
-  card, four arrows in a cross, "↑" above, "↓" below, "←" left, "→"
-  right; an arrow is disabled when its move would be the case
+- [edge] An arrow is disabled when its move would be the case
   /operations/move-card/edge.
-- [dismissed] An arrow clicked, Esc, its card deleted, or a click
-  outside the pad and the cards: hidden.
 
-Actions:
-- [move] An arrow clicked: runs /operations/move-card with the card
-  and the arrow's direction: `up` for "↑", `down` for "↓", `left`
-  for "←", `right` for "→".
+Events:
+- [title:change] With text in [title]: Runs /operations/add-card.
+- [title:empty] [banner] shows "Title is empty."
+- [title:accepted] [title] empty; [banner] hidden.
+- [title:no-answer] [banner] shows "Server unreachable."
+- [title:escape] [title] empty.
+- [card:click] [pad] is open on the card, also when open on another.
+- [delete:click] Runs /operations/delete-card with:
+  - `card`: the card of [delete].
+- [delete:missing] [banner] shows "This card no longer exists."
+- [delete:removed] [banner] hidden; [pad] hidden, if open on that
+  card.
+- [delete:no-answer] [banner] shows "Server unreachable."
+- [direction:change] Runs /operations/move-card with:
+  - `card`: the card [pad] is open on.
+- [direction:missing] [banner] shows "This card no longer exists.";
+  [pad] hidden.
+- [direction:up] [banner] hidden; [pad] hidden.
+- [direction:down] [banner] hidden; [pad] hidden.
+- [direction:left] [banner] hidden; [pad] hidden.
+- [direction:right] [banner] hidden; [pad] hidden.
+- [direction:edge] [banner] shows "Cannot move there."
+- [direction:no-answer] [banner] shows "Server unreachable."
+- [close:click] [pad] hidden.
+- [pad:escape] [pad] hidden.
 ````
 
 ## `scenarios.md`

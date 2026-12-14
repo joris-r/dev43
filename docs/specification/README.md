@@ -75,6 +75,8 @@ Each document, what it holds, and what its tags mark:
   `/<domain>/<file>/<section>/<tag>`, or
   `/<domain>/<file>/<section>/<group>/<tag>`. At the top level, it
   has no domain: `/operations/quote/too-heavy`.
+- In a path, the `:` of a tag stays:
+  `/ui/dialog-rename/save:click` for `[save:click]`.
 
 ## Clauses
 

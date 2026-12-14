@@ -77,11 +77,11 @@ Events:
   - `[arrive]`: arrival on the page, directly by its route or from
     another page;
   - a timer, tagged, `Every <duration>:`;
-  - an action on a control, `[<control>:<action>]`: `click`, or
-    `change` for a choice;
+  - an action on a control, `[<control>:<action>]`, named by the
+    project, e.g. `click`, `change` for a choice, `escape` for a key;
   - an outcome of a run, `[<control>:<outcome>]` for the control
-    whose action ran it, or `[data:<outcome>]` for a run on arrival
-    or by a timer;
+    whose action ran it, or `[data:<outcome>]` for a run on arrival,
+    by a timer or on a dialog closing;
   - a dialog closing, `[<dialog>:close]`, on the section holding it.
 - An event does any of, in order:
   - changes elements of its section;

@@ -195,22 +195,8 @@ Then:
 
 By `check.py`:
 
-- an extension lists every inherited case, in order;
-- several cases are numbered, the last one `Otherwise`; one case is
-  unnumbered, without a guard;
-- `<case>`, in `[<control>:<case>]` or `[data:<case>]` of `ui.md`, is
-  a case of the operation that event runs, and each case has its
-  line; in `[<case>]` of `api.md`, of the operation named above it;
-- in `ui.md`, an event `[<control>:<action>]` names a control of its
-  section, `[<dialog>:close]` a dialog of it, and a `[<tag>]` cited
-  an element of it;
-- each input of an operation `ui.md` runs has a source, by name or
-  listed;
 - a list "in turn:" is numbered;
 - a `<word>` stands in backticks or quotes.
-
-As a notice, not an error: the operations no interface runs, no
-`Effect:` line runs and no operation extends.
 
 One clause per line, rules after contents, and each placeholder saying
 what it stands for are checked by the author and the soundness agent.

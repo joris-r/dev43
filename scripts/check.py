@@ -14,7 +14,8 @@ Below, docs/ and docs_future/ name these folders.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
-                                  [outline] [not-testable] [open];
+                                  [interfaces] [outline] [not-testable]
+                                  [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
   check.py open <feature> [<n>]   docs/ with the patches of the feature
@@ -58,15 +59,17 @@ DOCS = Path("docs")            # the specification, from the project root
 FUTURE = Path("docs_future")   # the future features, from the project root
 CONFIG = ".dev43.toml"
 
-H1 = re.compile(r"^#\s")
+H1 = re.compile(r"^#\s+(.*?)\s*$")
 H2 = re.compile(r"^##\s+(.*?)\s*$")
 H3 = re.compile(r"^###\s+(.*?)\s*$")   # a group of items inside a section
 SUBHEAD = re.compile(r"^###+\s")
-TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[(!?)([^\W_][\w-]*)\]")  # letters of any script; ! = no test
+# letters of any script; ! = no test; an indented line without a list
+# marker continues the line above
+TAG = re.compile(r"^(?:\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+))?\[(!?)([^\W_][\w:-]*)\]")
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
-CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
+CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 # A citation in a test, in a comment: a quoted path is a string of the code, e.g. a route.
-TEST_CITE = re.compile(r"(?<![\w/.:~<>%'\"`-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
+TEST_CITE = re.compile(r"(?<![\w/.:~<>%'\"`-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
 # A case an extension lists: `[unknown] /boards/operations/item-request/unknown applies.`
 APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+applies\.?\s*$")
@@ -136,6 +139,11 @@ def slug(text):
     return re.sub(r" +", "-", text.strip())
 
 
+def tag_slug(tag):
+    """The path segment of a tag: its `:` stays."""
+    return ":".join(slug(part) for part in tag.split(":"))
+
+
 def strip_code(text, open_span):
     """Text outside inline code; a span may wrap onto the next line."""
     out, parts = [], text.split("`")
@@ -176,6 +184,19 @@ def doc_parts(rel):
     kind = parts[k].lstrip("_").lower()
     base = "/" + "/".join(parts[:k] + [kind] + parts[k + 1:]).lower()
     return domain, kind, base
+
+
+INTERFACES = {"ui", "api", "outbound"}
+
+
+def interface_file(rel):
+    """In a folder of an interface, `_ui/`, `_api/` or `_outbound/`:
+    "map" for its README.md, "section" for any other file, a section
+    under its # title; None elsewhere."""
+    parts = rel.split("/")
+    if len(parts) < 2 or parts[-2].lstrip("_") not in INTERFACES or not parts[-2].startswith("_"):
+        return None
+    return "map" if parts[-1].lower() == "readme.md" else "section"
 
 
 def load_tree(root, label=None):
@@ -563,7 +584,9 @@ class Index:
             self.targets.add("/" + d)
 
     def parse(self, rel, domain, stem, base, lines):
-        self.targets.add(base)
+        part = interface_file(rel)
+        if part != "map":
+            self.targets.add(base)
         section, sec_path, seen, code, span = None, base, {}, False, False
         head = base   # the section or group a tag is under
         prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
@@ -576,6 +599,11 @@ class Index:
             if not text.strip() or text.startswith("#"):
                 span = False
             prose.append((strip_code(text, span)[0], origin))
+            m = H1.match(text)
+            if m and part == "section" and section is None:
+                section = m.group(1)
+                self.sections.append((domain, stem, section, slug(section), origin, sec_path))
+                continue
             m = H2.match(text)
             if m:
                 section, sec_path, seen = m.group(1), base + "/" + slug(m.group(1)), {}
@@ -603,8 +631,8 @@ class Index:
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
             m = TAG.match(text)
-            if m and m.group(2) == m.group(2).lower():
-                tag = slug(m.group(2))
+            if m and m.group(2) == m.group(2).lower() and part != "map":
+                tag = tag_slug(m.group(2))
                 if tag in seen:
                     report("paths", origin, f"tag [{m.group(2)}] already used in this section, line {seen[tag][1]}")
                     continue
@@ -686,6 +714,10 @@ def check_depends(index):
             if c.strip("/") not in index.domains:
                 report("depends", origin, f"{c} is not a domain")
     for path, origin, rel in index.cites:
+        if doc_parts(rel)[1] == "operations":
+            d = index.domain_of(path)
+            if path.strip("/")[len(d):].strip("/").split("/")[0] in INTERFACES:
+                report("depends", origin, f"{path}: an operation never cites an interface")
         if rel in ("BACKLOG.md", "security.md"):   # the outline and the threat model span the domains
             continue
         own = doc_parts(rel)[0]
@@ -919,6 +951,242 @@ def check_operations(index):
                     report("operations", case.origin, f"{op.path}: a same-name extension adds no result")
 
 
+# Interfaces: ui.md and api.md, each a file or a folder
+
+RUN = re.compile(r"\b[Rr]uns\s+(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
+ITEM_HEAD = re.compile(r"^(?:[-*]|\d+(?:\.\d+)*\.?)\s+")
+LEAD_TAG = re.compile(r"^\[!?([^\W_][\w:-]*)\]\s*")
+CITED_TAG = re.compile(r"\[!?([^\W_][\w:-]*)\](?!\()")
+QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
+GIVEN_INPUT = re.compile(r"`([\w-]+):")
+ROUTE_VALUE = re.compile(r"<([\w-]+)>")
+NAMED_INPUT = re.compile(r"^`([\w-]+)`:")
+UI_KIND = re.compile(r"^(?:Page|Dialog|Component)\s+\S")
+GENERAL = {"general", "generalites"}
+
+
+class Section:
+    def __init__(self, rel, name, path, origin):
+        self.rel, self.name, self.path, self.origin = rel, name, path, origin
+        self.lines = []   # (text, origin), outside code, marks removed
+
+    @property
+    def general(self):
+        return slug(self.name) in GENERAL
+
+
+class Item:
+    """A list item, its wrapped lines joined, or a line of prose (indent
+    None). raw is its tag as written, without !."""
+    def __init__(self, indent, numbered, raw, text, origin):
+        self.indent, self.numbered, self.raw, self.text, self.origin = indent, numbered, raw, text, origin
+
+
+def interface_sections(tree):
+    """(domain, kind) -> its sections, for every ui.md, api.md, _ui/ and
+    _api/; a file of a folder is one section, under its # title."""
+    out = {}
+    for rel, lines in sorted(tree.items()):
+        domain, kind, base = doc_parts(rel)
+        part = interface_file(rel)
+        if kind not in ("ui", "api") or part == "map":
+            continue
+        secs = out.setdefault((domain, kind), [])
+        sec, code = None, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H1.match(text)
+            if m and part == "section" and sec is None:
+                sec = Section(rel, m.group(1), base, origin)
+                secs.append(sec)
+                continue
+            m = H2.match(text)
+            if m and part != "section":
+                sec = Section(rel, m.group(1), base + "/" + slug(m.group(1)), origin)
+                secs.append(sec)
+                continue
+            if sec is not None:
+                sec.lines.append((HTML_COMMENT.sub("", text).rstrip(), origin))
+    return out
+
+
+def items(lines):
+    out, blank = [], True
+    for text, origin in lines:
+        if not text.strip():
+            blank = True
+            continue
+        if ITEM.match(text):
+            body = ITEM_HEAD.sub("", text.strip())
+            t = LEAD_TAG.match(body)
+            out.append(Item(len(text) - len(text.lstrip()), text.strip()[0].isdigit(),
+                            t and t.group(1), body[t.end():] if t else body, origin))
+        elif out and out[-1].indent is not None and text[:1].isspace() and not blank:
+            out[-1].text += " " + text.strip()
+        else:
+            out.append(Item(None, False, None, text.strip(), origin))
+        blank = False
+    return out
+
+
+def general_of(secs):
+    """The tags of `## General`, and the inputs it gives."""
+    its = [it for s in secs if s.general for it in items(s.lines)]
+    tags = {tag_slug(it.raw) for it in its if it.raw}
+    inputs = {slug(m.group(1)) for it in its if it.indent is not None and not it.raw
+              and (m := NAMED_INPUT.match(it.text))}
+    return tags, inputs
+
+
+def answers(name, origin, present, ran, general_tags, reserved):
+    """The lines of runs: one per case of each operation, unless `## General`
+    answers the inherited case; no other tag but the reserved ones.
+    present maps a tag to its origin; name(tag) names it in a message."""
+    allowed = set(reserved)
+    for op in ran:
+        allowed |= {slug(c.tag) for c in op.cases}
+        for case in op.cases:
+            tag = slug(case.tag)
+            if case.cited and tag in general_tags:
+                if tag in present:
+                    report("interfaces", present[tag], f"{name(tag)}: ## General answers this case of {op.path}")
+            elif tag not in present:
+                report("interfaces", origin, f"{name(tag)} is missing: each case of {op.path} has its line")
+    names = ", ".join(op.path for op in ran)
+    for tag, at in present.items():
+        if tag not in allowed:
+            report("interfaces", at, f"{name(tag)} is no case of {names}"
+                   + (", no-answer or invalid-<input>" if reserved else ""))
+
+
+def check_ui_section(sec, ops, general_tags, general_inputs):
+    its = items(sec.lines)
+    if not UI_KIND.match(sec.name):
+        report("interfaces", sec.origin, f'section "{sec.name}" is General, Page <name>, Dialog <name> '
+               "or Component <name>")
+    prose = [it.text for it in its if it.indent is None]
+    if sec.name.startswith("Page ") and not (prose and prose[0].startswith("At ")):
+        report("interfaces", sec.origin, f"{sec.path}: a page starts with At <route>.")
+    k = next((i for i, it in enumerate(its) if it.indent is None and it.text == "Events:"), len(its))
+    elements = {tag_slug(it.raw): it.text for it in its[:k] if it.numbered and it.raw}
+    dialogs = {t for t, text in elements.items() if text.startswith("Dialog ")}
+    sources = set(elements)
+    for text in prose:
+        if text.startswith("Given "):
+            sources |= {slug(n) for n in GIVEN_INPUT.findall(text)}
+        if text.startswith("At "):
+            sources |= {slug(n) for n in ROUTE_VALUE.findall(text)}
+    events = set()     # the event tags, as paths
+    runs = {}          # source -> [(operation path, event, inputs listed)]
+    outcomes = {}      # source -> {outcome: origin}
+    rest = its[k + 1:]
+    found = []   # (source, what, item, position): the events
+    for i, it in enumerate(rest):
+        if it.indent != 0 or not it.raw:
+            continue
+        events.add(tag_slug(it.raw))
+        source, _, what = (tag_slug(x) for x in it.raw.partition(":"))
+        if not what:   # arrival or a timer
+            source = "data"
+        elif what == "close":
+            if source not in dialogs:
+                report("interfaces", it.origin, f"[{it.raw}]: [{source}] is no dialog of {sec.path}")
+            source, what = "data", ""
+        elif source != "data" and source not in elements:
+            report("interfaces", it.origin, f"[{it.raw}]: [{source}] is no control of {sec.path}")
+        found.append((source, what, it, i))
+    # the names of the actions are the project's: an event of a control
+    # is an outcome when it names a case of what its control runs, or a
+    # reserved outcome
+    cases = {}
+    for source, what, it, _ in found:
+        m = RUN.search(it.text)
+        if m and m.group(1) in ops:
+            cases.setdefault(source, set()).update(slug(c.tag) for c in ops[m.group(1)].cases)
+    for source, what, it, i in found:
+        if what and (source == "data" or what == "no-answer" or what.startswith("invalid-")
+                     or what in cases.get(source, ())):
+            outcomes.setdefault(source, {})[what] = it.origin
+            continue
+        m = RUN.search(it.text)
+        if m:
+            listed = set()
+            for sub in rest[i + 1:]:
+                if not sub.indent:
+                    break
+                n = NAMED_INPUT.match(sub.text)
+                if n:
+                    listed.add(slug(n.group(1)))
+            runs.setdefault(source, []).append((m.group(1), it, listed))
+    for source, found in outcomes.items():
+        if source not in runs:
+            report("interfaces", next(iter(found.values())),
+                   f"{sec.path}: [{source}:…] follows no event running an operation")
+    for source, found in runs.items():
+        ran = [ops[p] for p, _, _ in found if p in ops]
+        reserved = {"no-answer"} | {"invalid-" + slug(n) for op in ran for n in op.inputs}
+        if ran:
+            answers(lambda tag: f"{sec.path}: [{source}:{tag}]", found[0][1].origin,
+                    outcomes.get(source, {}), ran, general_tags, reserved)
+        for p, it, listed in found:
+            for name in ops[p].inputs if p in ops else []:
+                if slug(name) not in sources | general_inputs | listed:
+                    report("interfaces", it.origin, f"{sec.path}: input {name} of {p} has no source: "
+                           "an element, a given value, a value of the route, ## General or with:")
+    for it in its:
+        text = QUOTED.sub("", INLINE_CODE.sub("", it.text))
+        for raw in CITED_TAG.findall(text):
+            if ":" in raw and tag_slug(raw) not in events:
+                report("interfaces", it.origin, f"[{raw}] is no event of {sec.path}")
+            elif ":" not in raw and tag_slug(raw) not in elements:
+                report("interfaces", it.origin, f"[{raw}] is no element of {sec.path}")
+
+
+def check_api_section(sec, ops, general_tags):
+    its = items(sec.lines)
+    binding = []
+    for it in its:
+        if it.indent is not None:
+            break
+        binding.append(it)
+    text = " ".join(it.text for it in binding)
+    origin = binding[0].origin if binding else sec.origin
+    m = RUN.search(text)
+    if not m:
+        report("interfaces", origin, f"{sec.path}: a call starts with its binding, then runs <operation>.")
+        return
+    if m.group(1) not in ops:
+        return
+    present = {}
+    for it in its[len(binding):]:
+        if it.indent == 0 and it.raw:
+            present[tag_slug(it.raw)] = it.origin
+    answers(lambda tag: f"{sec.path}/{tag}", origin, present, [ops[m.group(1)]], general_tags, set())
+
+
+def check_interfaces(index):
+    """The sections of ui.md and api.md, and the lines answering each case
+    of the operations they run."""
+    ops = parse_operations(index.tree)
+    for (domain, kind), secs in interface_sections(index.tree).items():
+        general_tags, general_inputs = general_of(secs)
+        seen = set()
+        for sec in secs:
+            if sec.general and sec.rel in seen and not interface_file(sec.rel):
+                report("interfaces", sec.origin, "## General is the first section")
+            seen.add(sec.rel)
+            if sec.general:
+                continue
+            if kind == "ui":
+                check_ui_section(sec, ops, general_tags, general_inputs)
+            else:
+                check_api_section(sec, ops, general_tags)
+
+
 def check_model(index):
     """The form of model.md: each type section in its shape, tags in its
     Invariants: and Definitions: lists, entities held in the state, the
@@ -1106,6 +1374,7 @@ def spec_checks(tree):
         check_model(index)
         check_definitions(index)
         check_operations(index)
+        check_interfaces(index)
     found = capture(run)
     return held["index"], found
 
