@@ -767,6 +767,39 @@ class Interfaces(Project):
         self.assertIn("/ui/page-board/events/show: ./view/items is no dialog of /ui/page-board",
                       self.ui("close of ./view/dialog", "close of ./view/items"))
 
+    def test_change_of_page_is_for_a_kept_component(self):
+        header = """
+## Component Header
+
+Kept across pages.
+
+### View
+
+1. [account] The account of the last ./events/session/shown.
+
+### Events
+
+- [session] On any of:
+  - arrival
+  - change of page
+
+  Does:
+  - runs /boards/operations/show-board with `id` from `visitor`
+
+  Outcomes:
+  - [unknown]
+    - ./view/account empty
+  - [shown]
+    - ./view/account shows its result
+  - [no-answer]
+    - ./view/account empty
+"""
+        self.write("docs/ui.md", UI + header)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/ui.md", UI + header.replace("Kept across pages.\n\n", ""))
+        self.assertIn("/ui/component-header/events/session: change of page is a trigger of a component "
+                      "kept across pages", self.check("spec", code=1))
+
     def test_the_groups_of_a_section(self):
         self.assertIn("/ui/page-board: View comes before Events",
                       self.ui("### View\n\n1. [title]", "### Events\n\n### View\n\n1. [title]"))

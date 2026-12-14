@@ -1182,14 +1182,16 @@ def check_ui_section(sec, ops, general_tags, general_inputs, raises):
     for n, i in enumerate(tops):
         end = tops[n + 1] if n + 1 < len(tops) else len(evs)
         check_ui_event(sec, evs[i], evs[i + 1:end], ops, general_tags,
-                       sources | general_inputs, elements, dialogs, holding, raises)
+                       sources | general_inputs, elements, dialogs, holding, raises,
+                       "Kept across pages." in prose)
     for it in its:
         text = QUOTED.sub("", INLINE_CODE.sub("", it.text))
         for raw in CITED_TAG.findall(text):
             report("interfaces", it.origin, f"[{raw}]: brackets only define a tag; cite it by its path")
 
 
-def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs, holding, raises):
+def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs, holding, raises,
+                   kept=False):
     """An event: On <trigger>: or On any of:, then Does:; what it does;
     the outcomes of its run after Outcomes:."""
     if not it.raw:
@@ -1217,6 +1219,11 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
     listed = set()
     for t in (t.rstrip(";.").strip() for t in triggers):
         if t == "arrival" or t.startswith("every ") or OUTCOME.match(t):
+            continue
+        if t == "change of page":
+            if not kept:
+                report("interfaces", it.origin, f"{name}: change of page is a trigger of a component "
+                       "kept across pages")
             continue
         e = ELEMENT.search(t)
         if not e:

@@ -559,7 +559,8 @@ Sections:
   `Given <values>.`, when it has values.
 - A component that stays on screen from page to page, e.g. a header,
   then says `Kept across pages.`: it keeps what it shows when its page
-  changes, and its arrival is its first display.
+  changes, and its arrival is its first display; `change of page`
+  then fires at each later change of that page.
 - A section has two groups, each only when needed: `### View`, its
   elements and the rules on them, then `### Events`. In `_ui/`, where
   a file is one section, they are `## View` and `## Events`.
@@ -599,6 +600,8 @@ Events:
 - A trigger is one of:
   - `arrival`: arrival on the page, directly by its route or from
     another page;
+  - `change of page`, in a component kept across pages: the page
+    holding it changes, after its first display;
   - `every <duration>`: a timer;
   - an action on a control, `<action> on <element>`, named by the
     project, e.g. `click on ./view/save`, `change of ./view/start`,
@@ -895,7 +898,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
     its groups are `View` then `Events`; an event's line says
     `On <trigger>:` or `On any of:`, and `Does:` follows the items of
     `On any of:`; a trigger ends with an element, `close of` a dialog,
-    or is an outcome, `arrival` or `every <duration>`; a cited
+    or is an outcome, `arrival`, `every <duration>`, or `change of
+    page` in a component kept across pages; a cited
     `./view/<tag>` is an element, a cited `./events/<tag>` an event,
     `./events/<tag>/<outcome>` an outcome; each input of a run has a
     source: an element, a given value, a value of the route, a value
