@@ -81,7 +81,8 @@ At `<route>`.
   then left to right; nesting follows the screen. The rules on them
   follow, a bulleted list.
 - An element is tagged when a mockup, a test, a rule or an event
-  points at it. Its tag is unique in its section.
+  points at it. Its tag is unique in its section, and its path is
+  `./view/<tag>`, also when nested.
 - Every value shown is a given value, a value of the route, a result
   of an operation, or a definition of those.
 - A page's document title, when the human cares, is its first
@@ -98,6 +99,8 @@ At `<route>`.
 
 - An event's tag is the tag of its control when an action on a
   control triggers it, and else names what it does, e.g. `[show]`.
+  When a control triggers several events, each adds its action:
+  `[title-change]`, `[title-escape]`.
 - An event states its trigger on its line, `On <trigger>:`, then
   what it does, one item each. With several triggers, it says
   `On any of:`, one item each, then `Does:` before what it does.
@@ -125,7 +128,9 @@ At `<route>`.
   - goes to a page.
 - An item of what an event does carries no punctuation at its end.
 - An event that runs an operation lists its outcomes after
-  `Outcomes:`, each tagged, then what it does, one item each.
+  `Outcomes:`, each tagged, then what it does, one item each. An
+  outcome's tag is unique under its event, and its path follows it:
+  `./events/<event>/<outcome>`.
 - An outcome runs no operation: a follow-up does.
 - An event changes only the elements it names. Every other element
   keeps what it shows, also while a run waits for its answer;

@@ -69,15 +69,15 @@ Each document, what it holds, and what its tags mark:
 
 ## Tags and paths
 
-- A tag starts a line, unique under its heading, or under its tag
-  when it is nested under a tagged item: `- [empty] …`. Brackets
-  only define a tag; a citation is a path.
+- A tag starts a line, unique under its heading: `- [empty] …`.
+  Brackets only define a tag; a citation is a path.
 - A `!` tag marks what no test cites.
 - A path follows the headings under the title:
   `/<domain>/<file>/<section>/<tag>`, or
   `/<domain>/<file>/<section>/<group>/<tag>`. At the top level, it
   has no domain: `/operations/quote/too-heavy`.
-- A tag nested under a tagged item follows its tag:
+- Where its document says so, a tag nested under a tagged item is
+  unique under it, and its path follows it: an outcome of `ui.md`,
   `/ui/page-board/events/show/shown`.
 - Under its section, a path may start with `./`, which stands for
   the path of that section; a group is written: `./view/title` in
