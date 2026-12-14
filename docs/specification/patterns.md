@@ -55,6 +55,17 @@ interface from the clock, by a test at any time. A deadline is a
 guard on `now`; a type of `model.md`, e.g. an instant, only where the
 project needs a precise one.
 
+## Caller
+
+State kept per caller: the operations that read or change it take the
+caller as an input, e.g. `visitor: /accounts/model/visitor`, given by
+the interface. An access rule is a guard on it, a case with its own
+tag; an operation without one is open to anyone.
+
+```
+1. [not-admin] When `visitor` is not signed in as an admin.
+```
+
 ## Expiry
 
 A thing valid for a time: when it was made, a definition of when it

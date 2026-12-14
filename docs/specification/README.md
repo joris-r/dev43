@@ -13,6 +13,7 @@ Documents:
 - [patterns.md](patterns.md): common shapes of `model.md` and
   `operations.md`.
 - [ui.md](ui.md): the pages, their elements and their events.
+- [api.md](api.md): the calls into the software and their answers.
 
 ## Documents
 
@@ -47,9 +48,9 @@ Each document, what it holds, and what its tags mark:
 - `ui.md` or `_ui/`: the elements of each page, and the events that
   change them
   - tags for elements and events.
-- `api.md`: calls into the software
+- `api.md` or `_api/`: calls into the software
   - tags for answers.
-- `outbound.md`: calls the software makes
+- `outbound.md` or `_outbound/`: calls the software makes
   - tags for channels.
 - `contents.md`: authored texts
   - no tags.
@@ -101,6 +102,11 @@ The items of a section or of a statement are a list:
 The interfaces say how information and actions flow between the
 software and the outside: `ui.md`, `api.md`, `outbound.md`.
 
+- A large interface is a folder in place of its file, `_ui/`,
+  `_api/` or `_outbound/`: one file per section, named after it,
+  `general.md` included; its `#` title is the section's name. The
+  paths stay those of the file: `/ui/page-day/grid` for
+  `_ui/page-day.md`. Its `README.md` is the map of its sections.
 - An interface cites operations; an operation never cites an
   interface.
 - `## General`, when needed, is its first section: what holds for

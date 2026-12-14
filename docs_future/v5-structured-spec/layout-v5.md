@@ -2,8 +2,8 @@
 
 A draft of the specification of a Dev43 5 project.
 
-**Open** marks what is not decided. The skeletons of `api.md`,
-`outbound.md` and `performance.md` are first proposals.
+**Open** marks what is not decided. The skeletons of `outbound.md`
+and `performance.md` are first proposals.
 
 ## Goals
 
@@ -47,80 +47,12 @@ A draft of the specification of a Dev43 5 project.
 - A part built, released or owned apart has its own specification.
   Its `api.md` is the contract; the `outbound.md` of a caller cites it
   and says what it does on each answer.
-- Inside one software, an inner interface, e.g. the calls of a page to
-  its server, has an `api.md` only when something outside relies on
-  it; its parts are in the Architecture of `technical.md`.
 
 ## Moved
 
 Documents, shared rules, the rules shared by the interfaces,
-`model.md`, `operations.md` and `ui.md`: now in
+`model.md`, `operations.md`, `ui.md` and `api.md`: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## api.md
-
-**Open**: one operation called two ways, e.g. HTTP and a command
-line, does not fit one section per operation (finding 8 of the
-shipping trial).
-
-```
-## General
-
-- [<tag>] <Format of bodies, how the caller is identified.>
-- [<case>] <Answer to an inherited case, once.>
-- [<tag>] <Request that reaches no operation, e.g. a value not of its type.>
-
-## <Operation>
-
-`<method> <route>` with `<body>`, or `<command> <arguments>`.
-Runs <operation>.
-
-- [<case>] <Status and body, or output and exit code.>
-```
-
-A call by the system:
-
-```
-## <Operation>
-
-[<tag>] <The cron job or event, and when>. Runs <operation>.
-```
-
-- A line is tagged with the case it answers: its section runs one
-  operation.
-- A line cites the values of the result by their names, e.g. `token`.
-- Every case of the operation gets its own line, also when two say the
-  same; an inherited one may get it under `## General`. A case nothing
-  answers says `No answer.`
-- A call by the system has no answer lines: nobody receives them.
-- A call at a time does only work no other call needs, e.g. deleting
-  expired sessions: late, it leaves nothing wrong.
-- What must happen is a call by the system, at its time or on its
-  event. Its operation finds its work in the state, e.g. each booking
-  starting within 24 hours with no reminder sent: run late or twice,
-  it does the work once.
-- Its trigger is tagged, covered by a test of the schedule where the
-  stack allows it, otherwise `!`.
-
-Log out, in both documents:
-
-```
-operations.md                     api.md
-
-## Log out                        ## Log out
-
-Extends …/signed-in-request.      `POST /api/logout`, runs …/log-out.
-
-Inputs:                           - [ended] 204, clearing the
-- `visitor: …/visitor`             cookie `session`.
-
-Cases:
-1. [unauthenticated]
-   …/unauthenticated applies.
-2. [ended] Otherwise:
-   - Effect: the session is
-     deleted.
-```
 
 ## outbound.md
 

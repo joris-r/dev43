@@ -63,11 +63,10 @@ Cases:
   otherwise.
   A guard of several is the case's first item, `- When all of:` or
   `- When any of:`, its conditions under it.
-- A case has one tag: its conditions share it. Conditions the
-  interfaces answer differently are separate cases.
-- An `Effect:` or a `Result:` holds no condition: a change or a value
-  that depends on one is a case of its own, even when the interfaces
-  answer both the same.
+- A case has one tag: its conditions share it. Each condition that
+  changes the effect, the result or the interfaces' answer makes a
+  case of its own. Within a case, the effect and the result apply
+  whole, whenever its guard holds.
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
   What it does not name stays as it was, within the state of its
@@ -109,15 +108,6 @@ Cases:
 
 **zone**, **price** and **delivery days** are definitions of its
 `model.md`.
-
-## The caller
-
-- An operation that reads or changes state kept per caller takes the
-  caller as an input, e.g. `visitor: /accounts/model/visitor`. The
-  interface gives it.
-- An access rule is a guard on the caller input: a case with its own
-  tag, e.g. ``[not-admin] When `visitor` is not signed in as an
-  admin.`` An operation without one is open to anyone.
 
 ## Definitions
 

@@ -4,8 +4,8 @@ What a person sees and does: the pages, their elements, and the
 events that change them or run an operation. It follows the rules of
 [the interfaces](README.md#interfaces).
 
-`ui.md` comes first among the interfaces: it gives the structure of
-the screen, and the mockups of `_design/` are drawn from it.
+`ui.md` or `_ui/` comes before `design.md` or `_design/`: it gives the
+structure of the screen, and the mockups are drawn from it.
 
 ## Skeleton
 
@@ -169,9 +169,5 @@ The case `[unauthenticated]` of both runs is answered once, under
 - The project chooses: one `ui.md` per domain when its domains have
   screens of their own, or one top-level `ui.md`. A component held
   across domains goes in the top-level one.
-- A large UI is a folder `_ui/` in place of `ui.md`: one file per
-  section, named after it, `general.md` included; its `#` title is
-  the section's name. The paths stay those of `ui.md`:
-  `/ui/page-day/grid` for `_ui/page-day.md`.
-- `_ui/README.md` is the map: the pages, under each the dialogs it
-  opens, then the components.
+- `_ui/README.md`, the map of a large UI, lists the pages, under each
+  the dialogs it opens, then the components.

@@ -102,8 +102,9 @@ The form shared by every document is in `dev43:core`, Specification.
     definitions;
   - `ui.md` or `_ui/`: the elements of each page, and the events that
     change them; tags for elements and events;
-  - `api.md`: calls into the software; tags for answers;
-  - `outbound.md`: calls the software makes; tags for channels;
+  - `api.md` or `_api/`: calls into the software; tags for answers;
+  - `outbound.md` or `_outbound/`: calls the software makes; tags for
+    channels;
   - `contents.md`: authored texts; no tags;
   - `design.md`, `_design/`: look rules, mockups; no tags;
   - `scenarios.md` or `_scenarios/`: documented end-to-end tests; tags
@@ -303,8 +304,10 @@ Cases:
   otherwise.
   A guard of several is the case's first item, `- When all of:` or
   `- When any of:`, its conditions under it.
-- A case has one tag: its conditions share it. Conditions the
-  interfaces answer differently are separate cases.
+- A case has one tag: its conditions share it. Each condition that
+  changes the effect, the result or the interfaces' answer makes a
+  case of its own. Within a case, the effect and the result apply
+  whole, whenever its guard holds.
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
   What it does not name stays as it was, within the state of its
