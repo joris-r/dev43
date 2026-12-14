@@ -47,7 +47,7 @@ Each document, what it holds, and what its tags mark:
   - tags for cases and definitions.
 - `ui.md` or `_ui/`: the elements of each page, and the events that
   change them
-  - tags for elements and events.
+  - tags for elements, events and outcomes.
 - `api.md` or `_api/`: calls into the software
   - tags for answers.
 - `outbound.md` or `_outbound/`: calls the software makes
@@ -69,21 +69,22 @@ Each document, what it holds, and what its tags mark:
 
 ## Tags and paths
 
-- A tag starts a line, unique under its heading: `- [empty] …`.
-  Brackets only define a tag; a citation is a path.
+- A tag starts a line, unique under its heading, or under its tag
+  when it is nested under a tagged item: `- [empty] …`. Brackets
+  only define a tag; a citation is a path.
 - A `!` tag marks what no test cites.
 - A path follows the headings under the title:
   `/<domain>/<file>/<section>/<tag>`, or
   `/<domain>/<file>/<section>/<group>/<tag>`. At the top level, it
   has no domain: `/operations/quote/too-heavy`.
-- In a path, the `:` of a tag stays:
-  `/ui/dialog-rename/save:click` for `[save:click]`.
-- Under its heading, a path may start with `./`, which stands for
-  the path of that heading, the group when there is one:
-  `./title` in Page Board for `/ui/page-board/title`.
+- A tag nested under a tagged item follows its tag:
+  `/ui/page-board/events/show/shown`.
+- Under its section, a path may start with `./`, which stands for
+  the path of that section; a group is written: `./view/title` in
+  Page Board for `/ui/page-board/view/title`.
 - The items of "any of:" or "all of:" carry no tag, since the
   statement above them carries it: an item citing a tag gives its
-  path, e.g. `- ./title:accepted;`.
+  path, e.g. `- ./events/save/renamed`.
 
 ## Clauses
 
@@ -114,7 +115,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - A large interface is a folder in place of its file, `_ui/`,
   `_api/` or `_outbound/`: one file per section, named after it,
   `general.md` included; its `#` title is the section's name. The
-  paths stay those of the file: `/ui/page-day/grid` for
+  paths stay those of the file: `/ui/page-day/view/grid` for
   `_ui/page-day.md`. Its `README.md` is the map of its sections.
 - An interface cites operations; an operation never cites an
   interface.
