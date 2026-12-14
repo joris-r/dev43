@@ -42,7 +42,7 @@
   - Accepted: no rate limit; only the hash slows each try.
 - [script] A title runs as script in another's page.
   - Mitigated: titles shown as plain text.
-    - /ui/page-day/text
+    - /ui/page-day/view/text
 - [session-theft] A script or another site uses a session.
   - Mitigated: the cookie flags.
     - /ui/general/cookie

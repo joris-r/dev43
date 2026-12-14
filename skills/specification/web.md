@@ -277,14 +277,16 @@ input typed as a card is its id.
 
 At `/`.
 
+### View
+
 1. [banner] Error banner; initially hidden.
 2. [columns] The three columns, side by side, in **column order**.
    1. [name] Its name: "To do" for `todo`, "Doing" for `doing`,
       "Done" for `done`.
    2. [title] In To do only: a text field, with the placeholder
       `New card`; initially empty.
-   3. [cards] Its cards in the last [data:result] or
-      [refresh:result], by position.
+   3. [cards] Its cards in the last ./events/show/result, by
+      position.
       1. [card] A card: its title.
          1. [delete] Button "×".
 3. [pad] Move pad, next to the card it is open on; initially hidden.
@@ -296,45 +298,89 @@ At `/`.
 - [edge] An arrow is disabled when its move would be the case
   /operations/move-card/edge.
 
-Events:
-- [arrive] Runs /operations/show-board.
-- [data:result] [cards] show its cards.
-- [data:no-answer] [banner] shows "Server unreachable."
-- [refresh] Runs /operations/show-board after any of:
-  - [title:accepted];
-  - [delete:missing];
-  - [delete:removed];
-  - [direction:missing];
-  - [direction:up];
-  - [direction:down];
-  - [direction:left];
-  - [direction:right].
-- [refresh:result] [cards] show its cards.
-- [refresh:no-answer] [banner] shows "Server unreachable."
-- [title:change] With text in [title]: Runs /operations/add-card.
-- [title:empty] [banner] shows "Title is empty."
-- [title:accepted] [title] empty; [banner] hidden.
-- [title:no-answer] [banner] shows "Server unreachable."
-- [title:escape] [title] empty.
-- [card:click] [pad] is open on the card, also when open on another.
-- [delete:click] Runs /operations/delete-card with:
-  - `card`: the card of [delete].
-- [delete:missing] [banner] shows "This card no longer exists."
-- [delete:removed] [banner] hidden; [pad] hidden, if open on that
-  card.
-- [delete:no-answer] [banner] shows "Server unreachable."
-- [direction:change] Runs /operations/move-card with:
-  - `card`: the card [pad] is open on.
-- [direction:missing] [banner] shows "This card no longer exists.";
-  [pad] hidden.
-- [direction:up] [banner] hidden; [pad] hidden.
-- [direction:down] [banner] hidden; [pad] hidden.
-- [direction:left] [banner] hidden; [pad] hidden.
-- [direction:right] [banner] hidden; [pad] hidden.
-- [direction:edge] [banner] shows "Cannot move there."
-- [direction:no-answer] [banner] shows "Server unreachable."
-- [close:click] [pad] hidden.
-- [pad:escape] [pad] hidden.
+### Events
+
+- [show] On any of:
+  - arrival
+  - ./events/title-change/accepted
+  - ./events/delete/missing
+  - ./events/delete/removed
+  - ./events/direction/missing
+  - ./events/direction/up
+  - ./events/direction/down
+  - ./events/direction/left
+  - ./events/direction/right
+
+  Does:
+  - runs /operations/show-board
+
+  Outcomes:
+  - [result]
+    - ./view/cards show its cards
+  - [no-answer]
+    - ./view/banner shows "Server unreachable."
+
+- [title-change] On change of ./view/title:
+  - runs /operations/add-card
+
+  Outcomes:
+  - [empty]
+    - ./view/banner shows "Title is empty."
+  - [accepted]
+    - ./view/title empty
+    - ./view/banner hidden
+  - [no-answer]
+    - ./view/banner shows "Server unreachable."
+
+- [title-escape] On escape on ./view/title:
+  - ./view/title empty
+
+- [card] On click on a ./view/card:
+  - ./view/pad is open on the card, also when open on another
+
+- [delete] On click on a ./view/delete:
+  - runs /operations/delete-card with `card` from the card of
+    ./view/delete
+
+  Outcomes:
+  - [missing]
+    - ./view/banner shows "This card no longer exists."
+  - [removed]
+    - ./view/banner hidden
+    - ./view/pad hidden, if open on that card
+  - [no-answer]
+    - ./view/banner shows "Server unreachable."
+
+- [direction] On change of ./view/direction:
+  - runs /operations/move-card with `card` from the card ./view/pad
+    is open on
+
+  Outcomes:
+  - [missing]
+    - ./view/banner shows "This card no longer exists."
+    - ./view/pad hidden
+  - [up]
+    - ./view/banner hidden
+    - ./view/pad hidden
+  - [down]
+    - ./view/banner hidden
+    - ./view/pad hidden
+  - [left]
+    - ./view/banner hidden
+    - ./view/pad hidden
+  - [right]
+    - ./view/banner hidden
+    - ./view/pad hidden
+  - [edge]
+    - ./view/banner shows "Cannot move there."
+  - [no-answer]
+    - ./view/banner shows "Server unreachable."
+
+- [close] On click on ./view/close:
+  - ./view/pad hidden
+
+- [pad] On escape on ./view/pad:
+  - ./view/pad hidden
 ````
 
 ## `scenarios.md`

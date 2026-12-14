@@ -283,15 +283,16 @@ and records that they must act on it.
     `/operations/quote/too-heavy`. Segments: lowercase, accents
     removed, spaces to hyphens, punctuation dropped:
     `/operations/add-task/empty`, `État à vérifier` gives
-    `etat-a-verifier`, `[générée]` gives `generee`. In a path, the
-    `:` of a tag stays: `/ui/dialog-rename/save:click` for
-    `[save:click]`.
-  - Under its heading, a path may start with `./`, which stands for
-    the path of that heading, the group when there is one:
-    `./title` in Page Board for `/ui/page-board/title`.
+    `etat-a-verifier`, `[générée]` gives `generee`.
+  - Where its document says so, a tag nested under a tagged item is
+    unique under it, and its path follows it: an outcome of `ui.md`,
+    `/ui/page-board/events/show/shown`.
+  - Under its section, a path may start with `./`, which stands for
+    the path of that section; a group is written: `./view/title` in
+    Page Board for `/ui/page-board/view/title`.
   - The items of "any of:" or "all of:" carry no tag, since the
     statement above them carries it: an item citing a tag gives its
-    path, e.g. `- ./title:accepted;`.
+    path, e.g. `- ./events/save/renamed`.
   - Bindings (route, command, HTTP), inputs and fields
     carry no tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.

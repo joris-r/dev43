@@ -1,7 +1,7 @@
 # General
 
-- [session] An operation run from a page takes the browser's cookie
-  `session` as `session`, absent if none, and the clock as `now`.
+- `session`: the browser's cookie `session`, absent if none.
+- `now`: the clock.
 - [cookie] The cookie `session` is `HttpOnly`, `Secure`,
   `SameSite=Lax`, and lasts 7 days.
 - [normal] A field is put in the **normal form** of its type, when it

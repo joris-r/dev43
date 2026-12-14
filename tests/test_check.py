@@ -599,42 +599,71 @@ UI_BOARD = """## Page Board
 
 At `/boards/<id>`.
 
-1. [title] The board's title of the last ./data:shown; empty before
-   it.
+### View
+
+1. [title] The board's title of the last ./events/show/shown; empty
+   before it.
 2. [items] Its items, in order.
    1. [item] An item: its title.
       1. [rename] Button "Rename".
-3. [dialog] Dialog Rename, closed.
+3. [message] Initially hidden.
+4. [dialog] Dialog Rename, closed.
 
-Events:
-- [arrive] Runs /boards/operations/show-board.
-- [data:unknown] ./title shows "This board no longer exists."
-- [data:shown] ./title and ./items show its result.
-- [data:no-answer] ./title shows "The board cannot be shown now."
-- [rename:click] Opens ./dialog with the item.
-- [dialog:close] Runs /boards/operations/show-board.
+### Events
+
+- [show] On any of:
+  - arrival
+  - close of ./view/dialog
+
+  Does:
+  - runs /boards/operations/show-board
+
+  Outcomes:
+  - [unknown]
+    - ./view/message shows "This board no longer exists."
+  - [shown]
+    - ./view/title and ./view/items show its result
+  - [no-answer]
+    - ./view/message shows "The board cannot be shown now."
+
+- [rename] On click on a ./view/rename:
+  - opens ./view/dialog with its item
 """
 UI_RENAME = """## Dialog Rename
 
 Given `item: string`.
+
+### View
 
 1. [title] Text field for a title; initially the item's title.
 2. [message] Initially hidden.
 3. [save] Button "Save".
 4. [cancel] Button "Cancel".
 
-Events:
-- [save:click] Runs /boards/operations/rename with:
-  - `id`: `item`.
-- [save:invalid-title] ./message shows "A title is not empty."
-- [save:unknown] ./message shows "This item was deleted."; ./save
-  disabled.
-- [save:owner] ./message shows "This item is no longer yours.";
-  ./save disabled.
-- [save:renamed] Closes.
-- [save:no-answer] ./message shows "Not saved, try again."
-- [cancel:click] Closes.
-- [title:escape] ./title empty.
+### Events
+
+- [save] On click on ./view/save:
+  - runs /boards/operations/rename with `id` from `item`
+
+  Outcomes:
+  - [invalid-title]
+    - ./view/message shows "A title is not empty."
+  - [unknown]
+    - ./view/message shows "This item was deleted."
+    - ./view/save disabled
+  - [owner]
+    - ./view/message shows "This item is no longer yours."
+    - ./view/save disabled
+  - [renamed]
+    - closes
+  - [no-answer]
+    - ./view/message shows "Not saved, try again."
+
+- [cancel] On click on ./view/cancel:
+  - closes
+
+- [title] On escape on ./view/title:
+  - ./view/title empty
 """
 UI = "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + UI_RENAME
 API = """# API
@@ -687,83 +716,85 @@ class Interfaces(Project):
     def test_the_interfaces_in_their_form_pass(self):
         self.assertIn("All checks pass.", self.check("spec"))
 
-    def test_an_event_tag_has_a_path(self):
-        self.write("tests/test_ui.py", "# /ui/dialog-rename/save:click\n# /ui/page-board/data:no-answer\n")
+    def test_an_outcome_has_a_path_under_its_event(self):
+        self.write("tests/test_ui.py", "# /ui/dialog-rename/events/save\n"
+                   "# /ui/page-board/events/show/no-answer\n# /ui/page-board/view/title\n")
         out = self.check("tests", code=1)
-        self.assertNotIn("/ui/dialog-rename/save:click", out)
-        self.assertNotIn("data:no-answer", out)
-        self.assertIn("/ui/dialog-rename/save:renamed has no test", out)
-        self.write("docs/notes.md", "# Notes\n\nSee /ui/dialog-rename/save:click: it runs.\n")
-        self.assertNotIn("does not resolve", self.check("spec"))
+        self.assertNotIn("does not resolve", out)
+        self.assertIn("/ui/dialog-rename/events/save/renamed has no test", out)
+        self.write("docs/notes.md", "# Notes\n\nSee /ui/dialog-rename/events/save/gone.\n")
+        self.assertIn("/ui/dialog-rename/events/save/gone does not resolve", self.check("spec", code=1))
+
+    def test_an_outcome_is_unique_under_its_event(self):
+        self.assertIn("tag [unknown] already used in this section",
+                      self.ui("  - [owner]\n", "  - [unknown]\n"))
 
     def test_each_case_of_a_run_has_its_line(self):
-        self.assertIn("/ui/page-board: [data:unknown] is missing: each case of /boards/operations/show-board",
-                      self.ui("- [data:unknown] ./title shows \"This board no longer exists.\"\n", ""))
-        self.assertIn("/ui/dialog-rename: [save:owner] is missing",
-                      self.ui("- [save:owner] ./message shows \"This item is no longer yours.\";\n"
-                              "  ./save disabled.\n", ""))
+        self.assertIn("/ui/page-board/events/show/unknown is missing: each case of "
+                      "/boards/operations/show-board",
+                      self.ui("  - [unknown]\n    - ./view/message shows \"This board no longer exists.\"\n", ""))
+        self.assertIn("/ui/dialog-rename/events/save/owner is missing",
+                      self.ui("  - [owner]\n    - ./view/message shows \"This item is no longer yours.\"\n"
+                              "    - ./view/save disabled\n", ""))
 
     def test_an_outcome_is_a_case_or_reserved(self):
-        self.assertIn("[save:invalid-name] is no case of /boards/operations/rename, "
+        self.assertIn("/ui/dialog-rename/events/save/invalid-name is no case of /boards/operations/rename, "
                       "no-answer or invalid-<input>",
-                      self.ui("[save:invalid-title]", "[save:invalid-name]"))
-        self.assertIn("/ui/page-board: [data:gone] is no case of /boards/operations/show-board",
-                      self.ui("- [data:shown]", "- [data:gone] ./title shows \"Gone.\"\n- [data:shown]"))
-
-    def test_an_action_is_the_projects(self):
-        self.ui("- [save:renamed] Closes.", "- [save:renamed] Closes.\n- [save:dblclick] Closes.", code=0)
-        out = self.ui("[save:renamed]", "[save:renamd]")
-        self.assertIn("/ui/dialog-rename: [save:renamed] is missing", out)
+                      self.ui("[invalid-title]", "[invalid-name]"))
+        self.assertIn("/ui/page-board/events/show/gone is no case of /boards/operations/show-board",
+                      self.ui("  - [shown]\n", "  - [gone]\n    - closes\n  - [shown]\n"))
 
     def test_general_answers_an_inherited_case(self):
-        self.assertIn("/ui/dialog-rename: [save:unauthenticated]: ## General answers this case",
-                      self.ui("- [save:renamed] Closes.",
-                              "- [save:renamed] Closes.\n- [save:unauthenticated] Closes."))
+        self.assertIn("/ui/dialog-rename/events/save/unauthenticated: ## General answers this case",
+                      self.ui("  - [renamed]\n", "  - [unauthenticated]\n    - closes\n  - [renamed]\n"))
         self.write("docs/ui.md", UI.replace("- [unauthenticated] Goes to the page Sign in.\n", ""))
-        self.assertIn("[save:unauthenticated] is missing", self.check("spec", code=1))
+        self.assertIn("/ui/page-board/events/show/unauthenticated is missing", self.check("spec", code=1))
 
-    def test_a_dialog_closing_runs_for_data(self):
-        self.ui("- [arrive] Runs /boards/operations/show-board.\n", "", code=0)
-        self.write("docs/ui.md", UI.replace("- [arrive] Runs /boards/operations/show-board.\n", "")
-                   .replace("- [dialog:close] Runs /boards/operations/show-board.", "- [dialog:close] Closes."))
-        self.assertIn("[data:…] follows no event running an operation", self.check("spec", code=1))
+    def test_an_event_says_its_trigger(self):
+        self.assertIn("/ui/dialog-rename/events/cancel: an event says On <trigger>: or On any of:",
+                      self.ui("- [cancel] On click on ./view/cancel:", "- [cancel] Closes:"))
+        self.assertIn("/ui/page-board/events/show: Does: follows the items of On any of:",
+                      self.ui("  Does:\n", ""))
+        self.assertIn("/ui/dialog-rename/events/cancel: Does: follows only On any of:",
+                      self.ui("- [cancel] On click on ./view/cancel:\n", "- [cancel] On click on ./view/cancel:\n\n  Does:\n"))
 
-    def test_an_event_names_a_control_or_a_dialog(self):
-        self.assertIn("[edit:click]: [edit] is no control of /ui/page-board",
-                      self.ui("[rename:click]", "[edit:click]"))
-        self.assertIn("[note:escape]: [note] is no control of /ui/dialog-rename",
-                      self.ui("[title:escape]", "[note:escape]"))
-        self.assertIn("[item:close]: [item] is no dialog of /ui/page-board",
-                      self.ui("[dialog:close]", "[item:close]"))
+    def test_a_trigger_names_its_kind(self):
+        self.ui("  - arrival\n", "  - every 60 seconds\n  - /ui/dialog-rename/events/save/renamed\n", code=0)
+        self.assertIn('/ui/page-board/events/show: trigger "a click" is arrival, every <duration>',
+                      self.ui("  - arrival\n", "  - a click\n"))
+        self.assertIn("/ui/page-board/events/rename: ./view/edit is no element of /ui/page-board",
+                      self.ui("On click on a ./view/rename:", "On click on a ./view/edit:"))
+        self.assertIn("/ui/page-board/events/show: ./view/items is no dialog of /ui/page-board",
+                      self.ui("close of ./view/dialog", "close of ./view/items"))
 
-    def test_a_cited_tag_is_of_its_section(self):
-        self.assertIn("./cards is no element of /ui/page-board",
-                      self.ui("./title and ./items show", "./title and ./cards show"))
-        self.assertIn("./data:day is no event of /ui/page-board",
-                      self.ui("the last ./data:shown", "the last ./data:day"))
+    def test_the_groups_of_a_section(self):
+        self.assertIn("/ui/page-board: View comes before Events",
+                      self.ui("### View\n\n1. [title]", "### Events\n\n### View\n\n1. [title]"))
+        self.assertIn("/ui/page-board: a group is View or Events, not Parts",
+                      self.ui("### View\n\n1. [title]", "### Parts\n\n1. [title]"))
+        self.assertIn("[title]: an element is under View, an event under Events",
+                      self.ui("### View\n\n1. [title] The board", "1. [title] The board"))
+
+    def test_outcomes_follow_a_run(self):
+        self.assertIn("/ui/dialog-rename/events/cancel: Outcomes: follow an event that runs an operation",
+                      self.ui("- [cancel] On click on ./view/cancel:\n  - closes\n",
+                              "- [cancel] On click on ./view/cancel:\n  - closes\n\n  Outcomes:\n"
+                              "  - [done]\n    - closes\n"))
 
     def test_brackets_only_define_a_tag(self):
-        self.assertIn("[items]: brackets only define a tag; cite it by its path, ./items",
-                      self.ui("./title and ./items show", "./title and [items] show"))
-        self.assertIn("[rename:click]: brackets only define a tag; cite it by its path, ./rename:click",
-                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
-                              "- [dialog:close] Runs /boards/operations/show-board.\n"
-                              "- [refresh] Runs /boards/operations/show-board after any of:\n"
-                              "  - [rename:click].\n"
-                              "- [refresh:unknown] ./title shows \"Gone.\"\n"
-                              "- [refresh:shown] ./items show its result.\n"
-                              "- [refresh:no-answer] ./title shows \"Not now.\"\n"))
+        self.assertIn("[items]: brackets only define a tag; cite it by its path",
+                      self.ui("./view/title and ./view/items show", "./view/title and [items] show"))
 
-    def test_a_relative_path_is_under_its_heading(self):
-        self.write("docs/notes.md", "# Notes\n\n## Part\n\n### One\n\n- [a] A.\n- [b] Unlike ./a.\n\n"
+    def test_a_relative_path_is_under_its_section(self):
+        self.write("docs/notes.md", "# Notes\n\n## Part\n\n### One\n\n- [a] A.\n- [b] Unlike ./one/a.\n\n"
                    "### Two\n\n- [c] Unlike ./b.\n")
         out = self.check("spec", code=1)
         self.assertNotIn("/notes/part/one/a does not resolve", out)
-        self.assertIn("/notes/part/two/b does not resolve", out)
+        self.assertIn("/notes/part/b does not resolve", out)
 
     def test_an_input_has_a_source(self):
-        self.assertIn("/ui/dialog-rename: input id of /boards/operations/rename has no source",
-                      self.ui(" with:\n  - `id`: `item`.", "."))
+        self.assertIn("/ui/dialog-rename/events/save: input id of /boards/operations/rename has no source",
+                      self.ui(" with `id` from `item`", ""))
         self.assertIn("input visitor of /boards/operations/show-board has no source",
                       self.ui("- `visitor`: the visitor of this browser.\n", ""))
         self.assertIn("input id of /boards/operations/show-board has no source",
@@ -781,84 +812,81 @@ class Interfaces(Project):
         (self.root / "docs/ui.md").unlink()
         self.write("docs/_ui/README.md", "# UI\n\n- [Page Board](page-board.md)\n  - [Dialog Rename](dialog-rename.md)\n")
         self.write("docs/_ui/general.md", "# General\n\n" + UI_GENERAL.split("\n", 2)[2])
-        self.write("docs/_ui/page-board.md", "# Page Board\n" + UI_BOARD.split("\n", 1)[1])
-        self.write("docs/_ui/dialog-rename.md", "# Dialog Rename\n" + UI_RENAME.split("\n", 1)[1])
+        folder = lambda text: text.split("\n", 1)[1].replace("### ", "## ")
+        self.write("docs/_ui/page-board.md", "# Page Board\n" + folder(UI_BOARD))
+        self.write("docs/_ui/dialog-rename.md", "# Dialog Rename\n" + folder(UI_RENAME))
         self.assertIn("All checks pass.", self.check("spec"))
-        self.write("tests/test_ui.py", "# /ui/page-board/data:shown\n# /ui/readme\n")
+        self.write("tests/test_ui.py", "# /ui/page-board/events/show/shown\n# /ui/readme\n")
         out = self.check("tests", code=1)
         self.assertIn("/ui/readme does not resolve", out)
-        self.assertNotIn("/ui/page-board/data:shown", out)
+        self.assertNotIn("/ui/page-board/events/show/shown", out)
         self.write("docs/_ui/dialog-rename.md", "# Dialog Rename\n" +
-                   UI_RENAME.split("\n", 1)[1].replace("- [save:renamed] Closes.\n", ""))
-        self.assertIn("/ui/dialog-rename: [save:renamed] is missing", self.check("spec", code=1))
+                   folder(UI_RENAME).replace("  - [renamed]\n    - closes\n", ""))
+        self.assertIn("/ui/dialog-rename/events/save/renamed is missing", self.check("spec", code=1))
 
-    def test_a_follow_up_has_its_own_outcomes(self):
-        follow = ("- [dialog:close] Runs /boards/operations/show-board.\n"
-                  "- [refresh] Runs /boards/operations/show-board after any of:\n"
-                  "  - ./rename:click;\n"
-                  "  - /ui/dialog-rename/save:renamed.\n"
-                  "- [refresh:unknown] ./title shows \"Gone.\"\n"
-                  "- [refresh:shown] ./items show its result.\n"
-                  "- [refresh:no-answer] ./title shows \"Not now.\"\n")
-        self.ui("- [dialog:close] Runs /boards/operations/show-board.\n", follow, code=0)
-        self.assertIn("/ui/page-board: [refresh:shown] is missing",
-                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
-                              follow.replace("- [refresh:shown] ./items show its result.\n", "")))
-        self.assertIn("./rename:gone is no event of /ui/page-board",
-                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
-                              follow.replace("  - ./rename:click;", "  - ./rename:gone;")))
-        self.assertIn("/ui/dialog-rename/save:gone does not resolve",
-                      self.ui("- [dialog:close] Runs /boards/operations/show-board.\n",
-                              follow.replace("save:renamed.", "save:gone.")))
+    def test_a_follow_up_is_an_outcome(self):
+        follow = "  - close of ./view/dialog\n  - /ui/dialog-rename/events/save/renamed\n"
+        self.ui("  - close of ./view/dialog\n", follow, code=0)
+        self.assertIn("/ui/dialog-rename/events/save/gone does not resolve",
+                      self.ui("  - close of ./view/dialog\n", follow.replace("renamed", "gone")))
 
     def test_an_outcome_runs_no_operation(self):
-        self.assertIn("[data:shown]: an outcome runs no operation: a follow-up does",
-                      self.ui("./title and ./items show its result.",
-                              "./title and ./items show its result; runs /boards/operations/show-board."))
-
-    def test_arrival_and_a_dialog_closing_run_one_operation(self):
-        self.assertIn("/ui/page-board: arrival and a dialog closing run the same operation",
-                      self.ui("- [dialog:close] Runs /boards/operations/show-board.",
-                              "- [dialog:close] Runs /boards/operations/rename."))
+        self.assertIn("/ui/page-board/events/show: an outcome runs no operation: a follow-up does",
+                      self.ui("    - ./view/title and ./view/items show its result\n",
+                              "    - ./view/title and ./view/items show its result\n"
+                              "    - runs /boards/operations/show-board\n"))
 
     def test_a_component_raises_its_values(self):
         dialog = """## Dialog Rename
 
 Given `item: string`.
 
+### View
+
 1. [form] Component Title form.
 2. [message] Initially hidden.
 
-Events:
-- [form:submit] Runs /boards/operations/rename with:
-  - `id`: `item`.
-- [form:unknown] ./message shows "This item was deleted."
-- [form:owner] ./message shows "This item is no longer yours."
-- [form:renamed] Closes.
-- [form:no-answer] ./message shows "Not saved, try again."
+### Events
+
+- [form] On submit from ./view/form:
+  - runs /boards/operations/rename with `id` from `item`
+
+  Outcomes:
+  - [unknown]
+    - ./view/message shows "This item was deleted."
+  - [owner]
+    - ./view/message shows "This item is no longer yours."
+  - [renamed]
+    - closes
+  - [no-answer]
+    - ./view/message shows "Not saved, try again."
 
 ## Component Title form
+
+### View
 
 1. [title] Text field.
 2. [ok] Button "OK".
 
-Events:
-- [ok:click] Raises submit with ./title.
+### Events
+
+- [ok] On click on ./view/ok:
+  - raises submit with ./view/title
 """
         self.write("docs/ui.md", "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + dialog)
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/ui.md", "# UI\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n"
-                   + dialog.replace(" with ./title", ""))
+                   + dialog.replace(" with ./view/title", ""))
         self.assertIn("input title of /boards/operations/rename has no source", self.check("spec", code=1))
 
     def test_tests_cite_in_comments(self):
         self.write("tests/test_ui.py", 'route = "/ui/nowhere"\n'
-                   'x = 1  # /ui/page-board/data:shown\n'
+                   'x = 1  # /ui/page-board/events/show/shown\n'
                    '# a route, "GET /ui/quoted"\n'
                    '/* /ui/gone\n   /ui/also-gone */ y = "/ui/code"\n'
                    'run(cmd --path /ui/flag)\n')
         out = self.check("tests", code=1)
-        for quiet in ("/ui/nowhere", "/ui/quoted", "/ui/code", "/ui/flag", "/ui/page-board/data:shown "):
+        for quiet in ("/ui/nowhere", "/ui/quoted", "/ui/code", "/ui/flag", "/ui/page-board/events/show/shown "):
             self.assertNotIn(quiet, out)
         self.assertIn("/ui/gone does not resolve", out)
         self.assertIn("/ui/also-gone does not resolve", out)
