@@ -67,7 +67,8 @@ At `<route>`.
   `Given <values>.`, when it has values.
 - A component that stays on screen from page to page, e.g. a header,
   then says `Kept across pages.`: it keeps what it shows when its page
-  changes, and its arrival is its first display.
+  changes, and its arrival is its first display; `change of page`
+  then fires at each later change of that page.
 - A section has two groups, each only when needed: `### View`, its
   elements and the rules on them, then `### Events`. In `_ui/`, where
   a file is one section, they are `## View` and `## Events`.
@@ -107,6 +108,8 @@ At `<route>`.
 - A trigger is one of:
   - `arrival`: arrival on the page, directly by its route or from
     another page;
+  - `change of page`, in a component kept across pages: the page
+    holding it changes, after its first display;
   - `every <duration>`: a timer;
   - an action on a control, `<action> on <element>`, named by the
     project, e.g. `click on ./view/save`, `change of ./view/start`,
