@@ -14,6 +14,8 @@ Documents:
   `operations.md`.
 - [ui.md](ui.md): the pages, their elements and their events.
 - [api.md](api.md): the calls into the software and their answers.
+- [outbound.md](outbound.md): the calls the software makes, and
+  their answers.
 
 ## Documents
 
@@ -51,7 +53,7 @@ Each document, what it holds, and what its tags mark:
 - `api.md` or `_api/`: calls into the software
   - tags for answers.
 - `outbound.md` or `_outbound/`: calls the software makes
-  - tags for channels.
+  - tags for requests and answers.
 - `contents.md`: authored texts
   - no tags.
 - `design.md`, `_design/`: look rules, mockups
@@ -129,6 +131,9 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   the operation.
 - A value not of its input's type reaches no operation: the interface
   says what it answers.
+- An input may come from a fetch of `outbound.md`, made once the
+  types of the other inputs are checked. A failed fetch reaches no
+  operation: the interface says what it answers.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a tagged line.

@@ -151,7 +151,7 @@ At `<route>`.
   the route or a value its event raises, or else what `## General`
   gives. Any other input is bound in the run, `runs <operation> with
   `<input>` from <source>`, the inputs separated by commas, in place
-  of `## General`.
+  of `## General`. A source may be a fetch of `outbound.md`.
 - Each case of the operation has its outcome, also when two say the
   same, unless `## General` answers it.
 - Two outcomes are not cases, and their tags are reserved:
@@ -161,7 +161,8 @@ At `<route>`.
     and the first that fails gives the outcome. It is required for
     every input whose source can hold a value outside its type.
   - `no-answer`: the run gets no answer naming a case, e.g. a network
-    failure, a server error, or no answer within a delay. It is
+    failure, a server error, a failed fetch, or no answer within a
+    delay. It is
     required for every run that crosses a network, as `technical.md`
     says.
 - The outcome tags of a run are exactly its case tags, `no-answer`,

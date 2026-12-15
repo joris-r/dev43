@@ -2,8 +2,8 @@
 
 A draft of the specification of a Dev43 5 project.
 
-**Open** marks what is not decided. The skeletons of `outbound.md`
-and `performance.md` are first proposals.
+**Open** marks what is not decided. The skeleton of
+`performance.md` is a first proposal.
 
 ## Goals
 
@@ -51,24 +51,8 @@ and `performance.md` are first proposals.
 ## Moved
 
 Documents, shared rules, the rules shared by the interfaces,
-`model.md`, `operations.md`, `ui.md` and `api.md`: now in
+`model.md`, `operations.md`, `ui.md`, `api.md` and `outbound.md`: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## outbound.md
-
-```
-## <What is sent or fetched>
-
-For <case of an operation>.
-
-- [<tag>] <Channel, recipient, format.>
-- [<tag>] <Its failure.>
-```
-
-- The case says what is sent; `outbound.md` says how, and cites the
-  text of `contents.md`.
-- It is sent once the change of the case is stored; its failure
-  leaves that change.
 
 ## technical.md
 
@@ -186,6 +170,8 @@ Then:
   operation's path, e.g. `/boards/operations/rename/owner`.
 - An event of `ui.md` is covered at the black box level, as each
   variant of the elements it changes.
+- An answer of `outbound.md` is covered at the black box level,
+  against a fake of the callee.
 - A definition is covered through the statements that use it.
 - The validity of a type is covered once, through one interface or
   operation; the code check confirms each input is declared with its

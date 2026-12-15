@@ -46,7 +46,8 @@ make.
 - A call starts with its binding: what the caller sends, then
   `runs <operation>.`. Its lines follow, a bulleted list.
 - A call by the system starts with its trigger, tagged, then
-  `Runs <operation>.`. Its lines give what the system gets back, e.g.
+  `Runs <operation>.`. A trigger may be an answer of `outbound.md`,
+  by its path: `On /outbound/payment/accepted.`. Its lines give what the system gets back, e.g.
   an exit code the scheduler reads to retry.
 
 ## Answers
@@ -56,14 +57,16 @@ make.
 - It cites the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``.
 - `api.md` has no reserved tags: a call that reaches no operation is
-  answered under `## General`.
+  answered under `## General`, also a call whose fetch fails.
 
 ## Running an operation
 
-- An input takes, by its name, a value of the route, of the body or
-  of the arguments, or else what `## General` gives. Any other input
+- An input takes, by its name, a value of the route, of the body, of
+  the arguments or of the answer of `outbound.md` that triggers the
+  call, or else what `## General` gives. Any other input
   is listed after `runs <operation> with:`, one per line,
-  `` `<input>`: <source>``.
+  `` `<input>`: <source>``, e.g.
+  `` `rate`: from /outbound/exchange-rate with `currency` ``.
 
 A general section, a call and a call by the system:
 
@@ -76,6 +79,8 @@ The pages call the server; JSON in answer.
 - `now`: the server's clock when the call arrives.
 - [malformed] A call with an input missing or not of its type: 422;
   no operation runs.
+- [unfetched] A call whose fetch fails: 503, error `unavailable`; no
+  operation runs.
 - [error] An answer naming an error reads `{"error": "<error>"}`.
 - [unauthenticated] 401, error `signed-out`.
 
