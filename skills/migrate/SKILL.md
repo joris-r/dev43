@@ -194,6 +194,17 @@ patches (see `dev43:specification`, [future.md](../specification/future.md)):
 No test changes. When this is the only step, the increment is a
 Specification phase alone, its Verification the one gate.
 
+### To 4.15: a case changes only the state of its domain
+
+- An effect of a case on the state of another domain moves to an
+  operation of that domain, new or existing, with the same
+  condition; the operation of the dependent domain becomes
+  `Extends <path>.` of it, keeping its own effects.
+- A domain left with data but no operation of its own may instead
+  merge with the domain that changed it. Each move or merge is a
+  decision for the human.
+- Tests citing a moved case cite its new path.
+
 ## Tests
 
 - Existing tests change only their citations: each name, rule ID or

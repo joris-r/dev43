@@ -86,8 +86,8 @@ a human to read.
 It records what is decided, not why: reasoning goes stale. The reasons
 live in the history.
 
-It is organized by domain, around the data model and the operations on
-it.
+It is organized by domain, each holding its data and the operations
+that change it.
 
 
 ### Tests as the guarantee
