@@ -2,8 +2,7 @@
 
 A draft of the specification of a Dev43 5 project.
 
-**Open** marks what is not decided. The skeleton of
-`performance.md` is a first proposal.
+**Open** marks what is not decided.
 
 ## Goals
 
@@ -52,30 +51,9 @@ A draft of the specification of a Dev43 5 project.
 
 Documents, shared rules, the rules shared by the interfaces,
 `model.md`, `operations.md`, `ui.md`, `api.md`, `outbound.md`,
-`technical.md`, `security.md` and the test coverage: now in
+`technical.md`, `security.md`, `performance.md` and the test
+coverage: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## performance.md
-
-Optional:
-
-```
-## Sizes
-
-- <Expected volume or load.>
-
-## Points
-
-- [<tag>] <What could be slow at those sizes.>
-  - Met: <how>.
-  - Accepted: <what gets slow, and when>.
-```
-
-- `## Sizes` gives the expected size of each collection of `model.md`
-  with no maximum, and of each input that can be large.
-- A point goes with each operation or display going through such a
-  collection, unless it is fast at that size.
-- The soundness agent checks both.
 
 ## contents.md and design
 

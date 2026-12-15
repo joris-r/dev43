@@ -12,7 +12,8 @@ See also https://github.com/joris-r/dev43/issues
   in added dependencies.
 - Automated review as a means of coverage: an agent check that cites
   paths, e.g. the running software against the `_design/` mockups.
-- take the concurrency subject into account in the process
+- take the concurrency subject into account in the process,
+  including the load of concurrent requests in `performance.md`
 - take the performance subject into account in the process
 - Structured specification, a possible Dev43 5: a visual structure
   for human reading

@@ -19,6 +19,8 @@ Documents:
 - [technical.md](technical.md): how the software is built and
   tested.
 - [security.md](security.md): the threat model.
+- [performance.md](performance.md): the sizes and the response
+  times.
 
 ## Documents
 
@@ -48,8 +50,8 @@ Each document, what it holds, and what its tags mark:
     tagged `!`, e.g. `[!atomic]`.
 - `security.md`: the threat model
   - tags for threats.
-- `performance.md`, optional: sizes and points
-  - tags for points.
+- `performance.md`, optional: sizes and response times
+  - tags for response times.
 - `model.md`: all the data, types, invariants
   - tags for invariants and definitions.
 - `operations.md`: guards, effects, results

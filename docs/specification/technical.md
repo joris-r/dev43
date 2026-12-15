@@ -100,7 +100,8 @@ by a test, and the tests themselves.
 ## Tests
 
 - `### Levels`: one line per level, its tool, what it observes and
-  what it cannot.
+  what it cannot. With a `performance.md`, a level observes the
+  response times, on data seeded to its sizes.
 - `### Budget`: one line per suite, from its first test: the longest
   its run may take, on a given machine. Each run reports its
   duration and its slowest tests.
