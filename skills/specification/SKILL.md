@@ -302,8 +302,10 @@ Cases:
   whole, whenever its guard holds.
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
-  What it does not name stays as it was, within the state of its
-  domain and of the domains it depends on.
+  It changes only the state of its domain; what it does not name
+  stays as it was. Another domain's state changes by an operation of
+  that domain: the case runs it, from a domain depending on that one;
+  a domain depending on the case's one extends the case's operation.
 - `Result:` gives values back, each typed like an input, one line
   each when several. A case without it returns nothing.
 - An effect or a result may be any value such that a condition holds,
@@ -386,8 +388,8 @@ operation extending it.
   order. A listed case cites the one stating it:
   `[<tag>] <path> applies.`
 - To add to a case: `[<tag>] <path> applies, and:`, then the
-  `Effect:` it adds. It changes only state outside the frame of that
-  case: of a domain the extended operation does not reach.
+  `Effect:` it adds. It changes only the state of its own domain,
+  outside the frame of that case.
 
 Same-name extension: the same operation, completed by another domain:
 a shared event, as in Event-B composition, each domain acting on its
