@@ -24,3 +24,5 @@ See also https://github.com/joris-r/dev43/issues
   for the agent, the extra explanation in `docs/specification/`.
 - A server-rendered UI, e.g. htmx: how `api.md` answers with HTML
   without restating `ui.md`.
+- Effect semantics: study `Effect:` against B substitutions (frame,
+  parallel effects, running an operation) on a case study.
