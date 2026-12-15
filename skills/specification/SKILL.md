@@ -104,7 +104,7 @@ The form shared by every document is in `dev43:core`, Specification.
     change them; tags for elements, events and outcomes;
   - `api.md` or `_api/`: calls into the software; tags for answers;
   - `outbound.md` or `_outbound/`: calls the software makes; tags for
-    channels;
+    requests and answers;
   - `contents.md`: authored texts; no tags;
   - `design.md`, `_design/`: look rules, mockups; no tags;
   - `scenarios.md` or `_scenarios/`: documented end-to-end tests; tags
@@ -119,11 +119,11 @@ The form shared by every document is in `dev43:core`, Specification.
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
-- `model.md`, `operations.md`, the interfaces, `ui.md` and `api.md`:
-  their own subsections, below.
+- `model.md`, `operations.md`, the interfaces, `ui.md`, `api.md` and
+  `outbound.md`: their own subsections, below.
 - `contents.md`: one section per authored text: one an element of
-  `ui.md` shows, or one an operation sends (an email, a notice). That
-  element, or the case that sends it, cites the section. A section
+  `ui.md` shows, or one a send of `outbound.md` sends (an email, a
+  notice). That element, or that send, cites the section. A section
   states the goal of the text, then its structure in reading order.
   Wording is free, except text in backticks, which appears as is. No
   tags: the human reads the result at the final review, as for
@@ -209,7 +209,8 @@ Definitions:
 ```
 
 - A type is one of: the path of a section of `model.md`; a base type,
-  `integer`, `decimal`, `string`, `boolean`, `date`, `time`; an
+  `integer`, `decimal`, `string`, `boolean`, `date`, `time`, a point
+  in time; an
   enumeration, `one of a, b, c`; or built from another type,
   `optional T`, `set of T`, `list of T`, `map from T to U`.
 - A variant of a sum is a name, with a type when it carries data; a
@@ -222,7 +223,8 @@ Definitions:
   state type of its domain; any other field typed as an entity refers
   to one held there.
 - A reference names an entity of the state; with `optional`, it may
-  name none. It reaches an entity of its domain, or of a domain it
+  name none. Deleting an entity leaves no reference to it: an
+  optional reference to it names none. It reaches an entity of its domain, or of a domain it
   depends on. An input typed as an entity may name none: a case of
   the operation covers it.
 - An invariant holds in every state and reads on one state alone. The
@@ -480,6 +482,9 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   the operation.
 - A value not of its input's type reaches no operation: the interface
   says what it answers.
+- An input may come from a fetch of `outbound.md`, made once the
+  types of the other inputs are checked. A failed fetch reaches no
+  operation: the interface says what it answers.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a tagged line.
@@ -643,7 +648,7 @@ Running an operation:
   the route or a value its event raises, or else what `## General`
   gives. Any other input is bound in the run, `runs <operation> with
   `<input>` from <source>`, the inputs separated by commas, in place
-  of `## General`.
+  of `## General`. A source may be a fetch of `outbound.md`.
 - Each case of the operation has its outcome, also when two say the
   same, unless `## General` answers it.
 - Two outcomes are not cases, and their tags are reserved:
@@ -653,9 +658,9 @@ Running an operation:
     and the first that fails gives the outcome. It is required for
     every input whose source can hold a value outside its type.
   - `no-answer`: the run gets no answer naming a case, e.g. a network
-    failure, a server error, or no answer within a delay. It is
-    required for every run that crosses a network, as `technical.md`
-    says.
+    failure, a server error, a failed fetch, or no answer within a
+    delay. It is required for every run that crosses a network, as
+    `technical.md` says.
 - The outcome tags of a run are exactly its case tags, `no-answer`,
   and `invalid-<input>` for inputs of the operation.
 
@@ -787,8 +792,10 @@ Sections:
 - A call starts with its binding: what the caller sends, then
   `runs <operation>.`. Its lines follow, a bulleted list.
 - A call by the system starts with its trigger, tagged, then
-  `Runs <operation>.`. Its lines give what the system gets back, e.g.
-  an exit code the scheduler reads to retry.
+  `Runs <operation>.`. A trigger may be an answer of `outbound.md`,
+  by its path: `On /outbound/payment/accepted.`. Its lines give what
+  the system gets back, e.g. an exit code the scheduler reads to
+  retry.
 
 Answers:
 
@@ -797,14 +804,16 @@ Answers:
 - It cites the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``.
 - `api.md` has no reserved tags: a call that reaches no operation is
-  answered under `## General`.
+  answered under `## General`, also a call whose fetch fails.
 
 Running an operation:
 
-- An input takes, by its name, a value of the route, of the body or
-  of the arguments, or else what `## General` gives. Any other input
-  is listed after `runs <operation> with:`, one per line,
-  `` `<input>`: <source>``.
+- An input takes, by its name, a value of the route, of the body, of
+  the arguments or of the answer of `outbound.md` that triggers the
+  call, or else what `## General` gives. Any other input is listed
+  after `runs <operation> with:`, one per line, `` `<input>`:
+  <source>``, e.g.
+  `` `rate`: from /outbound/exchange-rate with `currency` ``.
 
 A general section, a call and a call by the system:
 
@@ -817,6 +826,8 @@ The pages call the server; JSON in answer.
 - `now`: the server's clock when the call arrives.
 - [malformed] A call with an input missing or not of its type: 422;
   no operation runs.
+- [unfetched] A call whose fetch fails: 503, error `unavailable`; no
+  operation runs.
 - [error] An answer naming an error reads `{"error": "<error>"}`.
 - [unauthenticated] 401, error `signed-out`.
 
@@ -841,6 +852,154 @@ Where the API lives:
 - The project chooses: one `api.md` per domain when its domains have
   calls of their own, or one top-level `api.md`.
 - `_api/README.md`, the map of a large API, lists the calls.
+
+### outbound.md
+
+The calls the software makes: an email, a third-party API, a part
+with its own specification, a file. It follows the rules of
+the interfaces, above.
+
+A call is one of:
+
+- a send: after a case of an operation, it carries the change out;
+- a fetch: an interface makes it before running an operation, and its
+  answer is an input of that operation.
+
+`outbound.md` runs no operation. An answer that changes the state
+runs one through `api.md`, as a call by the system.
+
+```
+## General
+
+- [<tag>] <Delivery of the sends, e.g. at least once.>
+- [<tag>] <What holds for every call, e.g. its delay.>
+
+## <What is sent>
+
+After <case>.
+
+- [<tag>] <Channel, recipient, format, text of `contents.md`.>
+- [<tag>] <An answer, and what the software does on it.>
+- [<tag>] <Its failure: retried, dropped.>
+
+## <What is fetched>
+
+For `<value>`: a <type>.
+
+- [<tag>] <Request.>
+- [<tag>] <An answer: yields <value>.>
+- [<tag>] <Its failure: fails.>
+```
+
+Sections:
+
+- `## General` comes first, then one section per call, named after
+  what it sends or fetches.
+- A send starts with `After <case>.`, the path of a case of an
+  operation; several cases make `After any of:`, one per item.
+- A fetch starts with `For <values>.`, each value the calling
+  interface gives, with its type; a fetch needing none has no such
+  line.
+- Its lines follow, a bulleted list: the request first, then one line
+  per answer.
+
+Sends:
+
+- A send leaves once the change of its case is stored, and reads the
+  inputs, the result and the state after that change.
+- Its request gives the channel, the recipient and the format, and
+  cites the text of `contents.md` it sends.
+- Its failure leaves the change of its case.
+- Every send has a failure line: any answer it does not expect, or
+  none within a delay, and what the software does then, e.g. retried
+  3 times, then dropped.
+- `## General` says how the sends are delivered: at least once,
+  surviving a stop of the software, or at most once. A send may
+  differ on a line of its own, e.g. `[!delivery] At most once.`
+- The delivery is tagged `!`, checked in review, unless the project
+  tests it, e.g. by stopping the software between the change and the
+  send.
+
+Fetches:
+
+- An interface fetches after checking the types of its inputs, then
+  runs its operation with the answer.
+- It binds the fetch as the source of an input, by its path, with the
+  values of its `For` line:
+  `` `rate`: from /outbound/exchange-rate with `currency` ``.
+- An answer yields a value of the input's type, or fails. An answer
+  meaning no value, e.g. no rate for that currency, yields one when
+  the type allows it; the operation decides on it by a guard.
+- Every fetch has a failure line: any answer it cannot read as a
+  value, or none within a delay.
+- A failed fetch reaches no operation; the calling interface answers
+  it as it answers a call that reaches no operation.
+- An answer line may end with `cached <duration>`: for that long, a
+  fetch with the same values of its `For` line yields the same value
+  and sends no request.
+
+Answers:
+
+- An answer that changes the state is the trigger of a call by the
+  system in `api.md`, by its path. Its line names the values it
+  carries, e.g. ``[accepted] An answer 200 with `payment`: sent.``;
+  an input of the operation takes one by its name:
+  `[paid] On /outbound/payment/accepted. Runs
+  /orders/operations/record-payment.`
+- A callee with its own specification, e.g. a part released apart, is
+  cited by the path of its call in `api.md`, in place of a channel
+  and a format. Each answer of that call has its line, tagged with
+  the answer's tag, and `request` and `failed` are reserved: the tags
+  are exactly `request`, the answers' tags and `failed`.
+- A callee without one, e.g. a third-party API, is described by its
+  channel, its format and its answers.
+
+A general section, a send, a fetch, and a send to a part with its own
+specification:
+
+```
+## General
+
+- [!delivery] Sends are delivered at least once, through an outbox
+  stored with the change.
+
+## Welcome email
+
+After /accounts/operations/sign-up/created.
+
+- [message] Email to `<account>`'s email, text /contents/welcome,
+  showing `<account>`'s name.
+- [sent] An answer 2xx from the mail service.
+- [failed] Any other answer, or none within 10 s: retried 3 times,
+  1 min apart, then dropped.
+
+## Exchange rate
+
+For `currency`: a /shop/model/currency.
+
+- [request] GET `https://rates.example.com/latest?base=EUR`, JSON.
+- [rate] An answer 200 with a rate for `currency`: yields it, cached
+  1 h.
+- [none] An answer 200 without it: yields no rate.
+- [failed] Any other answer, or none within 2 s: fails.
+
+## Invoice
+
+After /orders/operations/checkout/placed.
+
+- [request] /billing/api/create-invoice, with `<order>`'s total.
+- [created] Sent.
+- [over-limit] Dropped.
+- [failed] Any other answer, or none within 5 s: retried 3 times,
+  then dropped.
+```
+
+Where the outbound calls live:
+
+- The project chooses: one `outbound.md` per domain when its domains
+  have calls of their own, or one top-level `outbound.md`.
+- `_outbound/README.md`, the map of a large interface, lists the
+  calls.
 
 ## Verification
 
@@ -891,8 +1050,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   of a `model.md`, and cites like any other.
 - [definitions] A name in bold names a definition of its domain or of
   a domain it depends on, a plural included.
-- [interfaces] In `ui.md` and `api.md`, file or folder, `## General`
-  is the first section of a file.
+- [interfaces] In `ui.md`, `api.md` and `outbound.md`, file or
+  folder, `## General` is the first section of a file.
   - In `ui.md`: a section is `General`, `Page <name>`,
     `Dialog <name>` or `Component <name>`; a page starts with `At`;
     its groups are `View` then `Events`; an event's line says
@@ -908,6 +1067,11 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
     operation.
   - In `api.md`: a call starts with its binding, then
     `runs <operation>`.
+  - In `outbound.md`: no line runs an operation; `After` cites cases
+    of operations; a call to a callee with its own specification,
+    its `[request]` starting with the path of a call of `api.md`, is
+    tagged with exactly `request`, the tags of that call's lines and
+    `failed`.
   - The lines of a run are tagged with exactly the cases of its
     operation, and in `ui.md` the reserved `no-answer` and
     `invalid-<input>`; a case `## General` answers has no line.

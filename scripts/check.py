@@ -67,7 +67,8 @@ SUBHEAD = re.compile(r"^###+\s")
 # letters of any script; ! = no test; an indented line without a list
 # marker continues the line above
 TAG = re.compile(r"^(?:\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+))?\[(!?)([^\W_][\w:-]*)\]")
-ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
+# A numbered item ends its number with a dot: a wrapped line may start with a number, "30 kg."
+ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 # A citation in a test, in a comment: a quoted path is a string of the code, e.g. a route.
 # a path relative to the section its line is under: ./view/title
@@ -999,7 +1000,7 @@ def check_operations(index):
 # Interfaces: ui.md and api.md, each a file or a folder
 
 RUN = re.compile(r"\b[Rr]uns\s+(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
-ITEM_HEAD = re.compile(r"^(?:[-*]|\d+(?:\.\d+)*\.?)\s+")
+ITEM_HEAD = re.compile(r"^(?:[-*]|\d+(?:\.\d+)*\.)\s+")
 LEAD_TAG = re.compile(r"^\[!?([^\W_][\w:-]*)\]\s*")
 CITED_TAG = re.compile(r"\[!?([^\W_][\w:-]*)\](?!\()")
 QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
@@ -1028,13 +1029,14 @@ class Item:
 
 
 def interface_sections(tree):
-    """(domain, kind) -> its sections, for every ui.md, api.md, _ui/ and
-    _api/; a file of a folder is one section, under its # title."""
+    """(domain, kind) -> its sections, for every ui.md, api.md,
+    outbound.md and their folders; a file of a folder is one section,
+    under its # title."""
     out = {}
     for rel, lines in sorted(tree.items()):
         domain, kind, base = doc_parts(rel)
         part = interface_file(rel)
-        if kind not in ("ui", "api") or part == "map":
+        if kind not in INTERFACES or part == "map":
             continue
         secs = out.setdefault((domain, kind), [])
         sec, code = None, False
@@ -1285,11 +1287,61 @@ def check_api_section(sec, ops, general_tags):
     answers(lambda tag: f"{sec.path}/{tag}", origin, present, [ops[m.group(1)]], general_tags, set())
 
 
+AFTER = re.compile(r"^After\b")
+PATH = re.compile(r"(?<![\w/.`])(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
+
+
+def api_answers(all_secs):
+    """The path of each call of api.md -> the tags of its lines."""
+    out = {}
+    for (domain, kind), secs in all_secs.items():
+        if kind != "api":
+            continue
+        for sec in secs:
+            if not sec.general:
+                out[sec.path] = {tag_slug(it.raw): it.origin for it in items(sec.lines)
+                                 if it.indent == 0 and it.raw}
+    return out
+
+
+def check_outbound_section(sec, ops, calls):
+    """A send follows cases of operations; no call runs an operation; a
+    callee with its own specification has a line per answer of its call."""
+    its = items(sec.lines)
+    for it in its:
+        if RUN.search(it.text):
+            report("interfaces", it.origin, f"{sec.path}: outbound.md runs no operation: an answer "
+                   "that changes the state triggers a call by the system in api.md")
+    if its and its[0].indent is None and AFTER.match(its[0].text):
+        cited = PATH.findall(its[0].text)
+        if not cited:   # After any of:, its cases as items
+            cited = [p for it in its[1:] if it.indent is not None and not it.raw
+                     for p in PATH.findall(it.text)[:1]]
+        for path in cited:
+            op, _, tag = path.rpartition("/")
+            if op not in ops or tag not in {slug(c.tag) for c in ops[op].cases}:
+                report("interfaces", its[0].origin, f"{sec.path}: After cites {path}, no case of an operation")
+    present = {tag_slug(it.raw): it.origin for it in its if it.indent == 0 and it.raw}
+    request = next((it for it in its if it.indent == 0 and it.raw and tag_slug(it.raw) == "request"), None)
+    m = request and re.match(r"^(/[a-z0-9][a-z0-9/-]*[a-z0-9])", request.text)
+    if not m or m.group(1) not in calls:
+        return
+    callee = m.group(1)
+    for tag in calls[callee]:
+        if tag not in present:
+            report("interfaces", request.origin, f"{sec.path}/{tag} is missing: each answer of {callee} has its line")
+    for tag, at in present.items():
+        if tag not in calls[callee] and tag not in ("request", "failed"):
+            report("interfaces", at, f"{sec.path}/{tag} is no answer of {callee}, request or failed")
+
+
 def check_interfaces(index):
-    """The sections of ui.md and api.md, and the lines answering each case
-    of the operations they run."""
+    """The sections of ui.md, api.md and outbound.md, and the lines
+    answering each case of the operations they run."""
     ops = parse_operations(index.tree)
-    for (domain, kind), secs in interface_sections(index.tree).items():
+    all_secs = interface_sections(index.tree)
+    calls = api_answers(all_secs)
+    for (domain, kind), secs in all_secs.items():
         general_tags, general_inputs = general_of(secs)
         raises = raised(secs) if kind == "ui" else {}
         seen = set()
@@ -1301,8 +1353,10 @@ def check_interfaces(index):
                 continue
             if kind == "ui":
                 check_ui_section(sec, ops, general_tags, general_inputs, raises)
-            else:
+            elif kind == "api":
                 check_api_section(sec, ops, general_tags)
+            else:
+                check_outbound_section(sec, ops, calls)
 
 
 def check_model(index):

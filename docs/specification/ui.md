@@ -162,9 +162,8 @@ At `<route>`.
     every input whose source can hold a value outside its type.
   - `no-answer`: the run gets no answer naming a case, e.g. a network
     failure, a server error, a failed fetch, or no answer within a
-    delay. It is
-    required for every run that crosses a network, as `technical.md`
-    says.
+    delay. It is required for every run that crosses a network, as
+    `technical.md` says.
 - The outcome tags of a run are exactly its case tags, `no-answer`,
   and `invalid-<input>` for inputs of the operation.
 

@@ -47,8 +47,9 @@ make.
   `runs <operation>.`. Its lines follow, a bulleted list.
 - A call by the system starts with its trigger, tagged, then
   `Runs <operation>.`. A trigger may be an answer of `outbound.md`,
-  by its path: `On /outbound/payment/accepted.`. Its lines give what the system gets back, e.g.
-  an exit code the scheduler reads to retry.
+  by its path: `On /outbound/payment/accepted.`. Its lines give what
+  the system gets back, e.g. an exit code the scheduler reads to
+  retry.
 
 ## Answers
 
@@ -63,9 +64,9 @@ make.
 
 - An input takes, by its name, a value of the route, of the body, of
   the arguments or of the answer of `outbound.md` that triggers the
-  call, or else what `## General` gives. Any other input
-  is listed after `runs <operation> with:`, one per line,
-  `` `<input>`: <source>``, e.g.
+  call, or else what `## General` gives. Any other input is listed
+  after `runs <operation> with:`, one per line, `` `<input>`:
+  <source>``, e.g.
   `` `rate`: from /outbound/exchange-rate with `currency` ``.
 
 A general section, a call and a call by the system:

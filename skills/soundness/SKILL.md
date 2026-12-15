@@ -64,8 +64,8 @@ In scope:
   section, and nothing the section lacks; the states of a component
   with its own mockup are shown there, once.
 - [contents] Every section of `contents.md` is cited by a `ui.md`
-  element or by the case of an operation that sends it, and every
-  element or case that carries authored text cites one.
+  element or by a send of `outbound.md`, and every element or send
+  that carries authored text cites one.
 - [scenarios] Walk each scenario from its starting state: each action
   is a trigger of `ui.md`, available at that step, or for an attacker
   a request across a boundary of `security.md`, and each thing seen is

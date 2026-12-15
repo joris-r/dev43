@@ -72,6 +72,13 @@ class DefaultLayout(Project):
         self.assertIn("All checks pass.", self.check("spec"))
         self.assertIn("All checks pass.", self.check("tests"))
 
+    def test_a_wrapped_guard_may_start_with_a_number(self):
+        self.write("docs/operations.md", "# Operations\n\n## Add\n\nCases:\n"
+                   "1. [heavy] When the task weighs more than\n   30 kg.\n"
+                   "2. [adds] Otherwise:\n   - Effect: a new task.\n")
+        self.write("tests/test_add.py", "# /operations/add/heavy\n# /operations/add/adds\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
     def test_an_uncited_tag_is_reported(self):
         self.write("tests/test_add.py", "def test_add():\n    pass\n")
         out = self.check("tests", code=1)
@@ -689,6 +696,40 @@ API = """# API
 
 - [cleaned] Exit code 0.
 """
+OUTBOUND = """# Outbound
+
+## General
+
+- [!delivery] At most once.
+
+## Notice
+
+After /boards/operations/rename/renamed.
+
+- [message] Email to the owner of the item.
+- [sent] An answer 2xx.
+- [failed] Any other answer, or none within 10 s: dropped.
+
+## Mirror
+
+After any of:
+- /boards/operations/rename/renamed
+- /boards/operations/show-board/shown
+
+- [request] /api/rename, with the item's title.
+- [unknown] Dropped.
+- [owner] Dropped.
+- [renamed] Sent.
+- [failed] Any other answer: retried 3 times, then dropped.
+
+## Rate
+
+For `currency`: a string.
+
+- [request] GET `https://rates.example.com/latest`, JSON.
+- [rate] An answer 200 with a rate: yields it, cached 1 h.
+- [failed] Any other answer, or none within 2 s: fails.
+"""
 
 
 class Interfaces(Project):
@@ -702,6 +743,7 @@ class Interfaces(Project):
         self.write("docs/boards/operations.md", IF_BOARDS)
         self.write("docs/ui.md", UI)
         self.write("docs/api.md", API)
+        self.write("docs/outbound.md", OUTBOUND)
 
     def ui(self, old, new, code=1):
         self.assertIn(old, UI)
@@ -951,6 +993,47 @@ Given `item: string`.
         self.write("docs/_api/rename.md", "# Rename\n\n`PATCH /api/items/<id>` runs /boards/operations/rename.\n\n"
                    "- [unknown] 404.\n- [renamed] 200.\n")
         self.assertIn("/api/rename/owner is missing", self.check("spec", code=1))
+
+    def outbound(self, old, new, code=1):
+        self.assertIn(old, OUTBOUND)
+        self.write("docs/outbound.md", OUTBOUND.replace(old, new))
+        return self.check("spec", code=code)
+
+    def test_outbound_runs_no_operation(self):
+        self.assertIn("/outbound/notice: outbound.md runs no operation",
+                      self.outbound("- [sent] An answer 2xx.", "- [sent] An answer 2xx: runs\n  /accounts/operations/clean-up."))
+
+    def test_a_send_follows_a_case(self):
+        self.assertIn("/outbound/notice: After cites /boards/operations/rename, no case of an operation",
+                      self.outbound("After /boards/operations/rename/renamed.", "After /boards/operations/rename."))
+        self.assertIn("/outbound/mirror: After cites /boards/operations/show-board/gone",
+                      self.outbound("- /boards/operations/show-board/shown", "- /boards/operations/show-board/gone"))
+
+    def test_a_callee_with_a_specification_has_a_line_per_answer(self):
+        self.assertIn("/outbound/mirror/owner is missing: each answer of /api/rename has its line",
+                      self.outbound("- [owner] Dropped.\n", ""))
+        self.assertIn("/outbound/mirror/gone is no answer of /api/rename, request or failed",
+                      self.outbound("- [renamed] Sent.", "- [renamed] Sent.\n- [gone] Dropped."))
+        self.outbound("- [request] /api/rename,", "- [request] PATCH `/api/items/<id>`,", code=0)
+
+    @unittest.expectedFailure
+    def test_a_callee_answer_from_its_general_has_a_line(self):
+        # /api/rename answers its inherited case unauthenticated under ## General:
+        # the caller handles that answer too, but check.py reads only the call's lines.
+        self.assertIn("/outbound/mirror/unauthenticated is missing: each answer of /api/rename has its line",
+                      self.check("spec", code=1))
+
+    def test_an_outbound_answer_triggers_a_call_by_the_system(self):
+        self.api("[nightly] Every day at 03:00.", "[nightly] On /outbound/notice/failed.", code=0)
+        self.assertIn("/outbound/notice/gone does not resolve",
+                      self.api("[nightly] Every day at 03:00.", "[nightly] On /outbound/notice/gone."))
+
+    def test_an_outbound_folder(self):
+        (self.root / "docs/outbound.md").unlink()
+        self.write("docs/_outbound/README.md", "# Outbound\n\n- [Notice](notice.md)\n")
+        self.write("docs/_outbound/notice.md", "# Notice\n\nAfter /boards/operations/rename/gone.\n\n"
+                   "- [message] Email.\n- [failed] Dropped.\n")
+        self.assertIn("/outbound/notice: After cites /boards/operations/rename/gone", self.check("spec", code=1))
 
     def test_an_operation_cites_no_interface(self):
         self.write("docs/boards/operations.md", IF_BOARDS.replace(
