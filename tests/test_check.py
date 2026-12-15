@@ -1112,6 +1112,30 @@ class Technical(Project):
         self.write("docs/technical.md", TECHNICAL)
         self.assertIn("/tasks: the top-level technical.md already says", self.check("spec", code=1))
 
+    def test_a_line_naming_an_operation(self):
+        self.write("docs/tasks/README.md", "# Tasks\n")
+        self.write("docs/tasks/operations.md", OPERATIONS.replace("## Add", "## Remove"))
+        self.write("docs/technical.md", TECHNICAL.replace(
+            "- The operations run in the process.\n",
+            "- The operations run in the process.\n- /tasks/operations/remove runs on the browser.\n"))
+        self.check("spec")
+        self.write("docs/technical.md", TECHNICAL.replace("- The operations run in the process.\n", ""))
+        self.write("docs/tasks/technical.md", "# Technical\n\n## Architecture\n\n"
+                   "- `/tasks/operations/remove` runs on the browser.\n"
+                   "- /operations/add runs on the server.\n"
+                   "- /tasks/operations/archive runs on the server.\n")
+        out = self.check("spec", code=1)
+        self.assertNotIn("/tasks/operations/remove: no technical.md", out)
+        self.assertNotIn("/operations/add: no technical.md", out)
+        self.assertIn("/operations/add: named in the technical.md of /tasks", out)
+        self.assertIn("/tasks/operations/archive: no such operation", out)
+        self.write("docs/tasks/technical.md", "# Technical\n\n## Architecture\n\n"
+                   "- /tasks/operations/remove runs on the browser.\n")
+        self.write("docs/technical.md", TECHNICAL.replace(
+            "- The operations run in the process.\n",
+            "- The operations run in the process.\n- /tasks/operations/remove runs on the server.\n"))
+        self.assertIn("/tasks/operations/remove: where it runs is on one line", self.check("spec", code=1))
+
 
 class Impacted(Project):
 

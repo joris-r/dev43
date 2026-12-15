@@ -1370,6 +1370,8 @@ TECH_SECTIONS = ["stack", "architecture", "conventions", "tests"]
 TECH_GROUPS = ["levels", "budget", "rules", "checks"]
 # The line saying where the operations of its level run.
 RUN_ON = re.compile(r"^\s*[-*]\s+The operations run\b")
+# The line saying where one operation runs, in place of that of its level.
+OP_RUN_ON = re.compile(r"^\s*[-*]\s+`?(/[^\s`]+)`?\s+runs on\b")
 FULL_CHECK = re.compile(r"^\s*[-*]\s+Full:")
 
 
@@ -1384,8 +1386,10 @@ def check_documents(index):
 
 def check_technical(index):
     """The sections of each technical.md; each operation under exactly
-    one line saying where it runs."""
+    one line saying where it runs: the line naming it, or that of its
+    domain or of the top level."""
     run_on = {}   # domain ("" at the top level) -> origin of its line
+    op_run_on = {}   # operation path -> (domain of its technical.md, origin)
     for rel, lines in sorted(index.tree.items()):
         domain, kind, base = doc_parts(rel)
         if kind != "technical":
@@ -1422,6 +1426,14 @@ def check_technical(index):
                            f"line {run_on[domain][1]}")
                 else:
                     run_on[domain] = origin
+            m = OP_RUN_ON.match(text)
+            if m:
+                path = m.group(1)
+                if path in op_run_on:
+                    report("technical", origin, f"{path}: where it runs is on one line, "
+                           f"{op_run_on[path][1][0]} line {op_run_on[path][1][1]}")
+                else:
+                    op_run_on[path] = (domain, origin)
             if section == "tests" and groups and groups[-1][0] == "checks" and FULL_CHECK.match(text):
                 full = True
         for order, what in ((sections, TECH_SECTIONS), (groups, TECH_GROUPS)):
@@ -1443,7 +1455,15 @@ def check_technical(index):
                 if "checks" in have and not full:
                     report("technical", origin, f"{base}: ### Checks has no Full: line")
     ops = parse_operations(index.tree)
+    for path, (domain, origin) in sorted(op_run_on.items()):
+        if path not in ops:
+            report("technical", origin, f"{path}: no such operation")
+        elif domain and domain != ops[path].domain:
+            report("technical", origin, f"{path}: named in the technical.md of /{domain}, "
+                   "not of its own domain or the top level")
     for path, op in sorted(ops.items()):
+        if path in op_run_on:
+            continue
         lines = [d for d in ("", op.domain) if d in run_on]
         if not lines:
             report("technical", op.origin, f"{path}: no technical.md says where it runs")

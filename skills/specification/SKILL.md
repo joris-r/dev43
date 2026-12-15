@@ -1018,6 +1018,7 @@ by a test, and the tests themselves.
 
 - <A part, and how it talks to the others.>
 - The operations run on <part>.
+- <Operation path> runs on <part>.
 - <The repository layout.>
 
 ## Conventions
@@ -1084,9 +1085,13 @@ Where the operations run:
 - One line says where operations run: `The operations run on the
   server.` At the top level, it holds for every operation; in a
   domain, for the operations of that domain.
-- The top-level `technical.md` has that line when it holds for every
-  operation. Otherwise, each domain has it in its own `technical.md`,
-  and the top level has none.
+- A line naming an operation says where that operation runs:
+  `/accounts/operations/choose-language runs on the frontend.` It holds
+  for that operation, in place of the line of its level. It is in the
+  top-level `technical.md` or in that of the operation's domain.
+- The top-level `technical.md` has the line of the operations when it
+  holds for every operation not named. Otherwise, each domain has it
+  in its own `technical.md`, and the top level has none.
 - Each operation is under exactly one such line.
 - A run of `ui.md` crosses a network when its operation runs on
   another part than the page, reached over a network: it has a
@@ -1147,6 +1152,7 @@ A web application in two parts:
   JSON API under `/api/`, and the backend serves its build for every
   other path.
 - The operations run on the backend.
+- /accounts/operations/choose-language runs on the frontend.
 - `backend/`, `frontend/`, `e2e/` for the browser tests.
 
 ## Conventions
@@ -1264,8 +1270,10 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   `Checks`, in this order; a tag starts with `!`. The top-level one
   has `## Stack` and `## Tests`, with `### Levels`, `### Budget` and
   `### Checks`, which has a `Full:` line. Each operation is under
-  exactly one line `The operations run …`: its domain's or the top
-  level's.
+  exactly one line saying where it runs: a line `<path> runs on …`
+  naming it, in its domain's `technical.md` or the top level's;
+  otherwise the line `The operations run …` of its domain or of the
+  top level.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
