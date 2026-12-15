@@ -2,8 +2,10 @@
 
 ## Accounts
 
-- `users: set of /accounts/model/user`
-- `sessions: set of /accounts/model/session`
+- `users: set of /accounts/model/user`, in the database.
+- `sessions: set of /accounts/model/session`, in the database.
+- `visitors: set of /accounts/model/visitor`, each kept by its own
+  browser.
 
 Invariants:
 - [email] No two users have the same email.
@@ -28,8 +30,8 @@ Invariants:
 - [form] One `@`, at most 254 characters, trimmed, in lower case.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed and in lower
-  case.
+- [normal] The **normal form** of a string: the string trimmed and in
+  lower case.
 - [office] An **office email**: one ending in `@example.org`.
 
 ## Name
@@ -62,11 +64,19 @@ Definitions:
 A signed-in browser.
 
 Entity:
-- `token: string`, 64 hexadecimal characters from 32 random bytes; the
-  secret the browser holds.
+- `token: string`, 64 hexadecimal characters from 32 random bytes;
+  the secret the browser holds.
 - `user: /accounts/model/user`
 - `created_at: /time/model/instant`
 
 Definitions:
-- [expired] A session is **expired** at an instant `t` when `t` is 7 days
-  or more after its `created_at`.
+- [expired] A session is **expired** at an instant `t` when `t` is 7
+  days or more after its `created_at`.
+
+## Visitor
+
+A browser using the software.
+
+Entity:
+- `session: optional /accounts/model/session`, the session its
+  browser keeps; absent while signed out.

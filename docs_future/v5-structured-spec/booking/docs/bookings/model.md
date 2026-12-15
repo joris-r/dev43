@@ -2,8 +2,8 @@
 
 ## Bookings
 
-- `rooms: set of /bookings/model/room`
-- `bookings: set of /bookings/model/booking`
+- `rooms: set of /bookings/model/room`, in the database.
+- `bookings: set of /bookings/model/booking`, in the database.
 
 Invariants:
 - [room-name] No two rooms have the same name.
@@ -54,7 +54,8 @@ Definitions:
   - both fall on a quarter hour;
   - both have the same **date**, from 08:00 to 20:00;
   - `end` is at most 4 hours after `start`.
-- [overlaps] Two slots **overlap** when each starts before the other ends.
+- [overlaps] Two slots **overlap** when each starts before the other
+  ends.
 
 ## Title
 
@@ -70,8 +71,7 @@ Definitions:
 
 ## Busy slot
 
-A slot of a room booked by another user, without who or why. Not
-stored: a result of /bookings/operations/show-day.
+A slot of a room booked by another user, without who or why.
 
 - `room: /bookings/model/room`
 - `start: /time/model/instant`

@@ -20,27 +20,29 @@
 ## Quote
 
 `POST /api/quote` with
-`{"parcel": <parcel>, "to": <country>, "service": <service>}`.
-Runs /operations/quote.
+`{"parcel": <parcel>, "to": <country>, "service": <service>}` runs
+/operations/quote.
 
 - [too-heavy] 422, `{"error": "too-heavy", "max_kg": 30}`.
 - [too-large] 422, `{"error": "too-large"}`.
 - [no-express] 422, `{"error": "no-express"}`.
-- [letter] 200, `{"price": "<price>", "days": <days>}`, the price as a
-  string with two decimals.
-- [parcel] 200, as [letter].
+- [letter] 200 with `{"price": "<price>", "days": <days>}`, the price
+  as a string with two decimals.
+- [parcel] 200 with `{"price": "<price>", "days": <days>}`, the price
+  as a string with two decimals.
 
 ## Quote, by command
 
 `ship quote letter <country> [--express]`,
 `ship quote box <weight> <length>x<width>x<height> <country> [--express]`,
-`ship quote tube <weight> <length>x<diameter> <country> [--express]`.
-Runs /operations/quote; `--express` gives `express`, its absence
-`standard`.
+`ship quote tube <weight> <length>x<diameter> <country> [--express]`
+runs /operations/quote with:
+
+- `service`: `express` with `--express`, `standard` without it.
 
 - [too-heavy] Prints `Too heavy: 30 kg at most.`; exit code 1.
 - [too-large] Prints `Too large for this service.`; exit code 1.
 - [no-express] Prints `No express service for this shipment.`; exit
   code 1.
 - [letter] Prints `<price> EUR, <days> days.`; exit code 0.
-- [parcel] As [letter].
+- [parcel] Prints `<price> EUR, <days> days.`; exit code 0.

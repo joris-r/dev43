@@ -1,8 +1,9 @@
 # Trial: shipping quote
 
-A second test case in the form of [layout-v5.md](../layout-v5.md) and
-[docs/specification/](../../../docs/specification/README.md):
-[docs/](docs/README.md). No state: one operation, a pure function.
+A second test case in the form of
+[docs/specification/](../../../docs/specification/README.md) and
+[layout-v5.md](../layout-v5.md): [docs/](docs/README.md), updated to
+the form of 2026-12-15. No state: one operation, a pure function.
 No domain, an HTTP API and a command line, sum types.
 
 ## Reading test
@@ -34,6 +35,7 @@ variants carry nothing: Service and Zone are written as sums.
    state. "The state of a domain is one type" needs "at most".
    Closed: "when it stores anything".
 2. `Change: skip.` on every case: noise when nothing is stored.
+   Closed: a case without `Effect:` changes nothing.
 3. A guard matches a variant in prose: "When `parcel` is a letter",
    "a box or a tube whose weight is over 30 kg". It reads well; the
    fields of the variant are reached as "its weight". No rule needed
@@ -55,6 +57,7 @@ variants carry nothing: Service and Zone are written as sums.
 8. Two interfaces of one operation in one `api.md` (HTTP and command
    line): one section per operation does not fit; written as two
    sections, `Quote` and `Quote, by command`.
+   Closed: two calls of one operation are two sections.
 9. A refusal returns none; what the caller needs (`max_kg`) is the
    interface's text. Fine while it is a constant.
 10. No entity: the entity rules stay silent, as they should.

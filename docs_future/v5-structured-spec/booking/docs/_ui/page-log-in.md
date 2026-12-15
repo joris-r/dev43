@@ -22,7 +22,6 @@ At `/login`.
     - ./view/message shows "Wrong email or password."
     - ./view/password emptied
   - [logged-in]
-    - the browser keeps `token` as its cookie `session`
     - goes to the page left, or else to Page Day
   - [no-answer]
     - ./view/message shows "You cannot log in now. Try again."

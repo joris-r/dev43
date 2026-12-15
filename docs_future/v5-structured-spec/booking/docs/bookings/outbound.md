@@ -1,11 +1,17 @@
 # Outbound
 
+## General
+
+- [!delivery] At most once: an email not yet sent when the software
+  stops is lost.
+
 ## Booking confirmation
 
-For /bookings/operations/book/booked.
+After /bookings/operations/book/booked.
 
-- [mail] An email to the user's email, from `rooms@example.org`,
-  through the office SMTP relay, with the text
+- [message] Email to the email of `booking`'s user, from
+  `rooms@example.org`, through the office SMTP relay, text
   /bookings/contents/booking-confirmation.
-- [failure] A failure is logged; the booking stays, and the email is
-  lost.
+- [sent] The relay accepts it.
+- [failed] Any other answer, or none within 10 s: logged, then
+  dropped; the booking stays.

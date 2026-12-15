@@ -26,8 +26,9 @@
 - [titles] A user reads the titles of others' bookings.
   - Mitigated: others' bookings come as busy slots.
     - /bookings/operations/show-day/day
-- [cancel-other] A user cancels another's booking.
-  - Mitigated: refused.
+- [cancel-other] A user cancels another's booking, by a call outside
+  the page.
+  - Mitigated: refused, as an unknown booking.
     - /bookings/operations/cancel/not-owner
 - [outsider] An outsider opens an account.
   - Mitigated: **office emails** only.
@@ -45,7 +46,7 @@
     - /ui/page-day/view/text
 - [session-theft] A script or another site uses a session.
   - Mitigated: the cookie flags.
-    - /ui/general/cookie
+    - /api/general/cookie
 
 ### Server to the SMTP relay
 

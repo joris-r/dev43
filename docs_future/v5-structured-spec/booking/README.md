@@ -1,9 +1,13 @@
 # Trial: room booking
 
-A test case from scratch in the form of [layout-v5.md](../layout-v5.md):
-[docs/](docs/README.md). Two domains, the three interfaces, two
-same-name extensions (Delete account, Clean up), new-name extensions
-of Signed-in request.
+A test case from scratch in the form of
+[docs/specification/](../../../docs/specification/README.md) and
+[layout-v5.md](../layout-v5.md): [docs/](docs/README.md). Two domains,
+the three interfaces, two same-name extensions (Delete account, Clean
+up), new-name extensions of Signed-in request.
+
+Updated to the form of 2026-12-15: `Effect:`, the caller as a visitor,
+the page calls in `api.md`, `outbound.md` as specified.
 
 ## Reading test
 
@@ -24,11 +28,14 @@ Gaps of the layout, with what the trial did:
 3. A compound guard ("When any of:" with a list) collides with the
    `Change:` and `Result:` items of its case. Named as a definition
    instead: `[signed-in]`, `[known]`, `[valid]`.
+   Closed: the guard is the case's first item.
 4. An extension uses the definitions of the operation it extends
    (`the user`): allowed, unstated.
 5. The page-to-server calls have no document, yet they carry the
    session cookie, its flags, and the abuse scenario "Foreign cancel",
    which has no interface to cite. Cookie put in `ui.md` `## General`.
+   Closed: the page calls are calls of `api.md`; the cookie is in its
+   `## General`, the session a field of the visitor.
 6. `ui.md` has no slot for what every call takes implicitly (session,
    clock), as `api.md` has. Put as `[session]` in `## General`.
    Closed: the skeleton of `## General` has it.

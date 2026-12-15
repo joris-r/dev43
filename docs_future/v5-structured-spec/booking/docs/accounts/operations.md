@@ -3,66 +3,73 @@
 ## Initial state
 
 - [empty] No user and no session.
+- [new-visitor] A browser that keeps nothing for the software is a
+  visitor with no `session`.
+
+## Start session
+
+Inputs:
+- `visitor: /accounts/model/visitor`
+- `user: /accounts/model/user`
+- `now: /time/model/instant`
+
+Cases:
+- [started] Effect: a new session `<session>` of `user`, created at
+  `now`, with a token no session has, and `visitor`'s `session` is
+  `<session>`.
 
 ## Sign up
 
 Inputs:
+- `visitor: /accounts/model/visitor`
 - `email: /accounts/model/email`
 - `name: /accounts/model/name`
 - `password: /accounts/model/password`
 - `now: /time/model/instant`
 
 Cases:
-1. [outside] When `email` is not an **office email**:
-   - Change: skip.
-   - Result: none.
-2. [taken] When a user has `email`:
-   - Change: skip.
-   - Result: none.
+1. [outside] When `email` is not an **office email**.
+2. [taken] When a user has `email`.
 3. [created] Otherwise:
-   - Change:
-     - a new user `<user>`, with `email`, `name` and the **hash** of `password`;
-     - a new session `<session>` of `<user>`, created at `now`, with a
-       token no session has.
-   - Result: `token: string`, the token of `<session>`.
+   - Effect:
+     - a new user `<user>`, with `email`, `name` and the **hash** of
+       `password`;
+     - runs /accounts/operations/start-session with `visitor`,
+       `<user>`, `now`.
 
 ## Log in
 
 Inputs:
+- `visitor: /accounts/model/visitor`
 - `email: /accounts/model/email`
 - `password: string`
 - `now: /time/model/instant`
 
 Definitions:
-- [known] **Known**: a user has `email`, and `password` **matches** their
-  password hash.
+- [known] **Known**: a user has `email`, and `password` **matches**
+  their password hash.
 
 Cases:
-1. [rejected] When not **known**:
-   - Change: skip.
-   - Result: none.
+1. [rejected] When not **known**.
 2. [logged-in] Otherwise:
-   - Change: a new session `<session>` of the user with `email`,
-     created at `now`, with a token no session has.
-   - Result: `token: string`, the token of `<session>`.
+   - Effect: runs /accounts/operations/start-session with `visitor`,
+     the user with `email`, `now`.
 
 ## Signed-in request
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 
 Definitions:
-- [signed-in] **Signed in**: `session` is given, a session has that token,
-  and it is not **expired** at `now`.
-- [user] The **user**: the user of the session whose token is `session`.
+- [signed-in] **Signed in**: `visitor` has a `session`, not
+  **expired** at `now`.
+- [user] The **user**: the user of `visitor`'s `session`.
 
 Cases:
-1. [unauthenticated] When not **signed in**:
-   - Change: skip.
-   - Result: none.
+1. [unauthenticated] When not **signed in**.
 2. [other] Otherwise:
-   - Change: free.
+   - Effect: free.
    - Result: free.
 
 ## Show account
@@ -70,13 +77,12 @@ Cases:
 Extends /accounts/operations/signed-in-request.
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [shown] Otherwise:
-   - Change: skip.
    - Result:
      - `name: /accounts/model/name`, the **user**'s name;
      - `email: /accounts/model/email`, the **user**'s email.
@@ -86,28 +92,26 @@ Cases:
 Extends /accounts/operations/signed-in-request.
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [ended] Otherwise:
-   - Change: the session whose token is `session` is deleted.
-   - Result: none.
+   - Effect: `visitor`'s `session` is deleted.
 
 ## Delete account
 
 Extends /accounts/operations/signed-in-request.
 
 Inputs:
-- `session: optional string`
+- `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [deleted] Otherwise:
-   - Change: the **user** and all their sessions are deleted.
-   - Result: none.
+   - Effect: the **user** and all their sessions are deleted.
 
 ## Clean up
 
@@ -115,6 +119,4 @@ Inputs:
 - `now: /time/model/instant`
 
 Cases:
-1. [cleaned] Otherwise:
-   - Change: every session **expired** at `now` is deleted.
-   - Result: none.
+- [cleaned] Effect: every session **expired** at `now` is deleted.

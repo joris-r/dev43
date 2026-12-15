@@ -19,7 +19,7 @@ Given `room: /bookings/model/room` and
 ## Events
 
 - [start] On change of ./view/start:
-  - ./view/end holds one hour after ./view/start, or 20:00
+  - ./view/end shows one hour after ./view/start, or 20:00
 
 - [book] On click on ./view/book:
   - runs /bookings/operations/book

@@ -28,7 +28,6 @@ At `/account`.
 
   Outcomes:
   - [ended]
-    - the browser drops its cookie `session`
     - goes to Page Log in
   - [no-answer]
     - ./view/message shows "You cannot log out now. Try again."

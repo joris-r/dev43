@@ -33,7 +33,6 @@ At `/signup`.
     - ./view/message shows "This email already has an account. Log in instead."
     - ./view/login shown
   - [created]
-    - the browser keeps `token` as its cookie `session`
     - goes to Page Day
   - [no-answer]
     - ./view/message shows "You cannot sign up now. Try again."

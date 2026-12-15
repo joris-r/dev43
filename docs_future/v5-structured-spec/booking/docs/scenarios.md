@@ -44,6 +44,5 @@ Abuse scenario of /security/threats/browser-to-server/cancel-other.
 Ana holds Atlas tomorrow from 10:00 to 11:00. Mallory, staff, is
 signed in.
 
-- Mallory posts a cancel of Ana's booking to the server, outside the
-  page.
+- Mallory calls the cancel of Ana's booking, outside the page.
 - The booking stays: Mallory's and Ana's grids show it.

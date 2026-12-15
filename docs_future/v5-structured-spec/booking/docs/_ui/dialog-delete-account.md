@@ -14,7 +14,6 @@
 
   Outcomes:
   - [deleted]
-    - the browser drops its cookie `session`
     - goes to Page Sign up
   - [no-answer]
     - ./view/message shows "The account cannot be deleted now. Try again."

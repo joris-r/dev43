@@ -5,6 +5,8 @@
 - [security.md](security.md): threat model.
 - [performance.md](performance.md): sizes and slow points.
 - [_ui/](_ui/README.md): the pages of every domain.
+- [api.md](api.md): the calls of the pages, the commands, the nightly
+  job.
 - [design.md](design.md): look rules.
 - [scenarios.md](scenarios.md): end-to-end scenarios.
 - [accounts/](accounts/README.md): users and sessions.
