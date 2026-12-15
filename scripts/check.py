@@ -15,7 +15,8 @@ Below, docs/ and docs_future/ name these folders.
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
                                   [interfaces] [documents] [technical]
-                                  [security] [outline] [not-testable] [open];
+                                  [security] [performance] [outline]
+                                  [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
   check.py impacted [--base <rev>] [<file or dir>...]   the test files
@@ -1539,6 +1540,52 @@ def check_security(index):
             report("security", origin, f'### {name}: no boundary of {base} or of a domain it depends on')
 
 
+# The sections of performance.md, in their order.
+PERF_SECTIONS = ["sizes", "response-times"]
+# A limit of `## Response times`, an item of the list, not nested.
+TOP_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s")
+
+
+def check_performance(index):
+    """performance.md at the top level only; its sections; sizes
+    untagged; each limit of `## Response times` tagged."""
+    for rel, lines in sorted(index.tree.items()):
+        domain, kind, base = doc_parts(rel)
+        if kind != "performance":
+            continue
+        origin = lines[0][1] if lines else (rel, 0)
+        if domain:
+            report("performance", origin, f"{base}: performance.md is at the top level only")
+        sections, section, code = [], None, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H2.match(text)
+            if m:
+                section = slug(m.group(1))
+                if section not in PERF_SECTIONS:
+                    report("performance", origin, f'section "{m.group(1)}" is Sizes or Response times')
+                sections.append((section, origin))
+                continue
+            m = H3.match(text)
+            if m:
+                report("performance", origin, f'group "{m.group(1)}": performance.md has no groups')
+                continue
+            m = TAG.match(text)
+            if m and section != "response-times":
+                report("performance", origin, f"[{m.group(2)}]: only a limit of ## Response times "
+                       "is tagged")
+            elif not m and section == "response-times" and TOP_ITEM.match(text):
+                report("performance", origin, "a limit of ## Response times is tagged")
+        names = [n for n, _ in sections if n in PERF_SECTIONS]
+        if sections and names != [n for n in PERF_SECTIONS if n in names]:
+            report("performance", sections[0][1], f"{base}: Sizes, Response times, in this order, "
+                   "each once")
+
+
 def check_model(index):
     """The form of model.md: each type section in its shape, tags in its
     Invariants: and Definitions: lists, entities held in the state, the
@@ -1734,6 +1781,7 @@ def spec_checks(tree):
         check_documents(index)
         check_technical(index)
         check_security(index)
+        check_performance(index)
     found = capture(run)
     return held["index"], found
 

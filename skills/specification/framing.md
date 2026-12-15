@@ -52,6 +52,9 @@ later increment.
   security context, and its non-goals.
 - Leave `docs/security.md` empty. On existing code, "write the threat
   model" waits in the backlog.
+- Add to `docs_future/BACKLOG.md` the entry `- Write performance.md:
+  the sizes and the response times.`; the human takes it up or drops
+  it.
 - Write or update the project's `README.md`: a few lines on what the
   software is for, and how to run it and its tests. It is context, not
   specification: no tags.

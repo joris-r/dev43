@@ -35,7 +35,11 @@ the `future` shape.
    each: mitigated or accepted. Ask in plain words: what an attacker
    gains, how likely it is, what the mitigation costs. `security.md`
    keeps only the decision.
-7. If a point needs evidence, or the human wants to see something
+7. When `performance.md` exists, a new section of `model.md` whose
+   values the state holds with no maximum number gets its size: ask
+   the human. A new page, run or call falls under the limit of its
+   group, unless the human sets another.
+8. If a point needs evidence, or the human wants to see something
    first, build a throwaway preview outside the repo (e.g. in a
    `git worktree`). Delete it when Exploration ends: it never enters a
    commit, and the real code comes in its phase.
@@ -95,7 +99,8 @@ The form shared by every document is in `dev43:core`, Specification.
     the tests; untagged, except a rule checked in review and not by a test,
     tagged `!`, e.g. `[!atomic]`;
   - `security.md`: the threat model; tags for threats;
-  - `performance.md`, optional: sizes and points; tags for points;
+  - `performance.md`, optional: sizes and response times; tags for
+    response times;
   - `model.md`: all the data, types, invariants; tags for invariants
     and definitions;
   - `operations.md`: guards, effects, results; tags for cases and
@@ -118,8 +123,8 @@ The form shared by every document is in `dev43:core`, Specification.
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
 - `model.md`, `operations.md`, the interfaces, `ui.md`, `api.md`,
-  `outbound.md`, `technical.md` and `security.md`: their own
-  subsections, below.
+  `outbound.md`, `technical.md`, `security.md` and `performance.md`:
+  their own subsections, below.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one a send of `outbound.md` sends (an email, a
   notice). That element, or that send, cites the section. A section
@@ -1089,7 +1094,8 @@ Where the operations run:
 Tests:
 
 - `### Levels`: one line per level, its tool, what it observes and
-  what it cannot.
+  what it cannot. With a `performance.md`, a level observes the
+  response times, on data seeded to its sizes.
 - `### Budget`: one line per suite, from its first test: the longest
   its run may take, on a given machine. Each run reports its
   duration and its slowest tests.
@@ -1345,6 +1351,92 @@ The managers of an association trust each other.
     the inbox.
 ```
 
+### performance.md
+
+How large the data grows, and how fast the software answers at that
+size. The human states both: the agent cannot guess them. Tests then
+check the times against data of that size, so a slow read, e.g. one
+without an index, fails a test.
+
+```
+# Performance
+
+## Sizes
+
+- <Path of a section of model.md>: <how many, at a horizon>.
+- <An input that can be large>: <how large>.
+
+## Response times
+
+Measured <where, from what to what>, on <machine>, at the sizes above.
+
+- [<tag>] <Pages, runs or calls>: at most <duration>.
+```
+
+Sections:
+
+- `## Sizes`, then `## Response times`.
+- `## Sizes`: one line per section of `model.md` whose values the
+  state holds with no maximum number, e.g. an entity: its path, then
+  how many, in all or per owner, at a horizon, e.g. `after 5 years`.
+  Then one line per input that can be large, e.g. an uploaded file.
+  Its lines carry no tag.
+- `## Response times`: one line first says how a time is measured and
+  on which machine, untagged. Then one tagged line per limit: what
+  it holds for, by path or as a group, then the duration: the pages
+  and the runs of `ui.md`, the calls of `api.md`.
+- A line for a group names what it leaves out, e.g. `Every other
+  page, run and call`: each is under exactly one limit.
+
+Where it lives:
+
+- Optional. When present, one `performance.md`, at the top level
+  only.
+- A part with its own specification has its own.
+
+What it holds:
+
+- By the silver rule, only the sizes and the limits the human cares
+  about.
+- Sizes and times, never how they are met, e.g. an index: that is
+  left to the agent, and the tests check it.
+- One request at a time: the load of concurrent requests is not
+  covered.
+
+Coverage:
+
+- `technical.md` has a level that observes the response times, on
+  data seeded to the sizes, e.g. `Performance: pytest against
+  PostgreSQL seeded to the sizes of performance.md`.
+- A limit is covered on each page, run and call it holds for: one
+  test each, citing its path, e.g.
+  `/performance/response-times/pages`.
+- The sizes are not cited: the seed follows them. The level checks,
+  before timing, that the seeded data reaches each size.
+
+A web application where associations plan the shifts of their
+members:
+
+```
+# Performance
+
+## Sizes
+
+- /core/model/association: 500, after 5 years.
+- /core/model/membership: 50 per association.
+- /planning/model/slot: 20 per association.
+- /planning/model/registration: 2 per member per week, kept 5 years.
+- /planning/model/absence: 10 per member per year, kept 5 years.
+
+## Response times
+
+Measured on the server, from the request received to the end of its
+answer, on 4 cores, at the sizes above.
+
+- [export] /api/export-registrations: at most 5 s.
+- [pages] Every other page, run and call: at most 300 ms.
+```
+
 ## Verification
 
 Starts at your hand-over, once the checks below pass.
@@ -1370,7 +1462,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [depends], [model],
   [definitions], [operations], [interfaces], [documents],
-  [technical] and [security] also run on `docs/` after each patch,
+  [technical], [security] and [performance] also run on `docs/`
+  after each patch,
   and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
@@ -1437,6 +1530,10 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   names a boundary of its `security.md` or of that of a domain it
   depends on, any at the top level; a nested path of a ruling cites
   a statement or a section, never a threat.
+- [performance] `performance.md` is at the top level only; its
+  sections are among `Sizes` and `Response times`, in this order,
+  with no groups; only a limit of `## Response times` is tagged, and
+  each is.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
@@ -1466,7 +1563,7 @@ Agent checks, by you, on the change:
 Agent check, in a fresh context (see `dev43:core`, Agent checks),
 before the exit commit, gate or not, when the change touches the
 model, the operations, the UI, the design, the contents, the
-scenarios or the threat model:
+scenarios, the threat model or the performance:
 
 - [soundness] The `dev43:soundness` check: the operations keep the
   invariants, the threats are ruled, and the documents agree.

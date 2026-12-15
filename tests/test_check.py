@@ -1222,6 +1222,68 @@ class Security(Project):
         self.assertIn("### Sign-in: no boundary of /tasks/security or of a domain it depends on", out)
 
 
+PERFORMANCE = """# Performance
+
+## Sizes
+
+- /model/task: 10000 per user, after 5 years.
+- An imported file: up to 10 MB.
+
+## Response times
+
+Measured on the server, from the request received to the end of its
+answer, on 4 cores, at the sizes above.
+
+- [!export] The export of the tasks: at most 5 s.
+- [!pages] Every other page, run and call: at most 300 ms.
+"""
+
+
+class Performance(Project):
+    """performance.md: where it lives, its sections, its tags and its coverage."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/model.md", "# Model\n\n## State\n\n- `tasks: set of /model/task`\n\n"
+                   "## Task\n\nEntity:\n- `title: string`\n")
+        self.write("docs/performance.md", PERFORMANCE)
+
+    def test_sizes_and_response_times_in_their_form_pass(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_the_sections_keep_their_order(self):
+        self.write("docs/performance.md", PERFORMANCE.replace("## Sizes", "## Points").replace(
+            "## Response times", "### Group\n\n## Response times"))
+        out = self.check("spec", code=1)
+        self.assertIn('section "Points" is Sizes or Response times', out)
+        self.assertIn('group "Group": performance.md has no groups', out)
+        self.write("docs/performance.md", "# Performance\n\n## Response times\n\n- [!all] All: 1 s.\n\n"
+                   "## Sizes\n\n- /model/task: 10.\n")
+        self.assertIn("/performance: Sizes, Response times, in this order, each once",
+                      self.check("spec", code=1))
+
+    def test_only_a_limit_is_tagged_and_each_is(self):
+        self.write("docs/performance.md", PERFORMANCE.replace("- /model/task", "- [tasks] /model/task")
+                   .replace("[!export] ", ""))
+        out = self.check("spec", code=1)
+        self.assertIn("[tasks]: only a limit of ## Response times is tagged", out)
+        self.assertIn("a limit of ## Response times is tagged", out)
+
+    def test_a_limit_follows_the_rule_of_the_tests(self):
+        self.write("docs/performance.md", PERFORMANCE.replace("[!pages]", "[pages]"))
+        self.assertIn("/performance/response-times/pages has no test", self.check("tests", code=1))
+        self.write("tests/test_speed.py", "# /performance/response-times/pages\n")
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_it_is_at_the_top_level_only(self):
+        self.write("docs/users/README.md", "# Users\n\nDepends on: none.\n")
+        self.write("docs/users/model.md", USERS_MODEL)
+        self.write("docs/users/performance.md", "# Performance\n\n## Sizes\n\n- /users/model/user: 10.\n")
+        self.assertIn("/users/performance: performance.md is at the top level only",
+                      self.check("spec", code=1))
+
+
 class Impacted(Project):
 
     def test_tests_citing_a_new_or_changed_path(self):

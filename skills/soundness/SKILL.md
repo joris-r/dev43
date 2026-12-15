@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification, after the proof obligations of the B method. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the UI, the design, the contents, the scenarios or the threat model; the human may also call it on the whole of docs/. Checks that every operation keeps the invariants, that every extension keeps the operation it extends, that every threat is ruled and none is missing, and that the documents agree.
+description: Dev43 soundness check of the specification, after the proof obligations of the B method. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the UI, the design, the contents, the scenarios, the threat model or the performance; the human may also call it on the whole of docs/. Checks that every operation keeps the invariants, that every extension keeps the operation it extends, that every threat is ruled and none is missing, and that the documents agree.
 ---
 
 # Soundness
@@ -88,6 +88,11 @@ In scope:
   is a finding: the threat to propose.
 - [access] Every operation reachable across a boundary states who may
   run it, in its cases, its own or inherited by an extension.
+- [performance] With a `performance.md`: every section of `model.md`
+  whose values the state holds with no maximum number has its size;
+  every page and run of `ui.md` and every call of `api.md` is under
+  exactly one limit; `technical.md` has a level observing the
+  response times, on data seeded to the sizes.
 
 ## Report
 

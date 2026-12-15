@@ -14,7 +14,6 @@ See also https://github.com/joris-r/dev43/issues
   paths, e.g. the running software against the `_design/` mockups.
 - take the concurrency subject into account in the process,
   including the load of concurrent requests in `performance.md`
-- take the performance subject into account in the process
 - Structured specification, a possible Dev43 5: a visual structure
   for human reading
   ([v5-structured-spec/](v5-structured-spec/README.md)).
