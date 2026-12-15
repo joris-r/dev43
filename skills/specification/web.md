@@ -84,9 +84,9 @@ for a single user on their own machine: cards move from To do to Done.
 
 ## Boundaries
 
-- The HTTP interface: the user's page, foreign pages and local
-  programs.
-- The database, `kanban.db`: local programs.
+- The HTTP interface: the cards, for the user's page, foreign pages
+  and local programs.
+- The database: `kanban.db`, for local programs.
 
 ## Threats
 
@@ -97,13 +97,13 @@ for a single user on their own machine: cards move from To do to Done.
     a foreign `Host` or `Origin`.
     - /technical/stack/loopback
     - /api/general/origin
-- [local-request] A local program reads or changes the cards through
+- [!local-request] A local program reads or changes the cards through
   the HTTP interface.
   - Accepted: every card, for any program the user runs.
 
 ### The database
 
-- [local-db] A local program reads or changes `kanban.db`.
+- [!local-db] A local program reads or changes `kanban.db`.
   - Accepted: every card, for any program the user runs.
 ````
 
@@ -436,8 +436,8 @@ To do holds "write tests", then "fix bug".
 
 ## Foreign page
 
-Plays /security/threats/the-http-interface/foreign-page. The board holds "write tests" in
-To do.
+Plays /security/threats/the-http-interface/foreign-page. The board
+holds "write tests" in To do.
 
 - A foreign page sends `POST /cards` with `{"title": "spam"}` as plain
   text.

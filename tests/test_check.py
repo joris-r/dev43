@@ -313,7 +313,8 @@ class Model(Project):
 
     def test_a_plural_names_its_definition(self):
         self.write("docs/tasks/model.md", TASKS_MODEL + "- [some] Some tasks are **opens**.\n")
-        self.write("docs/security.md", "# Security\n\n## Threats\n\n- [x] Reads the **open** tasks.\n")
+        self.write("docs/security.md", "# Security\n\n## Boundaries\n\n- Page: the tasks, for anyone.\n\n"
+                   "## Threats\n\n### Page\n\n- [!x] Reads the **open** tasks.\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_no_domain_depends_on_the_top_level(self):
@@ -326,7 +327,8 @@ class Model(Project):
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_a_group_is_in_the_path(self):
-        self.write("docs/security.md", "# Security\n\n## Threats\n\n### The page\n\n- [read] Reads.\n")
+        self.write("docs/security.md", "# Security\n\n## Boundaries\n\n- The page: the tasks, for anyone.\n\n"
+                   "## Threats\n\n### The page\n\n- [read] Reads.\n")
         self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays /security/threats/the-page/read.\n")
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays /security/threats/read.\n")
@@ -1137,6 +1139,89 @@ class Technical(Project):
         self.assertIn("/tasks/operations/remove: where it runs is on one line", self.check("spec", code=1))
 
 
+SECURITY = """# Security
+
+## Assets
+
+- The tasks.
+
+## Actors
+
+- An attacker on the internet.
+
+## Boundaries
+
+- Page: the tasks, for anyone.
+
+## Threats
+
+### Page
+
+- [!read] An attacker reads the tasks.
+  - Mitigated: tasks are private.
+    - /operations/add
+  - Accepted: the count of tasks, as /security/threats/page/read says.
+"""
+
+
+class Security(Project):
+    """security.md: its sections, its groups, its citations and its coverage."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/security.md", SECURITY)
+
+    def test_a_threat_model_in_its_form_passes(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_the_sections_keep_their_order(self):
+        self.write("docs/security.md", SECURITY.replace("## Actors", "## Who").replace(
+            "## Assets\n\n- The tasks.\n\n", "").replace("## Threats", "## Assets\n\n- The tasks.\n\n## Threats"))
+        out = self.check("spec", code=1)
+        self.assertIn('section "Who" is Assets, Actors, Boundaries or Threats', out)
+        self.assertIn("/security: Assets, Actors, Boundaries, Threats, in this order, each once", out)
+
+    def test_a_threat_is_in_a_group_naming_a_boundary(self):
+        self.write("docs/security.md", SECURITY.replace("### Page\n\n", "### Inbox\n\n- [!mail] Reads mail.\n\n")
+                   .replace("## Actors", "### Group\n\n## Actors"))
+        out = self.check("spec", code=1)
+        self.assertIn("### Inbox: no boundary of /security or of a domain it depends on", out)
+        self.assertIn('group "Group": groups are under ## Threats', out)
+        self.write("docs/security.md", SECURITY.replace("### Page\n\n", ""))
+        self.assertIn("[read]: a threat is under a ### group of ## Threats", self.check("spec", code=1))
+
+    def test_a_ruling_cites_statements_never_a_threat(self):
+        self.write("docs/security.md", SECURITY.replace("    - /operations/add", "    - /security/threats/page/read"))
+        self.assertIn("/security/threats/page/read: a ruling cites statements, never a threat",
+                      self.check("spec", code=1))
+
+    def test_a_threat_follows_the_rule_of_the_tests(self):
+        self.write("docs/security.md", SECURITY.replace("[!read]", "[read]"))
+        self.assertIn("/security/threats/page/read has no test", self.check("tests", code=1))
+        self.write("tests/test_abuse.py", "# /security/threats/page/read\n")
+        self.assertIn("All checks pass.", self.check("tests"))
+        self.write("docs/security.md", SECURITY)
+        self.assertIn("/security/threats/page/read has a test; drop the ! of its tag", self.check("tests", code=1))
+
+    def test_a_domain_has_its_own_threat_model(self):
+        self.write("docs/users/README.md", "# Users\n\nDepends on: none.\n")
+        self.write("docs/users/model.md", USERS_MODEL)
+        self.write("docs/tasks/README.md", "# Tasks\n\nDepends on: /users.\n")
+        self.write("docs/tasks/model.md", TASKS_MODEL)
+        self.write("docs/users/security.md", "# Security\n\n## Boundaries\n\n- Sign-in: the accounts, for anyone.\n")
+        self.write("docs/tasks/security.md", "# Security\n\n## Threats\n\n### Sign-in\n\n"
+                   "- [!steal] An attacker reads another user's tasks.\n  - Mitigated: by user.\n"
+                   "    - /users/model/user\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/users/security.md", "# Security\n\n## Threats\n\n### Page\n\n"
+                   "- [!t] Reads.\n  - Mitigated: tasks.\n    - /tasks/model\n")
+        out = self.check("spec", code=1)
+        self.assertIn("### Page: no boundary of /users/security or of a domain it depends on", out)
+        self.assertIn("/tasks/model: /users does not declare /tasks", out)
+        self.assertIn("### Sign-in: no boundary of /tasks/security or of a domain it depends on", out)
+
+
 class Impacted(Project):
 
     def test_tests_citing_a_new_or_changed_path(self):
@@ -1173,9 +1258,9 @@ class Impacted(Project):
 
     def test_a_statement_citing_a_changed_tag(self):
         self.write("docs/ui.md", "# UI\n\n## General\n\n- [!lang] Each page is in English.\n")
-        self.write("docs/security.md", "# Security\n\n## Threats\n\n- [!t] A threat.\n"
-                   "  - Mitigated: /ui/general/lang\n")
-        self.write("tests/test_threat.py", "# /security/threats/t\n")
+        self.write("docs/security.md", "# Security\n\n## Threats\n\n### Page\n\n- [t] A threat.\n"
+                   "  - Mitigated: in English.\n    - /ui/general/lang\n")
+        self.write("tests/test_threat.py", "# /security/threats/page/t\n")
         self.commit()
         self.write("docs/ui.md", "# UI\n\n## General\n\n- [!lang] Each page is in French.\n")
         self.assertEqual("tests/test_threat.py\n", self.check("impacted"))

@@ -118,7 +118,8 @@ The form shared by every document is in `dev43:core`, Specification.
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
 - `model.md`, `operations.md`, the interfaces, `ui.md`, `api.md`,
-  `outbound.md` and `technical.md`: their own subsections, below.
+  `outbound.md`, `technical.md` and `security.md`: their own
+  subsections, below.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one a send of `outbound.md` sends (an email, a
   notice). That element, or that send, cites the section. A section
@@ -132,33 +133,12 @@ The form shared by every document is in `dev43:core`, Specification.
   several sections has its own mockup, and theirs show it once, in
   place, in one state. `design.md` holds the look rules they cannot
   show.
-- `security.md`, by the silver rule: only the threats where another
-  choice would matter to the human.
-  - `## Assets`: what the project protects.
-  - `## Actors`: whom it defends against.
-  - `## Boundaries`: where input comes from someone less trusted, and
-    the actors at each, each boundary named first.
-  - `## Threats`: one `###` group per boundary, under its name,
-    holding the threats across it; a threat across several
-    boundaries is split into one per boundary. A threat is one tagged line on an asset, then
-    its ruling in nested items: `Mitigated: <how, in a few words>.`,
-    then one nested item per path of a statement that mitigates it;
-    `Accepted: <what the attacker still gets, and its bound>.` A
-    partial ruling has both.
-  - A mitigation shared by several operations is an operation they
-    extend; the threat cites its case.
-  With nothing to defend, a few lines say so. Empty, it is not
-  written yet.
-- A mitigation is stated where its behavior lives (e.g. a case of
-  `operations.md`) and tested like any other statement.
-- An operation reachable from a less-trusted actor states who may run
-  it, in a tagged case, its own or inherited by an extension:
-  ``[owner] When the item is not the user's.``
 - A scenario: its starting state, then its steps, each a trigger of
   `ui.md` or what the user then sees, as the operations and the UI
   give it. An abuse scenario has an attacker of `security.md` as its
-  actor and names the threat it plays; its steps are requests across
-  a boundary, and it ends on the refusal or limit a mitigation states.
+  actor and cites the path of the threat it plays; its steps are
+  requests across a boundary, and it ends on the refusal or limit a
+  mitigation states.
 
 For the form of a whole specification, read the one matching the
 project's UI, next to this skill: [cli.md](cli.md) for a command line,
@@ -356,6 +336,14 @@ Concurrency:
 - The last write wins, unless the human cares: then the operation
   takes the version seen as an input, and a case of its own covers
   an item changed since.
+
+Security:
+
+- An operation an actor of `security.md` reaches across a boundary
+  has a case saying who may run it, its own or inherited by an
+  extension: ``[owner] When the item is not the user's.``
+- A mitigation shared by several operations is an operation they
+  extend; the threat cites its case.
 
 Running an operation: an effect shared by several operations is an
 operation of its own, which keeps the invariants alone. An `Effect:`
@@ -1188,6 +1176,175 @@ A web application in two parts:
   pytest-testmon.
 ```
 
+### security.md
+
+The threat model: what the software protects, from whom, and where
+trust changes; then each threat, mitigated by statements of behavior
+or accepted by the human.
+
+```
+# Security
+
+## Assets
+
+- <What the software protects.>
+
+## Actors
+
+- <Whom it defends against.>
+
+<Who> trust <whom>.
+
+## Boundaries
+
+- <Name>: <what it exposes>, for <whom>.
+
+## Threats
+
+### <Boundary>
+
+- [<tag>] <A threat on an asset.>
+  - Mitigated: <how, in a few words>.
+    - <path of a statement or a section that mitigates it>
+  - Accepted: <what the attacker still gets, and its bound>.
+```
+
+Sections:
+
+- `## Assets`, `## Actors`, `## Boundaries`, then `## Threats`.
+- `## Assets` and `## Actors` are lists, untagged.
+- A trust line follows the list of actors, untagged: `The managers
+  of an association trust each other.` A pair it covers needs no
+  threat.
+- `## Boundaries`: one line per boundary, its name first, then what
+  it exposes and the actors at it: `- Share link: the shared
+  schedule, for whoever holds the link.`
+- `## Threats`: one `###` group per boundary that has threats, named
+  after it, in the order of `## Boundaries`. A threat across several
+  boundaries is split into one per boundary, each with its own tag.
+
+Where it lives:
+
+- The top level always has one `security.md`. With nothing to
+  defend, a few lines say so. Empty, it is not written yet.
+- A domain may have its own, for the threats on its own assets. Each
+  of its sections is optional.
+- It adds to the top-level one and never contradicts it.
+- A threat sits under a boundary of its own `security.md`, or of the
+  `security.md` of a domain it depends on; a threat of the top level,
+  under any. Boundaries and actors several domains share go in a
+  domain they depend on.
+- A domain's threat cites the statements of its domain and of the
+  domains it depends on.
+
+Threats:
+
+- A threat is one tagged line on an asset, then its ruling in nested
+  items:
+  - `Mitigated: <how, in a few words>.`, then one nested item per
+    path of a statement that mitigates it, or of a section, which
+    stands for every statement under it;
+  - `Accepted: <what the attacker still gets, and its bound>.`
+  - A partial ruling has both.
+- The words after `Mitigated:` say what its paths state, without
+  restating them; the statements hold the detail.
+- The text of a ruling may refer to another threat's ruling, by its
+  path: `as /security/threats/own-browser/stolen-session says`. Its
+  nested paths are statements of behavior, never a threat.
+- A mitigation is stated where its behavior lives, e.g. a case of
+  `operations.md`, an answer of `api.md`, a `!` rule of
+  `technical.md`, and tested like any other statement. One that
+  depends on something running, e.g. a cron job, cites `api.md`.
+
+What it holds:
+
+- By the silver rule, only the threats where another choice would
+  matter to the human.
+- Each actor at a boundary, and each asset that an operation
+  reachable across it reads or changes for that actor: a threat of
+  that boundary covers the pair, unless a trust line does.
+
+Coverage:
+
+- A threat is covered by the test of an abuse scenario that plays
+  it, citing its path, e.g. `/security/threats/public/guess`.
+- A threat no scenario plays is tagged `!`: `[!enumeration]`. Its
+  mitigation is covered by the tests of the statements it cites.
+
+A web application where associations share a schedule; an abuse
+scenario plays `[guess]`:
+
+```
+# Security
+
+## Assets
+
+- The schedule of each association: who may read it, and who may
+  change it.
+- The users' emails.
+
+## Actors
+
+- An anonymous attacker on the internet.
+- A member of another association.
+- A volunteer acting beyond their role.
+- Someone with access to a user's inbox.
+
+The managers of an association trust each other.
+
+## Boundaries
+
+- Public: the public pages and actions, for anyone.
+- Association: the pages and actions of an association, for its
+  members, as volunteer or manager.
+- Inbox: the email inbox, which receives the sign-in codes, for
+  whoever can read it.
+
+## Threats
+
+### Public
+
+- [guess] An attacker guesses a token or a session id.
+  - Mitigated: tokens and session ids too long to guess.
+    - /technical/conventions/token
+- [!enumeration] Someone who knows an email learns whether it has an
+  account.
+  - Accepted: Sign in tells whether it has an account.
+- [!code-guess] An attacker tries sign-in codes against an email.
+  - Mitigated: a code lasts 5 wrong tries, and an email gets at most
+    5 codes an hour.
+    - /accounts/operations/sign-in-by-code/invalid
+    - /accounts/operations/request-sign-in-code/too-many
+  - Accepted: 5 codes an hour, 5 tries each, for each email, against
+    a million codes.
+
+### Association
+
+- [!other-association] A user who is not a member reads or changes an
+  association.
+  - Mitigated: every operation of an association refuses
+    non-members.
+    - /accounts/operations/general/member
+- [!volunteer] A volunteer runs an operation of the managers.
+  - Mitigated: the managers' operations refuse volunteers.
+    - /accounts/operations/general/manager
+- [!former-member] A removed member keeps reaching the association
+  with their session.
+  - Mitigated: removal ends the membership, which the mitigation of
+    /security/threats/association/other-association then refuses.
+    - /accounts/operations/remove-member
+
+### Inbox
+
+- [!inbox-code] Someone with access to the inbox signs in with a code
+  from it.
+  - Mitigated: a code lasts 30 minutes and one sign-in.
+    - /accounts/operations/request-sign-in-code/sent
+    - /accounts/operations/sign-in-by-code/signed-in
+  - Accepted: the user's account, by asking for a code while reading
+    the inbox.
+```
+
 ## Verification
 
 Starts at your hand-over, once the checks below pass.
@@ -1212,9 +1369,9 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   document.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [depends], [model],
-  [definitions], [operations], [interfaces], [documents] and
-  [technical] also run on `docs/` after each patch, and report what
-  the patch brings.
+  [definitions], [operations], [interfaces], [documents],
+  [technical] and [security] also run on `docs/` after each patch,
+  and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
   cycle; each `Extends` path is an operation of a declared domain;
@@ -1274,6 +1431,12 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   naming it, in its domain's `technical.md` or the top level's;
   otherwise the line `The operations run …` of its domain or of the
   top level.
+- [security] In each `security.md`, the sections are among
+  `Assets`, `Actors`, `Boundaries` and `Threats`, in this order; its
+  groups are under `## Threats`, and a threat is in one; a group
+  names a boundary of its `security.md` or of that of a domain it
+  depends on, any at the top level; a nested path of a ruling cites
+  a statement or a section, never a threat.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.

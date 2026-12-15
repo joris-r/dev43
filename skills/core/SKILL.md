@@ -303,8 +303,9 @@ and records that they must act on it.
     path drops the `!`, like other punctuation.
   - A scenario is one end-to-end test, cited by its section path; its
     steps carry no tags.
-  - A threat of `security.md` is tagged and cites the path of its
-    mitigation, whose tests cover it.
+  - A threat of `security.md` is tagged; it is covered by the test of
+    an abuse scenario citing its path, or tagged `!`. Its ruling cites
+    the paths of its mitigation, whose tests cover it.
   - `_design/`, `design.md` and `contents.md` have no tags: the look
     and the text are checked by eye at review, and the mockups and
     the contents against `ui.md` and `operations.md` by [soundness].

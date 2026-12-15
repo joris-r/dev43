@@ -73,13 +73,16 @@ In scope:
   is a trigger of `ui.md`, available at that step, or for an attacker
   a request across a boundary of `security.md`, and each thing seen is
   what the operations and the UI give.
-- [threats] Every threat of `security.md` sits under a boundary of
-  `## Boundaries` and is ruled: the words after `Mitigated:` say what
-  its paths state, each path a statement that mitigates it, and
-  `Accepted:` states what remains.
+- [threats] Every threat of `security.md` comes through the boundary
+  of its group, and is ruled: the words after `Mitigated:` say what
+  its paths state, each path a statement or a section that mitigates
+  it, and `Accepted:` states what remains.
+  A ruling that refers to another threat's ruling holds as that one
+  states it.
 - [coverage] For each actor of a boundary and each asset an
   operation reachable across it reads or changes for that actor: a
-  threat of that boundary covers the pair. At Verification, check
+  threat of that boundary covers the pair, unless a trust line of
+  `## Actors` does. At Verification, check
   the pairs the change adds or alters: a new actor, asset or
   reachable operation, or a changed effect of one. A missing threat
   is a finding: the threat to propose.

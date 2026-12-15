@@ -15,7 +15,7 @@ Below, docs/ and docs_future/ name these folders.
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
                                   [interfaces] [documents] [technical]
-                                  [outline] [not-testable] [open];
+                                  [security] [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
   check.py impacted [--base <rev>] [<file or dir>...]   the test files
@@ -770,7 +770,7 @@ def check_depends(index):
             d = index.domain_of(path)
             if path.strip("/")[len(d):].strip("/").split("/")[0] in INTERFACES:
                 report("depends", origin, f"{path}: an operation never cites an interface")
-        if rel in ("BACKLOG.md", "security.md"):   # the outline and the threat model span the domains
+        if rel == "BACKLOG.md":   # the outline spans the domains
             continue
         own = doc_parts(rel)[0]
         if not own:   # the top level may depend on every domain
@@ -1472,6 +1472,73 @@ def check_technical(index):
                    f"/{op.domain}: the top-level technical.md already says where its operations run")
 
 
+# The sections of security.md, in their order.
+SEC_SECTIONS = ["assets", "actors", "boundaries", "threats"]
+# A boundary of `## Boundaries`, its name first: `- Share link: the shared schedule, …`
+BOUNDARY = re.compile(r"^[-*]\s+([^:]+?):")
+# A nested path item of a ruling: `    - /accounts/operations/general/member`
+PATH_ITEM = re.compile(r"^\s+[-*]\s+(/\S+?)\.?\s*$")
+
+
+def check_security(index):
+    """The sections of each security.md; a threat under a group of
+    `## Threats` naming a boundary of its security.md or of a domain it
+    depends on, any at the top level; the nested paths of a ruling cite
+    statements, never a threat."""
+    boundaries = {}   # domain -> slugs of its boundaries
+    groups = []       # (domain, slug, name, origin, base)
+    for rel, lines in sorted(index.tree.items()):
+        domain, kind, base = doc_parts(rel)
+        if kind != "security":
+            continue
+        own = boundaries.setdefault(domain, set())
+        sections, section, group, code = [], None, None, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H2.match(text)
+            if m:
+                section, group = slug(m.group(1)), None
+                if section not in SEC_SECTIONS:
+                    report("security", origin, f'section "{m.group(1)}" is Assets, Actors, '
+                           "Boundaries or Threats")
+                sections.append((section, origin))
+                continue
+            m = H3.match(text)
+            if m:
+                if section != "threats":
+                    report("security", origin, f'group "{m.group(1)}": groups are under ## Threats')
+                else:
+                    group = slug(m.group(1))
+                    groups.append((domain, group, m.group(1), origin, base))
+                continue
+            m = BOUNDARY.match(text)
+            if m and section == "boundaries":
+                own.add(slug(m.group(1)))
+            m = TAG.match(text)
+            if m and (section != "threats" or group is None):
+                report("security", origin, f"[{m.group(2)}]: a threat is under a ### group of ## Threats")
+            m = PATH_ITEM.match(text)
+            if m and section == "threats":
+                d = index.domain_of(m.group(1))
+                if m.group(1).strip("/")[len(d):].strip("/").split("/")[0] == "security":
+                    report("security", origin, f"{m.group(1)}: a ruling cites statements, never a threat")
+        names = [n for n, _ in sections if n in SEC_SECTIONS]
+        if names != [n for n in SEC_SECTIONS if n in names]:
+            report("security", sections[0][1], f"{base}: Assets, Actors, Boundaries, Threats, "
+                   "in this order, each once")
+    for domain, group, name, origin, base in groups:
+        if domain:
+            known = boundaries.get(domain, set()).union(*(boundaries.get(d, set()) for d in index.deps(domain)))
+        else:
+            known = set().union(*boundaries.values())
+        if group not in known:
+            report("security", origin, f'### {name}: no boundary of {base} or of a domain it depends on')
+
+
 def check_model(index):
     """The form of model.md: each type section in its shape, tags in its
     Invariants: and Definitions: lists, entities held in the state, the
@@ -1666,6 +1733,7 @@ def spec_checks(tree):
         check_interfaces(index)
         check_documents(index)
         check_technical(index)
+        check_security(index)
     found = capture(run)
     return held["index"], found
 
@@ -1821,10 +1889,10 @@ def cmd_tests(args):
                     report("coverage", (f.as_posix(), n), f"{c} does not resolve")
     # a rule of `## General` applied by cases is covered by their tests
     applied = {m.group(1) for _, _, stmt, _, _ in index.tags if (m := APPLIES.match(stmt))}
-    for path, origin, stmt, stem, untested in index.tags:   # a threat is covered by its mitigation
+    for path, origin, stmt, stem, untested in index.tags:
         if untested and path in cited:
             report("coverage", origin, f"{path} has a test; drop the ! of its tag")
-        elif stem != "security" and path not in cited | applied and not untested:
+        elif path not in cited | applied and not untested:
             report("coverage", origin, f"{path} has no test")
     for domain, stem, name, s, origin, path in index.sections:
         if stem == "scenarios" and path not in cited:
