@@ -51,36 +51,9 @@ A draft of the specification of a Dev43 5 project.
 ## Moved
 
 Documents, shared rules, the rules shared by the interfaces,
-`model.md`, `operations.md`, `ui.md`, `api.md` and `outbound.md`: now in
+`model.md`, `operations.md`, `ui.md`, `api.md`, `outbound.md`,
+`technical.md` and the test coverage: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## technical.md
-
-```
-# Technical
-
-## Stack
-
-- <Languages, frameworks, storage, main dependencies, where it runs.>
-
-## Architecture
-
-- <The parts and how they talk.>
-
-## Conventions
-
-- <A code rule the human cares about.>
-
-## Tests
-
-- <A test level, and what it observes.>
-- The full check: `<command>`, running <tests, lint, types, audit>.
-```
-
-- Architecture only when there is more than one part.
-- **Open**: where each operation runs, e.g. on the server, so that
-  `ui.md` knows which runs cross a network and need `no-answer`.
-- A convention the human does not care about is left to the agent.
 
 ## security.md
 
@@ -153,31 +126,6 @@ Optional:
   step.
 - An abuse scenario has an attacker of `security.md` as its actor and
   names the threat it plays.
-
-## Test coverage
-
-It follows the test levels of `technical.md`:
-
-- black box: it starts from the interfaces, reaching the operations
-  they run;
-- unit, inside the software: it covers the operations themselves.
-
-Then:
-
-- Each scenario is covered by one end-to-end test, at the black box
-  level, citing its path, e.g. `/scenarios/first-board`.
-- A cited case is covered on each operation that lists it, under that
-  operation's path, e.g. `/boards/operations/rename/owner`.
-- An event of `ui.md` is covered at the black box level, as each
-  variant of the elements it changes.
-- An answer of `outbound.md` is covered at the black box level,
-  against a fake of the callee.
-- A definition is covered through the statements that use it.
-- The validity of a type is covered once, through one interface or
-  operation; the code check confirms each input is declared with its
-  type.
-- By exception, a case no test level can reach is tagged `!` and
-  checked in review.
 
 ## Structure checks
 

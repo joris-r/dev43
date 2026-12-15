@@ -16,6 +16,8 @@ Documents:
 - [api.md](api.md): the calls into the software and their answers.
 - [outbound.md](outbound.md): the calls the software makes, and
   their answers.
+- [technical.md](technical.md): how the software is built and
+  tested.
 
 ## Documents
 
@@ -30,13 +32,17 @@ and no domain depends on it. It holds what spans the domains, e.g. the
 UI, the scenarios, the threat model. What several domains use, e.g.
 shared types, is a domain of its own, which they depend on.
 
+Each statement always holds, in whatever document and domain: a
+document adds to the others and never overrides one.
+
 Each document, what it holds, and what its tags mark:
 
 - `README.md`: the index of the documents
   - no tags.
 - `overview.md`: the purpose, the non-goals
   - no tags.
-- `technical.md`: the stack, the conventions, the test levels
+- `technical.md`: the stack, the architecture, the conventions, the
+  tests
   - untagged, except a rule checked in review and not by a test,
     tagged `!`, e.g. `[!atomic]`.
 - `security.md`: the threat model

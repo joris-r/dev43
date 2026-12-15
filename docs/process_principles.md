@@ -77,6 +77,10 @@ Each document has one role. The model says what holds in every state,
 the operations how the state changes, the UI what is shown and what
 runs an operation. The design and the scenarios agree with them.
 
+What a human reads holds, wherever it is written: no statement is
+overridden by another, in another document or domain. A document
+adds to the others.
+
 Within that, by the silver rule, it records only the decisions where
 the human matters: what they do not care about is left free, and said
 so. Agents derive the rest, in the tests and the code. The
