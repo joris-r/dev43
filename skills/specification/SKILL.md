@@ -91,8 +91,8 @@ The form shared by every document is in `dev43:core`, Specification.
   always. What each holds, and what its tags mark:
   - `README.md`: the index of the documents; no tags;
   - `overview.md`: the purpose, the non-goals; no tags;
-  - `technical.md`: the stack, the conventions, the test levels;
-    untagged, except a rule checked in review and not by a test,
+  - `technical.md`: the stack, the architecture, the conventions,
+    the tests; untagged, except a rule checked in review and not by a test,
     tagged `!`, e.g. `[!atomic]`;
   - `security.md`: the threat model; tags for threats;
   - `performance.md`, optional: sizes and points; tags for points;
@@ -110,8 +110,6 @@ The form shared by every document is in `dev43:core`, Specification.
   - `scenarios.md` or `_scenarios/`: documented end-to-end tests; tags
     by section.
 - `overview.md`: a capability the software lacks is a non-goal.
-- `technical.md`: the test and quality policy names the test levels
-  and what each can observe, nothing more.
 - The scenarios are in `scenarios.md` or in `_scenarios/`, never
   both: the functional tests, the ones the human controls. Each
   scenario is one end-to-end test.
@@ -119,8 +117,8 @@ The form shared by every document is in `dev43:core`, Specification.
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
-- `model.md`, `operations.md`, the interfaces, `ui.md`, `api.md` and
-  `outbound.md`: their own subsections, below.
+- `model.md`, `operations.md`, the interfaces, `ui.md`, `api.md`,
+  `outbound.md` and `technical.md`: their own subsections, below.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one a send of `outbound.md` sends (an email, a
   notice). That element, or that send, cites the section. A section
@@ -1003,6 +1001,187 @@ Where the outbound calls live:
 - `_outbound/README.md`, the map of a large interface, lists the
   calls.
 
+### technical.md
+
+How the software is built and tested: what is checked in review, not
+by a test, and the tests themselves.
+
+```
+# Technical
+
+## Stack
+
+- <Language, framework, storage, main dependency.>
+- <Where it runs, and its configuration.>
+
+## Architecture
+
+- <A part, and how it talks to the others.>
+- The operations run on <part>.
+- <The repository layout.>
+
+## Conventions
+
+- <A code rule the human cares about.>
+- [!<tag>] <A rule another document cites, e.g. a mitigation of
+  `security.md`.>
+
+## Tests
+
+### Levels
+
+- <Level>: <tool>; it observes <what>, and cannot observe <what>.
+
+### Budget
+
+- <Suite>: at most <duration> on <machine>.
+
+### Rules
+
+- <A test rule the human cares about.>
+
+### Checks
+
+- Full: `<command>`, running <tests, lint, types, audit>.
+- Impacted: `<command>`, running the tests it is given.
+- Release: `<command>`, running <what>.
+```
+
+Sections:
+
+- `## Stack`, `## Architecture`, `## Conventions`, then `## Tests`.
+- `## Stack` and `## Tests` always; `## Architecture` when the
+  software has more than one part, e.g. a server and a single-page
+  application; `## Conventions` when the human cares about one.
+- With one part, the line of the operations goes in `## Stack`, and
+  the repository layout in `## Conventions`.
+- Its statements carry no tag, except a rule another document cites,
+  tagged `!`: `[!hashed]`.
+
+Where it lives:
+
+- The top level has one `technical.md`, for the whole software.
+- A domain may have its own, holding only what holds for that domain
+  alone: where its operations run, a convention of its own. Each of
+  its sections is optional.
+- It adds to the top-level one and never contradicts it: a statement
+  of the top level holds in every domain.
+
+What it holds:
+
+- What is checked in review, not by a test: the stack, the parts,
+  the conventions; and the tests.
+- A statement a test can observe through an interface goes in that
+  interface's document: a refused request in `api.md`, a redirect in
+  `ui.md`, what a send answers in `outbound.md`; and a response time
+  in `performance.md`, a logo in `design.md`. `technical.md` keeps
+  the tool behind it, e.g. the mail server.
+- By the silver rule, a choice the human does not care about is left
+  to the agent.
+
+Where the operations run:
+
+- One line says where operations run: `The operations run on the
+  server.` At the top level, it holds for every operation; in a
+  domain, for the operations of that domain.
+- The top-level `technical.md` has that line when it holds for every
+  operation. Otherwise, each domain has it in its own `technical.md`,
+  and the top level has none.
+- Each operation is under exactly one such line.
+- A run of `ui.md` crosses a network when its operation runs on
+  another part than the page, reached over a network: it has a
+  `no-answer` outcome. A command line running its operations in its
+  own process has none.
+
+Tests:
+
+- `### Levels`: one line per level, its tool, what it observes and
+  what it cannot.
+- `### Budget`: one line per suite, from its first test: the longest
+  its run may take, on a given machine. Each run reports its
+  duration and its slowest tests.
+- `### Rules`: the test rules the human cares about, e.g. a real
+  database, waiting on a condition, moving time only through the
+  clock.
+- `### Checks`:
+  - `Full`, always: every test, the lint, the types, and the
+    dependency audit when the software is exposed. It closes a phase.
+  - `Impacted`, optional: it runs the tests the plugin selects from
+    the specification, those citing a path the change adds or
+    changes, and those the project's own tool selects from the
+    changed code, e.g. pytest-testmon. Without it, the selected tests
+    run with the test runner.
+  - `Release`, optional: what runs only before a release, e.g. other
+    browsers.
+
+Coverage:
+
+- The project chooses which level covers what. A statement is covered
+  by a test at a level that can observe it, as `### Levels` says.
+- Each scenario is covered by one end-to-end test, citing its path,
+  e.g. `/scenarios/first-board`.
+- A cited case is covered on each operation that lists it, under that
+  operation's path, e.g. `/boards/operations/rename/owner`.
+- An event of `ui.md` is covered as each variant of the elements it
+  changes.
+- A definition is covered through the statements that use it.
+- A statement no level can observe is tagged `!` and checked in
+  review.
+
+A web application in two parts:
+
+```
+# Technical
+
+## Stack
+
+- Backend: Python 3.14, FastAPI, SQLite through SQLAlchemy 2; schema
+  changes are Alembic migrations, applied at start.
+- Frontend: React, TypeScript in strict mode, built by Vite.
+- One Docker image, behind the host's reverse proxy; configuration
+  by environment variables only.
+
+## Architecture
+
+- The frontend is a single-page application; it calls the backend's
+  JSON API under `/api/`, and the backend serves its build for every
+  other path.
+- The operations run on the backend.
+- `backend/`, `frontend/`, `e2e/` for the browser tests.
+
+## Conventions
+
+- The code reads the current time only from one clock, given to the
+  application when it is built.
+- [!hashed] Passwords are stored only as Argon2id hashes.
+
+## Tests
+
+### Levels
+
+- API: pytest and FastAPI's test client; it observes the results and
+  the state, and cannot observe the browser.
+- Browser: Playwright on Chromium, through the built image; it
+  observes the display and the triggers.
+
+### Budget
+
+- API: at most 1 min on 8 cores.
+- Browser: at most 3 min on 8 cores.
+
+### Rules
+
+- Tests wait on a condition, never for a fixed time.
+- A test moves time only through the application's clock.
+
+### Checks
+
+- Full: `./check`, running the tests, Ruff, mypy, tsc, ESLint,
+  pip-audit and npm audit.
+- Impacted: `./check --tests`, running the tests it is given, with
+  pytest-testmon.
+```
+
 ## Verification
 
 Starts at your hand-over, once the checks below pass.
@@ -1027,8 +1206,9 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   document.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [depends], [model],
-  [definitions], [operations] and [interfaces] also run on `docs/` after each
-  patch, and report what the patch brings.
+  [definitions], [operations], [interfaces], [documents] and
+  [technical] also run on `docs/` after each patch, and report what
+  the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
   cycle; each `Extends` path is an operation of a declared domain;
@@ -1077,6 +1257,15 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   - The lines of a run are tagged with exactly the cases of its
     operation, and in `ui.md` the reserved `no-answer` and
     `invalid-<input>`; a case `## General` answers has no line.
+- [documents] The top level has `technical.md` and `security.md`.
+- [technical] In each `technical.md`, the sections are among
+  `Stack`, `Architecture`, `Conventions` and `Tests`, in this order,
+  and the groups of `Tests` among `Levels`, `Budget`, `Rules` and
+  `Checks`, in this order; a tag starts with `!`. The top-level one
+  has `## Stack` and `## Tests`, with `### Levels`, `### Budget` and
+  `### Checks`, which has a `Full:` line. Each operation is under
+  exactly one line `The operations run …`: its domain's or the top
+  level's.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.

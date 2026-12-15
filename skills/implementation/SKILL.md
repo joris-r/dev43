@@ -46,13 +46,20 @@ through a return to Specification or Tests.
 
 Work without interrupting until all tests pass, except disputed ones.
 
+- While working, run the impacted tests, not the whole suite:
+  `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" impacted --base <base>`
+  lists the test files citing a path the increment adds or changes,
+  or one using it, where `<base>` is the last commit before the
+  increment. Run them with the `Impacted:` command of
+  `docs/technical.md`, or with the test runner when it has none. The
+  Full check runs once, before the hand-over.
 - Never modify a test written in a Tests phase. If one seems wrong,
   leave it, mark it, and continue: it is a disputed test. In a
   `code-only` increment, you may edit a test without changing what it
   checks (e.g. a moved import); mark each such edit. One mark at the
   top of a test file covers all its mechanical renames: an identifier
-  of the code renamed the same way at each use. Tests that the test
-  and quality policy leaves to Implementation are code.
+  of the code renamed the same way at each use. Tests that
+  `docs/technical.md` leaves to Implementation are code.
 - Mark the technical choices you are unsure of.
 - A doubt on what the specification means, which the tests do not
   settle, is an opening in the specification: an Amendment, or a
@@ -82,9 +89,11 @@ Implementation resumes on that commit.
 
 Run:
 
-- The full test suite passes, except disputed tests.
-- The checks required by the test and quality policy in
-  `docs/technical.md` pass.
+- The Full check of `docs/technical.md` passes, except disputed
+  tests.
+- [budget] Each suite runs within its Budget of `docs/technical.md`.
+  A suite over it is made faster, or a raise of its Budget is
+  proposed to the human, marked.
 - Tests written in a Tests phase are unchanged since the last Tests
   commit (`git diff <that commit>` on them shows nothing but marks).
   In a `code-only` increment, it shows only marked edits that leave

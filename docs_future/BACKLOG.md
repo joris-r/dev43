@@ -26,3 +26,6 @@ See also https://github.com/joris-r/dev43/issues
   without restating `ui.md`.
 - Effect semantics: study `Effect:` against B substitutions (frame,
   parallel effects, running an operation) on a case study.
+- v5: no hardcoded tags. The reserved tags (`no-answer`,
+  `invalid-<input>`, `request`, `failed`) are fixed by the form; find
+  a form where the project names them.

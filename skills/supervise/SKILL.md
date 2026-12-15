@@ -43,7 +43,8 @@ uncommitted by an interrupted sub-agent: tell the human.
    own.
 4. A decision where the human matters (a mark on the specification, an
    Amendment, an escalation, a return to Specification, accepting a
-   threat or uncovered surface) pauses the supervised work:
+   threat or uncovered surface, raising a Budget of the tests) pauses
+   the supervised work:
    relay it to the human in a few lines, wait, and pass on the answer.
    A mitigation the future specification states is yours to check.
 5. At its final review, check that its specification change only

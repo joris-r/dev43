@@ -37,14 +37,35 @@ for a single user on their own machine: cards move from To do to Done.
 ````markdown
 # Technical
 
-- A local server and a single web page.
+## Stack
+
 - Server: Python 3.12, Flask, SQLite in `kanban.db` in the working
-  directory. Listens on `127.0.0.1:8000`.
+  directory.
+- [!loopback] The server listens on `127.0.0.1:8000` alone.
 - Page: plain HTML, CSS and JavaScript, served by the same server.
-  It updates without a reload.
-- Test levels:
-  - HTTP: the operations, their results and the state.
-  - Browser: the display and the triggers.
+
+## Architecture
+
+- A local server and a single web page, which updates without a
+  reload.
+- The operations run on the server.
+
+## Tests
+
+### Levels
+
+- HTTP: pytest and Flask's test client; it observes the operations,
+  their results and the state, and cannot observe the browser.
+- Browser: Playwright; it observes the display and the triggers.
+
+### Budget
+
+- HTTP: at most 30 s.
+- Browser: at most 1 min.
+
+### Checks
+
+- Full: `./check`, running the tests and Ruff.
 ````
 
 ## `security.md`
@@ -74,7 +95,7 @@ for a single user on their own machine: cards move from To do to Done.
 - [foreign-page] A foreign page reads or changes the cards.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
-    - /technical
+    - /technical/stack/loopback
     - /api/general/origin
 - [local-request] A local program reads or changes the cards through
   the HTTP interface.

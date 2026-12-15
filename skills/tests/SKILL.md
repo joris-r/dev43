@@ -13,14 +13,13 @@ before the implementation and are read-only during it.
 
 ## Exploration
 
-1. Read the change and the test and quality policy in
-   `docs/technical.md`.
-2. Decide what to test, and at which level of the policy. The
+1. Read the change and `## Tests` in `docs/technical.md`.
+2. Decide what to test, and at which of its levels. The
    specification gives the cases; choose here the values that exercise
    them, edges included.
 3. Raise to the human only what the specification must settle: a
    state or an input no case settles, a statement that cannot be
-   tested, a new test or quality need for the policy. Each one is a
+   tested, a new need for `## Tests`. Each one is a
    change of the specification (see `dev43:core`, Specification); a
    statement accepted as not testable gets a `!` tag.
 
@@ -49,8 +48,8 @@ Work without interrupting.
   - a trigger: it runs its operation, each input from its source;
   - a migration: from stored data of the earlier form, the state
     after it.
-- A statement is tested once, at the cheapest level of the policy that
-  can observe it. A higher-level test of a tag checks only what the
+- A statement is tested once, at the cheapest level of `### Levels`
+  that can observe it. A higher-level test of a tag checks only what the
   lower level cannot observe. The scenarios are the end-to-end tests.
 - A test checks nothing the specification leaves free or unstated: of
   `an id no card has`, only that no other card has it.
@@ -62,7 +61,8 @@ Work without interrupting.
   text whose display changes, in each language, with the helpers that
   build it.
 - New tests fail for the right reason before implementation (missing
-  behavior, not syntax or setup errors). Run them to confirm. On a
+  behavior, not syntax or setup errors). Run them alone to confirm,
+  not the whole suite. On a
   return from Implementation, this applies only to new or changed
   tests, and the wip code is in place: one may already pass because
   of it; name it in your hand-over.
@@ -97,8 +97,8 @@ Run:
 
 - The new tests fail for the right reason, or already pass and are
   named in the hand-over. In the `tests-only` and `specify-existing`
-  shapes, instead: the full test suite and the checks of the test and
-  quality policy pass.
+  shapes, instead: the Full check of `docs/technical.md` passes, and
+  each suite stays within its Budget.
 
 Agent checks, in a fresh context (see `dev43:core`, Agent checks), on
 the tests added or changed by the increment:

@@ -14,10 +14,15 @@ Below, docs/ and docs_future/ name these folders.
 
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
-                                  [interfaces] [outline] [not-testable]
-                                  [open];
+                                  [interfaces] [documents] [technical]
+                                  [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
+  check.py impacted [--base <rev>] [<file or dir>...]   the test files
+                                  citing a path of docs/ new or changed
+                                  since <rev>, or using one: a
+                                  definition by its bold name, a tag by
+                                  its path
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied, and n.patch on top
   check.py save                   n.patch from the edits, docs/ restored,
@@ -36,7 +41,8 @@ each increment n of its outline that changes docs/, each applying to
 docs/ with the patches before it.
 
 `--base` is the last commit before the increment (default: HEAD); it
-sets which operations count as changed. `tests` reads the comments,
+sets which operations count as changed, and for `impacted`, which
+paths. `tests` and `impacted` read the comments,
 quoted text left out, of the given files, or by default of every
 tracked or untracked file outside docs/ and docs_future/ whose path
 contains "test".
@@ -1359,6 +1365,93 @@ def check_interfaces(index):
                 check_outbound_section(sec, ops, calls)
 
 
+# The sections of technical.md, in their order, and the groups of its Tests.
+TECH_SECTIONS = ["stack", "architecture", "conventions", "tests"]
+TECH_GROUPS = ["levels", "budget", "rules", "checks"]
+# The line saying where the operations of its level run.
+RUN_ON = re.compile(r"^\s*[-*]\s+The operations run\b")
+FULL_CHECK = re.compile(r"^\s*[-*]\s+Full:")
+
+
+def check_documents(index):
+    """The documents the top level always has."""
+    if not index.tree:
+        return
+    for name in ("technical.md", "security.md"):
+        if name not in index.tree:
+            report("documents", (DOCS.as_posix(), 0), f"no {name} at the top level")
+
+
+def check_technical(index):
+    """The sections of each technical.md; each operation under exactly
+    one line saying where it runs."""
+    run_on = {}   # domain ("" at the top level) -> origin of its line
+    for rel, lines in sorted(index.tree.items()):
+        domain, kind, base = doc_parts(rel)
+        if kind != "technical":
+            continue
+        sections, groups, section, code, full = [], [], None, False, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H2.match(text)
+            if m:
+                section = slug(m.group(1))
+                if section not in TECH_SECTIONS:
+                    report("technical", origin, f'section "{m.group(1)}" is Stack, Architecture, '
+                           "Conventions or Tests")
+                sections.append((section, origin))
+                continue
+            m = H3.match(text)
+            if m:
+                group = slug(m.group(1))
+                if section != "tests" or group not in TECH_GROUPS:
+                    report("technical", origin, f'group "{m.group(1)}": the groups are Levels, Budget, '
+                           "Rules and Checks, under Tests")
+                groups.append((group, origin))
+                continue
+            m = TAG.match(text)
+            if m and not m.group(1):
+                report("technical", origin, f"[{m.group(2)}]: a tag of technical.md starts with !")
+            if RUN_ON.match(text):
+                if domain in run_on:
+                    report("technical", origin, f"{base}: the operations run on one line, "
+                           f"line {run_on[domain][1]}")
+                else:
+                    run_on[domain] = origin
+            if section == "tests" and groups and groups[-1][0] == "checks" and FULL_CHECK.match(text):
+                full = True
+        for order, what in ((sections, TECH_SECTIONS), (groups, TECH_GROUPS)):
+            names = [n for n, _ in order if n in what]
+            if names != [n for n in what if n in names]:
+                report("technical", order[0][1], f"{base}: {', '.join(n.capitalize() for n in what)}, "
+                       "in this order, each once")
+        if not domain:
+            origin = (lines[0][1] if lines else (rel, 0))
+            names = {n for n, _ in sections}
+            for need in ("stack", "tests"):
+                if need not in names:
+                    report("technical", origin, f"{base} has no ## {need.capitalize()}")
+            if "tests" in names:
+                have = {n for n, _ in groups}
+                for need in ("levels", "budget", "checks"):
+                    if need not in have:
+                        report("technical", origin, f"{base}: ## Tests has no ### {need.capitalize()}")
+                if "checks" in have and not full:
+                    report("technical", origin, f"{base}: ### Checks has no Full: line")
+    ops = parse_operations(index.tree)
+    for path, op in sorted(ops.items()):
+        lines = [d for d in ("", op.domain) if d in run_on]
+        if not lines:
+            report("technical", op.origin, f"{path}: no technical.md says where it runs")
+        elif len(lines) > 1 and op.domain:
+            report("technical", run_on[op.domain],
+                   f"/{op.domain}: the top-level technical.md already says where its operations run")
+
+
 def check_model(index):
     """The form of model.md: each type section in its shape, tags in its
     Invariants: and Definitions: lists, entities held in the state, the
@@ -1419,6 +1512,11 @@ def bold_name(text):
     return " ".join(text.lower().split())
 
 
+def name_forms(name):
+    """A bold name, and its singular when it ends in s or es."""
+    return {name, name[:-1] if name.endswith("s") else name, name[:-2] if name.endswith("es") else name}
+
+
 def check_definitions(index):
     """A name in bold names a definition of its domain or of a domain it
     depends on; at the top level, of any domain."""
@@ -1451,8 +1549,7 @@ def check_definitions(index):
     for domain, name, origin in uses:
         scope = (set().union(*defined.values()) if not domain else
                  set().union(*(defined.get(d, set()) for d in [domain, *index.deps(domain)])))
-        forms = {name, name[:-1] if name.endswith("s") else name, name[:-2] if name.endswith("es") else name}
-        if not forms & scope:
+        if not name_forms(name) & scope:
             where = f"/{domain} or a domain it depends on" if domain else "any domain"
             report("definitions", origin, f"**{name}** names no definition of {where}")
 
@@ -1547,6 +1644,8 @@ def spec_checks(tree):
         check_definitions(index)
         check_operations(index)
         check_interfaces(index)
+        check_documents(index)
+        check_technical(index)
     found = capture(run)
     return held["index"], found
 
@@ -1712,6 +1811,100 @@ def cmd_tests(args):
             report("coverage", origin, f"scenario {path} has no test")
 
 
+# impacted
+
+def indent_of(text):
+    return len(text) - len(text.lstrip())
+
+
+def blocks(tree):
+    """The text of each tag and section of a tree, by path: a tag, its
+    line and the lines below it, more indented; a section, its heading
+    and its lines up to the next section."""
+    index = []
+    capture(lambda: index.append(Index(tree)))   # its findings are those of spec
+    index = index[0]
+    where = {origin: (rel, i) for rel, lines in tree.items() for i, (_, origin) in enumerate(lines)}
+    out = {}
+    for path, origin, _, _, _ in index.tags:
+        rel, i = where[origin]
+        lines = [t for t, _ in tree[rel]]
+        base, body = indent_of(lines[i]), [lines[i].strip()]
+        for text in lines[i + 1:]:
+            if not text.strip():
+                continue
+            if text.startswith("#") or indent_of(text) <= base:
+                break
+            body.append(text.strip())
+        out[path] = "\n".join(body)
+    for _, _, _, _, origin, path in index.sections:
+        rel, i = where[origin]
+        level = len(tree[rel][i][0]) - len(tree[rel][i][0].lstrip("#"))
+        body = [tree[rel][i][0]]
+        for text, _ in tree[rel][i + 1:]:
+            m = re.match(r"^(#+)\s", text)
+            if m and len(m.group(1)) <= level:
+                break
+            body.append(text.rstrip())
+        out[path] = "\n".join(body).strip()
+    return index, out
+
+
+def changed_paths(before, after):
+    """The paths of after whose text is new or changed since before, and
+    those whose text uses one of them: a definition by its bold name, a
+    tag by its path."""
+    index, now = blocks(after)
+    _, then = blocks(before)
+    changed = {p for p, text in now.items() if then.get(p) != text}
+    path_of = {origin: path for path, origin, *_ in index.tags}
+    names = {}   # bold name of a definition -> its path
+    for rel, lines in after.items():
+        label, code = None, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+            if code or is_fence(text):
+                continue
+            if text.startswith("#") or LABEL.match(text) or OP_LABEL.match(text):
+                m = LABEL.match(text) or OP_LABEL.match(text)
+                label = m and m.group(1)
+            if label == "Definitions" and origin in path_of:
+                head = now[path_of[origin]].split(":", 1)[0]
+                for m in BOLD.finditer(head):
+                    names[bold_name(m.group(1))] = path_of[origin]
+    tags = set(path_of.values())
+    while True:
+        used = {n for n, p in names.items() if p in changed}
+        more = set()
+        for path, text in now.items():
+            if path in changed or path not in tags:
+                continue
+            bold = {f for m in BOLD.finditer(text) for f in name_forms(bold_name(m.group(1)))}
+            cited = set(CITE.findall(text))
+            if bold & used or cited & changed & tags:
+                more.add(path)
+        if not more:
+            return changed
+        changed |= more
+
+
+def cmd_impacted(args):
+    changed = changed_paths(tree_from_git(args.base), load_tree(DOCS))
+    out = set()
+    for f in expand(args.files) if args.files else default_test_files():
+        try:
+            lines = f.read_text(encoding="utf-8").splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for text in comments(lines):
+            if set(TEST_CITE.findall(QUOTED.sub("", text))) & changed:
+                out.add(f.as_posix())
+                break
+    for f in sorted(out):
+        print(f)
+
+
 def read_config(root):
     """The folders declared by root/.dev43.toml, checked."""
     path = root / CONFIG
@@ -1771,6 +1964,9 @@ def main():
     spec.add_argument("--base", default="HEAD")
     tests = sub.add_parser("tests")
     tests.add_argument("files", nargs="*")
+    impacted = sub.add_parser("impacted")
+    impacted.add_argument("--base", default="HEAD")
+    impacted.add_argument("files", nargs="*")
     opened = sub.add_parser("open")
     opened.add_argument("feature")
     opened.add_argument("n", nargs="?", type=int)
@@ -1788,7 +1984,7 @@ def main():
     global TOP, DOCS_GIT, PREFIX, DOCS, FUTURE
     root, DOCS, FUTURE = project_root()
     # the paths given are read from where the script runs, before moving to the root
-    if args.cmd == "tests":
+    if args.cmd in ("tests", "impacted"):
         args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
     if args.cmd in ("open", "integrate", "render", "render-legacy"):
         if Path(args.feature).is_dir():
@@ -1802,7 +1998,7 @@ def main():
         DOCS_GIT = (root.relative_to(TOP) / DOCS).as_posix()
         rel = root.relative_to(TOP).as_posix()
         PREFIX = "" if rel == "." else rel + "/"
-    {"spec": cmd_spec, "tests": cmd_tests, "open": cmd_open, "save": cmd_save,
+    {"spec": cmd_spec, "tests": cmd_tests, "impacted": cmd_impacted, "open": cmd_open, "save": cmd_save,
      "integrate": cmd_integrate, "render": cmd_render,
      "render-legacy": cmd_render_legacy}[args.cmd](args)
     for check, file, line, message in notices:

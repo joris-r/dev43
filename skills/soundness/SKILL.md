@@ -60,6 +60,9 @@ In scope:
   every input of a trigger has a source; every value shown is a
   field, a definition or a result; the UI changes only what is on
   display.
+- [network] Every run of `ui.md` whose operation runs on another
+  part than the page, as `technical.md` says, has a `no-answer`
+  outcome.
 - [design] A mockup shows every element and state of its `ui.md`
   section, and nothing the section lacks; the states of a component
   with its own mockup are shown there, once.

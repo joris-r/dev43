@@ -111,7 +111,7 @@ it in trailers.
   the checks again. The step is complete when the checks pass, no mark
   remains (see Marks), and the human approves.
 - Direct phase: no specification, no retrospective. Make the change,
-  run the checks of the test and quality policy and the agent check
+  run the Full check of `docs/technical.md` and the agent check
   [security] of the Implementation skill, and hand over as usual. On
   `next`, commit as `[<increment>] <Kind>`, where `<Kind>` names the
   work in one word, e.g. Tooling, Config, Dependencies, Fix;
@@ -315,6 +315,8 @@ and records that they must act on it.
     depends on it. It holds what spans the domains, e.g. the UI, the
     scenarios, the threat model. What several domains use, e.g.
     shared types, is a domain of its own, which they depend on.
+  - Each statement always holds, in whatever document and domain: a
+    document adds to the others and never overrides one.
   - One `#` heading, the title of the document. One `##` section per
     type, operation, element or scenario; a type or operation has the
     same name across documents. `###` groups items inside a section,

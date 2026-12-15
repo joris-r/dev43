@@ -15,6 +15,27 @@ OPERATIONS = """# Operations
 Cases:
 - [adds] Effect: a new task.
 """
+TECHNICAL = """# Technical
+
+## Stack
+
+- Python 3.13.
+- The operations run in the process.
+
+## Tests
+
+### Levels
+
+- Unit: pytest; it observes the results and the state.
+
+### Budget
+
+- Unit: at most 1 min.
+
+### Checks
+
+- Full: `pytest`.
+"""
 TEST = "def test_add():  # /operations/add/adds\n    pass\n"
 BACKLOG = "# Feature\n\n## Outline\n\n1. Remove: removes a task.\n"
 
@@ -36,6 +57,8 @@ class Project(unittest.TestCase):
         if self.config is not None:
             self.write(".dev43.toml", self.config)
         self.write(f"{self.docs}/operations.md", OPERATIONS)
+        self.write(f"{self.docs}/technical.md", TECHNICAL)
+        self.write(f"{self.docs}/security.md", "# Security\n\nNothing to defend.\n")
         self.write("tests/test_add.py", TEST)
         self.write(f"{self.future}/BACKLOG.md", "# Backlog\n")
         self.commit()
@@ -1040,6 +1063,105 @@ Given `item: string`.
             "When no item has `id`.", "When no item has `id`, as /api/rename/unknown says."))
         self.assertIn("/api/rename/unknown: an operation never cites an interface",
                       self.check("spec", code=1))
+
+
+class Technical(Project):
+
+    def test_the_top_level_has_technical_and_security(self):
+        (self.root / "docs/technical.md").unlink()
+        (self.root / "docs/security.md").unlink()
+        out = self.check("spec", code=1)
+        self.assertIn("no technical.md at the top level", out)
+        self.assertIn("no security.md at the top level", out)
+        self.write("docs/tasks/technical.md", TECHNICAL)
+        self.assertIn("no technical.md at the top level", self.check("spec", code=1))
+
+    def test_the_required_sections_and_groups(self):
+        self.write("docs/technical.md", "# Technical\n\n## Stack\n\n- Python.\n"
+                   "- The operations run in the process.\n")
+        out = self.check("spec", code=1)
+        self.assertIn("/technical has no ## Tests", out)
+        self.write("docs/technical.md", TECHNICAL.replace("### Budget\n\n- Unit: at most 1 min.\n\n", ""))
+        self.assertIn("## Tests has no ### Budget", self.check("spec", code=1))
+        self.write("docs/technical.md", TECHNICAL.replace("- Full: `pytest`.", "- Impacted: `pytest`."))
+        self.assertIn("### Checks has no Full: line", self.check("spec", code=1))
+
+    def test_sections_in_their_order(self):
+        self.write("docs/technical.md", TECHNICAL.replace("## Stack", "## Conventions\n\n- Short.\n\n## Stack"
+                                                          ).replace("## Tests", "## Deployment\n\n- A.\n\n## Tests"))
+        out = self.check("spec", code=1)
+        self.assertIn('section "Deployment" is Stack, Architecture', out)
+        self.assertIn("Stack, Architecture, Conventions, Tests, in this order", out)
+
+    def test_a_tag_starts_with_bang(self):
+        self.write("docs/technical.md", TECHNICAL.replace("- Python 3.13.", "- [hashed] Argon2.\n- [!token] 128 bits."))
+        out = self.check("spec", code=1)
+        self.assertIn("[hashed]: a tag of technical.md starts with !", out)
+        self.assertNotIn("[!token]", out)
+
+    def test_each_operation_under_one_line(self):
+        self.write("docs/technical.md", TECHNICAL.replace("- The operations run in the process.\n", ""))
+        self.assertIn("/operations/add: no technical.md says where it runs", self.check("spec", code=1))
+        self.write("docs/tasks/README.md", "# Tasks\n")
+        self.write("docs/tasks/operations.md", OPERATIONS.replace("## Add", "## Remove"))
+        self.write("docs/tasks/technical.md", "# Technical\n\n## Architecture\n\n"
+                   "- The operations run in the browser.\n")
+        out = self.check("spec", code=1)
+        self.assertNotIn("/tasks/operations/remove: no technical.md", out)
+        self.assertIn("/operations/add: no technical.md", out)
+        self.write("docs/technical.md", TECHNICAL)
+        self.assertIn("/tasks: the top-level technical.md already says", self.check("spec", code=1))
+
+
+class Impacted(Project):
+
+    def test_tests_citing_a_new_or_changed_path(self):
+        remove = "\n## Remove\n\nCases:\n- [removes] Effect: no task.\n"
+        self.write("docs/operations.md", OPERATIONS + remove)
+        self.write("tests/test_remove.py", "# /operations/remove/removes\n")
+        self.write("tests/test_section.py", "# /operations/add\n")
+        self.commit()
+        self.assertEqual("", self.check("impacted"))
+        self.write("docs/operations.md", OPERATIONS.replace("a new task", "a new task, first") + remove)
+        self.assertEqual("tests/test_add.py\ntests/test_section.py\n", self.check("impacted"))
+        self.write("docs/operations.md", OPERATIONS + "- [twice] Effect: two tasks.\n" + remove)
+        self.write("tests/test_twice.py", "# /operations/add/twice\n")
+        self.assertEqual("tests/test_section.py\ntests/test_twice.py\n", self.check("impacted"))
+
+    def test_a_nested_line_changes_its_tag(self):
+        self.write("docs/operations.md", OPERATIONS.replace("- [adds] Effect: a new task.",
+                                                            "1. [adds] Otherwise:\n   - Effect: a new task."))
+        self.commit()
+        self.write("docs/operations.md", OPERATIONS.replace("- [adds] Effect: a new task.",
+                                                            "1. [adds] Otherwise:\n   - Effect: two tasks."))
+        self.assertEqual("tests/test_add.py\n", self.check("impacted"))
+
+    def test_a_statement_using_a_changed_definition(self):
+        model = ("# Model\n\n## Task\n\nDefinitions:\n\n"
+                 "- [late] A **late task**: its date is past.\n")
+        self.write("docs/model.md", model)
+        self.write("docs/operations.md", OPERATIONS + "- [late] When the task is a **late task**: refused.\n")
+        self.write("tests/test_late.py", "# /operations/add/late\n")
+        self.write("tests/test_def.py", "# /model/task/late\n")
+        self.commit()
+        self.write("docs/model.md", model.replace("its date is past", "its date is past by a day"))
+        self.assertEqual("tests/test_def.py\ntests/test_late.py\n", self.check("impacted"))
+
+    def test_a_statement_citing_a_changed_tag(self):
+        self.write("docs/ui.md", "# UI\n\n## General\n\n- [!lang] Each page is in English.\n")
+        self.write("docs/security.md", "# Security\n\n## Threats\n\n- [!t] A threat.\n"
+                   "  - Mitigated: /ui/general/lang\n")
+        self.write("tests/test_threat.py", "# /security/threats/t\n")
+        self.commit()
+        self.write("docs/ui.md", "# UI\n\n## General\n\n- [!lang] Each page is in French.\n")
+        self.assertEqual("tests/test_threat.py\n", self.check("impacted"))
+
+    def test_since_a_given_base(self):
+        base = self.git("rev-parse", "HEAD").strip()
+        self.write("docs/operations.md", OPERATIONS.replace("a new task", "a new task, first"))
+        self.commit()
+        self.assertEqual("", self.check("impacted"))
+        self.assertEqual("tests/test_add.py\n", self.check("impacted", "--base", base))
 
 
 if __name__ == "__main__":

@@ -19,7 +19,8 @@ Discuss first, before the scope:
 5. Stack: the structuring choices (language, framework, database).
    Raise a real trade-off when there is one; build a throwaway preview
    (see the Specification skill) if a choice needs evidence.
-6. Conventions: repo layout, naming, the test and quality policy,
+6. Conventions: repo layout, naming, the tests (their levels, their
+   budget, their checks),
    whether the specification states the messages the user sees, and
    repository files. Most are choices you can make with confidence:
    make them in Production rather than asking.
@@ -42,9 +43,10 @@ later increment.
 ## Production
 
 - When `docs/technical.md` is empty, the change writes it in
-  full: the stack, the conventions, and the
-  test and quality policy, with the dependency audit of the stack when
-  the software is exposed. Decide only what is costly to change later.
+  full: the stack, the architecture, where the operations run, the
+  conventions, and the tests: their levels, a budget per suite, and
+  the Full check, with the dependency audit of the stack when the
+  software is exposed. Decide only what is costly to change later.
   On existing code, it describes them as they are.
 - Write `docs/overview.md`: what the software is for, for whom, its
   security context, and its non-goals.
