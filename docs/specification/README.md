@@ -18,6 +18,7 @@ Documents:
   their answers.
 - [technical.md](technical.md): how the software is built and
   tested.
+- [security.md](security.md): the threat model.
 
 ## Documents
 

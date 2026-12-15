@@ -52,28 +52,8 @@ A draft of the specification of a Dev43 5 project.
 
 Documents, shared rules, the rules shared by the interfaces,
 `model.md`, `operations.md`, `ui.md`, `api.md`, `outbound.md`,
-`technical.md` and the test coverage: now in
+`technical.md`, `security.md` and the test coverage: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## security.md
-
-```
-## Assets
-## Actors
-## Boundaries
-## Threats
-
-### <Boundary>
-
-- [<tag>] <Threat on an asset.>
-  - Mitigated: <how>.
-    - <path of the mitigating statement>
-  - Accepted: <what the attacker still gets>.
-```
-
-- Only the threats where another choice would matter to the human.
-- A mitigation is stated where its behavior lives. One that depends on
-  something running, e.g. a cron job, cites `api.md`.
 
 ## performance.md
 
@@ -125,7 +105,7 @@ Optional:
 - In plain words; an exact value only when it is the point of the
   step.
 - An abuse scenario has an attacker of `security.md` as its actor and
-  names the threat it plays.
+  cites the path of the threat it plays.
 
 ## Structure checks
 

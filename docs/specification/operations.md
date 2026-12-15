@@ -127,6 +127,14 @@ Cases:
   takes the version seen as an input, and a case of its own covers
   an item changed since.
 
+## Security
+
+- An operation an actor of `security.md` reaches across a boundary
+  has a case saying who may run it, its own or inherited by an
+  extension: ``[owner] When the item is not the user's.``
+- A mitigation shared by several operations is an operation they
+  extend; the threat cites its case.
+
 ## Running an operation
 
 An effect shared by several operations is an operation of its own,
