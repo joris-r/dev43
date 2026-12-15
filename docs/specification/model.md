@@ -87,7 +87,7 @@ Definitions:
 - A type is one of:
   - the path of a section of `model.md`;
   - a base type: `integer`, `decimal`, `string`, `boolean`, `date`,
-    `time`;
+    `time`, a point in time;
   - an enumeration: `one of a, b, c`;
   - built from another type: `optional T`, `set of T`, `list of T`,
     `map from T to U`.
@@ -105,6 +105,8 @@ Definitions:
   typed as an entity refers to one held there.
 - A reference names an entity of the state; with `optional`, it may
   name none.
+- Deleting an entity leaves no reference to it: an optional reference
+  to it names none.
 - A reference reaches an entity of its domain, or of a domain it
   depends on.
 - An input typed as an entity may name none: a case of the operation

@@ -22,3 +22,5 @@ See also https://github.com/joris-r/dev43/issues
 - Specification skill split: one skill per document or group of
   documents, loaded when the change touches it; skill text optimized
   for the agent, the extra explanation in `docs/specification/`.
+- A server-rendered UI, e.g. htmx: how `api.md` answers with HTML
+  without restating `ui.md`.
