@@ -57,8 +57,8 @@ In scope:
 ## Coherence
 
 - [state] Every value an operation reads or changes is declared in
-  the model, and every field gets its value from the initial state or
-  an operation.
+  the model, every value it changes is of its domain, and every field
+  gets its value from the initial state or an operation.
 - [display] Every outcome of an operation the UI runs has a display;
   every input of a trigger has a source; every value shown is a
   field, a definition or a result; the UI changes only what is on

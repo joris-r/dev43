@@ -158,6 +158,8 @@ Final review).
     result. What it does not state is unchanged. It leaves free a
     value the human does not care about, and says so: `an id no card
     has`.
+  - A case changes only the state of its domain. A domain that
+    depends on it adds its own effects by extending the operation.
   - A refused case changes nothing. It states its message only when
     `technical.md` says the project specifies messages.
   - A change of an invariant that stored data may break comes with a
