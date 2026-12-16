@@ -1,8 +1,8 @@
 # Trial: shipping quote
 
 A second test case in the form of
-[docs/specification/](../../../docs/specification/README.md) and
-[layout-v5.md](../layout-v5.md): [docs/](docs/README.md), updated to
+[docs/specification/](../../../docs/specification/README.md):
+[docs/](docs/README.md), updated to
 the form of 2026-12-15. No state: one operation, a pure function.
 No domain, an HTTP API and a command line, sum types.
 

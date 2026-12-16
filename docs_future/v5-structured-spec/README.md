@@ -2,8 +2,9 @@
 
 Exploratory draft, a possible Dev43 5.
 
-The draft is [layout-v5.md](layout-v5.md); for comparison,
-[the structure today](layout-v4.md).
+The form is now in [docs/specification/](../../docs/specification/README.md)
+and [docs/future.md](../../docs/future.md); for comparison,
+[the structure of v4](layout-v4.md).
 
 ## Problem
 
@@ -36,7 +37,7 @@ Examples from Gilda:
 
 1. Settle the findings of the test cases, [booking/](booking/README.md)
    (state) and [shipping/](shipping/README.md) (no state), in
-   [layout-v5.md](layout-v5.md).
+   [docs/specification/](../../docs/specification/README.md).
 2. If convinced: the rules in the skills and `check.py` on a branch.
 3. ~~Migrations: a document of their own, from one model to the next.~~
    Done: [migrations.md](../../docs/specification/migrations.md).

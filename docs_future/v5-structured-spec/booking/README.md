@@ -1,8 +1,8 @@
 # Trial: room booking
 
 A test case from scratch in the form of
-[docs/specification/](../../../docs/specification/README.md) and
-[layout-v5.md](../layout-v5.md): [docs/](docs/README.md). Two domains,
+[docs/specification/](../../../docs/specification/README.md):
+[docs/](docs/README.md). Two domains,
 the three interfaces, two same-name extensions (Delete account, Clean
 up), new-name extensions of Signed-in request.
 

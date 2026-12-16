@@ -87,6 +87,10 @@ so. Agents derive the rest, in the tests and the code. The
 specification stays shorter and more abstract than them, and easy for
 a human to read.
 
+It is written in prose: neither formal notation nor executable
+specification. Where the human and the scripts pull its form apart,
+the human wins: a shape only a script needs stays cheap to read.
+
 It records what is decided, not why: reasoning goes stale. The reasons
 live in the history.
 
