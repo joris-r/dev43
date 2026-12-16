@@ -1436,6 +1436,15 @@ def check_interfaces(index):
                 check_api_section(sec, ops, general_tags)
             else:
                 check_outbound_section(sec, ops, calls)
+    same = {own: path for _, path, own, _ in index.extends
+            if own.rsplit("/", 1)[-1] == path.rsplit("/", 1)[-1]}
+    for c, origin, rel in index.cites:
+        if doc_parts(rel)[1] not in INTERFACES:
+            continue
+        for own, path in same.items():
+            if c == own or c.startswith(own + "/"):
+                report("interfaces", origin, f"{c}: a same-name extension runs by the path "
+                       f"it extends, {path}{c[len(own):]}")
 
 
 # The sections of technical.md, in their order, and the groups of its Tests.

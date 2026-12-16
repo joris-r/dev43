@@ -371,6 +371,8 @@ own state.
   state alone, and never a case, e.g. deleting a user also deletes
   their tasks. A new case goes in a new-name extension.
 - It keeps the invariants linking the two domains.
+- An interface runs the operation by the path of the operation it
+  extends; its same-name extensions run with it.
 
 ```
 ## Delete account
@@ -1889,7 +1891,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [local-names] A local name, `<word>`, stands in backticks or inside
   the quotes of a displayed text.
 - [interfaces] In `ui.md`, `api.md` and `outbound.md`, file or
-  folder, `## General` is the first section of a file.
+  folder, `## General` is the first section of a file; an interface
+  runs a same-name extension by the path of the operation it extends.
   - In `ui.md`: a section is `General`, `Page <name>`,
     `Dialog <name>` or `Component <name>`; a page starts with `At`;
     its groups are `View` then `Events`; an event's line says

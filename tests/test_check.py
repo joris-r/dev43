@@ -545,6 +545,14 @@ class Operations(Project):
                                   "   - Effect: the user's items are deleted.\n"
                                   "   - Result: `count: integer`, the items deleted.\n"))
 
+    def test_an_interface_runs_a_same_name_operation_by_the_path_it_extends(self):
+        delete = "\n## Delete account\n\n`DELETE /account` runs {}.\n\n- [deleted] 204.\n"
+        self.write("docs/api.md", REACH_API + delete.format("/accounts/operations/delete-account"))
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/api.md", REACH_API + delete.format("/boards/operations/delete-account"))
+        self.assertIn("/boards/operations/delete-account: a same-name extension runs by the path "
+                      "it extends, /accounts/operations/delete-account", self.check("spec", code=1))
+
     def test_reach_is_a_notice(self):
         self.write("docs/api.md", REACH_API)
         out = self.check("spec")
