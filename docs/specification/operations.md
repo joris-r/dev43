@@ -181,6 +181,8 @@ in Event-B composition, each domain acting on its own state.
   state alone, and never a case, e.g. deleting a user also deletes
   their tasks. A new case goes in a new-name extension.
 - It keeps the invariants linking the two domains.
+- An interface runs the operation by the path of the operation it
+  extends; its same-name extensions run with it.
 
 ```
 ## Delete account
