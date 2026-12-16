@@ -1,87 +1,151 @@
+diff --git a/docs/README.md b/docs/README.md
+index 555233f6e759a9e72e7d8b8f3d381bd6996f8a78..95502cbc868f5f52bce7fb24c6660084f11d7d00 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -5,5 +5,7 @@
+ - [security.md](security.md): nothing to defend.
+ - [model.md](model.md): what is stored, sets the vocabulary.
+ - [operations.md](operations.md): what each action does to it.
++- [migrations.md](migrations.md): how a list stored earlier is
++  brought up to date.
+ - [api.md](api.md): the commands and their output.
+ - [scenarios.md](scenarios.md): typical use.
+diff --git a/docs/api.md b/docs/api.md
+index b3d925d2496ade892593e8b0c12cd6eedc51e058..c2591d1abad301f7a6249c977b51149461b9b677 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -5,8 +5,13 @@
+ One command, `todo`, with a subcommand per call.
+ 
+ - [exit] A line on stderr: exit code 1; otherwise exit code 0.
+-- [usage] No subcommand, an unknown one, or an argument missing or not
+-  of its input's type: prints the usage on stderr; no operation runs.
++- [usage] No subcommand, an unknown one, an argument missing, or a
++  number not an integer: prints the usage on stderr; no operation
++  runs.
++- [tag] A tag that is not a /model/tag: on stderr `Not a tag: <tag>.`,
++  `<tag>` as given; no operation runs.
++- [normal] An argument is put in the **normal form** of its type, when
++  it has one, before its type is checked.
+ 
+ ## Add task
+ 
+@@ -14,6 +19,7 @@ One command, `todo`, with a subcommand per call.
+ spaces, runs /operations/add-task.
+ 
+ - [empty] On stderr: `Text is empty.`
++- [hash] On stderr: `No "#" in a task.`
+ - [stored] `Added <number>: <text>`, `<number>` the **number** of
+   `task`.
+ 
+@@ -26,6 +32,20 @@ spaces, runs /operations/add-task.
+   `<number>` its **number**, `<mark>` `x` when done, a space
+   otherwise.
+ 
++## Tag task
++
++`todo tag <number> <tag>` runs /operations/tag-task.
++
++- [missing] On stderr: `No task <number>.`
++- [tagged] `Tagged <number>: <tag>`, `<tag>` in its **normal form**.
++
++## Untag task
++
++`todo untag <number> <tag>` runs /operations/untag-task.
++
++- [missing] On stderr: `No task <number>.`
++- [untagged] `Untagged <number>: <tag>`, `<tag>` in its **normal form**.
++
+ ## Mark done
+ 
+ `todo done <number>` runs /operations/mark-done.
+diff --git a/docs/migrations.md b/docs/migrations.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3cf3878dcd1b7bc0ce891de4e6d8c9f08e046ef
+--- /dev/null
++++ b/docs/migrations.md
+@@ -0,0 +1,10 @@
++# Migrations
++
++## Hash removal
++
++Earlier: tasks have no `tags`, and their texts may hold `#`.
++
++Cases:
++- [cleaned] Effect: each task whose text holds only `#` is removed;
++  each other task has every `#` removed from its text; no task has a
++  tag.
 diff --git a/docs/model.md b/docs/model.md
-index 672893049ee1920b14e9ff5d90bf9cfc096dfd87..f0c813bec6a66e50f18e28a99b6b23daf60ef139 100644
+index fe04f143ddadeeb5ab078b995f9c1a5f4f0be947..96dba6d0772662617d27855883216f522a32ab34 100644
 --- a/docs/model.md
 +++ b/docs/model.md
-@@ -6,8 +6,17 @@ Something the user has to do.
+@@ -16,7 +16,22 @@ Something the user has to do.
  
+ Entity:
  - `text: string`, what to do.
-   - [nonempty] Not empty.
-+  - [hash] Contains no `#`.
 +- `tags: set of /model/tag`, the tags given to it.
  - `done: boolean`, whether the user has ticked it off.
  
+ Invariants:
+ - [nonempty] Its `text` is not empty.
++- [hash] Its `text` holds no `#`.
++
 +## Tag
 +
-+A word the user puts on tasks to group them: a `string`.
++A word the user puts on tasks to group them.
 +
++- A `string`.
++
++Invariants:
 +- [word] Not empty, with no whitespace and no `#`.
 +- [lower] In lowercase.
 +
- ## List
- 
- The state: everything the tool stores.
++Definitions:
++- [normal] The **normal form** of a string: the string in lowercase.
 diff --git a/docs/operations.md b/docs/operations.md
-index 08909ea478a49f8a289473f060cf403c083d62c8..b980f91d2a86d4063598c99bb9788a368786388d 100644
+index 98ca1af79589e09df178d82fbee8bf935a1b253b..b63ceba0a5ef1a006253d4912239a20e26b65b46 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
-@@ -3,6 +3,8 @@
- ## General
- 
- - [refused] A refused operation changes nothing and gives a message.
-+- [lowercase] A tag input is lowercased first; it is valid when the
-+  result is a /model/tag.
- 
- ## Initial state
- 
-@@ -14,15 +16,50 @@ Inputs:
- - `text: string`
+@@ -11,9 +11,10 @@ Inputs:
  
  Cases:
--- [stored] Text not empty:
--  - a new task with the text, not done, is at the end of the list;
-+- [stored] Text not empty, without `#`:
-+  - a new task with the text, not done, without tags, is at the end
-+    of the list;
-   - returns the new task.
- - [empty] Empty text: refused, `Text is empty.`
-+- [hash] Text with a `#`: refused, `No "#" in a task.`
+ 1. [empty] When `text` is empty.
+-2. [stored] Otherwise:
+-   - Effect: a new task `<task>`, with `text`, not done, is at the end
+-     of the list.
++2. [hash] When `text` holds a `#`.
++3. [stored] Otherwise:
++   - Effect: a new task `<task>`, with `text`, not done, without tags,
++     is at the end of the list.
+    - Result: `task: /model/task`, `<task>`.
  
  ## List tasks
- 
- - [result] Returns the list.
+@@ -23,6 +24,29 @@ Cases:
+ 2. [listed] Otherwise:
+    - Result: `tasks: list of /model/task`, the list.
  
 +## Tag task
 +
 +Inputs:
 +- `number: integer`
-+- `tag: string`
++- `tag: /model/tag`
 +
 +Cases:
-+- [tagged] Number of a task, valid tag: the task has the tag; returns
-+  the tag, lowercased.
-+- [invalid] Number of a task, tag not valid: refused,
-+  `Not a tag: <tag>.`
-+- [missing] Any other number: refused, `No task <number>.`
++1. [missing] When `number` is the **number** of no task.
++2. [tagged] Otherwise:
++   - Effect: the task whose **number** is `number` has `tag`.
 +
 +## Untag task
 +
 +Inputs:
 +- `number: integer`
-+- `tag: string`
++- `tag: /model/tag`
 +
 +Cases:
-+- [untagged] Number of a task, valid tag: the task does not have the
-+  tag; returns the tag, lowercased.
-+- [invalid] Number of a task, tag not valid: refused,
-+  `Not a tag: <tag>.`
-+- [missing] Any other number: refused, `No task <number>.`
-+
-+## Migrate
-+
-+Trigger: the first read of a list stored before tags existed.
-+
-+- [cleaned] Every `#` is removed from the texts, then every task with
-+  an empty text is removed from the list; no task has a tag.
++1. [missing] When `number` is the **number** of no task.
++2. [untagged] Otherwise:
++   - Effect: the task whose **number** is `number` does not have
++     `tag`.
 +
  ## Mark done
  
@@ -96,39 +160,16 @@ index 6a91986c16401bdab6a5faaf41d4995a5117372a..8598ff0376341415633e86e161fd2403
  - No sync, sharing or accounts.
 -- No due dates, priorities or tags.
 +- No due dates or priorities.
-diff --git a/docs/ui.md b/docs/ui.md
-index 9532832656fc4f9ac7dfb5d3013cdbb4d6527aab..ce23f939f392d35e96e631ded85e658a4f68e4e9 100644
---- a/docs/ui.md
-+++ b/docs/ui.md
-@@ -39,3 +39,31 @@ Command: `todo rm <number>` runs /operations/remove-task.
+diff --git a/docs/technical.md b/docs/technical.md
+index cfb1bc8bd4f0ed0c4124e23b04aef382e354dede..eabf196b36ddc9c35ddb4fa015795a6cd8e4c379 100644
+--- a/docs/technical.md
++++ b/docs/technical.md
+@@ -7,6 +7,8 @@
+ - Tasks are stored in one JSON file, `~/.todo.json`, created on first
+   write.
+ - The operations run in the process.
++- The migrations run on the first read of a list stored in an
++  earlier form.
  
- Prints:
- - [removed] `Removed <number>: <text>`
-+
-+## Tag task
-+
-+Command: `todo tag <number> <tag>` runs /operations/tag-task.
-+
-+Prints:
-+- [tagged] `Tagged <number>: <tag>`, the tag as returned.
-+
-+## Untag task
-+
-+Command: `todo untag <number> <tag>` runs /operations/untag-task.
-+
-+Prints:
-+- [untagged] `Untagged <number>: <tag>`, the tag as returned.
-+
-+## Mark done
-+
-+Command: `todo done <number>` runs /operations/mark-done.
-+
-+Prints:
-+- [done] `Done <number>: <text>`, also when it was already done.
-+
-+## Remove task
-+
-+Command: `todo rm <number>` runs /operations/remove-task.
-+
-+Prints:
-+- [removed] `Removed <number>: <text>`
+ ## Tests
+ 

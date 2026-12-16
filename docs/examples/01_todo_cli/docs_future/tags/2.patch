@@ -1,25 +1,52 @@
-diff --git a/docs/operations.md b/docs/operations.md
-index b980f91d2a86d4063598c99bb9788a368786388d..628b7c5ce5c43a6bfd8d2fc1e9759294131777f3 100644
---- a/docs/operations.md
-+++ b/docs/operations.md
-@@ -25,7 +25,14 @@ Cases:
+diff --git a/docs/api.md b/docs/api.md
+index c2591d1abad301f7a6249c977b51149461b9b677..dc4c1ed2550a0e59039b0ab2f4fc16e79e089bff 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -25,12 +25,15 @@ spaces, runs /operations/add-task.
  
  ## List tasks
  
--- [result] Returns the list.
+-`todo list` runs /operations/list-tasks.
++`todo list [<tag>]` runs /operations/list-tasks.
+ 
+ - [empty] `Nothing to do.`
+-- [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
+-  `<number>` its **number**, `<mark>` `x` when done, a space
+-  otherwise.
++- [nomatch] `No task tagged <tag>.`
++- [listed] One line per task of `tasks`,
++  `<number>  [<mark>] <text>  <tags>`, `<number>` its **number**,
++  `<mark>` `x` when done, a space otherwise; `  <tags>` only when it
++  has tags: its tags in alphabetical order, each as `#<tag>`,
++  separated by a space.
+ 
+ ## Tag task
+ 
+diff --git a/docs/operations.md b/docs/operations.md
+index b63ceba0a5ef1a006253d4912239a20e26b65b46..560e99baf9dbc759c716a87cda511df99babfb5a 100644
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -19,10 +19,15 @@ Cases:
+ 
+ ## List tasks
+ 
 +Inputs:
-+- `tag: optional string`
++- `tag: optional /model/tag`
 +
-+Cases:
-+- [result] No tag: returns the list.
-+- [filter] Valid tag: returns the tasks with it, in list order, each
-+  with its number.
-+- [invalid] Tag not valid: refused, `Not a tag: <tag>.`
+ Cases:
+-1. [empty] When the list holds no task.
+-2. [listed] Otherwise:
+-   - Result: `tasks: list of /model/task`, the list.
++1. [empty] When `tag` is absent and the list holds no task.
++2. [nomatch] When `tag` is given and no task has it.
++3. [listed] Otherwise:
++   - Result: `tasks: list of /model/task`, the tasks having `tag`
++     when it is given, all of them otherwise, in list order.
  
  ## Tag task
  
 diff --git a/docs/scenarios.md b/docs/scenarios.md
-index a688f7d13294e66507d0c30977c69da741836619..421984dd08c757a2585cbff7cd271409c2395679 100644
+index 39156f824ed209a057bc7f673e8543bbc3cd3e68..4bd027bcfc1234c6779aeecea688a9cbb8e013a5 100644
 --- a/docs/scenarios.md
 +++ b/docs/scenarios.md
 @@ -1,5 +1,13 @@
@@ -29,48 +56,10 @@ index a688f7d13294e66507d0c30977c69da741836619..421984dd08c757a2585cbff7cd271409
 +
 +The list holds 1 "buy milk", 2 "call Ann" and 3 "fix bike".
 +
-+- The user tags 1 and 3 shop.
-+- They list shop: "buy milk" and "fix bike", as 1 and 3.
-+- At the shop they buy milk and run `todo done 1`.
++1. The user tags 1 and 3 shop.
++2. They list shop: "buy milk" and "fix bike", as 1 and 3.
++3. At the shop they buy milk and run `todo done 1`.
 +
  ## First day
  
  The user has never used the tool.
-diff --git a/docs/ui.md b/docs/ui.md
-index ce23f939f392d35e96e631ded85e658a4f68e4e9..515ddd3c41b40f20b7c62e0d1d57926dbbed5ab8 100644
---- a/docs/ui.md
-+++ b/docs/ui.md
-@@ -19,26 +19,15 @@ Prints:
- 
- ## List tasks
- 
--Command: `todo list` runs /operations/list-tasks.
-+Command: `todo list [<tag>]` runs /operations/list-tasks.
- 
- Prints, by outcome:
--- [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
--  the mark `x` when done, a space otherwise.
--- [empty] No task: `Nothing to do.`
--
--## Mark done
--
--Command: `todo done <number>` runs /operations/mark-done.
--
--Prints:
--- [done] `Done <number>: <text>`, also when it was already done.
--
--## Remove task
--
--Command: `todo rm <number>` runs /operations/remove-task.
--
--Prints:
--- [removed] `Removed <number>: <text>`
-+- [lines] Some tasks: one line per task,
-+  `<number>  [<mark>] <text>  <tags>`, the mark `x` when done, a space
-+  otherwise; `  <tags>` only when the task has tags, in alphabetical
-+  order, each as `#<tag>`, separated by a space.
-+- [empty] No tag given, no task: `Nothing to do.`
-+- [nomatch] Valid tag given, no task has it: `No task tagged <tag>.`
- 
- ## Tag task
- 

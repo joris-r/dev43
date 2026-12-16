@@ -5,5 +5,5 @@
 - [security.md](security.md): nothing to defend.
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
-- [ui.md](ui.md): the commands and their output.
+- [api.md](api.md): the commands and their output.
 - [scenarios.md](scenarios.md): typical use.
