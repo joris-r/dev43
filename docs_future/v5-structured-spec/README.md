@@ -35,6 +35,7 @@ Examples from Gilda:
    (state) and [shipping/](shipping/README.md) (no state), in
    [layout-v5.md](layout-v5.md).
 2. If convinced: the rules in the skills and `check.py` on a branch.
-3. Migrations: a document of their own, from one model to the next.
+3. ~~Migrations: a document of their own, from one model to the next.~~
+   Done: [migrations.md](../../docs/specification/migrations.md).
 4. Partial mode: the form of an `unspecified` case among numbered
    cases, and how it differs from `free`.

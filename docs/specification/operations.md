@@ -6,7 +6,8 @@ case is a guard, an effect on the state, a result.
 
 An operation holds however it is called: the interfaces run it, give
 its inputs, and hold no condition on the model. Nothing reaches the
-state but through an operation or a migration.
+state but through an operation, or a migration of stored data
+([migrations.md](migrations.md)).
 
 ## Skeleton
 

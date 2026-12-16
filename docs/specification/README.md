@@ -10,6 +10,8 @@ Documents:
   definitions.
 - [operations.md](operations.md): the initial state, the operations
   and their cases.
+- [migrations.md](migrations.md): how stored data of an earlier
+  form reaches the model.
 - [patterns.md](patterns.md): common shapes of `model.md` and
   `operations.md`.
 - [ui.md](ui.md): the pages, their elements and their events.
@@ -56,6 +58,8 @@ Each document, what it holds, and what its tags mark:
   - tags for invariants and definitions.
 - `operations.md`: guards, effects, results
   - tags for cases and definitions.
+- `migrations.md`: changes of stored data of an earlier form
+  - tags for cases.
 - `ui.md` or `_ui/`: the elements of each page, and the events that
   change them
   - tags for elements, events and outcomes.

@@ -1,0 +1,130 @@
+# migrations.md
+
+How stored data of an earlier form reaches the current model. A
+migration reads data of a model that no longer exists: it states that
+form, as a difference, and the change that brings the data to the
+model it was written for.
+
+## Skeleton
+
+```
+## <Change>
+
+After: <path>, <path>.
+Earlier: <how the stored data differs from the model>.
+
+Cases:
+1. [<tag>] When <condition on the stored data>:
+   - Effect: <change of the stored data>.
+2. [<tag>] Otherwise:
+   - Effect: <change of the stored data>.
+```
+
+A migration with one case:
+
+```
+Cases:
+- [<tag>] Effect: <change of the stored data>.
+```
+
+- One `##` section per migration, named after the change, e.g.
+  `## Name lines`.
+- `After:` only when needed.
+
+## Where it lives
+
+- In the folder of the `model.md` whose stored data it changes, only
+  when that domain has a migration.
+- A migration changes only the stored data of its domain.
+
+## After
+
+- `After:` cites the migrations that run before this one; without
+  it, the migration depends on none.
+- It cites migrations of its domain or of a domain its domain depends
+  on.
+- The migrations form a DAG: no cycle. Their order is free beyond
+  what `After:` states; the order of the sections carries none.
+
+## Earlier
+
+- `Earlier:` states only how the stored data differs from the model
+  the migration was written for; all it does not name is that model.
+- A field, a type or a value that model no longer has is declared
+  there with its type:
+
+  ```
+  Earlier: users have `email_verified_at`, a time or none.
+  ```
+- A rename is a migration:
+
+  ```
+  Earlier: sessions name `shared` as `public`.
+  ```
+
+## Cases
+
+- The cases follow the rules of `operations.md`: numbered, read in
+  order, the last one `Otherwise:`; one case unnumbered, without a
+  guard; a case without `Effect:` changes nothing. No `Result:`.
+- The effects read the stored data before the migration. A step that
+  reads what another leaves is a migration of its own, `After:` it.
+- A case reads `now`, the time the migration runs, when it needs it.
+- A migration has no inputs and no result. It runs once on each
+  stored data, before any operation; `technical.md` says how, e.g.
+  Alembic migrations at start.
+
+A web application where associations plan the shifts of their
+members:
+
+```
+# Migrations
+
+## Name trim
+
+Earlier: names may have blank characters at their ends.
+
+Cases:
+- [trimmed] Effect: each association's name becomes its trimmed form.
+
+## Name lines
+
+After: /core/migrations/name-trim.
+Earlier: names may hold line breaks.
+
+Cases:
+- [lines] Effect: each association's name has each run of blank
+  characters holding a line break replaced by one space, or becomes
+  its slug when that leaves it blank.
+
+## Session sharing
+
+Earlier: sessions have no `shared` nor `created_at`.
+
+Cases:
+- [existing] Effect: each session is not shared, and created `now`.
+```
+
+## Frozen
+
+- A released migration is never edited: a mistake in it is fixed by
+  a new migration.
+- Its model is the one of the change that adds it, in the history; a
+  later change of the model leaves it as written.
+
+## Coverage
+
+- One test per case, citing its path, e.g.
+  `/core/migrations/name-lines/lines`: it writes stored data of the
+  earlier form directly, runs the migration, and checks the state
+  after it.
+- The tests of a released migration are frozen with it.
+
+## Soundness
+
+In the change that adds it:
+
+- every state meeting the invariants of the earlier form, the model
+  changed by `Earlier:`, becomes one meeting the invariants of the
+  model;
+- every value it reads is declared in `model.md` or in `Earlier:`.
