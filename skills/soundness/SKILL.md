@@ -68,12 +68,11 @@ In scope:
 - [network] Every run of `ui.md` whose operation runs on another
   part than the page, as `technical.md` says, has a `no-answer`
   outcome.
-- [design] A mockup shows every element and state of its `ui.md`
-  section, and nothing the section lacks; the states of a component
+- [design] A mockup shows every element and variant of its `ui.md`
+  section, and nothing the section lacks; the variants of a component
   with its own mockup are shown there, once.
-- [contents] Every section of `contents.md` is cited by a `ui.md`
-  element or by a send of `outbound.md`, and every element or send
-  that carries authored text cites one.
+- [contents] Every text an interface shows or sends, beyond what it
+  states exactly, cites a section of `contents.md`.
 - [scenarios] Walk each scenario from its starting state: each action
   is a trigger of `ui.md`, available at that step, or for an attacker
   a request across a boundary of `security.md`, and each thing seen is

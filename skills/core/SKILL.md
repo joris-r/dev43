@@ -312,9 +312,10 @@ and records that they must act on it.
   - A limit of `performance.md` is tagged; it is covered on each
     page, run and call it holds for, by one test each citing its
     path, at the level that seeds the sizes; the sizes carry no tag.
-  - `_design/`, `design.md` and `contents.md` have no tags: the look
-    and the text are checked by eye at review, and the mockups and
-    the contents against `ui.md` and `operations.md` by [soundness].
+  - `design.md` or `_design/`, and `contents.md`, have no tags: the
+    human checks the look by eye, and reads the texts against their
+    goals, at review; [soundness] checks the mockups against `ui.md`,
+    and that every text an interface shows or sends cites its goal.
 - Form, in every document:
   - A domain is a folder of `docs/` holding its own documents; its
     `README.md` says `Depends on: /tasks, /users.` The top level is

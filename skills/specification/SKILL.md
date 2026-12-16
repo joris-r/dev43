@@ -112,8 +112,9 @@ The form shared by every document is in `dev43:core`, Specification.
   - `api.md` or `_api/`: calls into the software; tags for answers;
   - `outbound.md` or `_outbound/`: calls the software makes; tags for
     requests and answers;
-  - `contents.md`: authored texts; no tags;
-  - `design.md`, `_design/`: look rules, mockups; no tags;
+  - `contents.md` or `_contents/`: the communication goals of the
+    texts; no tags;
+  - `design.md` or `_design/`: look rules, mockups; no tags;
   - `scenarios.md` or `_scenarios/`: documented end-to-end tests; tags
     by section.
 - `overview.md`: a capability the software lacks is a non-goal.
@@ -125,21 +126,9 @@ The form shared by every document is in `dev43:core`, Specification.
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
 - `model.md`, `operations.md`, `migrations.md`, the interfaces,
-  `ui.md`, `api.md`, `outbound.md`, `technical.md`, `security.md` and
-  `performance.md`: their own subsections, below.
-- `contents.md`: one section per authored text: one an element of
-  `ui.md` shows, or one a send of `outbound.md` sends (an email, a
-  notice). That element, or that send, cites the section. A section
-  states the goal of the text, then its structure in reading order.
-  Wording is free, except text in backticks, which appears as is. No
-  tags: the human reads the result at the final review, as for
-  `_design/`. The goal is purpose, not a reason.
-- `_design/`: mockups, one per section of `ui.md` with a look of its
-  own (a page, a dialog, a component), named after it, showing every
-  state of it, and nothing else, values included. A component used by
-  several sections has its own mockup, and theirs show it once, in
-  place, in one state. `design.md` holds the look rules they cannot
-  show.
+  `ui.md`, `api.md`, `outbound.md`, `technical.md`, `security.md`,
+  `performance.md`, `contents.md` and `design.md`: their own
+  subsections, below.
 - A scenario: its starting state, then its steps, each a trigger of
   `ui.md` or what the user then sees, as the operations and the UI
   give it. An abuse scenario has an attacker of `security.md` as its
@@ -654,6 +643,7 @@ At `<route>`.
 2. [<tag>] <Element>: <what it follows>, <if not always>.
 3. [<tag>] <Control> "<label>".
 4. [<tag>] Dialog <name> or Component <name>, closed.
+5. [<tag>] <Element>: text /contents/<text>.
 
 - [<tag>] <Rule on those elements.>
 
@@ -706,8 +696,8 @@ View:
 - The elements are a numbered tree in display order: top to bottom,
   then left to right; nesting follows the screen. The rules on them
   follow, a bulleted list.
-- An element is tagged when a mockup, a test, a rule or an event
-  points at it. Its tag is unique in its section, and its path is
+- An element is tagged when a test, a rule or an event points at
+  it. Its tag is unique in its section, and its path is
   `./view/<tag>`, also when nested.
 - Every value shown is a given value, a value of the route, a result
   of an operation, or a definition of those.
@@ -1203,7 +1193,7 @@ What it holds:
 - A statement a test can observe through an interface goes in that
   interface's document: a refused request in `api.md`, a redirect in
   `ui.md`, what a send answers in `outbound.md`; and a response time
-  in `performance.md`, a logo in `design.md`. `technical.md` keeps
+  in `performance.md`, a logo in the design. `technical.md` keeps
   the tool behind it, e.g. the mail server.
 - By the silver rule, a choice the human does not care about is left
   to the agent.
@@ -1570,6 +1560,180 @@ answer, on 4 cores, at the sizes above.
 
 - [export] /api/export-registrations: at most 5 s.
 - [pages] Every other page, run and call: at most 300 ms.
+```
+
+### contents.md
+
+The communication goal of each text the software shows or sends: a
+page, a help, an email, a notice. Whoever writes the text, the agent
+or the human, writes it to its goal, and the review checks it against
+its goal.
+
+```
+# Contents
+
+## General
+
+- <A constraint every text meets, e.g. a tone, the one contact
+  address.>
+
+## <Text>
+
+Goal: <what its reader learns or does>.
+
+Constraints:
+- <A constraint on its text, e.g. a part it gives, an order, a
+  length.>
+```
+
+Sections:
+
+- `## General` comes first, when needed: the constraints every text
+  meets, a bulleted list.
+- Then one section per text, named after it.
+- A section starts with `Goal:`, the communication goal of the text:
+  what its reader learns or does. A text with several readers has a
+  bulleted list, one goal per reader.
+- `Constraints:` follows, when needed: a bulleted list.
+- No tags.
+
+What it holds:
+
+- Goals and constraints, in plain words. The wording is free within
+  them.
+- The text itself is written elsewhere: by the agent, in the code;
+  or by the human, in sources `technical.md` names, e.g. the pages of
+  a static site.
+- A text that appears exactly, e.g. a label or the subject of an
+  email, is a tagged statement of `ui.md` or `outbound.md`, and
+  tested.
+- A goal is a purpose, not a reason.
+- By the silver rule, only the texts whose goal the human cares
+  about: a message `ui.md` gives in full needs no section.
+
+Citations:
+
+- The part of an interface a text belongs to cites its section, by
+  path: a page, a dialog or a component by a line after its first,
+  `Text: /contents/<text>.`; an element or a send in its line,
+  `text /contents/<text>`.
+- A citation of a text adds no tag.
+- Every section is cited.
+
+Where it lives:
+
+- In the domain of the interfaces that cite it, or at the top level
+  when a top-level interface does.
+- A large one is a folder in place of its file, `_contents/`: one
+  file per section, named after it, `general.md` included; its `#`
+  title is the section's name. The paths stay those of the file:
+  `/contents/welcome-email` for `_contents/welcome-email.md`. Its
+  `README.md` is the map of its sections.
+
+Coverage:
+
+- No test cites `contents.md`: the human reads the texts against
+  their goals at the final review.
+- The soundness check confirms that every text an interface shows or
+  sends, beyond what it states exactly, cites a section.
+
+A booking web application:
+
+```
+# Contents
+
+## General
+
+- Informal, with no technical terms.
+- The only contact given is the support address.
+
+## Welcome email
+
+Goal: the new member knows their account is ready, and makes a first
+booking.
+
+Constraints:
+- It gives the link to the booking page.
+- At most five short lines.
+
+## Page Help
+
+Goal:
+- the member understands how a booking is confirmed and cancelled;
+- the manager knows how to open a slot.
+```
+
+### design.md
+
+The look: the mockups of `ui.md`, and the look rules they cannot
+show. Both are checked by eye.
+
+`design.md`, without mockups:
+
+```
+# Design
+
+- <A look rule the mockups cannot show, e.g. a font, a change with
+  the screen width, an animation.>
+```
+
+`_design/`, with mockups:
+
+```
+_design/
+  general.md        the look rules, titled # General
+  <section>.html    one mockup per section of ui.md with a look of its own
+  ...               the files the mockups share, e.g. a style sheet, sample images
+```
+
+Mockups:
+
+- One mockup per section of `ui.md` with a look of its own: a page,
+  a dialog or a component. It is named after its section:
+  `_design/page-day.html` for `## Page Day`.
+- It is drawn from its section: it shows the elements of the
+  section, and nothing the section lacks.
+- One titled frame per variant: each state of the section, each
+  screen width its look changes at. Every frame has real content.
+- A component's mockup shows each of its variants; a page's mockup
+  shows each component once, in place, in one variant.
+- The format is the project's, e.g. static HTML pages sharing a
+  style sheet.
+
+Look rules:
+
+- Only what the mockups cannot show: what changes between and beyond
+  the frames, e.g. with the screen width, an animation; and what
+  holds for every page, e.g. the fonts, a punctuation.
+- A rule the mockups show is left to them.
+- A bulleted list, untagged.
+
+Where it lives:
+
+- `design.md` or `_design/`, never both: `design.md` holds the look
+  rules alone; `_design/` takes its place once there is a mockup,
+  its `general.md` holding the look rules.
+- Next to the `ui.md` it is drawn from, usually at the top level.
+
+Coverage:
+
+- No test cites the design: the human checks the look by eye at
+  review.
+- The soundness check confirms that each mockup shows every element
+  and variant of its section, and nothing more.
+
+The look rules of a website designed for phones first:
+
+```
+# General
+
+- Designed first for a phone; on a wider screen, the text column
+  grows up to 40 rem.
+- The visitor's system font, with no downloaded font.
+- A photo on its own page is shown whole; in a list, it is cropped
+  to a 3:2 thumbnail.
+- The slideshow fades from one photo to the next every 1.5 s; when
+  the visitor asks for less motion, it changes without fading.
 ```
 
 ## Verification

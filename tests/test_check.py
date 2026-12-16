@@ -1284,6 +1284,72 @@ class Performance(Project):
                       self.check("spec", code=1))
 
 
+CONTENTS = """# Contents
+
+## General
+
+- Informal, with no technical terms.
+
+## Help
+
+Goal:
+- the visitor understands how a task is added;
+- the manager knows how to remove one.
+
+Constraints:
+- At most ten lines.
+"""
+
+
+class Contents(Project):
+    """contents.md: its sections, no tags, every text cited; _contents/."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/contents.md", CONTENTS)
+        self.write("docs/notes.md", "# Notes\n\nText: /contents/help.\n")
+
+    def test_texts_in_their_form_pass(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_text_no_document_cites(self):
+        self.write("docs/notes.md", "# Notes\n\nNothing.\n")
+        self.assertIn("/contents/help: no document cites this text", self.check("spec", code=1))
+
+    def test_a_text_starts_with_its_goal(self):
+        self.write("docs/contents.md", CONTENTS.replace("Goal:\n", "Aims:\n"))
+        self.assertIn("/contents/help: a text starts with Goal:", self.check("spec", code=1))
+
+    def test_general_first_and_no_tags(self):
+        self.write("docs/contents.md", "# Contents\n\n## Help\n\nGoal: adds a task.\n\n"
+                   "## General\n\n- [tone] Informal.\n")
+        out = self.check("spec", code=1)
+        self.assertIn("## General is the first section", out)
+        self.assertIn("[tone]: contents.md has no tags", out)
+
+    def test_a_contents_folder(self):
+        (self.root / "docs/contents.md").unlink()
+        self.write("docs/_contents/README.md", "# Contents\n\n- [General](general.md)\n- [Help](help.md)\n")
+        self.write("docs/_contents/general.md", "# General\n\n- Informal.\n")
+        self.write("docs/_contents/help.md", "# Help\n\nGoal: the visitor adds a task.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/notes.md", "# Notes\n\nNothing.\n")
+        self.assertIn("/contents/help: no document cites this text", self.check("spec", code=1))
+
+
+class FileOrFolder(Project):
+    """A document is a file or a folder of its kind, never both."""
+
+    def test_design_md_and_design_folder(self):
+        self.write("docs/design.md", "# Design\n\n- The system font.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/_design/page-board.html", "<p>Board</p>\n")
+        self.assertIn("design.md and _design/: a file or a folder, never both",
+                      self.check("spec", code=1))
+        (self.root / "docs/design.md").unlink()
+        self.write("docs/_design/general.md", "# General\n\n- The system font.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
 MIGRATIONS = """# Migrations
 
 ## Name trim

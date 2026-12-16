@@ -221,14 +221,16 @@ def doc_parts(rel):
 
 
 INTERFACES = {"ui", "api", "outbound"}
+# The documents that may be a folder of one file per section.
+SECTION_FOLDERS = INTERFACES | {"contents"}
 
 
-def interface_file(rel):
-    """In a folder of an interface, `_ui/`, `_api/` or `_outbound/`:
-    "map" for its README.md, "section" for any other file, a section
-    under its # title; None elsewhere."""
+def section_file(rel):
+    """In a folder of one file per section, `_ui/`, `_api/`,
+    `_outbound/` or `_contents/`: "map" for its README.md, "section"
+    for any other file, a section under its # title; None elsewhere."""
     parts = rel.split("/")
-    if len(parts) < 2 or parts[-2].lstrip("_") not in INTERFACES or not parts[-2].startswith("_"):
+    if len(parts) < 2 or parts[-2].lstrip("_") not in SECTION_FOLDERS or not parts[-2].startswith("_"):
         return None
     return "map" if parts[-1].lower() == "readme.md" else "section"
 
@@ -618,7 +620,7 @@ class Index:
             self.targets.add("/" + d)
 
     def parse(self, rel, domain, stem, base, lines):
-        part = interface_file(rel)
+        part = section_file(rel)
         if part != "map":
             self.targets.add(base)
         section, sec_path, seen, code, span = None, base, {}, False, False
@@ -1096,15 +1098,15 @@ class Item:
         self.indent, self.numbered, self.raw, self.text, self.origin = indent, numbered, raw, text, origin
 
 
-def interface_sections(tree):
-    """(domain, kind) -> its sections, for every ui.md, api.md,
-    outbound.md and their folders; a file of a folder is one section,
-    under its # title."""
+def interface_sections(tree, kinds=INTERFACES):
+    """(domain, kind) -> its sections, for every document of kinds, by
+    default ui.md, api.md, outbound.md, and their folders; a file of a
+    folder is one section, under its # title."""
     out = {}
     for rel, lines in sorted(tree.items()):
         domain, kind, base = doc_parts(rel)
-        part = interface_file(rel)
-        if kind not in INTERFACES or part == "map":
+        part = section_file(rel)
+        if kind not in kinds or part == "map":
             continue
         secs = out.setdefault((domain, kind), [])
         sec, code = None, False
@@ -1414,7 +1416,7 @@ def check_interfaces(index):
         raises = raised(secs) if kind == "ui" else {}
         seen = set()
         for sec in secs:
-            if sec.general and sec.rel in seen and not interface_file(sec.rel):
+            if sec.general and sec.rel in seen and not section_file(sec.rel):
                 report("interfaces", sec.origin, "## General is the first section")
             seen.add(sec.rel)
             if sec.general:
@@ -1435,6 +1437,43 @@ RUN_ON = re.compile(r"^\s*[-*]\s+The operations run\b")
 # The line saying where one operation runs, in place of that of its level.
 OP_RUN_ON = re.compile(r"^\s*[-*]\s+`?(/[^\s`]+)`?\s+runs on\b")
 FULL_CHECK = re.compile(r"^\s*[-*]\s+Full:")
+
+
+def check_contents(index):
+    """The sections of contents.md: `## General` first, then each text,
+    starting with its Goal:, untagged, cited by another document."""
+    cited = {c for c, _, rel in index.cites if doc_parts(rel)[1] != "contents"}
+    for (domain, kind), secs in interface_sections(index.tree, {"contents"}).items():
+        seen = set()
+        for sec in secs:
+            if sec.general and sec.rel in seen and not section_file(sec.rel):
+                report("contents", sec.origin, "## General is the first section")
+            seen.add(sec.rel)
+            for text, origin in sec.lines:
+                m = TAG.match(text)
+                if m:
+                    report("contents", origin, f"[{m.group(2)}]: contents.md has no tags")
+            if sec.general:
+                continue
+            first = next((t for t, _ in sec.lines if t.strip()), "")
+            if not first.startswith("Goal:"):
+                report("contents", sec.origin, f"{sec.path}: a text starts with Goal:")
+            if sec.path not in cited:
+                report("contents", sec.origin, f"{sec.path}: no document cites this text")
+
+
+def check_file_or_folder(root):
+    """A document is a file or a folder of its kind, never both:
+    `design.md` or `_design/`."""
+    if not root.is_dir():
+        return
+    for d in sorted(p for p in root.rglob("_*") if p.is_dir()):
+        if "_design" in d.relative_to(root).parts[:-1]:
+            continue
+        twin = d.with_name(d.name[1:] + ".md")
+        if twin.is_file():
+            report("documents", (twin.as_posix(), 0),
+                   f"{twin.name} and {d.name}/: a file or a folder, never both")
 
 
 def check_documents(index):
@@ -1839,6 +1878,7 @@ def spec_checks(tree):
         check_definitions(index)
         check_operations(index)
         check_interfaces(index)
+        check_contents(index)
         check_documents(index)
         check_technical(index)
         check_security(index)
@@ -1853,6 +1893,7 @@ def cmd_spec(args):
     index, found = spec_checks(docs)
     findings.extend(found)
     check_no_future_in_docs()
+    check_file_or_folder(DOCS)
     check_reach(index)
     base_ops = operations(tree_from_git(args.base))
     list_changes(f"{DOCS}/ since {args.base}", index, base_ops, operations(docs))
