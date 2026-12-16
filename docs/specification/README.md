@@ -20,6 +20,7 @@ Documents:
   their answers.
 - [contents.md](contents.md): the communication goals of the texts.
 - [design.md](design.md): the mockups and the look rules.
+- [scenarios.md](scenarios.md): the journeys, as end-to-end tests.
 - [technical.md](technical.md): how the software is built and
   tested.
 - [security.md](security.md): the threat model.
@@ -75,7 +76,7 @@ Each document, what it holds, and what its tags mark:
 - `design.md` or `_design/`: look rules, mockups
   - no tags.
 - `scenarios.md` or `_scenarios/`: documented end-to-end tests
-  - tags by section.
+  - no tags: a test cites a scenario by its section path.
 
 ## Sections
 

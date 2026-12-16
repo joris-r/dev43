@@ -91,7 +91,8 @@ or accepted by the human.
 ## Coverage
 
 - A threat is covered by the test of an abuse scenario that plays
-  it, citing its path, e.g. `/security/threats/public/guess`.
+  it: its `Plays:` line cites the threat's path, e.g.
+  `/security/threats/public/guess`.
 - A threat no scenario plays is tagged `!`: `[!enumeration]`. Its
   mitigation is covered by the tests of the statements it cites.
 

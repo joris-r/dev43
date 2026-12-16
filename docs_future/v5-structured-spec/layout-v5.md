@@ -52,23 +52,8 @@ A draft of the specification of a Dev43 5 project.
 Documents, shared rules, the rules shared by the interfaces,
 `model.md`, `operations.md`, `ui.md`, `api.md`, `outbound.md`,
 `technical.md`, `security.md`, `performance.md`, `contents.md`,
-`design.md` and the test coverage: now in
+`design.md`, the scenarios and the test coverage: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## Scenarios
-
-```
-## <Scenario>
-
-<Starting state.>
-
-- <An action through an interface, or what the actor then gets back.>
-```
-
-- In plain words; an exact value only when it is the point of the
-  step.
-- An abuse scenario has an attacker of `security.md` as its actor and
-  cites the path of the threat it plays.
 
 ## Structure checks
 
