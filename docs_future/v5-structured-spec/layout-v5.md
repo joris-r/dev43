@@ -55,16 +55,6 @@ Documents, shared rules, the rules shared by the interfaces,
 `design.md`, the scenarios and the test coverage: now in
 [docs/specification/](../../docs/specification/README.md).
 
-## Structure checks
-
-By `check.py`:
-
-- a list "in turn:" is numbered;
-- a `<word>` stands in backticks or quotes.
-
-One clause per line, rules after contents, and each placeholder saying
-what it stands for are checked by the author and the soundness agent.
-
 ## docs_future
 
 ```
