@@ -1409,6 +1409,26 @@ class Contents(Project):
         self.assertIn("/contents/help: no document cites this text", self.check("spec", code=1))
 
 
+class LocalNames(Project):
+    """A local name stands in backticks or in the quotes of a displayed text."""
+
+    def test_in_backticks_or_quotes_pass(self):
+        self.write("docs/notes.md", "# Notes\n\n- A new `<session>`.\n"
+                   '- Shows "No task <number>.".\n- Shows “Hello <name>”.\n'
+                   '- Shows "a text wrapping\n  onto <line>".\n\n'
+                   "```\nfree <code>\n```\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_bare_local_name(self):
+        self.write("docs/notes.md", "# Notes\n\n- A new <session>.\n")
+        self.assertIn("[local-names] docs/notes.md:3: <session> stands in backticks",
+                      self.check("spec", code=1))
+
+    def test_a_quote_ends_at_a_blank_line(self):
+        self.write("docs/notes.md", '# Notes\n\n- An open "quote.\n\n- A new <session>.\n')
+        self.assertIn("<session> stands in backticks", self.check("spec", code=1))
+
+
 class FileOrFolder(Project):
     """A document is a file or a folder of its kind, never both."""
 

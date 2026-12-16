@@ -16,7 +16,7 @@ Below, docs/ and docs_future/ name these folders.
                                   [model] [definitions] [operations]
                                   [interfaces] [documents] [technical]
                                   [security] [scenarios] [performance]
-                                  [migrations]
+                                  [migrations] [local-names]
                                   [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
@@ -99,6 +99,9 @@ HTML_COMMENT = re.compile(r"<!--.*?-->")
 DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
 PLAYS = re.compile(r"^Plays:\s*(.*)$")
 INLINE_CODE = re.compile(r"`[^`]*`")
+# A local name: `<session>`, or in a displayed text, "No task <number>.".
+LOCAL_NAME = re.compile(r"<[^\W\d_][\w-]*>")
+QUOTES = {'"': '"', "“": "”", "«": "»"}
 # A typed name in backticks, a field, an input or a result: `user: /accounts/model/user`.
 TYPED = re.compile(r"^[\w-]+:\s+(.+)$")
 # A type in backticks alone in model.md: `- A \`/time/model/instant\`.`
@@ -1833,6 +1836,42 @@ def check_definitions(index):
             report("definitions", origin, f"**{name}** names no definition of {where}")
 
 
+def unquoted(text, close):
+    """Text outside the quotes of a displayed text, and the closing mark
+    of a quote still open at its end, or None: a quote may wrap onto the
+    next line."""
+    out = []
+    for c in text:
+        if close:
+            close = None if c == close else close
+        elif c in QUOTES:
+            close = QUOTES[c]
+        else:
+            out.append(c)
+    return "".join(out), close
+
+
+def check_local_names(index):
+    """A local name stands in backticks or in the quotes of a displayed
+    text."""
+    for rel, lines in index.tree.items():
+        code, span, close = False, False, None
+        for text, origin in lines:
+            if is_fence(text):
+                code, span, close = not code, False, None
+                continue
+            if code:
+                continue
+            if not text.strip() or text.startswith("#"):
+                span, close = False, None
+                continue
+            plain, span = strip_code(HTML_COMMENT.sub("", text), span)
+            plain, close = unquoted(plain, close)
+            for m in LOCAL_NAME.finditer(plain):
+                report("local-names", origin,
+                       f"{m.group(0)} stands in backticks or in the quotes of a displayed text")
+
+
 def check_outline(feature):
     """Every patch is an increment of the outline, not done; an increment
     without a patch names its shape or is done."""
@@ -1930,6 +1969,7 @@ def spec_checks(tree):
         check_security(index)
         check_performance(index)
         check_migrations(index)
+        check_local_names(index)
     found = capture(run)
     return held["index"], found
 

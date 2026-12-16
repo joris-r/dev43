@@ -1857,8 +1857,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [depends], [model],
   [definitions], [operations], [interfaces], [documents],
-  [technical], [security], [scenarios], [performance] and
-  [migrations] also run
+  [technical], [security], [scenarios], [performance],
+  [migrations] and [local-names] also run
   on `docs/` after each patch,
   and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
@@ -1884,6 +1884,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   of a `model.md`, and cites like any other.
 - [definitions] A name in bold names a definition of its domain or of
   a domain it depends on, a plural included.
+- [local-names] A local name, `<word>`, stands in backticks or inside
+  the quotes of a displayed text.
 - [interfaces] In `ui.md`, `api.md` and `outbound.md`, file or
   folder, `## General` is the first section of a file.
   - In `ui.md`: a section is `General`, `Page <name>`,
