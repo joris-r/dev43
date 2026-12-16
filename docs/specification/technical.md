@@ -74,7 +74,7 @@ by a test, and the tests themselves.
 - A statement a test can observe through an interface goes in that
   interface's document: a refused request in `api.md`, a redirect in
   `ui.md`, what a send answers in `outbound.md`; and a response time
-  in `performance.md`, a logo in `design.md`. `technical.md` keeps
+  in `performance.md`, a logo in the design. `technical.md` keeps
   the tool behind it, e.g. the mail server.
 - By the silver rule, a choice the human does not care about is left
   to the agent.

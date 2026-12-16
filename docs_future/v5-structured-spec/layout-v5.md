@@ -51,24 +51,9 @@ A draft of the specification of a Dev43 5 project.
 
 Documents, shared rules, the rules shared by the interfaces,
 `model.md`, `operations.md`, `ui.md`, `api.md`, `outbound.md`,
-`technical.md`, `security.md`, `performance.md` and the test
-coverage: now in
+`technical.md`, `security.md`, `performance.md`, `contents.md`,
+`design.md` and the test coverage: now in
 [docs/specification/](../../docs/specification/README.md).
-
-## contents.md and design
-
-```
-## <Text>
-
-<Goal, then structure in reading order.>
-```
-
-- Wording is free, except text in backticks. The element of `ui.md`
-  or the entry of `outbound.md` that uses a text cites its section.
-- `_design/` holds one mockup per page or dialog of `ui.md` with a
-  look of its own, named after its section and drawn from it: each
-  tagged element, labelled by its tag, in each of its variants;
-  `design.md`, the look rules mockups cannot show.
 
 ## Scenarios
 

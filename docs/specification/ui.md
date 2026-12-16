@@ -29,6 +29,7 @@ At `<route>`.
 2. [<tag>] <Element>: <what it follows>, <if not always>.
 3. [<tag>] <Control> "<label>".
 4. [<tag>] Dialog <name> or Component <name>, closed.
+5. [<tag>] <Element>: text /contents/<text>.
 
 - [<tag>] <Rule on those elements.>
 
@@ -81,8 +82,8 @@ At `<route>`.
 - The elements are a numbered tree in display order: top to bottom,
   then left to right; nesting follows the screen. The rules on them
   follow, a bulleted list.
-- An element is tagged when a mockup, a test, a rule or an event
-  points at it. Its tag is unique in its section, and its path is
+- An element is tagged when a test, a rule or an event points at
+  it. Its tag is unique in its section, and its path is
   `./view/<tag>`, also when nested.
 - Every value shown is a given value, a value of the route, a result
   of an operation, or a definition of those.

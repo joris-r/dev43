@@ -18,6 +18,8 @@ Documents:
 - [api.md](api.md): the calls into the software and their answers.
 - [outbound.md](outbound.md): the calls the software makes, and
   their answers.
+- [contents.md](contents.md): the communication goals of the texts.
+- [design.md](design.md): the mockups and the look rules.
 - [technical.md](technical.md): how the software is built and
   tested.
 - [security.md](security.md): the threat model.
@@ -67,9 +69,10 @@ Each document, what it holds, and what its tags mark:
   - tags for answers.
 - `outbound.md` or `_outbound/`: calls the software makes
   - tags for requests and answers.
-- `contents.md`: authored texts
+- `contents.md` or `_contents/`: the communication goals of the
+  texts
   - no tags.
-- `design.md`, `_design/`: look rules, mockups
+- `design.md` or `_design/`: look rules, mockups
   - no tags.
 - `scenarios.md` or `_scenarios/`: documented end-to-end tests
   - tags by section.
