@@ -2,17 +2,16 @@
 
 ## Sizes
 
-- Users: up to 500.
-- Sessions: up to 3 per user.
-- Rooms: up to 30.
-- Bookings: up to 300 a day, kept 90 days after their end; up to
-  40,000.
+- /accounts/model/user: 500, after 5 years.
+- /accounts/model/session: 3 per user.
+- /bookings/model/room: 30.
+- /bookings/model/booking: 300 a day, kept 90 days after their end.
 
-## Points
+## Response times
 
-- [day] Show day reads the bookings of one date.
-  - Met: an index on the start of bookings.
-- [overlap] Book looks for an overlapping booking of the room.
-  - Met: an index on the room and start of bookings.
-- [clean-up] Clean up goes through every session and booking.
-  - Accepted: a few seconds at night.
+Measured on the server, from the request received to the end of its
+answer, on 4 cores, at the sizes above.
+
+- [day] /api/show-day: at most 200 ms.
+- [clean-up] /api/clean-up: at most 10 s.
+- [calls] Every page, and every other call: at most 300 ms.

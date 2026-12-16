@@ -35,9 +35,11 @@ Examples from Gilda:
 
 ## Next
 
-1. Settle the findings of the test cases, [booking/](booking/README.md)
-   (state) and [shipping/](shipping/README.md) (no state), in
-   [docs/specification/](../../docs/specification/README.md).
+1. Settle the findings of the test cases in
+   [docs/specification/](../../docs/specification/README.md):
+   [shipping/](shipping/README.md) (no state). Room booking (state)
+   is settled, now
+   [an example](../../docs/examples/03_room_booking/docs/README.md).
 2. If convinced: the rules in the skills and `check.py` on a branch.
 3. ~~Migrations: a document of their own, from one model to the next.~~
    Done: [migrations.md](../../docs/specification/migrations.md).

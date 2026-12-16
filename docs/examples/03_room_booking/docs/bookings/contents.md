@@ -2,8 +2,9 @@
 
 ## Booking confirmation
 
-Tells the user their booking is made, with what they need to find it.
+Goal: the user knows their booking is made, and finds it again.
 
-1. Subject: `Booked: <room>, <date>`, the room's name and the date.
-2. The room, the date, the start and end times, the title.
-3. A link to the Day page of that date.
+Constraints:
+- It gives the room, the date, the start and end times, and the
+  title.
+- It gives a link to the Day page of that date.

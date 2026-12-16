@@ -103,12 +103,15 @@ only the decisions that need you.
 
 ## Examples
 
-[docs/examples/](docs/examples/) holds two simple example specifications:
+[docs/examples/](docs/examples/) holds three example specifications:
 
 - [01_todo_cli](docs/examples/01_todo_cli/docs/README.md): a CLI, with
   a feature written ahead in `docs_future/tags/`
 - [02_kanban_web](docs/examples/02_kanban_web/docs/README.md): a web
   app, with a page design
+- [03_room_booking](docs/examples/03_room_booking/docs/README.md): a
+  web app in three domains, with an API, a command line, a nightly
+  job and an email
 
 See [Gilda](https://github.com/joris-r/gilda) for a bigger project.
 

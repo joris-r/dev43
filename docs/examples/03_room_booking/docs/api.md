@@ -101,6 +101,6 @@ runs /bookings/operations/book.
 ## Clean up
 
 [nightly] Every day at 03:00 Europe/Paris, by a systemd timer. Runs
-/bookings/operations/clean-up.
+/accounts/operations/clean-up.
 
 - [cleaned] Exit code 0.

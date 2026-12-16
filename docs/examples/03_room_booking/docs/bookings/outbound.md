@@ -10,7 +10,9 @@
 After /bookings/operations/book/booked.
 
 - [message] Email to the email of `booking`'s user, from
-  `rooms@example.org`, through the office SMTP relay, text
+  `rooms@example.org`, through the office SMTP relay, with the
+  subject "Booked: <room>, <date>", `<room>` the room's name and
+  `<date>` the **date** of its start, text
   /bookings/contents/booking-confirmation.
 - [sent] The relay accepts it.
 - [failed] Any other answer, or none within 10 s: logged, then

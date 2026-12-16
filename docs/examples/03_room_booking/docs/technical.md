@@ -14,6 +14,7 @@
   under `/api/`.
 - The command `booking` runs the operations of `api.md` on the same
   database.
+- The operations run on the server.
 
 ## Conventions
 
@@ -24,11 +25,27 @@
 
 ## Tests
 
-- Unit: pytest runs the operations on an in-memory database, with
-  `now` given.
-- Black box: Playwright drives the pages of the running server, and
-  calls its API over HTTP, with a fake clock and an SMTP sink; the
-  command `booking` runs as a process.
-- Schedule: a test reads the systemd timer unit.
-- The full check: `make check`, running pytest, ruff, mypy and
-  pip-audit.
+### Levels
+
+- Unit: pytest on an in-memory database, with `now` given; it
+  observes the results and the state, and cannot observe the pages,
+  the emails or the timer.
+- Black box: Playwright on Chromium, driving the pages of the running
+  server and calling its API over HTTP, with a fake clock and an SMTP
+  sink; the command `booking` runs as a process. It observes the
+  display, the answers, the emails and the exit codes.
+- Schedule: a test reads the systemd timer unit; it observes when the
+  nightly job runs.
+- Performance: pytest against SQLite seeded to the sizes of
+  `performance.md`; it observes the response times of the pages and the calls, and
+  cannot observe the browser.
+
+### Budget
+
+- Unit: at most 30 s on 4 cores.
+- Black box: at most 3 min on 4 cores.
+- Performance: at most 2 min on 4 cores.
+
+### Checks
+
+- Full: `make check`, running the tests, Ruff, mypy and pip-audit.

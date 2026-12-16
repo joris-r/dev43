@@ -3,7 +3,7 @@
 - [overview.md](overview.md): purpose and non-goals.
 - [technical.md](technical.md): stack, architecture, tests.
 - [security.md](security.md): threat model.
-- [performance.md](performance.md): sizes and slow points.
+- [performance.md](performance.md): sizes and response times.
 - [_ui/](_ui/README.md): the pages of every domain.
 - [api.md](api.md): the calls of the pages, the commands, the nightly
   job.
