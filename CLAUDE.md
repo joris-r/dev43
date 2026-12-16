@@ -21,6 +21,9 @@ written. It leads, and the plugin follows it:
   in `dev43:core`, the rules of each document in
   `dev43:specification`. They keep its order and its wording.
 
+[docs/future.md](docs/future.md) documents a project's
+`docs_future/`, the same way: it leads, and the skills follow it.
+
 [docs_future/](docs_future/) holds the future work on the plugin: the
 backlog in [BACKLOG.md](docs_future/BACKLOG.md), and one folder per
 future feature.

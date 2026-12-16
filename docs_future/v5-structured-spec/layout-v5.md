@@ -55,12 +55,4 @@ Documents, shared rules, the rules shared by the interfaces,
 `design.md`, the scenarios and the test coverage: now in
 [docs/specification/](../../docs/specification/README.md).
 
-## docs_future
-
-```
-docs_future/
-  BACKLOG.md            the project backlog
-  <feature>/
-    BACKLOG.md          description, ## Outline, ## Lessons, ## For the human
-    <n>.patch           git patch of docs/ for increment n
-```
+`docs_future/`: now in [docs/future.md](../../docs/future.md).
