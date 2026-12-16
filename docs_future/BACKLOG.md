@@ -34,3 +34,7 @@ See also https://github.com/joris-r/dev43/issues
   name, e.g. "the **managed association** of a slug for a visitor at
   a time `t`" (tool-lending).
 - v5: migration cite definition, they can change over time
+- v5: `docs/examples/02_kanban_web` in the current form (44 check.py
+  findings), as 01 and 03.
+- v5: settle the open findings of the shipping trial
+  ([shipping/](v5-structured-spec/shipping/README.md)).
