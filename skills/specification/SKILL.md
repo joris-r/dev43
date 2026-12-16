@@ -578,6 +578,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `_ui/page-day.md`. Its `README.md` is the map of its sections.
 - An interface cites operations; an operation never cites an
   interface.
+- An operation that no interface runs is allowed: the model and the
+  operations say what may happen, the interfaces what does.
 - `## General`, when needed, is its first section: what holds for
   every other one.
 - It gives every input of the operation it runs, the caller included,
