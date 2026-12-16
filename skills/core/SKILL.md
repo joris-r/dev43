@@ -304,7 +304,8 @@ and records that they must act on it.
   - A scenario is one end-to-end test, cited by its section path; its
     steps carry no tags.
   - A threat of `security.md` is tagged; it is covered by the test of
-    an abuse scenario citing its path, or tagged `!`. Its ruling cites
+    an abuse scenario whose `Plays:` line cites its path, or tagged
+    `!`. Its ruling cites
     the paths of its mitigation, whose tests cover it.
   - A case of `migrations.md` is tagged; it is covered by one test
     from stored data of the earlier form; a released migration and

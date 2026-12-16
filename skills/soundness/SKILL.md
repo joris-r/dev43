@@ -74,9 +74,11 @@ In scope:
 - [contents] Every text an interface shows or sends, beyond what it
   states exactly, cites a section of `contents.md`.
 - [scenarios] Walk each scenario from its starting state: each action
-  is a trigger of `ui.md`, available at that step, or for an attacker
-  a request across a boundary of `security.md`, and each thing seen is
-  what the operations and the UI give.
+  is a trigger of `ui.md` or a call of `api.md`, available at that
+  step, or for an attacker a request across a boundary of
+  `security.md`, and each thing got back is what the operations and
+  the interfaces give. A thing shown that no statement gives is a
+  missing statement.
 - [threats] Every threat of `security.md` comes through the boundary
   of its group, and is ruled: the words after `Mitigated:` say what
   its paths state, each path a statement or a section that mitigates

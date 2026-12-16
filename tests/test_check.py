@@ -329,9 +329,9 @@ class Model(Project):
     def test_a_group_is_in_the_path(self):
         self.write("docs/security.md", "# Security\n\n## Boundaries\n\n- The page: the tasks, for anyone.\n\n"
                    "## Threats\n\n### The page\n\n- [read] Reads.\n")
-        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays /security/threats/the-page/read.\n")
+        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays: /security/threats/the-page/read.\n")
         self.assertIn("All checks pass.", self.check("spec"))
-        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays /security/threats/read.\n")
+        self.write("docs/scenarios.md", "# Scenarios\n\n## One\n\nPlays: /security/threats/read.\n")
         self.assertIn("/security/threats/read does not resolve", self.check("spec", code=1))
 
 
@@ -1220,6 +1220,78 @@ class Security(Project):
         self.assertIn("### Page: no boundary of /users/security or of a domain it depends on", out)
         self.assertIn("/tasks/model: /users does not declare /tasks", out)
         self.assertIn("### Sign-in: no boundary of /tasks/security or of a domain it depends on", out)
+
+
+SCENARIOS = """# Scenarios
+
+## First task
+
+The list is empty.
+
+1. The user adds "buy milk".
+2. The list shows "buy milk".
+
+## Reading
+
+Plays: /security/threats/page/read.
+
+The list holds "buy milk".
+
+1. An attacker requests the list.
+2. It is refused.
+"""
+
+
+class Scenarios(Project):
+    """scenarios.md: Plays:, numbered steps, no tags, and the coverage
+    of the threats a scenario plays."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/security.md", SECURITY.replace("[!read]", "[read]"))
+        self.write("docs/scenarios.md", SCENARIOS)
+        self.write("tests/test_e2e.py", "# /scenarios/first-task\n# /scenarios/reading\n")
+
+    def test_scenarios_in_their_form_pass(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_the_steps_are_numbered(self):
+        self.write("docs/scenarios.md", SCENARIOS.replace("1. The user", "- The user"))
+        self.assertIn("First task: the steps are a numbered list", self.check("spec", code=1))
+
+    def test_a_scenario_has_no_tags(self):
+        self.write("docs/scenarios.md", SCENARIOS.replace("1. The user", "1. [add] The user"))
+        self.assertIn("[add]: a scenario has no tags", self.check("spec", code=1))
+
+    def test_plays_comes_first(self):
+        self.write("docs/scenarios.md", SCENARIOS.replace(
+            "Plays: /security/threats/page/read.\n\nThe list holds \"buy milk\".",
+            "The list holds \"buy milk\".\n\nPlays: /security/threats/page/read."))
+        self.assertIn("Reading: Plays: is the first line of a scenario", self.check("spec", code=1))
+
+    def test_plays_cites_threats_tagged_without_bang(self):
+        self.write("docs/scenarios.md", SCENARIOS.replace(
+            "Plays: /security/threats/page/read.", "Plays: /security/threats/page/read, /operations/add."))
+        self.assertIn("/operations/add: Plays: cites a threat", self.check("spec", code=1))
+        self.write("docs/scenarios.md", SCENARIOS)
+        self.write("docs/security.md", SECURITY)
+        self.assertIn("/security/threats/page/read: a threat a scenario plays has a test; drop the ! of its tag",
+                      self.check("spec", code=1))
+
+    def test_a_played_threat_is_covered_by_the_scenario_test(self):
+        self.write("tests/test_e2e.py", "# /scenarios/first-task\n")
+        out = self.check("tests", code=1)
+        self.assertIn("scenario /scenarios/reading has no test", out)
+        self.assertIn("/security/threats/page/read has no test", out)
+
+    def test_a_folder_of_scenarios(self):
+        self.write("docs/scenarios.md", "")
+        (self.root / "docs/scenarios.md").unlink()
+        self.write("docs/_scenarios/tasks.md", SCENARIOS)
+        self.write("tests/test_e2e.py", "# /scenarios/tasks/first-task\n# /scenarios/tasks/reading\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
 
 
 PERFORMANCE = """# Performance

@@ -15,7 +15,8 @@ Below, docs/ and docs_future/ name these folders.
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
                                   [interfaces] [documents] [technical]
-                                  [security] [performance] [migrations]
+                                  [security] [scenarios] [performance]
+                                  [migrations]
                                   [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
@@ -96,6 +97,7 @@ FREE = re.compile(r"\b(?:Effect|Result):\s*free\.")
 RUNS = re.compile(r"(?:Effect:\s*|^\s*[-*]\s+)runs\s+(/\S+)")
 HTML_COMMENT = re.compile(r"<!--.*?-->")
 DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
+PLAYS = re.compile(r"^Plays:\s*(.*)$")
 INLINE_CODE = re.compile(r"`[^`]*`")
 # A typed name in backticks, a field, an input or a result: `user: /accounts/model/user`.
 TYPED = re.compile(r"^[\w-]+:\s+(.+)$")
@@ -609,6 +611,7 @@ class Index:
         self.extends = []    # (domain, extended path, own path, origin)
         self.triggers = set()  # paths of the operations with a Trigger line
         self.types = []      # (path, origin): a path used as a type
+        self.plays = []      # (scenario path, threat path, origin)
         for rel, lines in tree.items():
             domain, kind, base = doc_parts(rel)
             if domain:
@@ -666,6 +669,9 @@ class Index:
             if m and stem == "readme":
                 self.depends[domain] = [(c, origin) for c in CITE.findall(INLINE_CODE.sub("", m.group(1)))]
                 continue
+            m = PLAYS.match(text)
+            if m and stem == "scenarios" and section:
+                self.plays += [(sec_path, c, origin) for c in CITE.findall(INLINE_CODE.sub("", m.group(1)))]
             m = EXTENDS.match(text)
             if m and stem == "operations" and section:
                 self.extends.append((domain, m.group(1), sec_path, origin))
@@ -1462,6 +1468,45 @@ def check_contents(index):
                 report("contents", sec.origin, f"{sec.path}: no document cites this text")
 
 
+def check_scenarios(index):
+    """Each scenario: `Plays:` first, in an abuse scenario only, then the
+    starting state, then its steps, a numbered list; no tags. Each path
+    of a `Plays:` line is a threat, tagged without `!`."""
+    for rel, lines in sorted(index.tree.items()):
+        if doc_parts(rel)[1] != "scenarios":
+            continue
+        section, first, code, bulleted = None, False, False, False
+        for text, origin in lines:
+            if is_fence(text):
+                code = not code
+                continue
+            if code:
+                continue
+            m = H2.match(text)
+            if m:
+                section, first, bulleted = m.group(1), True, False
+                continue
+            if section is None or not text.strip():
+                continue
+            if PLAYS.match(text) and not first:
+                report("scenarios", origin, f"{section}: Plays: is the first line of a scenario")
+            first = False
+            m = TAG.match(text)
+            if m:
+                report("scenarios", origin, f"[{m.group(2)}]: a scenario has no tags")
+            elif re.match(r"^[-*]\s", text) and not bulleted:
+                bulleted = True
+                report("scenarios", origin, f"{section}: the steps are a numbered list")
+    threats = {path: untested for path, _, _, stem, untested in index.tags if stem == "security"}
+    for scenario, path, origin in index.plays:
+        if path not in index.targets:
+            continue
+        if path not in threats:
+            report("scenarios", origin, f"{path}: Plays: cites a threat")
+        elif threats[path]:
+            report("scenarios", origin, f"{path}: a threat a scenario plays has a test; drop the ! of its tag")
+
+
 def check_file_or_folder(root):
     """A document is a file or a folder of its kind, never both:
     `design.md` or `_design/`."""
@@ -1879,6 +1924,7 @@ def spec_checks(tree):
         check_operations(index)
         check_interfaces(index)
         check_contents(index)
+        check_scenarios(index)
         check_documents(index)
         check_technical(index)
         check_security(index)
@@ -2038,6 +2084,8 @@ def cmd_tests(args):
                     cited.add(c)
                 else:
                     report("coverage", (f.as_posix(), n), f"{c} does not resolve")
+    # a threat a scenario plays is covered by the test of that scenario
+    cited |= {path for scenario, path, _ in index.plays if scenario in cited}
     # a rule of `## General` applied by cases is covered by their tests
     applied = {m.group(1) for _, _, stmt, _, _ in index.tags if (m := APPLIES.match(stmt))}
     for path, origin, stmt, stem, untested in index.tags:

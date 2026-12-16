@@ -90,7 +90,8 @@ phase, hand over for the final review instead.
 Script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
 
 - [coverage] Every tag without `!` and every scenario has a test, and
-  no test cites a tag with `!`; every test path resolves. Every test
+  no test cites a tag with `!`; a threat a scenario plays is covered
+  by the test of that scenario; every test path resolves. Every test
   file, verifier included, has `test` in its path, where the check
   reads it.
 
