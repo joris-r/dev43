@@ -1284,6 +1284,88 @@ class Performance(Project):
                       self.check("spec", code=1))
 
 
+MIGRATIONS = """# Migrations
+
+## Name trim
+
+Earlier: names may have blank characters at their ends.
+
+Cases:
+- [!trimmed] Effect: each user's name becomes its trimmed form.
+
+## Name lines
+
+After: /users/migrations/name-trim.
+Earlier: names may hold line breaks.
+
+Cases:
+1. [!blank] When a name holds only line breaks:
+   - Effect: it becomes `Jane Doe`.
+2. [!lines] Otherwise:
+   - Effect: each line break of a name becomes one space.
+"""
+
+
+class Migrations(Project):
+    """migrations.md: where it lives, the form of a migration, After:."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/users/README.md", "# Users\n\nDepends on: none.\n")
+        self.write("docs/users/model.md", USERS_MODEL)
+        self.write("docs/users/migrations.md", MIGRATIONS)
+
+    def test_migrations_in_their_form_pass(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_case_follows_the_rule_of_the_tests(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace("[!trimmed]", "[trimmed]"))
+        self.assertIn("/users/migrations/name-trim/trimmed has no test", self.check("tests", code=1))
+
+    def test_it_lives_next_to_a_model(self):
+        self.write("docs/tasks/README.md", "# Tasks\n\nDepends on: none.\n")
+        self.write("docs/tasks/migrations.md", "# Migrations\n\n## Titles\n\nEarlier: x.\n\n"
+                   "Cases:\n- [!t] Effect: y.\n")
+        self.assertIn("/tasks/migrations: migrations.md is next to a model.md", self.check("spec", code=1))
+
+    def test_after_earlier_and_cases_in_order(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "After: /users/migrations/name-trim.\nEarlier: names may hold line breaks.\n",
+            "Earlier: names may hold line breaks.\nAfter: /users/migrations/name-trim.\n").replace(
+            "Earlier: names may have blank characters at their ends.\n", ""))
+        out = self.check("spec", code=1)
+        self.assertIn("/users/migrations/name-lines: After:, Earlier:, then Cases:, in this order", out)
+        self.assertIn("/users/migrations/name-trim has no Earlier:", out)
+
+    def test_cases_in_the_form_of_operations_without_inputs_nor_results(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "Cases:\n- [!trimmed] Effect: each user's name becomes its trimmed form.",
+            "Inputs:\n- `at: time`\n\nCases:\n- [!trimmed] Effect: names trimmed.\n"
+            "  Result: `n: integer`, the count.").replace("2. [!lines] Otherwise:", "2. [!lines]"))
+        out = self.check("spec", code=1)
+        self.assertIn("/users/migrations/name-trim: a migration has no Inputs:", out)
+        self.assertIn("/users/migrations/name-trim/trimmed: a migration has no Result:", out)
+        self.assertIn("/users/migrations/name-lines/lines: the last case is Otherwise", out)
+
+    def test_after_cites_migrations_with_no_cycle(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "## Name trim\n\n", "## Name trim\n\nAfter: /users/migrations/name-lines.\n").replace(
+            "After: /users/migrations/name-trim.", "After: /users/migrations/name-trim, /users/model/user."))
+        out = self.check("spec", code=1)
+        self.assertIn("/users/model/user: After: cites only migrations", out)
+        self.assertIn("After: cycle: /users/migrations/name-lines -> /users/migrations/name-trim "
+                      "-> /users/migrations/name-lines", out)
+
+    def test_after_cites_its_domain_or_one_it_depends_on(self):
+        self.write("docs/tasks/README.md", "# Tasks\n\nDepends on: none.\n")
+        self.write("docs/tasks/model.md", "# Model\n\n## Tasks\n\n- `tasks: set of /tasks/model/task`\n\n"
+                   "## Task\n\nEntity:\n- `title: string`\n")
+        self.write("docs/tasks/migrations.md", "# Migrations\n\n## Titles\n\n"
+                   "After: /users/migrations/name-trim.\nEarlier: titles may be blank.\n\n"
+                   "Cases:\n- [!t] Effect: each blank title becomes `Task`.\n")
+        self.assertIn("/users/migrations/name-trim: /tasks does not declare /users", self.check("spec", code=1))
+
+
 class Impacted(Project):
 
     def test_tests_citing_a_new_or_changed_path(self):

@@ -28,6 +28,9 @@ Examples from Gilda:
 
 - Paths that move, e.g. a threat under a `###` group: rewrite their
   citations; `check.py` reports each one left.
+- An operation run once on stored data, e.g. Gilda's `## Migrate
+  <x>` with `Trigger: once`, becomes a migration of `migrations.md`:
+  its `Trigger:` becomes `Earlier:`, chained by `After:`.
 
 ## Next
 

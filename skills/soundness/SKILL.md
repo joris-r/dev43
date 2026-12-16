@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification, after the proof obligations of the B method. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the UI, the design, the contents, the scenarios, the threat model or the performance; the human may also call it on the whole of docs/. Checks that every operation keeps the invariants, that every extension keeps the operation it extends, that every threat is ruled and none is missing, and that the documents agree.
+description: Dev43 soundness check of the specification, after the proof obligations of the B method. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the UI, the design, the contents, the scenarios, the threat model or the performance; the human may also call it on the whole of docs/. Checks that every operation keeps the invariants, that every extension keeps the operation it extends, that every threat is ruled and none is missing, and that the documents agree.
 ---
 
 # Soundness
@@ -20,8 +20,9 @@ that the specification is proved.
   (see `dev43:core`, Agent checks): the operations the change adds or
   changes, the operations whose effects touch an invariant it adds or
   changes, their extensions, the UI elements, mockups and scenarios
-  that the change touches or that use those operations, and the
-  threats and boundaries the change touches.
+  that the change touches or that use those operations, the
+  migrations it adds, and the threats and boundaries the change
+  touches.
   `check.py spec` lists the changed operations with their dependent
   domains and extensions. For a future version, check `docs/` with the
   feature applied up to each patch the change touches, as
@@ -47,15 +48,19 @@ In scope:
   adding with `applies, and:` only effects outside its frame; its own
   cases replace only an inherited free case, and refine it; the two
   together keep the invariants linking their domains.
-- [migration] For a future version that adds or strengthens an
-  invariant: its migration takes every state meeting the invariants
-  of `docs/` to a state meeting the new ones.
+- [migration] A migration the change adds takes every state meeting
+  the invariants of its earlier form, the model changed by its
+  `Earlier:`, to a state meeting the invariants of the model. A
+  change of the state, a type or an invariant within it, that a
+  released state may break has its migration.
 
 ## Coherence
 
 - [state] Every value an operation reads or changes is declared in
   the model, every value it changes is of its domain, and every field
-  gets its value from the initial state or an operation.
+  gets its value from the initial state or an operation. Every value
+  a migration reads is declared in the model or in its `Earlier:`,
+  and every value it changes is of its domain.
 - [display] Every outcome of an operation the UI runs has a display;
   every input of a trigger has a source; every value shown is a
   field, a definition or a result; the UI changes only what is on

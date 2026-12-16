@@ -35,7 +35,8 @@ the code, and the earlier decisions on the topic
 of behavior, the model, the domains that depend on them (their
 `README.md`), stored data, tests, code, tooling; and what it could
 break, open features included. A changed invariant that stored data
-may break needs a migration.
+may break, or a changed form of stored data, needs a migration of
+`migrations.md`; a released migration is never edited.
 
 A change that adds an asset, an actor, an entry point or a boundary,
 or that changes the security context of `overview.md`, has

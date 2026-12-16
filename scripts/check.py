@@ -15,8 +15,8 @@ Below, docs/ and docs_future/ name these folders.
   check.py spec [--base <rev>]    [paths] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
                                   [interfaces] [documents] [technical]
-                                  [security] [performance] [outline]
-                                  [not-testable] [open];
+                                  [security] [performance] [migrations]
+                                  [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
   check.py impacted [--base <rev>] [<file or dir>...]   the test files
@@ -843,6 +843,9 @@ class Operation:
         self.inputs = []        # names
         self.has_cases = False
         self.cases = []         # Case
+        self.earlier = None     # origin of its Earlier: line, in migrations.md
+        self.after = []         # (path, origin) of its After: line, in migrations.md
+        self.labels = []        # (label, origin)
 
 
 class Case:
@@ -858,12 +861,13 @@ class Case:
         return " ".join([self.head] + self.items)
 
 
-def parse_operations(tree):
-    """The operations of every operations.md, by path."""
+def parse_operations(tree, document="operations"):
+    """The operations of every operations.md, by path; with document
+    "migrations", the migrations of every migrations.md."""
     ops = {}
     for rel, lines in tree.items():
         domain, kind, base = doc_parts(rel)
-        if kind != "operations":
+        if kind != document:
             continue
         op, label, code = None, None, False
         for text, origin in lines:
@@ -887,7 +891,16 @@ def parse_operations(tree):
             m = OP_LABEL.match(text)
             if m:
                 label = m.group(1)
+                op.labels.append((label, origin))
                 op.has_cases = op.has_cases or label == "Cases"
+                continue
+            if label is None and text.startswith("Earlier:"):
+                op.earlier = origin
+                op.labels.append(("Earlier", origin))
+                continue
+            if label is None and text.startswith("After:"):
+                op.after = [(c, origin) for c in CITE.findall(text)]
+                op.labels.append(("After", origin))
                 continue
             m = EXTENDS.match(text)
             if m:
@@ -912,44 +925,44 @@ def parse_operations(tree):
     return ops
 
 
-def check_case_form(op):
+def check_case_form(op, check="operations"):
     if not op.has_cases:
-        report("operations", op.origin, f"{op.path} has no Cases:")
+        report(check, op.origin, f"{op.path} has no Cases:")
         return
     cases = op.cases
     if not cases:
         return
     numbered = [c for c in cases if c.number]
     if len(numbered) not in (0, len(cases)):
-        report("operations", cases[0].origin, f"{op.path}: the cases are all numbered, or one unnumbered")
+        report(check, cases[0].origin, f"{op.path}: the cases are all numbered, or one unnumbered")
         return
     if not numbered:
         if len(cases) > 1:
-            report("operations", cases[1].origin, f"{op.path}: several cases are numbered")
+            report(check, cases[1].origin, f"{op.path}: several cases are numbered")
         elif re.match(r"^(?:When|Otherwise)\b", cases[0].head):
-            report("operations", cases[0].origin, f"{op.path}: a single case is unnumbered, without a guard")
+            report(check, cases[0].origin, f"{op.path}: a single case is unnumbered, without a guard")
         return
     for k, case in enumerate(cases):
         last = k == len(cases) - 1
         where = f"{op.path}/{slug(case.tag)}"
         if case.cited:
             if case.adds and not case.items:
-                report("operations", case.origin, f"{where}: applies, and: is followed by its Effect:")
+                report(check, case.origin, f"{where}: applies, and: is followed by its Effect:")
             continue
         if case.head.startswith("Otherwise"):
             if not last:
-                report("operations", case.origin, f"{where}: Otherwise is the last case")
+                report(check, case.origin, f"{where}: Otherwise is the last case")
         elif last:
-            report("operations", case.origin, f"{where}: the last case is Otherwise")
+            report(check, case.origin, f"{where}: the last case is Otherwise")
         if case.head.startswith(("When ", "Otherwise")):
             end = ":" if case.items else "."
             if not case.head.endswith(end):
-                report("operations", case.origin,
+                report(check, case.origin,
                        f"{where}: the guard ends with {end!r}, " + ("items follow" if case.items else "no item follows"))
         elif case.head:
-            report("operations", case.origin, f"{where}: a numbered case starts with its guard")
+            report(check, case.origin, f"{where}: a numbered case starts with its guard")
         elif not case.items or not COMPOUND.match(case.items[0]):
-            report("operations", case.origin, f"{where}: its first item is - When all of: or - When any of:")
+            report(check, case.origin, f"{where}: its first item is - When all of: or - When any of:")
 
 
 def check_operations(index):
@@ -1002,6 +1015,54 @@ def check_operations(index):
             for case in listed:
                 if any(re.search(r"\bResult:", t) for t in case.items):
                     report("operations", case.origin, f"{op.path}: a same-name extension adds no result")
+
+
+def check_migrations(index):
+    """The form of migrations.md: next to a model.md; each migration
+    After:, then Earlier:, then Cases: in the form of operations.md,
+    with no input, no result and no extension; After: cites only
+    migrations, with no cycle."""
+    for rel in index.tree:
+        domain, kind, base = doc_parts(rel)
+        if kind == "migrations" and (domain + "/model.md").lstrip("/") not in index.tree:
+            report("migrations", (rel, 1), f"{base}: migrations.md is next to a model.md")
+    migs = parse_operations(index.tree, "migrations")
+    for mig in migs.values():
+        check_case_form(mig, "migrations")
+        order = [name for name, _ in mig.labels]
+        if "Earlier" not in order:
+            report("migrations", mig.origin, f"{mig.path} has no Earlier:")
+        for name, origin in mig.labels:
+            if name in ("Inputs", "Definitions"):
+                report("migrations", origin, f"{mig.path}: a migration has no {name}:")
+        known = [n for n in order if n in ("After", "Earlier", "Cases")]
+        if known != [n for n in ("After", "Earlier", "Cases") if n in known]:
+            report("migrations", mig.origin, f"{mig.path}: After:, Earlier:, then Cases:, in this order")
+        if mig.extends:
+            report("migrations", mig.extends[1], f"{mig.path}: a migration extends nothing")
+        for case in mig.cases:
+            if any(re.search(r"\bResult:", t) for t in [case.head] + case.items):
+                report("migrations", case.origin, f"{mig.path}/{slug(case.tag)}: a migration has no Result:")
+        for path, origin in mig.after:
+            if path in index.targets and path not in migs:
+                report("migrations", origin, f"{path}: After: cites only migrations")
+    state = {}
+
+    def visit(path, trail):
+        state[path] = 1
+        for nxt, origin in migs[path].after:
+            if nxt not in migs:
+                continue
+            if state.get(nxt) == 1:
+                cycle = " -> ".join(trail[trail.index(nxt):] + [nxt])
+                report("migrations", origin, f"After: cycle: {cycle}")
+            elif not state.get(nxt):
+                visit(nxt, trail + [nxt])
+        state[path] = 2
+
+    for path in sorted(migs):
+        if not state.get(path):
+            visit(path, [path])
 
 
 # Interfaces: ui.md and api.md, each a file or a folder
@@ -1782,6 +1843,7 @@ def spec_checks(tree):
         check_technical(index)
         check_security(index)
         check_performance(index)
+        check_migrations(index)
     found = capture(run)
     return held["index"], found
 

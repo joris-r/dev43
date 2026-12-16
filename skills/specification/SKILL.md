@@ -105,6 +105,8 @@ The form shared by every document is in `dev43:core`, Specification.
     and definitions;
   - `operations.md`: guards, effects, results; tags for cases and
     definitions;
+  - `migrations.md`: changes of stored data of an earlier form; tags
+    for cases;
   - `ui.md` or `_ui/`: the elements of each page, and the events that
     change them; tags for elements, events and outcomes;
   - `api.md` or `_api/`: calls into the software; tags for answers;
@@ -122,9 +124,9 @@ The form shared by every document is in `dev43:core`, Specification.
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
-- `model.md`, `operations.md`, the interfaces, `ui.md`, `api.md`,
-  `outbound.md`, `technical.md`, `security.md` and `performance.md`:
-  their own subsections, below.
+- `model.md`, `operations.md`, `migrations.md`, the interfaces,
+  `ui.md`, `api.md`, `outbound.md`, `technical.md`, `security.md` and
+  `performance.md`: their own subsections, below.
 - `contents.md`: one section per authored text: one an element of
   `ui.md` shows, or one a send of `outbound.md` sends (an email, a
   notice). That element, or that send, cites the section. A section
@@ -224,7 +226,7 @@ case is a guard, an effect on the state, a result.
 
 An operation holds whoever calls it, and however: the interfaces run
 it, and hold no condition on the model. Nothing reaches the state but
-through an operation or a migration.
+through an operation, or a migration of stored data (`migrations.md`).
 
 ```
 ## Initial state
@@ -452,6 +454,139 @@ Cases:
    - Effect: the item has `title`.
    - Result: `item: /boards/model/item`, that item, with `title`.
 ```
+
+### migrations.md
+
+How stored data of an earlier form reaches the current model. A
+migration reads data of a model that no longer exists: it states that
+form, as a difference, and the change that brings the data to the
+model it was written for.
+
+```
+## <Change>
+
+After: <path>, <path>.
+Earlier: <how the stored data differs from the model>.
+
+Cases:
+1. [<tag>] When <condition on the stored data>:
+   - Effect: <change of the stored data>.
+2. [<tag>] Otherwise:
+   - Effect: <change of the stored data>.
+```
+
+A migration with one case:
+
+```
+Cases:
+- [<tag>] Effect: <change of the stored data>.
+```
+
+- One `##` section per migration, named after the change, e.g.
+  `## Name lines`.
+- `After:`, `Earlier:`, then `Cases:`, in this order; `After:` only
+  when needed.
+
+Where it lives:
+
+- In the folder of the `model.md` whose stored data it changes, only
+  when that domain has a migration.
+- A migration changes only the stored data of its domain.
+
+After:
+
+- `After:` cites the migrations that run before this one; without
+  it, the migration depends on none.
+- It cites migrations of its domain or of a domain its domain depends
+  on.
+- The migrations form a DAG: no cycle. Their order is free beyond
+  what `After:` states; the order of the sections carries none.
+
+Earlier:
+
+- Every migration has its `Earlier:`.
+- `Earlier:` states only how the stored data differs from the model
+  the migration was written for; all it does not name is that model.
+- A field, a type or a value that model no longer has is declared
+  there with its type:
+
+  ```
+  Earlier: users have `email_verified_at`, a time or none.
+  ```
+- A rename is a migration:
+
+  ```
+  Earlier: sessions name `shared` as `public`.
+  ```
+
+Cases:
+
+- The cases follow the rules of `operations.md` above: numbered,
+  read in order, the last one `Otherwise:`; one case unnumbered,
+  without a guard; a case without `Effect:` changes nothing. No
+  `Result:`.
+- The effects read the stored data before the migration. A step that
+  reads what another leaves is a migration of its own, `After:` it.
+- A case reads `now`, the time the migration runs, when it needs it.
+- A migration has no inputs and no result. It runs once on each
+  stored data, before any operation; `technical.md` says how, e.g.
+  Alembic migrations at start.
+
+A web application where associations plan the shifts of their
+members:
+
+```
+# Migrations
+
+## Name trim
+
+Earlier: names may have blank characters at their ends.
+
+Cases:
+- [trimmed] Effect: each association's name becomes its trimmed form.
+
+## Name lines
+
+After: /core/migrations/name-trim.
+Earlier: names may hold line breaks.
+
+Cases:
+- [lines] Effect: each association's name has each run of blank
+  characters holding a line break replaced by one space, or becomes
+  its slug when that leaves it blank.
+
+## Session sharing
+
+Earlier: sessions have no `shared` nor `created_at`.
+
+Cases:
+- [existing] Effect: each session is not shared, and created `now`.
+```
+
+Frozen:
+
+- A released migration is never edited: a mistake in it is fixed by
+  a new migration.
+- Its model is the one of the change that adds it, in the history; a
+  later change of the model leaves it as written.
+
+Coverage:
+
+- One test per case, citing its path, e.g.
+  `/core/migrations/name-lines/lines`: it writes stored data of the
+  earlier form directly, runs the migration, and checks the state
+  after it.
+- The tests of a released migration are frozen with it.
+
+Soundness, in the change that adds it:
+
+- every state meeting the invariants of the earlier form, the model
+  changed by `Earlier:`, becomes one meeting the invariants of the
+  model;
+- every value it reads is declared in `model.md` or in `Earlier:`.
+
+A change of the state, a type or an invariant within it, that a
+released state may break has its migration.
 
 ### The interfaces
 
@@ -1462,8 +1597,8 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [depends], [model],
   [definitions], [operations], [interfaces], [documents],
-  [technical], [security] and [performance] also run on `docs/`
-  after each patch,
+  [technical], [security], [performance] and [migrations] also run
+  on `docs/` after each patch,
   and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
@@ -1534,6 +1669,11 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   sections are among `Sizes` and `Response times`, in this order,
   with no groups; only a limit of `## Response times` is tagged, and
   each is.
+- [migrations] `migrations.md` is next to a `model.md`; each
+  migration has `After:` when needed, then `Earlier:`, then `Cases:`
+  in the form of `operations.md`, with no `Inputs:`, `Definitions:`,
+  `Extends` or `Result:`; `After:` cites only migrations, with no
+  cycle.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
@@ -1562,8 +1702,8 @@ Agent checks, by you, on the change:
 
 Agent check, in a fresh context (see `dev43:core`, Agent checks),
 before the exit commit, gate or not, when the change touches the
-model, the operations, the UI, the design, the contents, the
-scenarios, the threat model or the performance:
+model, the operations, the migrations, the UI, the design, the
+contents, the scenarios, the threat model or the performance:
 
 - [soundness] The `dev43:soundness` check: the operations keep the
   invariants, the threats are ruled, and the documents agree.

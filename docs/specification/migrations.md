@@ -29,7 +29,8 @@ Cases:
 
 - One `##` section per migration, named after the change, e.g.
   `## Name lines`.
-- `After:` only when needed.
+- `After:`, `Earlier:`, then `Cases:`, in this order; `After:` only
+  when needed.
 
 ## Where it lives
 
@@ -48,6 +49,7 @@ Cases:
 
 ## Earlier
 
+- Every migration has its `Earlier:`.
 - `Earlier:` states only how the stored data differs from the model
   the migration was written for; all it does not name is that model.
 - A field, a type or a value that model no longer has is declared
@@ -128,3 +130,6 @@ In the change that adds it:
   changed by `Earlier:`, becomes one meeting the invariants of the
   model;
 - every value it reads is declared in `model.md` or in `Earlier:`.
+
+A change of the state, a type or an invariant within it, that a
+released state may break has its migration.

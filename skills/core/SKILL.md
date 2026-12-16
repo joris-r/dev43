@@ -306,6 +306,9 @@ and records that they must act on it.
   - A threat of `security.md` is tagged; it is covered by the test of
     an abuse scenario citing its path, or tagged `!`. Its ruling cites
     the paths of its mitigation, whose tests cover it.
+  - A case of `migrations.md` is tagged; it is covered by one test
+    from stored data of the earlier form; a released migration and
+    its tests are never edited.
   - A limit of `performance.md` is tagged; it is covered on each
     page, run and call it holds for, by one test each citing its
     path, at the level that seeds the sizes; the sizes carry no tag.

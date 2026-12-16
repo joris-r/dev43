@@ -47,7 +47,8 @@ Work without interrupting.
   - a display: what is shown in that state or after that outcome;
   - a trigger: it runs its operation, each input from its source;
   - a migration: from stored data of the earlier form, the state
-    after it.
+    after it; one test per case of `migrations.md`, never edited once
+    the migration is released.
 - A statement is tested once, at the cheapest level of `### Levels`
   that can observe it. A higher-level test of a tag checks only what the
   lower level cannot observe. The scenarios are the end-to-end tests.
