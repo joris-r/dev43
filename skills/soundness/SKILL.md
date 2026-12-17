@@ -35,7 +35,7 @@ statements that follow it, the rest unchanged.
 
 In scope:
 
-- [initial] The initial state meets every invariant.
+- [initial] The `Initial state:` meets every invariant.
 - [partition] In every state meeting the invariants, each input of
   its type meets at most one case of a bulleted list, and at least one
   case of either list unless `Then:` has a statement after no refusal.
@@ -63,9 +63,10 @@ In scope:
   every input of a trigger has a source; every value shown is a
   field, a definition or a result; the UI changes only what is on
   display.
-- [design] A mockup shows every element and state of its `ui.md`
-  section, and nothing the section lacks; the states of a component
-  with its own mockup are shown there, once.
+- [design] The mockup of a `ui.md` section, its `Mockup:`, shows
+  every part and state of the section, and nothing the section
+  lacks; the states of a component with its own mockup are shown
+  there, once.
 - [contents] Every section of `contents.md` is cited by a `ui.md`
   element or by the case of an operation that sends it, and every
   element or case that carries authored text cites one.
@@ -73,10 +74,10 @@ In scope:
   is a trigger of `ui.md`, available at that step, or for an attacker
   a request across a boundary of `security.md`, and each thing seen is
   what the operations and the UI give.
-- [threats] Every threat of `security.md` sits under a boundary of
-  `## Boundaries` and is ruled: the words after `Mitigated:` say what
-  its paths state, each path a statement that mitigates it, and
-  `Accepted:` states what remains.
+- [threats] Every threat of `security.md` is in the `Threats:` of
+  the boundary it crosses, and is ruled: the words after
+  `Mitigated:` say what its paths state, each path a statement that
+  mitigates it, and `Accepted:` states what remains.
 - [coverage] For each actor of a boundary and each asset an
   operation reachable across it reads or changes for that actor: a
   threat of that boundary covers the pair. At Verification, check
@@ -84,10 +85,11 @@ In scope:
   reachable operation, or a changed effect of one. A missing threat
   is a finding: the threat to propose.
 - [access] Every operation reachable across a boundary states who may
-  run it, in its cases or by applying a rule of `## General`.
-- [applies] A case applying a rule of `## General` carries the rule's
-  tag; an operation the rule fits applies it, or its own cases state
-  the difference.
+  run it, in its cases, by a rule of `All operations:`, or by a
+  shared rule it applies.
+- [applies] A case applying a shared rule carries the rule's tag;
+  an operation the rule fits applies it, or its own cases state the
+  difference.
 
 ## Report
 

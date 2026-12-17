@@ -61,7 +61,8 @@ reword; the mappings stay in the commit body.
 
 Each step brings `docs/` and `docs_future/` to the form of the
 `dev43:specification` skill on one point. A rule the step does not
-name is unchanged. Changes of the process alone (gates, the scope of
+name is unchanged. A step writes the form of its version; a later
+step rewrites it. Changes of the process alone (gates, the scope of
 an increment, the checks) need no step. When no step applies, tell
 the human what changed and record the new version in your next
 commit, without an increment.
