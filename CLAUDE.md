@@ -40,15 +40,9 @@ Each piece of work follows three steps:
    text. Require the word `next` to move into production.
 2. Production: write the change without interruption, marking in the
    file each choice you are unsure of.
-3. Verification: the human reviews the change and rules on the marks.
-   Offer to review the marks one by one. Require the word `next` to
-   end the verification.
-
-## Commits
-
-- Propose a commit once your changes are complete and coherent.
-- Commit only when the human says so and confirms they reviewed the changes.
-- Leave pushing to the human.
+3. Verification: the human reviews the change and rules on the marks;
+   offer to go through them one by one. The word `next` ends it and
+   approves the commit. Leave pushing to the human.
 
 ## Releases
 
