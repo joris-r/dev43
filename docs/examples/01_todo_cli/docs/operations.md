@@ -1,11 +1,9 @@
-# Operations
+# Todo: operations
 
-## General
-
+All operations:
 - [refused] A refused operation changes nothing and gives a message.
 
-## Initial state
-
+Initial state:
 - [empty] The list holds no task.
 
 ## Add task
@@ -21,7 +19,8 @@ Cases:
 
 ## List tasks
 
-- [result] Returns the list.
+Cases:
+- [result] Always: returns the list.
 
 ## Mark done
 

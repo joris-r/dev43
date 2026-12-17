@@ -1,9 +1,7 @@
-# UI
+# Todo: UI
 
-## General
-
-One command, `todo`, with a subcommand per operation.
-
+Statements:
+- One command, `todo`, with a subcommand per operation.
 - [errors] Operation refused: its message on stderr, exit code 1.
 - [success] Operation succeeded: exit code 0.
 - [usage] No subcommand, an unknown one, or an argument missing or not
@@ -11,31 +9,48 @@ One command, `todo`, with a subcommand per operation.
 
 ## Add task
 
-Command: `todo add <text>` runs /operations/add-task; the text is the
-rest of the line, words joined by spaces.
+Command:
+- `todo add <text>`
 
-Prints:
-- [added] `Added <number>: <text>`
+Shows:
+- [added] Accepted: `Added <number>: <text>`
+
+Actions:
+- [run] Runs /operations/add-task; the text is the rest of the line,
+  words joined by spaces.
 
 ## List tasks
 
-Command: `todo list` runs /operations/list-tasks.
+Command:
+- `todo list`
 
-Prints, by outcome:
+Shows:
 - [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
   the mark `x` when done, a space otherwise.
 - [empty] No task: `Nothing to do.`
 
+Actions:
+- [run] Runs /operations/list-tasks.
+
 ## Mark done
 
-Command: `todo done <number>` runs /operations/mark-done.
+Command:
+- `todo done <number>`
 
-Prints:
-- [done] `Done <number>: <text>`, also when it was already done.
+Shows:
+- [done] Accepted: `Done <number>: <text>`, also when it was already
+  done.
+
+Actions:
+- [run] Runs /operations/mark-done.
 
 ## Remove task
 
-Command: `todo rm <number>` runs /operations/remove-task.
+Command:
+- `todo rm <number>`
 
-Prints:
-- [removed] `Removed <number>: <text>`
+Shows:
+- [removed] Accepted: `Removed <number>: <text>`
+
+Actions:
+- [run] Runs /operations/remove-task.

@@ -1,16 +1,16 @@
 diff --git a/docs/operations.md b/docs/operations.md
-index b980f91d2a86d4063598c99bb9788a368786388d..628b7c5ce5c43a6bfd8d2fc1e9759294131777f3 100644
+index aa4f618910057e116460bac31947e5d0784659cd..57c7d59460ca4d6f9cbab161ee75a264a2913fd6 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
-@@ -25,7 +25,14 @@ Cases:
+@@ -23,8 +23,14 @@ Cases:
  
  ## List tasks
  
--- [result] Returns the list.
 +Inputs:
 +- `tag: optional string`
 +
-+Cases:
+ Cases:
+-- [result] Always: returns the list.
 +- [result] No tag: returns the list.
 +- [filter] Valid tag: returns the tasks with it, in list order, each
 +  with its number.
@@ -19,52 +19,40 @@ index b980f91d2a86d4063598c99bb9788a368786388d..628b7c5ce5c43a6bfd8d2fc1e9759294
  ## Tag task
  
 diff --git a/docs/scenarios.md b/docs/scenarios.md
-index a688f7d13294e66507d0c30977c69da741836619..421984dd08c757a2585cbff7cd271409c2395679 100644
+index d42ad63c437150807832578484962f830efadf5b..98620b11c8db46095ed2d2530492508fcb87c2d4 100644
 --- a/docs/scenarios.md
 +++ b/docs/scenarios.md
-@@ -1,5 +1,13 @@
- # Scenarios
+@@ -1,5 +1,15 @@
+ # Todo: scenarios
  
 +## Shopping
 +
-+The list holds 1 "buy milk", 2 "call Ann" and 3 "fix bike".
++Start:
++- The list holds 1 "buy milk", 2 "call Ann" and 3 "fix bike".
 +
-+- The user tags 1 and 3 shop.
-+- They list shop: "buy milk" and "fix bike", as 1 and 3.
-+- At the shop they buy milk and run `todo done 1`.
++Steps:
++1. The user tags 1 and 3 shop.
++2. They list shop: "buy milk" and "fix bike", as 1 and 3.
++3. At the shop they buy milk and run `todo done 1`.
 +
  ## First day
  
- The user has never used the tool.
+ Start:
 diff --git a/docs/ui.md b/docs/ui.md
-index ce23f939f392d35e96e631ded85e658a4f68e4e9..515ddd3c41b40f20b7c62e0d1d57926dbbed5ab8 100644
+index 49782d6e7c865cb2e9be058951094e295e498b7f..c6f0e6a907e409bf96662baa47468c9ed0b95cd0 100644
 --- a/docs/ui.md
 +++ b/docs/ui.md
-@@ -19,26 +19,15 @@ Prints:
- 
+@@ -22,12 +22,15 @@ Actions:
  ## List tasks
  
--Command: `todo list` runs /operations/list-tasks.
-+Command: `todo list [<tag>]` runs /operations/list-tasks.
+ Command:
+-- `todo list`
++- `todo list [<tag>]`
  
- Prints, by outcome:
+ Shows:
 -- [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
 -  the mark `x` when done, a space otherwise.
 -- [empty] No task: `Nothing to do.`
--
--## Mark done
--
--Command: `todo done <number>` runs /operations/mark-done.
--
--Prints:
--- [done] `Done <number>: <text>`, also when it was already done.
--
--## Remove task
--
--Command: `todo rm <number>` runs /operations/remove-task.
--
--Prints:
--- [removed] `Removed <number>: <text>`
 +- [lines] Some tasks: one line per task,
 +  `<number>  [<mark>] <text>  <tags>`, the mark `x` when done, a space
 +  otherwise; `  <tags>` only when the task has tags, in alphabetical
@@ -72,5 +60,5 @@ index ce23f939f392d35e96e631ded85e658a4f68e4e9..515ddd3c41b40f20b7c62e0d1d57926d
 +- [empty] No tag given, no task: `Nothing to do.`
 +- [nomatch] Valid tag given, no task has it: `No task tagged <tag>.`
  
- ## Tag task
- 
+ Actions:
+ - [run] Runs /operations/list-tasks.

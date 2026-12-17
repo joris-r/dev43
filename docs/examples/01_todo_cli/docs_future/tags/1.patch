@@ -1,9 +1,9 @@
 diff --git a/docs/model.md b/docs/model.md
-index 672893049ee1920b14e9ff5d90bf9cfc096dfd87..f0c813bec6a66e50f18e28a99b6b23daf60ef139 100644
+index 39216bf7f4dff8d96762c14000fd098d18665408..e882922db80425695abbc12fd8f6b49c9282a2f9 100644
 --- a/docs/model.md
 +++ b/docs/model.md
-@@ -6,8 +6,17 @@ Something the user has to do.
- 
+@@ -8,8 +8,19 @@ Meaning:
+ Fields:
  - `text: string`, what to do.
    - [nonempty] Not empty.
 +  - [hash] Contains no `#`.
@@ -12,28 +12,30 @@ index 672893049ee1920b14e9ff5d90bf9cfc096dfd87..f0c813bec6a66e50f18e28a99b6b23da
  
 +## Tag
 +
-+A word the user puts on tasks to group them: a `string`.
++Meaning:
++- A word the user puts on tasks to group them: a `string`.
 +
++Invariants:
 +- [word] Not empty, with no whitespace and no `#`.
 +- [lower] In lowercase.
 +
  ## List
  
- The state: everything the tool stores.
+ Meaning:
 diff --git a/docs/operations.md b/docs/operations.md
-index 08909ea478a49f8a289473f060cf403c083d62c8..b980f91d2a86d4063598c99bb9788a368786388d 100644
+index ed080e332f24f9c1768942298c41ad25090b1d5a..aa4f618910057e116460bac31947e5d0784659cd 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
-@@ -3,6 +3,8 @@
- ## General
+@@ -2,6 +2,8 @@
  
+ All operations:
  - [refused] A refused operation changes nothing and gives a message.
 +- [lowercase] A tag input is lowercased first; it is valid when the
 +  result is a /model/tag.
  
- ## Initial state
- 
-@@ -14,15 +16,50 @@ Inputs:
+ Initial state:
+ - [empty] The list holds no task.
+@@ -12,16 +14,54 @@ Inputs:
  - `text: string`
  
  Cases:
@@ -48,7 +50,8 @@ index 08909ea478a49f8a289473f060cf403c083d62c8..b980f91d2a86d4063598c99bb9788a36
  
  ## List tasks
  
- - [result] Returns the list.
+ Cases:
+ - [result] Always: returns the list.
  
 +## Tag task
 +
@@ -78,57 +81,58 @@ index 08909ea478a49f8a289473f060cf403c083d62c8..b980f91d2a86d4063598c99bb9788a36
 +
 +## Migrate
 +
-+Trigger: the first read of a list stored before tags existed.
++Trigger:
++- The first read of a list stored before tags existed.
 +
-+- [cleaned] Every `#` is removed from the texts, then every task with
-+  an empty text is removed from the list; no task has a tag.
++Cases:
++- [cleaned] Always: every `#` is removed from the texts, then every
++  task with an empty text is removed from the list; no task has a
++  tag.
 +
  ## Mark done
  
  Inputs:
 diff --git a/docs/overview.md b/docs/overview.md
-index 6a91986c16401bdab6a5faaf41d4995a5117372a..8598ff0376341415633e86e161fd240300afda3b 100644
+index d1fe4eaae33d8ff74802d9b568e09a5477d81ee5..cf0b0de68eda44b1368c18c9310d2d3602054859 100644
 --- a/docs/overview.md
 +++ b/docs/overview.md
-@@ -6,4 +6,4 @@ task, see what is left, tick it off.
- ## Non-goals
+@@ -6,4 +6,4 @@ Purpose:
  
+ Non-goals:
  - No sync, sharing or accounts.
 -- No due dates, priorities or tags.
 +- No due dates or priorities.
 diff --git a/docs/ui.md b/docs/ui.md
-index 9532832656fc4f9ac7dfb5d3013cdbb4d6527aab..ce23f939f392d35e96e631ded85e658a4f68e4e9 100644
+index 2b0e70cdb72d800d8b57c321a0ca29738c9131c0..49782d6e7c865cb2e9be058951094e295e498b7f 100644
 --- a/docs/ui.md
 +++ b/docs/ui.md
-@@ -39,3 +39,31 @@ Command: `todo rm <number>` runs /operations/remove-task.
+@@ -32,6 +32,29 @@ Shows:
+ Actions:
+ - [run] Runs /operations/list-tasks.
  
- Prints:
- - [removed] `Removed <number>: <text>`
-+
 +## Tag task
 +
-+Command: `todo tag <number> <tag>` runs /operations/tag-task.
++Command:
++- `todo tag <number> <tag>`
 +
-+Prints:
-+- [tagged] `Tagged <number>: <tag>`, the tag as returned.
++Shows:
++- [tagged] Accepted: `Tagged <number>: <tag>`, the tag as returned.
++
++Actions:
++- [run] Runs /operations/tag-task.
 +
 +## Untag task
 +
-+Command: `todo untag <number> <tag>` runs /operations/untag-task.
++Command:
++- `todo untag <number> <tag>`
 +
-+Prints:
-+- [untagged] `Untagged <number>: <tag>`, the tag as returned.
++Shows:
++- [untagged] Accepted: `Untagged <number>: <tag>`, the tag as
++  returned.
 +
-+## Mark done
++Actions:
++- [run] Runs /operations/untag-task.
 +
-+Command: `todo done <number>` runs /operations/mark-done.
-+
-+Prints:
-+- [done] `Done <number>: <text>`, also when it was already done.
-+
-+## Remove task
-+
-+Command: `todo rm <number>` runs /operations/remove-task.
-+
-+Prints:
-+- [removed] `Removed <number>: <text>`
+ ## Mark done
+ 
+ Command:

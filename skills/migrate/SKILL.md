@@ -257,6 +257,15 @@ statement; a choice the text does not settle is marked.
   is renamed, marked. A test left with no citation is proposed for
   deletion.
 
+The patches of a feature, before `docs/` changes:
+
+1. For each patch, `check.py render <feature> <dir n> --to <n>`
+   writes its version.
+2. Once `docs/` is converted, convert each version, delete the
+   patches, and for each increment in order: `check.py open <feature>
+   <n>`, write its converted version into `docs/`, `check.py save`.
+3. `check.py render <feature>` matches the last converted version.
+
 `check.py spec` lists in [form] what is left. No behavior changes:
 when this is the only step, the increment is Specification and Tests,
 the Tests changing citations only, its Verification the one gate.

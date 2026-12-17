@@ -1,5 +1,6 @@
-# Kanban documentation
+# Kanban: index
 
+Documents:
 - [overview.md](overview.md): what the app is for.
 - [technical.md](technical.md): stack and architecture.
 - [security.md](security.md): what is defended, from whom.

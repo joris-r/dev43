@@ -1,59 +1,81 @@
-# UI
+# Kanban: UI
 
-## General
-
+Statements:
 - [current] The page shows the board as stored: it runs
   /operations/show-board when opened, and follows each operation it
   runs.
 
 ## Board page
 
-At `/`.
+Route:
+- `/`
 
-Shows, top to bottom:
-- [banner] the Error banner;
-- [columns] the three Columns, side by side, in column order.
+Mockup:
+- `_design/board-page.html`
+
+Reads:
+- /operations/show-board
+
+Shows:
+1. [banner] The Error banner.
+2. [columns] The three Columns, side by side, in column order.
 
 ## Error banner
 
-Shows, by state:
+Mockup:
+- `_design/error-banner.html`
+
+Shows:
 - [hidden] Page opened, or an operation succeeds: hidden.
 - [message] An operation is refused: its message.
 - [unreachable] An operation gets no answer: `Server unreachable.`
 
 ## Column
 
-Shows, top to bottom:
-- [name] its name: "To do" for `todo`, "Doing" for `doing`, "Done"
-  for `done`;
-- [add] the Add form, in To do only;
-- [cards] its Cards, in board order.
+Mockup:
+- `_design/column.html`
+
+Shows:
+1. [name] Its name: "To do" for `todo`, "Doing" for `doing`, "Done"
+   for `done`.
+2. [add] The Add form, in To do only.
+3. [cards] Its Cards, in board order.
 
 ## Add form
 
+Mockup:
+- `_design/add-form.html`
+
 Shows:
-- [field] a text field, empty when the page opens, with the
+- [field] A text field, empty when the page opens, with the
   placeholder `New card`.
 
 Actions:
 - [add] Enter, or focus leaving the field, with text in it: runs
-  /operations/add-card with the text as title; once it succeeds, the
-  field is empty.
+  /operations/add-card with the text as title.
+  - [emptied] Accepted: the field is empty.
 - [cancel] Esc in the field: the field is empty; nothing runs.
 
 ## Card
 
+Mockup:
+- `_design/card.html`
+
 Shows:
-- [title] its title, then a "×" button.
+1. [title] Its title.
+2. [delete] A "×" button.
 
 Actions:
-- [delete] "×" clicked: runs /operations/delete-card with its id,
-  without confirmation.
+- [delete-click] "×" clicked: runs /operations/delete-card with its
+  id, without confirmation.
 - [pad] Clicked elsewhere: opens the Move pad on it.
 
 ## Move pad
 
-Shows, by state:
+Mockup:
+- `_design/move-pad.html`
+
+Shows:
 - [closed] Page opened: hidden.
 - [open] Opened on a card, also when open on another: next to that
   card, four arrows in a cross, "↑" above, "↓" below, "←" left, "→"

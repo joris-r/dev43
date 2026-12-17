@@ -1,3 +1,4 @@
-# Security
+# Todo: security
 
-One local user, who owns the data and the machine: nothing to defend.
+Assets:
+- None: one local user, who owns the data and the machine.

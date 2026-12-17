@@ -1,15 +1,21 @@
-# Model
+# Kanban: model
 
 ## Column
 
-One of three fixed stages of work.
+Meaning:
+- One of three fixed stages of work.
 
-- [stages] `todo`, `doing` or `done`, in that order.
+Values:
+1. `todo`
+2. `doing`
+3. `done`
 
 ## Card
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
+Fields:
 - `id: integer`, identifies the card.
   - [unique] No two cards share it.
 - `title: string`, what to do.
@@ -21,8 +27,12 @@ Something the user has to do.
 
 ## Board
 
-The state: everything the application stores.
+Meaning:
+- The state: everything the application stores.
 
+Fields:
 - `cards: set of /model/card`, all the cards.
 
-Board order: the cards by column, in column order, then by position.
+Definitions:
+- Board order: the cards by column, in column order, then by
+  position.

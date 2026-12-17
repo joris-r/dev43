@@ -1,17 +1,22 @@
-# Model
+# Todo: model
 
 ## Task
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
+Fields:
 - `text: string`, what to do.
   - [nonempty] Not empty.
 - `done: boolean`, whether the user has ticked it off.
 
 ## List
 
-The state: everything the tool stores.
+Meaning:
+- The state: everything the tool stores.
 
+Fields:
 - `tasks: list of /model/task`, all the tasks.
 
-A task's number: its position in the list, starting at 1.
+Definitions:
+- Number of a task: its position in the list, starting at 1.
