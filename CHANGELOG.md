@@ -13,6 +13,29 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.16: normalised documents
+
+- 4.16.0 (2026-12-17): every document of the specification has one
+  form: a title from its path, an anonymous section for the whole
+  document, `##` subjects, and clause words followed by lists. Run the
+  migration step To 4.16.
+  - specification: the Form, and the clause words of each document;
+    `## General` of `operations.md` becomes `All operations:` and
+    `Shared rules:`, `## Initial state` the clause `Initial state:`;
+    `ui.md` names each mockup under `Mockup:`; `cli.md` and `web.md`
+    rewritten to the form.
+  - core: a tag of the anonymous section has the path `/<file>/<tag>`;
+    a threat `/security/<boundary>/<tag>`.
+  - `check.py`: the new check [form]; [paths] checks the `Mockup:`
+    files and the tags of an anonymous section; `Depends on:`,
+    `Extends:` and `Trigger:` read as lists; a change of the anonymous
+    section of `operations.md` is listed as `/operations`.
+  - soundness: [initial], [design], [threats], [access] and [applies]
+    name the new form.
+  - migrate: step To 4.16 rewrites the documents, the patches of the
+    features and the citations of the tests; no decision changes.
+  - `docs/examples/` rewritten to the form.
+
 ### 4.15: a case changes only the state of its domain
 
 - 4.15.0 (2026-12-17): a case changes only the state of its domain; a
