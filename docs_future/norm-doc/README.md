@@ -153,16 +153,7 @@ choice it cannot make from the text is marked.
 ## Outline
 
 1. The rules: done.
-2. `check.py` and its tests:
-   - the title matches the path;
-   - a section holds only clauses, of its document's words, in order,
-     each once; a line outside a list is a clause word;
-   - every operation has `Cases:`;
-   - a design `##` names an element of ui.md;
-   - a `Mockup:` file exists in `_design/`;
-   - a tag of the anonymous section shares no slug with a `##`;
-   - `Depends on:`, `Extends:` and `Trigger:` read as lists;
-   - `General` and `Initial state` no longer special.
+2. `check.py` and its tests: done.
 3. The other skills that name a v4 form: `dev43:soundness`,
    `dev43:tests`, `dev43:migrate` (earlier steps keep their form).
 4. The migration step `To 4.16`.

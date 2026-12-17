@@ -135,10 +135,12 @@ Every document has one structure:
   are below, in their order, each at most once per section, in
   English whatever the project's language.
 - `Statements:` is the generic clause, in any section of any
-  document: what no other clause fits, tagged or not.
-- A list is numbered when its order matters, bulleted otherwise. A
-  nested list stays nested: the outcomes of an action, the ruling of a
-  threat, an invariant under its field.
+  document, at any place in it: what no other clause fits, tagged or
+  not.
+- A list is numbered when its order matters, bulleted otherwise. The
+  lines that continue an item are indented. A nested list stays
+  nested: the outcomes of an action, the ruling of a threat, an
+  invariant under its field.
 - Lists only, never tables. An example only where a statement is
   ambiguous without it.
 - A tag is followed by a word, never by a bracket:
@@ -233,7 +235,7 @@ Every way the state is read or changed.
   - `Initial state:`: the state before the first operation.
 - A `##` per operation:
   - `Purpose:`, only if the name and the cases leave it unclear;
-  - `HTTP:` or another binding, if any;
+  - `HTTP:`: its HTTP binding, if any;
   - `Trigger:`: when it runs, if nothing in `ui.md` runs it nor the
     operation it extends;
   - `Extends:`: the path of the operation of another domain it
@@ -356,13 +358,19 @@ next commit; the rest becomes a later increment.
 
 Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 
-- [paths] Every path a document cites resolves; `docs/` cites nothing
-  in `docs_future/`.
+- [paths] Every path a document cites resolves, and every file of a
+  `Mockup:` exists; no tag of an anonymous section shares its path
+  with a `##`; `docs/` cites nothing in `docs_future/`.
 - [names] A concept or operation has the same section name in every
   document.
+- [form] Every document follows the Form: its title from its path; in
+  each section, only clauses of its document's words, in their order,
+  each once and followed by a list; every operation has `Cases:`;
+  `Values:` alone after `Meaning:`; every `##` of `design.md` names an
+  element of a `ui.md`.
 - [overlap] Every patch of a feature applies to `docs/` with the
-  patches before it. [paths], [names], [depends] and [reach] also
-  run on `docs/` after each patch, and report what the patch brings.
+  patches before it. [paths], [names], [form], [depends] and [reach]
+  also run on `docs/` after each patch, and report what the patch brings.
 - [depends] A domain cites only itself, the top level and the domains
   it declares, and the top-level `security.md` any domain;
   dependencies have no cycle; each `Extends` path is an operation of

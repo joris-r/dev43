@@ -12,9 +12,9 @@ the future features are, relative to the root; each key is optional:
 
 Below, docs/ and docs_future/ name these folders.
 
-  check.py spec [--base <rev>]    [paths] [names] [overlap] [depends] [reach]
-                                  [outline] [tag-start] [not-testable]
-                                  [open]
+  check.py spec [--base <rev>]    [paths] [names] [form] [overlap] [depends]
+                                  [reach] [outline] [tag-start]
+                                  [not-testable] [open]
   check.py tests [<file or dir>...] [coverage]
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied, and n.patch on top
@@ -63,10 +63,12 @@ SUBHEAD = re.compile(r"^###+\s")
 TAG = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[(!?)([^\W_][\w-]*)\]")  # letters of any script; ! = no test
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.?)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*")
-EXTENDS = re.compile(r"^Extends\s+(/\S+?)\.?\s*$")
-# A case applying a rule of `## General`: `[manager] /operations/general/manager applies.`
+# A clause word on its own line: `Cases:`.
+CLAUSE = re.compile(r"^([A-Z][A-Za-z -]*):\s*$")
+# A case applying a shared rule: `[known] /operations/known applies.`
 APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+(?:applies|s'applique)\.?\s*$")
-DEPENDS = re.compile(r"^Depends on:\s*(.*)$")
+TITLE = re.compile(r"^#\s+(.+?):\s+(.+?)\s*$")
+COMMENT = re.compile(r"<!--.*?-->")
 INLINE_CODE = re.compile(r"`[^`]*`")
 # The shapes of an increment of an outline that changes no specified behavior.
 NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|direct)`")
@@ -75,8 +77,21 @@ DONE = re.compile(r"^\s*\d+\.\s+[^:]*\sdone\.?\s*$")
 ENTRY = re.compile(r"^(\d+)\.\s")
 PATCH = re.compile(r"^(\d+)\.patch$")
 CONFLICT = re.compile(r"^(?:<{7}|>{7})(?:\s|$)")
-# The sections of operations.md that are not operations, in English and French.
-NOT_OPERATIONS = {"general", "generalites", "initial-state", "etat-initial"}
+# The clause words of each document, in their order: those of the
+# anonymous section, then those of a `##`. `Statements:` goes anywhere.
+CLAUSES = {
+    "readme": (["Depends on", "Documents"], []),
+    "overview": (["Purpose", "Non-goals"], []),
+    "technical": (["Stack", "Conventions", "Test levels", "Messages", "Audit"], []),
+    "security": (["Assets"], ["Actors", "Threats"]),
+    "model": ([], ["Meaning", "Fields", "Invariants", "Definitions", "Values"]),
+    "operations": (["All operations", "Shared rules", "Initial state"],
+                   ["Purpose", "HTTP", "Trigger", "Extends", "Inputs", "Cases", "Then"]),
+    "ui": ([], ["Route", "Command", "Mockup", "Reads", "Shows", "Actions"]),
+    "contents": (["Constraints"], ["Goal", "Structure", "Constraints", "Example"]),
+    "design": ([], []),
+    "scenarios": ([], ["Threat", "Start", "Steps"]),
+}
 # The marker of Dev43 4.11 for a statement no test cites, now a `!` tag;
 # it may wrap onto the next line.
 NOT_TESTABLE = re.compile(r"\(not\s+testable\)", re.IGNORECASE)
@@ -152,14 +167,20 @@ def doc_parts(rel):
     return domain, kind, base
 
 
+class Tree(dict):
+    """A tree, and the paths of all the files of its folder."""
+    files = frozenset()
+
+
 def load_tree(root, label=None):
     """A tree from a folder; its origins start with label instead, if given."""
+    tree = Tree()
     if not root.is_dir():
-        return {}
-    tree = {}
+        return tree
     for p in md_files(root):
         rel = p.relative_to(root).as_posix()
         tree[rel] = read_lines(p, f"{label}/{rel}" if label else None)
+    tree.files = frozenset(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
     return tree
 
 
@@ -524,7 +545,8 @@ class Index:
         self.cites = []      # (path, origin, file rel)
         self.depends = {}    # domain -> [(path, origin)]
         self.extends = []    # (domain, extended path, own path, origin)
-        self.triggers = set()  # paths of the operations with a Trigger line
+        self.triggers = set()  # paths of the operations with a Trigger:
+        self.mockups = []    # (file from the root, origin)
         for rel, lines in tree.items():
             domain, kind, base = doc_parts(rel)
             if domain:
@@ -538,6 +560,9 @@ class Index:
     def parse(self, rel, domain, stem, base, lines):
         self.targets.add(base)
         section, sec_path, seen, code, span = None, base, {}, False, False
+        clause = None
+        anonymous, slugs = {}, set()   # the tags of the anonymous section, the slugs of the ##
+        folder = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
         prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
         for i, (text, origin) in enumerate(lines):
             if is_fence(text):
@@ -550,20 +575,27 @@ class Index:
             prose.append((strip_code(text, span)[0], origin))
             m = H2.match(text)
             if m:
-                section, sec_path, seen = m.group(1), base + "/" + slug(m.group(1)), {}
+                section, sec_path, seen, clause = m.group(1), base + "/" + slug(m.group(1)), {}, None
+                slugs.add(slug(section))
                 self.targets.add(sec_path)
                 self.sections.append((domain, stem, section, slug(section), origin, sec_path))
                 continue
             plain, span = strip_code(text, span)
-            m = DEPENDS.match(text)
-            if m and stem == "readme":
-                self.depends[domain] = [(c, origin) for c in CITE.findall(INLINE_CODE.sub("", m.group(1)))]
+            m = CLAUSE.match(text)
+            if m:
+                clause = m.group(1)
+                if clause == "Trigger" and stem == "operations" and section:
+                    self.triggers.add(sec_path)
                 continue
-            m = EXTENDS.match(text)
-            if m and stem == "operations" and section:
-                self.extends.append((domain, m.group(1), sec_path, origin))
-            if text.startswith("Trigger:") and stem == "operations" and section:
-                self.triggers.add(sec_path)
+            if clause == "Depends on" and stem == "readme" and not section:
+                self.depends.setdefault(domain, []).extend(
+                    (c, origin) for c in CITE.findall(INLINE_CODE.sub("", text)))
+                continue
+            if clause == "Extends" and stem == "operations" and section:
+                for c in CITE.findall(plain):
+                    self.extends.append((domain, c, sec_path, origin))
+            if clause == "Mockup" and stem == "ui" and section:
+                self.mockups.extend((folder + f, origin) for f in re.findall(r"`([^`]+)`", text))
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
             m = TAG.match(text)
@@ -576,9 +608,15 @@ class Index:
                 if text[m.end():].lstrip().startswith("["):
                     report("tag-start", origin, f"tag [{m.group(2)}] is followed by a bracket; start the statement with a word")
                 path = sec_path + "/" + tag
+                if section is None:
+                    anonymous.setdefault(tag, origin)
                 self.targets.add(path)
                 self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
         self.not_testable(prose)
+        for tag, origin in anonymous.items():
+            if tag in slugs:
+                report("paths", origin, f"tag [{tag}] of the anonymous section shares its path "
+                       f"with the section {base}/{tag}")
 
     @staticmethod
     def not_testable(prose):
@@ -614,6 +652,9 @@ def check_paths(index):
     for path, origin, rel in index.cites:
         if path not in index.targets:
             report("paths", origin, f"{path} does not resolve")
+    for path, origin in index.mockups:
+        if os.path.normpath(path) not in index.tree.files:
+            report("paths", origin, f"mockup {path} does not exist")
 
 
 def check_no_future_in_docs():
@@ -622,6 +663,98 @@ def check_no_future_in_docs():
         for text, origin in lines:
             if any(n in text for n in needles):
                 report("paths", origin, f"{DOCS}/ cites {FUTURE}/")
+
+
+def check_form(index):
+    """Every document: its title from its path, then sections holding only
+    clauses of its words, in order, each once, each followed by a list."""
+    ui = {s for _, stem, _, s, _, _ in index.sections if stem == "ui"}
+    for rel, lines in index.tree.items():
+        domain, kind, _ = doc_parts(rel)
+        if kind in CLAUSES:   # a document the Layout does not list is not checked
+            form_title(rel, domain, kind, lines)
+            form_sections(kind, lines, ui)
+
+
+def form_title(rel, domain, kind, lines):
+    first = next(((t, o) for t, o in lines if t.strip()), None)
+    if first is None:
+        return
+    text, origin = first
+    stem = rel.rsplit("/", 1)[-1][:-3]
+    role = "index" if stem.lower() == "readme" else stem
+    m = TITLE.match(text)
+    if not m or (domain and slug(m.group(1)) != slug(domain.split("/")[-1])) or slug(m.group(2)) != slug(role):
+        name = domain.split("/")[-1].capitalize() if domain else "<software>"
+        report("form", origin, f"the title is not `# {name}: {'UI' if role == 'ui' else role}`")
+
+
+def form_sections(kind, lines, ui):
+    words = CLAUSES[kind]
+    section, origin, clause, used, code, comment = None, None, None, [], False, False
+    pending = None   # a clause word not yet followed by its list
+
+    def close():
+        if pending:
+            report("form", pending[1], f"{pending[0]}: has no list")
+        if kind == "operations" and section and "Cases" not in used:
+            report("form", origin, f"operation {section} has no Cases:")
+        if kind == "model" and "Values" in used and set(used) & {"Fields", "Invariants", "Definitions"}:
+            report("form", origin, f"{section}: Values: comes alone after Meaning:")
+
+    for text, o in lines:
+        if is_fence(text):
+            code = not code
+            if not text.startswith((" ", "\t")):
+                report("form", o, "a code block outside a list")
+            continue
+        if code:
+            continue
+        if comment:
+            comment = "-->" not in text
+            continue
+        if "<!--" in COMMENT.sub("", text):
+            comment, text = True, text[:text.index("<!--")]
+        text = COMMENT.sub("", text).rstrip()
+        if not text or H1.match(text):
+            continue
+        m = H2.match(text)
+        if m:
+            close()
+            section, origin, clause, used, pending = m.group(1), o, None, [], None
+            if kind == "design" and slug(section) not in ui:
+                report("form", o, f"design section {section} names no element of a ui.md")
+            continue
+        if SUBHEAD.match(text):
+            report("form", o, "a ### heading; a document has only ## sections")
+            continue
+        if ITEM.match(text):
+            if clause is None:
+                report("form", o, "a list outside a clause")
+            pending = None
+            continue
+        if text.startswith((" ", "\t")):
+            continue   # the rest of an item
+        m = CLAUSE.match(text)
+        if not m:
+            report("form", o, "a line outside a list is a clause word on its own line, `Cases:`")
+            continue
+        if pending:
+            report("form", pending[1], f"{pending[0]}: has no list")
+        word, allowed = m.group(1), words[0] if section is None else words[1]
+        pending, clause = (word, o), word
+        if word in used:
+            report("form", o, f"{word}: twice in this section")
+        elif word != "Statements" and word not in allowed:
+            where = "the anonymous section" if section is None else "a section"
+            report("form", o, f"{word}: is no clause of {where} of {kind}; "
+                   f"its clauses: {', '.join(allowed + ['Statements'])}")
+        elif word != "Statements":
+            last = [w for w in used if w in allowed]
+            if last and allowed.index(word) < allowed.index(last[-1]):
+                report("form", o, f"{word}: comes before {last[-1]}:")
+        used.append(word)
+    close()
 
 
 def check_names(index):
@@ -667,7 +800,7 @@ def check_depends(index):
         ok = (path in index.targets and target and target in index.deps(domain)
               and path.startswith(f"/{target}/operations/"))
         if not ok:
-            report("depends", origin, f"Extends {path}: not an operation of a declared domain")
+            report("depends", origin, f"Extends: {path} is not an operation of a declared domain")
 
 
 def check_reach(index):
@@ -676,7 +809,7 @@ def check_reach(index):
         return
     ops = {}
     for domain, stem, name, s, origin, _ in index.sections:
-        if stem == "operations" and s not in NOT_OPERATIONS:
+        if stem == "operations":
             ops["/" + (domain + "/" if domain else "") + "operations/" + s] = origin
     reached = {p for p in ops
                if p in index.triggers or any(c == p or c.startswith(p + "/") for c in run)}
@@ -689,7 +822,7 @@ def check_reach(index):
     for path, origin in ops.items():
         if path in reached:
             continue
-        report("reach", origin, f"{path} is run by no ui.md, extends no reached operation and has no Trigger line")
+        report("reach", origin, f"{path} is run by no ui.md, extends no reached operation and has no Trigger:")
 
 
 def check_outline(feature):
@@ -743,14 +876,16 @@ def operations(tree):
             continue
         domain = "/".join(rel.split("/")[:-1])
         base = "/" + (domain + "/" if domain else "") + "operations"
-        name, body = None, []
+        name, body = "", []   # "": the anonymous section, which applies to every operation
         for text, _ in lines + [("## ", None)]:
+            if H1.match(text):
+                continue
             m = H2.match(text) if text != "## " else True
             if m:
-                if name:
-                    out[base + "/" + slug(name)] = (domain, "\n".join(body).strip())
+                if name is not None and "\n".join(body).strip():
+                    out[base + ("/" + slug(name) if name else "")] = (domain, "\n".join(body).strip())
                 name, body = (m.group(1) if m is not True else None), []
-            elif name:
+            elif name is not None:
                 body.append(text)
     return out
 
@@ -777,6 +912,7 @@ def spec_checks(tree):
         index = held["index"] = Index(tree)
         check_paths(index)
         check_names(index)
+        check_form(index)
         check_depends(index)
         check_reach(index)
     found = capture(run)
@@ -906,7 +1042,7 @@ def cmd_tests(args):
                     cited.add(c)
                 else:
                     report("coverage", (f.as_posix(), n), f"{c} does not resolve")
-    # a rule of `## General` applied by cases is covered by their tests
+    # a shared rule applied by cases is covered by their tests
     applied = {m.group(1) for _, _, stmt, _, _ in index.tags if (m := APPLIES.match(stmt))}
     for path, origin, stmt, stem, untested in index.tags:   # a threat is covered by its mitigation
         if untested and path in cited:

@@ -20,3 +20,6 @@ See also https://github.com/joris-r/dev43/issues
 - Normalised documents, Dev43 4: one title, clause words and lists
   only, a skeleton per document
   ([norm-doc/](norm-doc/README.md)).
+- `_scenarios/` is an exception: moving from `scenarios.md` to
+  `_scenarios/<file>.md` adds a layer to the paths
+  (`/scenarios/<file>/<scenario>`). Find one form for both.
