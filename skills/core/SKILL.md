@@ -370,7 +370,7 @@ and records that they must act on it.
     the outcomes of an event, the ruling of a threat.
   - The keywords of the form are in English: the clause words, e.g.
     `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
-    `applies`. The content is in the project's language.
+    `unspecified`, `applies`. The content is in the project's language.
   - An example only where a statement is ambiguous without it, after
     the rules it illustrates.
   - A local name, `<word>`, names a value within one case or one
@@ -401,13 +401,15 @@ and records that they must act on it.
   adopted on existing code); absent means `complete`. In partial mode:
   - a zone is specified once its documents exist; `model.md` holds
     only what the specified zones use;
-  - a case the human leaves open is stated as `unspecified`, without
-    a tag;
+  - a case the human leaves open is a case of its own, saying
+    `unspecified` (see `dev43:specification`): no test cites it, and
+    the code keeps its existing behavior there;
   - everything else is unspecified, as is: an increment may change
     existing behavior only where `docs/` specifies it. To change other
     existing behavior, first specify its zone in a `specify-existing`
     increment. New behavior is specified by the change, as usual;
-  - only the human sets it to `complete`.
+  - only the human sets it to `complete`, once no `unspecified` case
+    is left.
 - The change of an increment is its diff of the specification:
   `git diff <base> -- docs docs_future`.
 - Every future version stays applicable to `docs/`: a commit that

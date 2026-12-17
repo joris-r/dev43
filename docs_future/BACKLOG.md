@@ -14,9 +14,15 @@ See also https://github.com/joris-r/dev43/issues
   paths, e.g. the running software against the `_design/` mockups.
 - take the concurrency subject into account in the process,
   including the load of concurrent requests in `performance.md`
-- Structured specification, a possible Dev43 5: a visual structure
-  for human reading
-  ([v5-structured-spec/](v5-structured-spec/README.md)).
+- v5: the migration to 5, as steps of `dev43:migrate`:
+  - paths that move, e.g. a threat under a `###` group: rewrite their
+    citations; `check.py` reports each one left;
+  - an operation run once on stored data, e.g. Gilda's `## Migrate
+    <x>` with `Trigger: once`, becomes a migration of `migrations.md`:
+    its `Trigger:` becomes `Earlier:`, chained by `After:`;
+  - in partial mode, a v4 line `- <case>: unspecified.` becomes a
+    tagged numbered case, `When <case>: unspecified.`, with its line
+    `Unspecified.` in each interface running the operation.
 - Patterns: the shapes of `docs/specification/patterns.md` as a
   plugin file the specification skill offers.
 - Specification skill split: one skill per document or group of

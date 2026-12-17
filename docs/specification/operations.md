@@ -85,6 +85,16 @@ Cases:
   accepts every such value.
 - `Effect: free.` and `Result: free.` are the widest: any change
   keeping the invariants, any result.
+- In partial mode, a case the human leaves open says `unspecified`
+  in place of its effect and its result, whole: no test cites it,
+  and the code keeps its existing behavior there. A guard on the
+  case's line ends with `: unspecified.`, e.g.
+  ``2. [above-999] When `number` is above 999: unspecified.``, or
+  `Otherwise: unspecified.`; after a compound guard, the last item
+  is `- Unspecified.`
+- `unspecified` is no decision: `free` allows any change keeping the
+  invariants, `unspecified` keeps the existing behavior, unchecked
+  against the invariants. To change it, specify it first.
 - The effect and the result read the state before; a new thing may
   take a local name, e.g. `<session>`.
 
@@ -175,6 +185,8 @@ operation extending it.
 - To add to a case: `[<tag>] <path> applies, and:`, then the
   `Effect:` it adds. It changes only the state of its own domain,
   outside the frame of that case.
+- An inherited `unspecified` case is listed with `applies.`: no
+  extension adds to it or replaces it.
 
 ## Same-name extension
 

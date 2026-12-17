@@ -180,7 +180,7 @@ nested: the outcomes of an event, the ruling of a threat.
 
 - The keywords of the form are in English: the clause words, e.g.
   `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
-  `applies`. The content is in the project's language.
+  `unspecified`, `applies`. The content is in the project's language.
 
 ## Interfaces
 
@@ -213,6 +213,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   tags of its document. In the anonymous section, the answer to an
   inherited case holds for every operation inheriting it, in place of
   its line.
+- The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations
   say, e.g. that a chosen value stays until changed.
 

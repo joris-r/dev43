@@ -814,6 +814,103 @@ Answers:
 """
 
 
+UNSPECIFIED_OPS = """# App: operations
+
+## Add
+
+Inputs:
+- `number: integer`
+
+Cases:
+1. [too-big] When `number` is above 999: unspecified.
+2. [adds] Otherwise:
+   - Effect: a new task.
+"""
+UNSPECIFIED_API = """# App: api
+
+## Add
+
+Call:
+- `POST /tasks`
+
+Runs:
+- /operations/add
+
+Answers:
+- [too-big] Unspecified.
+- [adds] 201.
+"""
+
+
+class Unspecified(Project):
+    """A case left open in partial mode: its form, its mode, its coverage."""
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/operations.md", UNSPECIFIED_OPS)
+        self.write("docs/api.md", UNSPECIFIED_API)
+        self.write("tests/test_add.py", TEST + "def test_api():  # /api/add/adds\n    pass\n")
+        self.mode("partial")
+
+    def mode(self, value):
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", f"state\n\nDev43-Specification: {value}")
+
+    def ops(self, old, new):
+        self.assertIn(old, UNSPECIFIED_OPS)
+        self.write("docs/operations.md", UNSPECIFIED_OPS.replace(old, new))
+
+    def test_an_unspecified_case_in_partial_mode_passes(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_unspecified_only_in_partial_mode(self):
+        self.mode("complete")
+        self.assertIn("/operations/add/too-big: unspecified only in partial mode", self.check("spec", code=1))
+
+    def test_without_trailer_the_mode_is_complete(self):
+        self.git("commit", "-q", "--allow-empty", "-m", "no trailer")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.git("init", "-q", "fresh")   # no commit records the mode
+        self.write("fresh/docs/operations.md", UNSPECIFIED_OPS)
+        out = self.check("spec", cwd="fresh", code=1)
+        self.assertIn("unspecified only in partial mode", out)
+
+    def test_after_a_compound_guard_it_is_the_last_item(self):
+        self.ops("1. [too-big] When `number` is above 999: unspecified.",
+                 "1. [too-big]\n   - When any of:\n     - `number` is above 999;\n"
+                 "     - `number` is negative.\n   - Unspecified.")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_an_unspecified_case_is_whole(self):
+        self.ops("When `number` is above 999: unspecified.",
+                 "When `number` is above 999:\n   - Unspecified.\n   - Result: `n: integer`, 0.")
+        self.assertIn("/operations/add/too-big: an unspecified case has no Effect: or Result:",
+                      self.check("spec", code=1))
+
+    def test_no_test_cites_an_unspecified_case(self):
+        self.write("tests/test_big.py", "def test_big():  # /operations/add/too-big\n    pass\n")
+        self.assertIn("/operations/add/too-big is unspecified: no test cites it", self.check("tests", code=1))
+        self.write("tests/test_big.py", "def test_big():  # /api/add/too-big\n    pass\n")
+        self.assertIn("/api/add/too-big is unspecified: no test cites it", self.check("tests", code=1))
+
+    def test_an_extension_lists_it_and_adds_nothing(self):
+        ext = ("\n## Add twice\n\nExtends:\n- /operations/add\n\nInputs:\n- `number: integer`\n\n"
+               "Cases:\n1. [too-big] /operations/add/too-big applies{}\n"
+               "2. [adds] /operations/add/adds applies.\n")
+        self.write("docs/operations.md", UNSPECIFIED_OPS + ext.format("."))
+        self.write("tests/test_twice.py", "def test_twice():  # /operations/add-twice/adds\n    pass\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("All checks pass.", self.check("tests"))
+        self.write("docs/operations.md", UNSPECIFIED_OPS + ext.format(", and:\n   - Effect: a log line."))
+        self.assertIn("/operations/add-twice: /operations/add/too-big is unspecified: applies. alone",
+                      self.check("spec", code=1))
+        self.write("docs/operations.md", UNSPECIFIED_OPS + ext.format(".").replace(
+            "1. [too-big] /operations/add/too-big applies.\n", ""))
+        self.assertIn("/operations/add-twice does not list /operations/add/too-big", self.check("spec", code=1))
+
+
 class Interfaces(Project):
     """ui.md, api.md and outbound.md: their sections, and one line per
     case run."""

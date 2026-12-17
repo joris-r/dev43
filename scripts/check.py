@@ -118,6 +118,13 @@ CASE = re.compile(r"^(?:(\d+)\.|[-*])\s+\[(!?[^\W_][\w-]*)\]\s*(.*)$")
 LISTED = re.compile(r"^(/\S+?)\s+applies(\.|,\s*and:)\s*$")
 COMPOUND = re.compile(r"^\s*[-*]\s+When\s+(?:all|any)\s+of:\s*$")
 FREE = re.compile(r"\b(?:Effect|Result):\s*free\.")
+# A case left open, in partial mode: `When <condition>: unspecified.`,
+# `Otherwise: unspecified.`, or its last item `- Unspecified.`; the line
+# of an interface answering it: `[above-999] Unspecified.`
+UNSPECIFIED_HEAD = re.compile(r"(?:^|:\s*)[Uu]nspecified\.\s*$")
+UNSPECIFIED_ITEM = re.compile(r"^\s*[-*]\s+Unspecified\.\s*$")
+UNSPECIFIED_LINE = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+Unspecified\.\s*$")
+EFFECT_OR_RESULT = re.compile(r"\b(?:Effect|Result):")
 # A run, on the Effect: line or as one of its items.
 RUNS = re.compile(r"(?:Effect:\s*|^\s*[-*]\s+)runs\s+(/\S+)")
 HTML_COMMENT = re.compile(r"<!--.*?-->")
@@ -367,6 +374,16 @@ def git(*args, index=None, data=None, check=True):
     if check and out.returncode:
         sys.exit(f"git {' '.join(args)}: {out.stderr.decode(errors='replace').strip()}")
     return out
+
+
+def spec_mode():
+    """The last Dev43-Specification trailer: partial or complete,
+    complete when there is none."""
+    if TOP is None:
+        return "complete"
+    out = git("log", "-1", "--grep=^Dev43-Specification:",
+              "--format=%(trailers:key=Dev43-Specification,valueonly)", check=False)
+    return out.stdout.decode().strip().splitlines()[-1].strip() if out.stdout.strip() else "complete"
 
 
 def need_git():
@@ -1074,6 +1091,10 @@ class Case:
     def body(self):
         return " ".join([self.head] + self.items)
 
+    @property
+    def unspecified(self):
+        return bool(UNSPECIFIED_HEAD.search(self.head) or any(UNSPECIFIED_ITEM.match(t) for t in self.items))
+
 
 def parse_operations(tree, document="operations"):
     """The operations of every operations.md, by path; with document
@@ -1141,6 +1162,8 @@ def check_case_form(op, check="operations"):
     for k, case in enumerate(cases):
         last = k == len(cases) - 1
         where = f"{op.path}/{slug(case.tag)}"
+        if case.unspecified and EFFECT_OR_RESULT.search(case.body):
+            report(check, case.origin, f"{where}: an unspecified case has no Effect: or Result:")
         if case.cited:
             if case.adds and not case.items:
                 report(check, case.origin, f"{where}: applies, and: is followed by its Effect:")
@@ -1161,11 +1184,24 @@ def check_case_form(op, check="operations"):
             report(check, case.origin, f"{where}: its first item is - When all of: or - When any of:")
 
 
+def unspecified_at(ops, path):
+    """Whether the case at path, of an operation of ops, is unspecified."""
+    op, _, tag = path.rpartition("/")
+    return op in ops and any(slug(c.tag) == tag and c.unspecified for c in ops[op].cases)
+
+
 def check_operations(index):
     """The form of the cases of operations.md, and of the extensions."""
     ops = parse_operations(index.tree)
+    partial = None
     for op in ops.values():
         check_case_form(op)
+        for case in op.cases:
+            if case.unspecified and not case.cited:
+                partial = spec_mode() == "partial" if partial is None else partial
+                if not partial:
+                    report("operations", case.origin, f"{op.path}/{slug(case.tag)}: unspecified only in "
+                           "partial mode, the last Dev43-Specification trailer partial")
     for op in ops.values():
         if not op.extends or op.extends[0] not in ops:
             continue
@@ -1185,6 +1221,9 @@ def check_operations(index):
                 if slug(listed[k].tag) != slug(inherited.tag):
                     report("operations", listed[k].origin,
                            f"{op.path}: {stating} keeps its tag [{inherited.tag}]")
+                if listed[k].adds and (inherited.unspecified or unspecified_at(ops, stating)):
+                    report("operations", listed[k].origin,
+                           f"{op.path}: {stating} is unspecified: applies. alone")
                 k += 1
             elif FREE.search(inherited.body) and not same:
                 continue
@@ -2151,8 +2190,17 @@ def cmd_tests(args):
     cited |= {path for scenario, path, _ in index.plays if scenario in cited}
     # a case an extension lists is covered by the tests of the extension
     applied = {m.group(1) for _, _, stmt, _, _ in index.tags if (m := APPLIES.match(stmt))}
+    # an unspecified case, and the line of an interface answering it, have no test
+    # and so does a case of an extension listing one
+    cases = [(f"{op.path}/{slug(c.tag)}", c) for op in parse_operations(index.tree).values() for c in op.cases]
+    open_cases = {p for p, c in cases if c.unspecified and not c.cited}
+    while more := {p for p, c in cases if c.cited in open_cases and p not in open_cases}:
+        open_cases |= more
     for path, origin, stmt, stem, untested in index.tags:
-        if untested and path in cited:
+        if path in open_cases or UNSPECIFIED_LINE.match(stmt):
+            if path in cited:
+                report("coverage", origin, f"{path} is unspecified: no test cites it")
+        elif untested and path in cited:
             report("coverage", origin, f"{path} has a test; drop the ! of its tag")
         elif path not in cited | applied and not untested:
             report("coverage", origin, f"{path} has no test")

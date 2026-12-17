@@ -294,6 +294,16 @@ Cases:
   accepts every such value.
 - `Effect: free.` and `Result: free.` are the widest: any change
   keeping the invariants, any result.
+- In partial mode, a case the human leaves open says `unspecified`
+  in place of its effect and its result, whole: no test cites it,
+  and the code keeps its existing behavior there. A guard on the
+  case's line ends with `: unspecified.`, e.g.
+  ``2. [above-999] When `number` is above 999: unspecified.``, or
+  `Otherwise: unspecified.`; after a compound guard, the last item
+  is `- Unspecified.`
+- `unspecified` is no decision: `free` allows any change keeping the
+  invariants, `unspecified` keeps the existing behavior, unchecked
+  against the invariants. To change it, specify it first.
 - The effect and the result read the state before; a new thing may
   take a local name, e.g. `<session>`.
 
@@ -384,6 +394,8 @@ operation extending it.
 - To add to a case: `[<tag>] <path> applies, and:`, then the
   `Effect:` it adds. It changes only the state of its own domain,
   outside the frame of that case.
+- An inherited `unspecified` case is listed with `applies.`: no
+  extension adds to it or replaces it.
 
 Same-name extension:
 
@@ -640,6 +652,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   tags of its document. In the anonymous section, the answer to an
   inherited case holds for every operation inheriting it, in place of
   its line.
+- The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations
   say, e.g. that a chosen value stays until changed.
 
@@ -1967,7 +1980,9 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   inherited input and lists every inherited case in order, with its
   tag, but a free one its own cases replace; its own cases have new
   tags; `applies, and:` only in another domain than the operation it
-  extends. A same-name extension is in another domain and adds no
+  extends, and never on an `unspecified` case. An `unspecified` case
+  has no `Effect:` or `Result:`, and only in partial mode: the last
+  `Dev43-Specification` trailer is `partial`. A same-name extension is in another domain and adds no
   case, input or result.
 - [model] In `model.md`, a tag is in an `Invariants:`,
   `Definitions:` or `Statements:` clause; an entity is held in a field of the state, the first

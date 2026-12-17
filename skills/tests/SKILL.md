@@ -53,8 +53,9 @@ Work without interrupting.
 - A statement is tested once, at the cheapest level of `Test levels:`
   that can observe it. A higher-level test of a tag checks only what the
   lower level cannot observe. The scenarios are the end-to-end tests.
-- A test checks nothing the specification leaves free or unstated: of
-  `an id no card has`, only that no other card has it.
+- A test checks nothing the specification leaves free, unstated or
+  `unspecified`: of `an id no card has`, only that no other card has
+  it.
 - A test reaches its starting state through operations, from the
   initial state. It writes stored data directly only for a migration.
 - Update or delete the existing tests that check something the change
@@ -91,7 +92,8 @@ phase, hand over for the final review instead.
 Script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
 
 - [coverage] Every tag without `!` and every scenario has a test, and
-  no test cites a tag with `!`; a threat a scenario plays is covered
+  no test cites a tag with `!`; an `unspecified` case, and the line
+  of an interface answering it, have no test; a threat a scenario plays is covered
   by the test of that scenario; every test path resolves. Every test
   file, verifier included, has `test` in its path, where the check
   reads it.

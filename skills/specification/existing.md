@@ -30,6 +30,7 @@ accept.
 ## Production
 
 The change holds the claims, as refined, and is closed like any
-other. A case the human leaves open says so, without a tag:
-`- Number above 999: unspecified.` Outside the zone, everything stays
-unspecified. No code changes.
+other. A case the human leaves open is a case of its own, saying
+`unspecified`: ``2. [above-999] When `number` is above 999:
+unspecified.`` Outside the zone, everything stays unspecified. No code
+changes.

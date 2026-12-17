@@ -32,7 +32,8 @@ that the specification is proved.
 ## Obligations
 
 The state after a case is what its `Effect:` states, the rest
-unchanged; a case without it changes nothing.
+unchanged; a case without it changes nothing. An `unspecified` case
+has no obligation: it keeps the existing behavior, unchecked.
 
 In scope:
 
