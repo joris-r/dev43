@@ -277,10 +277,10 @@ and records that they must act on it.
     It is written in the project's language, accents included:
     `[générée]`.
   - A path is `/<file>/<section>/<tag>` or `/<file>/<section>`,
-    prefixed by `/<domain>` if any; a tag of the anonymous section
-    has no section: `/<file>/<tag>`. Segments: lowercase, accents
-    removed, spaces to hyphens, punctuation dropped:
-    `/operations/add-task/empty`, `/operations/origin`,
+    prefixed by `/<domain>` if any; the anonymous section has the
+    segment `general`: `/<file>/general/<tag>`. Segments: lowercase,
+    accents removed, spaces to hyphens, punctuation dropped:
+    `/operations/add-task/empty`, `/operations/general/origin`,
     `État à vérifier` gives `etat-a-verifier`, `[générée]` gives
     `generee`.
   - Bindings (`Route:`, `Command:`, `HTTP:`, `Trigger:`), inputs,

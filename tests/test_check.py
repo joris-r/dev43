@@ -234,10 +234,15 @@ class Form(Project):
         self.assertIn("design section Board names no element", out)
         self.assertNotIn("design section Card", out)
 
-    def test_an_anonymous_tag_and_a_section_share_no_path(self):
-        out = self.spec("operations.md", OPERATIONS.replace(
-            "## Add", "All operations:\n- [add] Refused when full.\n\n## Add"))
-        self.assertIn("tag [add] of the anonymous section shares its path", out)
+    def test_an_anonymous_tag_has_the_general_segment(self):
+        self.write(f"{self.docs}/ui.md", "# Todo: UI\n\n## Page\n\nActions:\n"
+                   "- [add] Runs /operations/general/add.\n")
+        self.spec("operations.md", OPERATIONS.replace(
+            "## Add", "All operations:\n- [add] Refused when full.\n\n## Add"), code=0)
+
+    def test_no_section_is_named_general(self):
+        out = self.spec("operations.md", OPERATIONS + "\n## General\n\nCases:\n- [ok] Always: ok.\n")
+        self.assertIn("section General takes the path /operations/general", out)
 
     def test_a_mockup_exists(self):
         ui = "# Todo: UI\n\n## Card\n\nMockup:\n- `_design/card.html`\n\nShows:\n- [title] Its title.\n"
@@ -263,7 +268,7 @@ class Form(Project):
     def test_the_anonymous_section_is_listed_when_changed(self):
         out = self.spec("operations.md", "# Todo: operations\n\nAll operations:\n"
                         "- [full] Refused when full.\n\n" + OPERATIONS.split("\n", 2)[2], code=0)
-        self.assertIn("  /operations: dependents every domain", out)
+        self.assertIn("  /operations/general: dependents every domain", out)
 
 
 class ReferenceSpecifications(unittest.TestCase):

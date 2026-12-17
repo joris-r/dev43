@@ -116,6 +116,9 @@ def capture(run):
         findings = saved
 
 
+GENERAL = "general"   # the segment of the anonymous section in a path
+
+
 def slug(text):
     """Lowercase ASCII: accents removed, spaces to hyphens, rest dropped."""
     text = text.lower().replace("œ", "oe").replace("æ", "ae")
@@ -559,9 +562,9 @@ class Index:
 
     def parse(self, rel, domain, stem, base, lines):
         self.targets.add(base)
-        section, sec_path, seen, code, span = None, base, {}, False, False
+        section, sec_path, seen, code, span = None, base + "/" + GENERAL, {}, False, False
         clause = None
-        anonymous, slugs = {}, set()   # the tags of the anonymous section, the slugs of the ##
+        self.targets.add(sec_path)
         folder = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
         prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
         for i, (text, origin) in enumerate(lines):
@@ -576,7 +579,9 @@ class Index:
             m = H2.match(text)
             if m:
                 section, sec_path, seen, clause = m.group(1), base + "/" + slug(m.group(1)), {}, None
-                slugs.add(slug(section))
+                if slug(section) == GENERAL:
+                    report("paths", origin, f"section {section} takes the path {sec_path} "
+                           "of the anonymous section; rename it")
                 self.targets.add(sec_path)
                 self.sections.append((domain, stem, section, slug(section), origin, sec_path))
                 continue
@@ -608,15 +613,9 @@ class Index:
                 if text[m.end():].lstrip().startswith("["):
                     report("tag-start", origin, f"tag [{m.group(2)}] is followed by a bracket; start the statement with a word")
                 path = sec_path + "/" + tag
-                if section is None:
-                    anonymous.setdefault(tag, origin)
                 self.targets.add(path)
                 self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
         self.not_testable(prose)
-        for tag, origin in anonymous.items():
-            if tag in slugs:
-                report("paths", origin, f"tag [{tag}] of the anonymous section shares its path "
-                       f"with the section {base}/{tag}")
 
     @staticmethod
     def not_testable(prose):
@@ -883,7 +882,7 @@ def operations(tree):
             m = H2.match(text) if text != "## " else True
             if m:
                 if name is not None and "\n".join(body).strip():
-                    out[base + ("/" + slug(name) if name else "")] = (domain, "\n".join(body).strip())
+                    out[base + "/" + (slug(name) if name else GENERAL)] = (domain, "\n".join(body).strip())
                 name, body = (m.group(1) if m is not True else None), []
             elif name is not None:
                 body.append(text)

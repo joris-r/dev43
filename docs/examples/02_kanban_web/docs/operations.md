@@ -56,7 +56,7 @@ Inputs:
 - `direction: one of up, down, left, right`
 
 Cases:
-1. [missing] /operations/missing applies.
+1. [missing] /operations/general/missing applies.
 2. [up] `up`, card not at the top of its column: it swaps positions
    with the card above it.
 3. [down] `down`, card not at the bottom of its column: it swaps
@@ -83,7 +83,7 @@ Inputs:
 - `id: integer`
 
 Cases:
-- [missing] /operations/missing applies.
+- [missing] /operations/general/missing applies.
 - [removed] Known id:
   - the card is no longer stored;
   - in its column, the cards below it move up one position;

@@ -270,6 +270,16 @@ The patches of a feature, before `docs/` changes:
 when this is the only step, the increment is Specification and Tests,
 the Tests changing citations only, its Verification the one gate.
 
+### To 4.17: the anonymous section in the paths
+
+- A tag of an anonymous section takes the segment `general`:
+  `/<file>/<tag>` becomes `/<file>/general/<tag>`, in the documents,
+  the patches of `docs_future/` and the citations of the tests.
+- A `##` named `General` is renamed, marked, and its citations follow.
+
+`check.py spec` lists in [paths] what is left. No behavior changes:
+the increment is Specification and Tests, as in To 4.16.
+
 ## Tests
 
 - Existing tests change only their citations: each name, rule ID or

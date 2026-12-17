@@ -14,7 +14,7 @@ Threats:
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
     - /technical/server/loopback
-    - /operations/origin
+    - /operations/general/origin
 - [local-request] A local program reads or changes the cards through
   the HTTP interface.
   - Accepted: every card, for any program the user runs.

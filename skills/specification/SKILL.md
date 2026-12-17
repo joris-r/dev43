@@ -147,8 +147,7 @@ Every document has one structure:
   `- [save] Clicking [Save] runs …`.
 - An exact text the user sees is written with placeholders:
   `No task <number>.`
-- A tag of the anonymous section shares no slug with a `##` of its
-  document.
+- No `##` is named `General`: its path is the anonymous section's.
 
 ### `README.md`
 
@@ -359,8 +358,8 @@ next commit; the rest becomes a later increment.
 Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 
 - [paths] Every path a document cites resolves, and every file of a
-  `Mockup:` exists; no tag of an anonymous section shares its path
-  with a `##`; `docs/` cites nothing in `docs_future/`.
+  `Mockup:` exists; no `##` is named `General`; `docs/` cites
+  nothing in `docs_future/`.
 - [names] A concept or operation has the same section name in every
   document.
 - [form] Every document follows the Form: its title from its path; in
