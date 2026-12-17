@@ -89,8 +89,7 @@ Per document, in this order: the anonymous section, then a subject.
     `Cases:`; one with no condition has one case,
     `[result] Always: …`.
 - ui:
-  - anonymous: `Statements:`; `All elements:`, what applies to every
-    element.
+  - anonymous: `Statements:`, what applies to every element.
   - an element: `Route:` (web) or `Command:` (CLI), where it is
     reached and on what condition; `Mockup:`, its file in `_design/`;
     `Reads:`, the operations whose results it shows; `Shows:`;
@@ -138,7 +137,7 @@ choice it cannot make from the text is marked.
   tag and the citations of the tag go.
 - operations: `## General` and `## Initial state` into the anonymous
   section; an operation without `Cases:` gets one `Always:` case.
-- ui: `## General` into the anonymous section; `At` becomes `Route:`;
+- ui: `## General` into the anonymous `Statements:`; `At` becomes `Route:`;
   a CLI's `runs` moves into `Actions:`, `Prints:` becomes `Shows:`;
   `Shows, top to bottom:` becomes a numbered `Shows:`; a labelled part
   becomes its own element.
@@ -153,16 +152,14 @@ choice it cannot make from the text is marked.
 
 ## Outline
 
-1. The rules: the Layout of `dev43:specification`, its reference
-   specifications [cli.md](../../skills/specification/cli.md) and
-   [web.md](../../skills/specification/web.md), and the rules of
-   `dev43:core` on paths.
+1. The rules: done.
 2. `check.py` and its tests:
    - the title matches the path;
    - a section holds only clauses, of its document's words, in order,
      each once; a line outside a list is a clause word;
    - every operation has `Cases:`;
    - a design `##` names an element of ui.md;
+   - a `Mockup:` file exists in `_design/`;
    - a tag of the anonymous section shares no slug with a `##`;
    - `Depends on:`, `Extends:` and `Trigger:` read as lists;
    - `General` and `Initial state` no longer special.
@@ -171,14 +168,3 @@ choice it cannot make from the text is marked.
 4. The migration step `To 4.16`.
 5. [docs/examples/](../../docs/examples/) rewritten to the rules.
 6. Release 4.16.0.
-
-## Open
-
-- `All elements:` overlaps a tagged `Statements:` in the anonymous
-  section of ui; `All operations:` keeps a meaning of its own (before
-  the cases).
-
-## Next
-
-1. Settle the open point.
-2. Carry out the outline, from increment 1.

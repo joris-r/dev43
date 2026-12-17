@@ -1,6 +1,6 @@
 # Recipe box: UI
 
-All elements:
+Statements:
 - [current] The page shows the recipes as stored: it runs
   /recipes/operations/list-recipes when opened, and after each
   operation it runs.

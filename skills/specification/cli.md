@@ -5,8 +5,9 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 ## `README.md`
 
 ````markdown
-# Todo documentation
+# Todo: index
 
+Documents:
 - [overview.md](overview.md): what the tool is for.
 - [technical.md](technical.md): stack and storage.
 - [security.md](security.md): nothing to defend.
@@ -19,13 +20,13 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 ## `overview.md`
 
 ````markdown
-# Overview
+# Todo: overview
 
-A personal to-do list for the terminal. One user, one machine: add a
-task, see what is left, tick it off.
+Purpose:
+- A personal to-do list for the terminal. One user, one machine: add
+  a task, see what is left, tick it off.
 
-## Non-goals
-
+Non-goals:
 - No sync, sharing or accounts.
 - No due dates, priorities or tags.
 ````
@@ -33,55 +34,66 @@ task, see what is left, tick it off.
 ## `technical.md`
 
 ````markdown
-# Technical
+# Todo: technical
 
+Stack:
 - Python 3.12, standard library only.
 - Installed as a `todo` command.
 - Tasks are stored in one JSON file, `~/.todo.json`, created on first
   write.
+
+Test levels:
+- Command: the output, the exit code and the file.
+
+Messages:
+- Specified: each refusal states its message.
 ````
 
 ## `security.md`
 
 ````markdown
-# Security
+# Todo: security
 
-One local user, who owns the data and the machine: nothing to defend.
+Assets:
+- None: one local user, who owns the data and the machine.
 ````
 
 ## `model.md`
 
 ````markdown
-# Model
+# Todo: model
 
 ## Task
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
+Fields:
 - `text: string`, what to do.
   - [nonempty] Not empty.
 - `done: boolean`, whether the user has ticked it off.
 
 ## List
 
-The state: everything the tool stores.
+Meaning:
+- The state: everything the tool stores.
 
+Fields:
 - `tasks: list of /model/task`, all the tasks.
 
-A task's number: its position in the list, starting at 1.
+Definitions:
+- Number of a task: its position in the list, starting at 1.
 ````
 
 ## `operations.md`
 
 ````markdown
-# Operations
+# Todo: operations
 
-## General
-
+All operations:
 - [refused] A refused operation changes nothing and gives a message.
 
-## Initial state
-
+Initial state:
 - [empty] The list holds no task.
 
 ## Add task
@@ -97,7 +109,8 @@ Cases:
 
 ## List tasks
 
-- [result] Returns the list.
+Cases:
+- [result] Always: returns the list.
 
 ## Mark done
 
@@ -124,12 +137,10 @@ Cases:
 ## `ui.md`
 
 ````markdown
-# UI
+# Todo: UI
 
-## General
-
-One command, `todo`, with a subcommand per operation.
-
+Statements:
+- One command, `todo`, with a subcommand per operation.
 - [errors] Operation refused: its message on stderr, exit code 1.
 - [success] Operation succeeded: exit code 0.
 - [usage] No subcommand, an unknown one, or an argument missing or not
@@ -137,54 +148,75 @@ One command, `todo`, with a subcommand per operation.
 
 ## Add task
 
-Command: `todo add <text>` runs /operations/add-task; the text is the
-rest of the line, words joined by spaces.
+Command:
+- `todo add <text>`
 
-Prints:
-- [added] `Added <number>: <text>`
+Shows:
+- [added] Accepted: `Added <number>: <text>`
+
+Actions:
+- [run] Runs /operations/add-task; the text is the rest of the line,
+  words joined by spaces.
 
 ## List tasks
 
-Command: `todo list` runs /operations/list-tasks.
+Command:
+- `todo list`
 
-Prints, by outcome:
+Shows:
 - [lines] Some tasks: one line per task, `<number>  [<mark>] <text>`,
   the mark `x` when done, a space otherwise.
 - [empty] No task: `Nothing to do.`
 
+Actions:
+- [run] Runs /operations/list-tasks.
+
 ## Mark done
 
-Command: `todo done <number>` runs /operations/mark-done.
+Command:
+- `todo done <number>`
 
-Prints:
-- [done] `Done <number>: <text>`, also when it was already done.
+Shows:
+- [done] Accepted: `Done <number>: <text>`, also when it was already
+  done.
+
+Actions:
+- [run] Runs /operations/mark-done.
 
 ## Remove task
 
-Command: `todo rm <number>` runs /operations/remove-task.
+Command:
+- `todo rm <number>`
 
-Prints:
-- [removed] `Removed <number>: <text>`
+Shows:
+- [removed] Accepted: `Removed <number>: <text>`
+
+Actions:
+- [run] Runs /operations/remove-task.
 ````
 
 ## `scenarios.md`
 
 ````markdown
-# Scenarios
+# Todo: scenarios
 
 ## First day
 
-The user has never used the tool.
+Start:
+- The user has never used the tool.
 
-- They add "buy milk", then "call Ann".
-- They list: both appear, as 1 and 2, not done.
-- They call Ann and run `todo done 2`.
-- They list again: "call Ann" is marked done.
+Steps:
+1. They add "buy milk", then "call Ann".
+2. They list: both appear, as 1 and 2, not done.
+3. They call Ann and run `todo done 2`.
+4. They list again: "call Ann" is marked done.
 
 ## Cleaning up
 
-The list holds 1 "buy milk" (done) and 2 "call Ann".
+Start:
+- The list holds 1 "buy milk" (done) and 2 "call Ann".
 
-- The user removes 1.
-- They list: "call Ann" is now task 1.
+Steps:
+1. The user removes 1.
+2. They list: "call Ann" is now task 1.
 ````

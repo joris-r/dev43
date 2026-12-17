@@ -277,19 +277,22 @@ and records that they must act on it.
     It is written in the project's language, accents included:
     `[générée]`.
   - A path is `/<file>/<section>/<tag>` or `/<file>/<section>`,
-    prefixed by `/<domain>` if any. Segments: lowercase, accents
+    prefixed by `/<domain>` if any; a tag of the anonymous section
+    has no section: `/<file>/<tag>`. Segments: lowercase, accents
     removed, spaces to hyphens, punctuation dropped:
-    `/operations/add-task/empty`, `État à vérifier` gives
-    `etat-a-verifier`, `[générée]` gives `generee`.
-  - Bindings (route, command, HTTP, `Trigger:`), inputs, fields and
-    definitions carry no tag.
+    `/operations/add-task/empty`, `/operations/origin`,
+    `État à vérifier` gives `etat-a-verifier`, `[générée]` gives
+    `generee`.
+  - Bindings (`Route:`, `Command:`, `HTTP:`, `Trigger:`), inputs,
+    fields, definitions and values carry no tag.
   - Tests cite paths in a comment; documents cite them as plain text.
   - A tag starting with `!` marks a statement no test cites: one no
     test can check, or a technical statement: `[!datastar-js]`. Its
     path drops the `!`, like other punctuation.
   - A scenario is one end-to-end test, cited by its section path; its
     steps carry no tags.
-  - A threat of `security.md` is tagged and cites the path of its
+  - A threat of `security.md` is tagged, its path
+    `/security/<boundary>/<tag>`, and cites the path of its
     mitigation, whose tests cover it.
   - `_design/`, `design.md` and `contents.md` have no tags: the look
     and the text are checked by eye at review, and the mockups and

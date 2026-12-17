@@ -86,7 +86,7 @@ Final review).
 ## Layout
 
 - Documents, each only when needed:
-  - `README.md`: the index of the documents;
+  - `README.md`: the index of the documents and the domains;
   - `overview.md`: what the software is for, its non-goals. A
     capability the software lacks is a non-goal, untagged;
   - `technical.md`: stack, conventions, test and quality policy. The
@@ -102,8 +102,7 @@ Final review).
     the functional tests, the ones the human controls. Each scenario
     is one end-to-end test.
 - The top level spans domains. A domain folder holds what is specific
-  to it; its `README.md` declares the domains it depends on:
-  `Depends on: /tasks, /users.`
+  to it; its `README.md` declares the domains it depends on.
 - A UI component shared across domains goes at the top level, or in
   the lowest domain the others depend on; each screen that uses it
   places it.
@@ -111,117 +110,229 @@ Final review).
   does not. `_scenarios/` holds several files, grouped as the project
   likes, one `##` section per scenario; its paths drop the `_`:
   `/scenarios/checkout/<scenario>`.
-- One `##` section per concept or operation, with the same name
-  across documents.
-- `model.md`: all the data, and only the data.
-  - A concept states its meaning, then its fields (`name: type`, its
-    meaning), then its invariants, each tagged.
-  - One concept is the state: everything the software stores. Every
-    value an operation reads or changes is in the model.
-  - A type is the path of a concept, or `integer`, `decimal`,
-    `string`, `boolean`, `date`, `time`, `one of a, b, c`,
-    `optional T`, `set of T`, `list of T`, `map from T to U`.
-  - An invariant holds in every state and reads on one state alone.
-    Invariants are only in the model. How a value is obtained or
-    changed (entered, computed, imported, initialized) is an
-    operation.
-  - A name for something derived from the fields is a definition,
-    untagged.
-  - Data read from outside is a concept of its own.
-- `operations.md`: every way the state is read or changed.
-  - `## General`: the statements that apply to every operation, before
-    its cases. An input not of its type is one case there, or in
-    `ui.md`.
-  - A rule shared by several operations, not all, is a tagged
-    statement of `## General`. Each operation it covers applies it in
-    a case of the same tag, which reads alone:
-    `1. [manager] /operations/general/manager applies.` The tests
-    cite these cases; other statements cite the rule.
-  - `## Initial state`: the state before the first operation.
-  - Both headings are in the project's language; the script knows
-    `General`, `Généralités`, `Initial state` and `État initial`.
-  - An operation states its purpose only if the name and cases leave
-    it unclear, then its binding (API) if any, and `Trigger: <when>`
-    if nothing in `ui.md` runs it or the operation it extends, then
-    `Inputs:`, each
-    `name: type`, then `Cases:`, one tagged case per condition,
-    errors included, then `Then:` when some statements follow the
-    cases.
-  - Cases in a bulleted list: exactly one applies to each state and
-    each input of its type. In a numbered list: the first whose
-    condition holds applies.
-  - `Then:` introduces the tagged statements that hold once the cases
-    are read, each saying after which cases, or `After no refusal`:
-    once neither `## General` nor a case refused. With such a
-    statement, the cases may leave a state and input to none.
-  - A case states its condition, then the state after it and its
-    result. What it does not state is unchanged. It leaves free a
-    value the human does not care about, and says so: `an id no card
-    has`.
-  - A case changes only the state of its domain. A domain that
-    depends on it adds its own effects by extending the operation.
-  - A refused case changes nothing. It states its message only when
-    `technical.md` says the project specifies messages.
-  - A change of an invariant that stored data may break comes with a
-    migration, an operation.
-  - An operation extending another domain's operation starts with
-    `Extends <path>.`
-- `ui.md`: one section per element the user meets (page, component,
-  command), its binding first, then:
-  - what it shows, in order; one tagged case per state or outcome;
-  - what the user can do: each trigger, the operation it runs, where
-    each input comes from, and when it is unavailable.
-  It changes only what is on display: what is open, shown or typed.
-  A condition on the model, a change of it, or a computed input is an
-  operation's. Every outcome of an operation it runs has a display,
-  and every value shown is a field, a definition or a result.
-- An exact text the user sees is written with placeholders:
-  `No task <number>.`
+
+### Form
+
+Every document has one structure:
+
+- One title, `# <domain>: <role>`. The domain is the folder's
+  domain; at the top level, the software's name. The role is the file
+  name: `index` for a `README.md`, `UI` for `ui.md`.
+- The anonymous section, between the title and the first `##`, holds
+  what applies to the whole document.
+- Every `##` has a free name: one subject (a concept, an operation, an
+  element, a boundary, a text, a scenario). A concept or operation has
+  the same name in every document.
+- A section, anonymous or not, holds only clauses. A clause is its
+  word on its own line, then a list:
+
+  ```markdown
+  HTTP:
+  - `GET /recipes`
+  ```
+
+  A clause of one value is still a list. The words of each document
+  are below, in their order, each at most once per section, in
+  English whatever the project's language.
+- `Statements:` is the generic clause, in any section of any
+  document: what no other clause fits, tagged or not.
+- A list is numbered when its order matters, bulleted otherwise. A
+  nested list stays nested: the outcomes of an action, the ruling of a
+  threat, an invariant under its field.
+- Lists only, never tables. An example only where a statement is
+  ambiguous without it.
 - A tag is followed by a word, never by a bracket:
   `- [save] Clicking [Save] runs …`.
-- `contents.md`: one section per authored text: one an element of
-  `ui.md` shows, or one an operation sends (an email, a notice). That
-  element, or the case that sends it, cites the section. A section
-  states the goal of the text, then its structure in reading order.
-  Wording is free, except text in backticks, which appears as is. No
-  tags: the human reads the result at the final review, as for
-  `_design/`. The goal is purpose, not a reason.
-- `_design/`: mockups, one per element of `ui.md` with a look of its
-  own (a page, a component), named after its section, showing every
-  state of it, and nothing else, values included. A component used by
-  several elements has its own mockup, and theirs show it once, in
-  place, in one state. `design.md` holds the look rules they cannot
-  show.
-- `security.md`, by the silver rule: only the threats where another
-  choice would matter to the human.
-  - `## Assets`: what the project protects.
-  - `## Actors`: whom it defends against.
-  - `## Boundaries`: where input comes from someone less trusted, and
-    the actors at each, each boundary named first.
-  - `## Threats`: one `###` per boundary, under its name, holding the
-    threats across it; a threat across several boundaries is split
-    into one per boundary. A threat is one tagged line on an asset, then
-    its ruling in nested items: `Mitigated: <how, in a few words>.`,
-    then one nested item per path of a statement that mitigates it;
+- An exact text the user sees is written with placeholders:
+  `No task <number>.`
+- A tag of the anonymous section shares no slug with a `##` of its
+  document.
+
+### `README.md`
+
+- `Depends on:`: one domain per item, its path linked to its
+  `README.md`, then its role: `- [/users](users/README.md): the
+  accounts.` The top level depends on every domain: the list is the
+  index of the domains.
+- `Documents:`: one document or folder per item, linked, then its
+  role.
+
+### `overview.md`
+
+`Purpose:`, then `Non-goals:`.
+
+### `technical.md`
+
+- Anonymous section: `Stack:`, `Conventions:`, `Test levels:`,
+  `Messages:` (whether the project specifies the messages of the
+  refusals), and `Audit:` when the software is exposed.
+- A `##` per part or deployment that needs more: `Statements:`.
+
+### `security.md`
+
+By the silver rule: only the threats where another choice would
+matter to the human.
+
+- Anonymous section, `Assets:`: what the project protects. With
+  nothing to defend, one item, `None: <why>.` Empty, the document is
+  not written yet.
+- A `##` per boundary, where input comes from someone less trusted:
+  - `Actors:`: whom it defends against there;
+  - `Threats:`: one tagged item per threat across it, on an asset; a
+    threat across several boundaries is split into one per boundary.
+    Its ruling is nested: `Mitigated: <how, in a few words>.`, then
+    one nested item per path of a statement that mitigates it;
     `Accepted: <what the attacker still gets, and its bound>.` A
     partial ruling has both.
-  - A mitigation shared by several operations is a rule of
-    `## General`, applied by their cases; the threat cites the rule.
-  With nothing to defend, a few lines say so. Empty, it is not
-  written yet.
 - A mitigation is stated where its behavior lives (e.g. a case of
-  `operations.md`) and tested like any other statement.
+  `operations.md`) and tested like any other statement. A mitigation
+  shared by several operations is a rule of `All operations:` or
+  `Shared rules:`; the threat cites the rule.
+
+### `model.md`
+
+All the data, and only the data. A `##` per concept:
+
+- `Meaning:`, then:
+  - `Fields:`: `name: type`, its meaning. An invariant on that field
+    alone may be nested under it, tagged.
+  - `Invariants:`: tagged, each naming its fields; for one on several
+    fields or concepts, and allowed for any.
+  - `Definitions:`: a name for something derived from the fields,
+    untagged, the name first: `- Favourite: a recipe whose rating has
+    5 stars.`
+- or, for an enumeration, `Values:` alone after `Meaning:`, untagged,
+  numbered when ordered.
+
+Rules:
+
+- One concept is the state: everything the software, or the domain,
+  stores. Its name is free. Every value an operation reads or changes
+  is in the model.
+- A type is the path of a concept, or `integer`, `decimal`, `string`,
+  `boolean`, `date`, `time`, `one of a, b, c`, `optional T`,
+  `set of T`, `list of T`, `map from T to U`.
+- An invariant holds in every state and reads on one state alone.
+  Invariants are only in the model. How a value is obtained or changed
+  (entered, computed, imported, initialized) is an operation.
+- Data read from outside is a concept of its own.
+
+### `operations.md`
+
+Every way the state is read or changed.
+
+- Anonymous section:
+  - `Statements:`;
+  - `All operations:`: what applies to every operation, before its
+    cases. An input not of its type is one case there, or in
+    `ui.md`;
+  - `Shared rules:`: what several operations apply, not all. Each
+    operation it covers applies it in a case of the same tag, which
+    reads alone: `1. [known] /recipes/operations/known applies.` The
+    tests cite these cases; other statements cite the rule;
+  - `Initial state:`: the state before the first operation.
+- A `##` per operation:
+  - `Purpose:`, only if the name and the cases leave it unclear;
+  - `HTTP:` or another binding, if any;
+  - `Trigger:`: when it runs, if nothing in `ui.md` runs it nor the
+    operation it extends;
+  - `Extends:`: the path of the operation of another domain it
+    extends;
+  - `Inputs:`: each `name: type`;
+  - `Cases:`: one tagged case per condition, errors included. One
+    with no condition has one case, `[result] Always: …`;
+  - `Then:`: the tagged statements that hold once the cases are read,
+    each saying after which cases, or `After no refusal`: once neither
+    `All operations:` nor a case refused. With such a statement, the
+    cases may leave a state and input to none.
+
+Rules:
+
+- Cases in a bulleted list: exactly one applies to each state and
+  each input of its type. In a numbered list: the first whose
+  condition holds applies.
+- A case states its condition, then the state after it and its
+  result. What it does not state is unchanged. It leaves free a value
+  the human does not care about, and says so: `an id no card has`.
+- A case changes only the state of its domain. A domain that depends
+  on it adds its own effects by extending the operation.
+- A refused case changes nothing. It states its message only when
+  `Messages:` of `technical.md` says the project specifies them.
+- A change of an invariant that stored data may break comes with a
+  migration, an operation.
 - An operation reachable from a less-trusted actor states who may run
   it and refuses the others, in a tagged case, or by a rule of
-  `## General`: `[owner] Only the owner of a board runs its
-  operations.`
-- A scenario: its starting state, then its steps, each a trigger of
-  `ui.md` or what the user then sees, as the operations and the UI
-  give it. An abuse scenario has an attacker of `security.md` as its
-  actor and names the threat it plays; its steps are requests across
-  a boundary, and it ends on the refusal or limit a mitigation states.
-- Use nested lists, never tables. An example only where a statement is
-  ambiguous without it.
+  `All operations:` or `Shared rules:`: `[owner] Only the owner of a
+  board runs its operations.`
+
+### `ui.md`
+
+What the user meets.
+
+- Anonymous section, `Statements:`: what applies to every element.
+- A `##` per element (page, component, command):
+  - `Route:` (web) or `Command:` (CLI): where it is reached, and on
+    what condition;
+  - `Mockup:`: its file in `_design/`;
+  - `Reads:`: the operations whose results it shows;
+  - `Shows:`: one tagged item per part, state or outcome. Numbered
+    when its order is the display order, bulleted otherwise, each item
+    then stating its place or condition. A CLI's output is `Shows:`
+    too;
+  - `Actions:`: one tagged item per trigger: the operation it runs,
+    where each input comes from, and when it is unavailable; each
+    outcome's display nested under it, tagged. A CLI command runs its
+    operation here.
+- A part with a list of its own is an element of its own, placed by
+  the element that shows it.
+
+Rules:
+
+- It changes only what is on display: what is open, shown or typed. A
+  condition on the model, a change of it, or a computed input is an
+  operation's.
+- Every outcome of an operation it runs has a display, and every value
+  shown is a field, a definition or a result.
+
+### `contents.md`
+
+One `##` per authored text: one an element of `ui.md` shows, or one
+an operation sends (an email, a notice).
+
+- Anonymous section: `Statements:`; `Constraints:`, shared by all the
+  texts.
+- A text: `Goal:`, its purpose, not a reason; then, each when needed,
+  `Structure:` (numbered, in reading order), `Constraints:` (exact
+  texts, required links), `Example:` (illustrates, does not bind; a
+  full text is a code block inside an item).
+- A text names nothing that uses it: the element, or the case that
+  sends it, cites it.
+- Wording is free, except text in backticks, which appears as is. No
+  tags: the human reads the result at the final review, as for
+  `_design/`.
+
+### `design.md`, `_design/`
+
+- `_design/`: mockups, one per element of `ui.md` with a look of its
+  own (a page, a component), which names it under `Mockup:`, showing
+  every state of it, and nothing else, values included. A component
+  used by several elements has its own mockup, and theirs show it
+  once, in place, in one state.
+- `design.md` holds the look rules the mockups cannot show,
+  `Statements:` only: those of the look as a whole in the anonymous
+  section, those of one element under a `##` of its name in `ui.md`.
+
+### Scenarios
+
+A `##` per scenario:
+
+- `Threat:`, for an abuse scenario only: the path of the threat it
+  plays. Its actor is an attacker of `security.md`, its steps are
+  requests across a boundary, and it ends on the refusal or limit a
+  mitigation states.
+- `Start:`: the starting state, one fact per item, who acts included.
+- `Steps:`, numbered: each a trigger of `ui.md`, or what the user then
+  sees, as the operations and the UI give it.
 
 For the form of a whole specification, read the one matching the
 project's UI, next to this skill: [cli.md](cli.md) for a command line,
@@ -259,7 +370,7 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   changed operation, its dependent domains and its extensions: they
   are the input of [soundness].
 - [reach] Every operation is run by a `ui.md`, extends an operation
-  that is, or has a `Trigger:` line.
+  that is, or has a `Trigger:`.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
