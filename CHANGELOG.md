@@ -13,6 +13,18 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.15: a case changes only the state of its domain
+
+- 4.15.0 (2026-12-17): a case changes only the state of its domain; a
+  dependent domain adds its effects by extending the operation.
+  - specification: the rule, in the Layout of `operations.md`.
+  - soundness: [state] checks that every value an operation changes
+    is of its domain.
+  - principles: each domain holds its data and the operations that
+    change it.
+  - migrate: step To 4.15 moves each effect on another domain's state
+    into that domain's operation, or merges the domains.
+
 ### 4.14: configurable specification and future folders
 
 - 4.14.0 (2026-12-11): `.dev43.toml` at the project root may declare
