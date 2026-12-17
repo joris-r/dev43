@@ -155,6 +155,6 @@ choice it cannot make from the text is marked.
 1. The rules: done.
 2. `check.py` and its tests: done.
 3. The other skills: done.
-4. The migration step `To 4.16`.
+4. The migration step `To 4.16`: done.
 5. [docs/examples/](../../docs/examples/) rewritten to the rules.
 6. Release 4.16.0.

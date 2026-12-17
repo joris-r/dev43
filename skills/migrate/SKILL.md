@@ -206,6 +206,61 @@ Specification phase alone, its Verification the one gate.
   decision for the human.
 - Tests citing a moved case cite its new path.
 
+### To 4.16: normalised documents
+
+Every document of `docs/` and of the patches of `docs_future/` takes
+the Form of `dev43:specification`. The form changes, never a
+statement; a choice the text does not settle is marked.
+
+- Titles: `# <domain>: <role>`.
+- Prose becomes clauses: a v4 label becomes its clause word, a
+  one-line binding (`At`, `Command:`, `HTTP:`, `Trigger:`,
+  `Extends`) a one-item list, other prose `Statements:`. Labels in
+  another language are translated.
+- `README.md`: the index becomes `Documents:`, and `Depends on:` one
+  linked item per domain; the top level lists every domain.
+- `overview.md`: the text becomes `Purpose:`, `## Non-goals` the
+  clause.
+- `technical.md`: what the rules read goes to `Stack:`,
+  `Conventions:`, `Test levels:`, `Messages:`, `Audit:`; the rest to
+  `##` subjects, under `Statements:`.
+- `security.md`: `## Assets` becomes `Assets:`; each boundary a `##`
+  holding its `Actors:` and its `Threats:`, as `## Actors`,
+  `## Boundaries` and `## Threats` gave them.
+- `model.md`: the meaning, fields and definitions go to `Meaning:`,
+  `Fields:`, `Definitions:`; an invariant on one field stays nested
+  under it, others go to `Invariants:`. An enumeration becomes
+  `Values:`, untagged; the citations of its tag go.
+- `operations.md`: `## General` goes to the anonymous section: what
+  every operation meets before its cases to `All operations:`, the
+  rules applied by cases to `Shared rules:`, the rest to
+  `Statements:`; `## Initial state` becomes `Initial state:`. An
+  operation without `Cases:` gets one, `[result] Always: …`, keeping
+  the tag of its statement.
+- `ui.md`: `## General` goes to `Statements:`; `At` becomes `Route:`;
+  a CLI's `runs` moves to `Actions:` and `Prints:` becomes `Shows:`;
+  `Shows, top to bottom:` becomes a numbered `Shows:`, `Shows, by
+  state:` a bulleted one; an element with a mockup names it under
+  `Mockup:`. A labelled part with a list of its own becomes an element
+  of its own, placed by its element.
+- `contents.md`: the goal, the structure and the constraints go to
+  their clauses; `Sent by …` goes.
+- `design.md`: a rule of one element moves under a `##` of its name.
+- Scenarios: `Plays <path>.` becomes `Threat:`, the starting state
+  `Start:`, the steps a numbered `Steps:`.
+- Paths: rewrite the citations of what moved, in the documents and in
+  the tests: `/operations/general/<tag>` becomes `/operations/<tag>`,
+  `/operations/initial-state/<tag>` `/operations/<tag>`,
+  `/ui/general/<tag>` `/ui/<tag>`, `/security/threats/<tag>`
+  `/security/<boundary>/<tag>`, and the paths of a part made an
+  element. A tag of an anonymous section sharing a slug with a `##`
+  is renamed, marked. A test left with no citation is proposed for
+  deletion.
+
+`check.py spec` lists in [form] what is left. No behavior changes:
+when this is the only step, the increment is Specification and Tests,
+the Tests changing citations only, its Verification the one gate.
+
 ## Tests
 
 - Existing tests change only their citations: each name, rule ID or
