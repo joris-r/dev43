@@ -1,8 +1,9 @@
-# Model
+# Shipping quote: model
 
 ## Parcel
 
-What a customer sends.
+Meaning:
+- What a customer sends.
 
 One of:
 - `letter`, an envelope up to 2 cm thick and 500 g.
@@ -11,6 +12,7 @@ One of:
 
 ## Box
 
+Fields:
 - `weight: /model/weight`
 - `length: /model/centimetres`
 - `width: /model/centimetres`
@@ -25,8 +27,10 @@ Definitions:
 
 ## Tube
 
-A rolled document, in a cylinder.
+Meaning:
+- A rolled document, in a cylinder.
 
+Fields:
 - `weight: /model/weight`
 - `length: /model/centimetres`
 - `diameter: /model/centimetres`
@@ -37,23 +41,27 @@ Definitions:
 
 ## Weight
 
-In kilograms.
+Meaning:
+- In kilograms.
 
-- A `decimal`.
+Subset of:
+- `decimal`
 
 Invariants:
 - [positive] Over 0, with at most 3 decimals.
 
 ## Centimetres
 
-- An `integer`.
+Subset of:
+- `integer`
 
 Invariants:
 - [positive] Over 0.
 
 ## Country
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [code] A code of ISO 3166-1 alpha-2, in upper case.
@@ -83,9 +91,11 @@ One of:
 
 ## Price
 
-In euros.
+Meaning:
+- In euros.
 
-- A `decimal`.
+Subset of:
+- `decimal`
 
 Invariants:
 - [cents] At least 0, with at most 2 decimals.
@@ -93,20 +103,13 @@ Invariants:
 Definitions:
 - [letter] The **letter price** and its **delivery days**, by zone,
   standard service only:
-
-  | Zone       | Price | Days |
-  |------------|-------|------|
-  | `domestic` | 1.50  | 2    |
-  | `eu`       | 3.00  | 5    |
-  | `world`    | 4.50  | 10   |
-
+  - `domestic`: 1.50, 2 days;
+  - `eu`: 3.00, 5 days;
+  - `world`: 4.50, 10 days.
 - [base] The **base price**, the **price per kilogram** and the
   **delivery days** of a box or a tube, by zone and service:
-
-  | Zone       | Service    | Base  | Per kg | Days |
-  |------------|------------|-------|--------|------|
-  | `domestic` | `standard` | 5.00  | 1.00   | 2    |
-  | `domestic` | `express`  | 9.00  | 1.50   | 1    |
-  | `eu`       | `standard` | 12.00 | 2.50   | 4    |
-  | `eu`       | `express`  | 20.00 | 4.00   | 2    |
-  | `world`    | `standard` | 25.00 | 6.00   | 8    |
+  - `domestic`, `standard`: 5.00, 1.00, 2 days;
+  - `domestic`, `express`: 9.00, 1.50, 1 day;
+  - `eu`, `standard`: 12.00, 2.50, 4 days;
+  - `eu`, `express`: 20.00, 4.00, 2 days;
+  - `world`, `standard`: 25.00, 6.00, 8 days.

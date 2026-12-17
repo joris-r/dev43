@@ -42,5 +42,3 @@ See also https://github.com/joris-r/dev43/issues
 - v5: `docs/examples/02_kanban_web/docs/_design/`: one
   `page-board.html` with every state, in place of the v4 element
   mockups.
-- v5: settle the open findings of the shipping trial
-  ([shipping/](v5-structured-spec/shipping/README.md)).

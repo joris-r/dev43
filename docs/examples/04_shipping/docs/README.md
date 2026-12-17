@@ -1,5 +1,6 @@
-# Shipping quote
+# Shipping quote: index
 
+Documents:
 - [overview.md](overview.md): purpose and non-goals.
 - [technical.md](technical.md): stack, architecture, tests.
 - [security.md](security.md): threat model.

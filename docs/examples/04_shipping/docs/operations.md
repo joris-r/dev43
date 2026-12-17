@@ -1,4 +1,4 @@
-# Operations
+# Shipping quote: operations
 
 ## Quote
 
@@ -14,8 +14,8 @@ Definitions:
   started one counted whole, of the **weight** beyond the first.
 
 Cases:
-1. [too-heavy] When `parcel` is a box or a tube whose weight
-   is over 30 kg.
+1. [too-heavy] When `parcel` is a box or a tube whose weight is over
+   30 kg.
 2. [too-large] When `parcel` is a box or a tube **too large**.
 3. [no-express]
    - When all of:
