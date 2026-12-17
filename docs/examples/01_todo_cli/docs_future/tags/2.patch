@@ -1,14 +1,18 @@
 diff --git a/docs/api.md b/docs/api.md
-index c2591d1abad301f7a6249c977b51149461b9b677..dc4c1ed2550a0e59039b0ab2f4fc16e79e089bff 100644
+index 336cbc19800754e0023e644a9c4c6511f8bef649..8faf600365aa5adb416fb29c3083d7e2604ce74a 100644
 --- a/docs/api.md
 +++ b/docs/api.md
-@@ -25,12 +25,15 @@ spaces, runs /operations/add-task.
- 
+@@ -29,16 +29,19 @@ Answers:
  ## List tasks
  
--`todo list` runs /operations/list-tasks.
-+`todo list [<tag>]` runs /operations/list-tasks.
+ Call:
+-- `todo list`
++- `todo list [<tag>]`
  
+ Runs:
+ - /operations/list-tasks
+ 
+ Answers:
  - [empty] `Nothing to do.`
 -- [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
 -  `<number>` its **number**, `<mark>` `x` when done, a space
@@ -23,10 +27,10 @@ index c2591d1abad301f7a6249c977b51149461b9b677..dc4c1ed2550a0e59039b0ab2f4fc16e7
  ## Tag task
  
 diff --git a/docs/operations.md b/docs/operations.md
-index b63ceba0a5ef1a006253d4912239a20e26b65b46..560e99baf9dbc759c716a87cda511df99babfb5a 100644
+index 3a7be81433b1d0492e936caf107885d333b6bbf7..8db03656d0b1302d09b5fc4189def599b30bace8 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
-@@ -19,10 +19,15 @@ Cases:
+@@ -18,10 +18,15 @@ Cases:
  
  ## List tasks
  
@@ -46,20 +50,22 @@ index b63ceba0a5ef1a006253d4912239a20e26b65b46..560e99baf9dbc759c716a87cda511df9
  ## Tag task
  
 diff --git a/docs/scenarios.md b/docs/scenarios.md
-index 39156f824ed209a057bc7f673e8543bbc3cd3e68..4bd027bcfc1234c6779aeecea688a9cbb8e013a5 100644
+index d42ad63c437150807832578484962f830efadf5b..98620b11c8db46095ed2d2530492508fcb87c2d4 100644
 --- a/docs/scenarios.md
 +++ b/docs/scenarios.md
-@@ -1,5 +1,13 @@
- # Scenarios
+@@ -1,5 +1,15 @@
+ # Todo: scenarios
  
 +## Shopping
 +
-+The list holds 1 "buy milk", 2 "call Ann" and 3 "fix bike".
++Start:
++- The list holds 1 "buy milk", 2 "call Ann" and 3 "fix bike".
 +
++Steps:
 +1. The user tags 1 and 3 shop.
 +2. They list shop: "buy milk" and "fix bike", as 1 and 3.
 +3. At the shop they buy milk and run `todo done 1`.
 +
  ## First day
  
- The user has never used the tool.
+ Start:

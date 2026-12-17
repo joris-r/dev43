@@ -1,14 +1,12 @@
-# Component Header
+# Room booking: Component Header
 
-## View
-
+View:
 1. [day] Link "Rooms".
 2. [account] Link "Account".
 
-## Events
-
-- [day] On click on ./view/day:
+Events:
+- [day-click] On click on ./day:
   - goes to Page Day, today
 
-- [account] On click on ./view/account:
+- [account-click] On click on ./account:
   - goes to Page Account

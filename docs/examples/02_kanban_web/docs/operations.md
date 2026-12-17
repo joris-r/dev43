@@ -1,84 +1,79 @@
-# Operations
+# Kanban: operations
 
-## General
-
-The page runs every operation on the server. JSON in and out; a card
-reads `{"id": 1, "title": "write tests", "column": "todo",
-"position": 1}`.
-
-- [origin] A request whose `Host` is not `127.0.0.1:8000` or
-  `localhost:8000`, or whose `Origin`, when present, is not
-  `http://<its Host>`: refused, 403, `Forbidden.`
-- [malformed] Any other request whose body is not JSON, or with an
-  input missing or not of its type: refused, 400, `Malformed request.`
-- [refused] A refused operation changes nothing and answers
-  `{"error": "<message>"}`.
-
-## Initial state
-
+Initial state:
 - [empty] The board holds no card.
 
 ## Show board
 
-HTTP: `GET /cards`.
-
-- [result] Answers 200 with all cards, in board order.
+Cases:
+- [result] Result: `cards: list of /model/card`, all cards, in
+  **board order**.
 
 ## Add card
-
-HTTP: `POST /cards` with `{"title": "write tests"}`.
 
 Inputs:
 - `title: string`
 
 Cases:
-- [accepted] Title not empty once trimmed:
-  - a new card is stored: an id no card has, the trimmed title, in
-    `todo`, at the position after its last card;
-  - answers 201 with the new card.
-- [empty] Title empty once trimmed: refused, 400, `Title is empty.`
+1. [empty] When `title` is empty once trimmed.
+2. [accepted] Otherwise:
+   - Effect: a new card `<card>`: `title` trimmed, in `todo`, at the
+     position after its last card.
+   - Result: `card: /model/card`, `<card>`.
 
 ## Move card
 
-Records the progress or the priority of a card.
-
-HTTP: `PATCH /cards/<id>` with `{"direction": "up"}`.
+Purpose:
+- Records the progress or the priority of a card.
 
 Inputs:
-- `id: integer`
+- `card: /model/card`
 - `direction: one of up, down, left, right`
 
 Cases:
-- [up] Known id, `up`, card not at the top of its column:
-  - it swaps positions with the card above it;
-  - answers 200 with the card.
-- [down] Known id, `down`, card not at the bottom of its column:
-  - it swaps positions with the card below it;
-  - answers 200 with the card.
-- [left] Known id, `left`, card not in `todo`:
-  - the card is in the previous column, at the position after its
-    last card;
-  - in the column it left, the cards below it move up one position;
-  - answers 200 with the card.
-- [right] Known id, `right`, card not in `done`:
-  - the card is in the next column, at the position after its last
-    card;
-  - in the column it left, the cards below it move up one position;
-  - answers 200 with the card.
-- [edge] Known id, any other move: refused, 400,
-  `Cannot move <direction>.`
-- [missing] Unknown id: refused, 404, `No card <id>.`
+1. [missing] When `card` names no card.
+2. [up]
+   - When all of:
+     - `direction` is `up`;
+     - `card` is not at the top of its column.
+   - Effect: `card` swaps positions with the card above it.
+   - Result: `card: /model/card`, `card`.
+3. [down]
+   - When all of:
+     - `direction` is `down`;
+     - `card` is not at the bottom of its column.
+   - Effect: `card` swaps positions with the card below it.
+   - Result: `card: /model/card`, `card`.
+4. [left]
+   - When all of:
+     - `direction` is `left`;
+     - `card` is not in `todo`.
+   - Effect:
+     - `card` is in the previous column, at the position after its
+       last card;
+     - in the column it left, the cards below it move up one
+       position.
+   - Result: `card: /model/card`, `card`.
+5. [right]
+   - When all of:
+     - `direction` is `right`;
+     - `card` is not in `done`.
+   - Effect:
+     - `card` is in the next column, at the position after its last
+       card;
+     - in the column it left, the cards below it move up one
+       position.
+   - Result: `card: /model/card`, `card`.
+6. [edge] Otherwise.
 
 ## Delete card
 
-HTTP: `DELETE /cards/<id>`.
-
 Inputs:
-- `id: integer`
+- `card: /model/card`
 
 Cases:
-- [removed] Known id:
-  - the card is no longer stored;
-  - in its column, the cards below it move up one position;
-  - answers 204.
-- [missing] Unknown id: refused, 404, `No card <id>.`
+1. [missing] When `card` names no card.
+2. [removed] Otherwise:
+   - Effect:
+     - `card` is no longer stored;
+     - in its column, the cards below it move up one position.

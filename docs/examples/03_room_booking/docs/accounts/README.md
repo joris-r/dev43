@@ -1,6 +1,8 @@
-# Accounts
+# Accounts: index
 
-Depends on: /time.
+Depends on:
+- [/time](../time/README.md): instants and dates.
 
-- [model.md](model.md)
-- [operations.md](operations.md)
+Documents:
+- [model.md](model.md): users and sessions.
+- [operations.md](operations.md): sign up, log in, the sessions.

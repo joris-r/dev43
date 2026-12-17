@@ -1,31 +1,23 @@
-# Security
+# Room booking: security
 
-## Assets
-
+Assets:
 - The passwords.
 - The sessions.
 - The titles of bookings, which may name people or projects.
 - The bookings themselves: who holds a room.
 
-## Actors
-
+Actors:
 - Staff: signed in, may try to see or change what is not theirs.
 - Outsider: on the office network, without an account.
 - Admin: runs the command `booking` on the server; trusted.
 - Thief: gets a copy of the database.
 
-## Boundaries
+## Browser to server
 
-- Browser to server: the pages and the calls of the API, for staff
-  and outsiders.
-- Server to the SMTP relay: the headers and the text of the
-  confirmation emails, for staff, through the titles they write.
-- Stored data: the database, for a thief.
+Exposes:
+- The pages and the calls of the API, for staff and outsiders.
 
-## Threats
-
-### Browser to server
-
+Threats:
 - [!titles] A user reads the titles of others' bookings.
   - Mitigated: others' bookings come as busy slots.
     - /bookings/operations/show-day/day
@@ -46,19 +38,28 @@
   - Accepted: no rate limit; only the hash slows each try.
 - [!script] A title runs as script in another's page.
   - Mitigated: titles shown as plain text.
-    - /ui/page-day/view/text
+    - /ui/page-day/text
 - [!session-theft] A script or another site uses a session.
   - Mitigated: the cookie flags.
     - /api/general/cookie
 
-### Server to the SMTP relay
+## Server to the SMTP relay
 
+Exposes:
+- The headers and the text of the confirmation emails, for staff,
+  through the titles they write.
+
+Threats:
 - [!header-injection] A title alters the headers of the email.
   - Mitigated: a title has no line break.
     - /bookings/model/title/form
 
-### Stored data
+## Stored data
 
+Exposes:
+- The database, for a thief.
+
+Threats:
 - [!stolen-database] Passwords read from a copy of the database.
   - Mitigated: stored as Argon2id hashes.
     - /accounts/model/password/hash

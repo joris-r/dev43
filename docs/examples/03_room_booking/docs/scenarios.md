@@ -1,10 +1,13 @@
-# Scenarios
+# Room booking: scenarios
 
 ## First booking
 
-The admin has added the rooms Atlas, 4 seats, and Borealis, 8 seats.
-No user.
+Start:
+- The admin has added the rooms Atlas, 4 seats, and Borealis, 8
+  seats.
+- No user.
 
+Steps:
 1. Ana signs up with `ana@example.org`.
 2. She sees today's grid, empty.
 3. She goes to the next day, selects Atlas at 10:00, sets the end to
@@ -15,9 +18,11 @@ No user.
 
 ## Slot taken
 
-Ana holds Atlas tomorrow from 10:00 to 11:00, "Team sync". Ben is
-signed in, his grid of tomorrow opened before Ana booked.
+Start:
+- Ana holds Atlas tomorrow from 10:00 to 11:00, "Team sync".
+- Ben is signed in, his grid of tomorrow opened before Ana booked.
 
+Steps:
 1. Ben selects Atlas at 09:30, sets the end to 10:30, and books.
 2. He is told the slot was just booked.
 3. He closes the form: Atlas shows "Booked" from 10:00 to 11:00,
@@ -25,26 +30,34 @@ signed in, his grid of tomorrow opened before Ana booked.
 
 ## Cancel
 
-Ana holds Atlas tomorrow from 10:00 to 11:00.
+Start:
+- Ana holds Atlas tomorrow from 10:00 to 11:00.
 
+Steps:
 1. Ana presses "Cancel" on her booking, then "Cancel booking".
 2. The grid shows Atlas free from 10:00 to 11:00.
 
 ## Leaving
 
-Ana holds Atlas tomorrow from 10:00 to 11:00. Ben is signed in.
+Start:
+- Ana holds Atlas tomorrow from 10:00 to 11:00.
+- Ben is signed in.
 
+Steps:
 1. Ana deletes her account from the Account page.
 2. She lands on Sign up.
 3. Ben's grid of tomorrow shows Atlas free from 10:00 to 11:00.
 
 ## Foreign cancel
 
-Plays: /security/threats/browser-to-server/cancel-other.
+Plays:
+- /security/browser-to-server/cancel-other
 
-Ana holds Atlas tomorrow from 10:00 to 11:00. Mallory, staff, is
-signed in.
+Start:
+- Ana holds Atlas tomorrow from 10:00 to 11:00.
+- Mallory, staff, is signed in.
 
+Steps:
 1. Mallory calls the cancel of Ana's booking, outside the page.
 2. Mallory gets the answer of an unknown booking.
 3. The booking stays: Mallory's and Ana's grids show it.

@@ -1,8 +1,9 @@
-# Contents
+# Bookings: contents
 
 ## Booking confirmation
 
-Goal: the user knows their booking is made, and finds it again.
+Goal:
+- The user knows their booking is made, and finds it again.
 
 Constraints:
 - It gives the room, the date, the start and end times, and the

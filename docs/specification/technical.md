@@ -47,7 +47,6 @@ Checks:
   `Architecture:` when the software has more than one part, e.g. a
   server and a single-page application; the others when the human
   cares about one.
-
 - With one part, the item of the operations goes in `Stack:`, and
   the repository layout in `Conventions:`.
 - Its statements carry no tag, except a rule another document cites,

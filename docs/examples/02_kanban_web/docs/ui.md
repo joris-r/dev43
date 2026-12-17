@@ -1,67 +1,109 @@
-# UI
+# Kanban: ui
 
-## General
+## Page Board
 
-- [current] The page shows the board as stored: it runs
-  /operations/show-board when opened, and follows each operation it
-  runs.
+Route:
+- `/`
 
-## Board page
+View:
+1. [banner] Error banner; initially hidden.
+2. [columns] The three columns, side by side, in **column order**.
+   1. [name] Its name: "To do" for `todo`, "Doing" for `doing`,
+      "Done" for `done`.
+   2. [title] In To do only: a text field, with the placeholder
+      `New card`; initially empty.
+   3. [cards] Its cards in the last ./show/result, by position.
+      1. [card] A card: its title.
+         1. [delete] Button "×".
+3. [pad] Move pad, next to the card it is open on; initially hidden.
+   1. [direction] Four arrows in a cross, a choice of a direction:
+      "↑" for `up` above, "↓" for `down` below, "←" for `left` on
+      the left, "→" for `right` on the right.
+   2. [close] Button "Close".
 
-At `/`.
+Statements:
+- [edge] An arrow is disabled when its move would be the case
+  /operations/move-card/edge.
 
-Shows, top to bottom:
-- [banner] the Error banner;
-- [columns] the three Columns, side by side, in column order.
+Events:
+- [show] On any of:
+  - arrival
+  - ./title-change/accepted
+  - ./delete-click/missing
+  - ./delete-click/removed
+  - ./direction-change/missing
+  - ./direction-change/up
+  - ./direction-change/down
+  - ./direction-change/left
+  - ./direction-change/right
 
-## Error banner
+  Does:
+  - runs /operations/show-board
 
-Shows, by state:
-- [hidden] Page opened, or an operation succeeds: hidden.
-- [message] An operation is refused: its message.
-- [unreachable] An operation gets no answer: `Server unreachable.`
+  Outcomes:
+  - [result]
+    - ./cards show its cards
+  - [no-answer]
+    - ./banner shows "Server unreachable."
 
-## Column
+- [title-change] On change of ./title:
+  - runs /operations/add-card
 
-Shows, top to bottom:
-- [name] its name: "To do" for `todo`, "Doing" for `doing`, "Done"
-  for `done`;
-- [add] the Add form, in To do only;
-- [cards] its Cards, in board order.
+  Outcomes:
+  - [empty]
+    - ./banner shows "Title is empty."
+  - [accepted]
+    - ./title empty
+    - ./banner hidden
+  - [no-answer]
+    - ./banner shows "Server unreachable."
 
-## Add form
+- [title-escape] On escape on ./title:
+  - ./title empty
 
-Shows:
-- [field] a text field, empty when the page opens, with the
-  placeholder `New card`.
+- [card-click] On click on a ./card:
+  - ./pad is open on the card, also when open on another
 
-Actions:
-- [add] Enter, or focus leaving the field, with text in it: runs
-  /operations/add-card with the text as title; once it succeeds, the
-  field is empty.
-- [cancel] Esc in the field: the field is empty; nothing runs.
+- [delete-click] On click on a ./delete:
+  - runs /operations/delete-card with `card` from the card of
+    ./delete
 
-## Card
+  Outcomes:
+  - [missing]
+    - ./banner shows "This card no longer exists."
+  - [removed]
+    - ./banner hidden
+    - ./pad hidden, if open on that card
+  - [no-answer]
+    - ./banner shows "Server unreachable."
 
-Shows:
-- [title] its title, then a "×" button.
+- [direction-change] On change of ./direction:
+  - runs /operations/move-card with `card` from the card ./pad is
+    open on
 
-Actions:
-- [delete] "×" clicked: runs /operations/delete-card with its id,
-  without confirmation.
-- [pad] Clicked elsewhere: opens the Move pad on it.
+  Outcomes:
+  - [missing]
+    - ./banner shows "This card no longer exists."
+    - ./pad hidden
+  - [up]
+    - ./banner hidden
+    - ./pad hidden
+  - [down]
+    - ./banner hidden
+    - ./pad hidden
+  - [left]
+    - ./banner hidden
+    - ./pad hidden
+  - [right]
+    - ./banner hidden
+    - ./pad hidden
+  - [edge]
+    - ./banner shows "Cannot move there."
+  - [no-answer]
+    - ./banner shows "Server unreachable."
 
-## Move pad
+- [close-click] On click on ./close:
+  - ./pad hidden
 
-Shows, by state:
-- [closed] Page opened: hidden.
-- [open] Opened on a card, also when open on another: next to that
-  card, four arrows in a cross, "↑" above, "↓" below, "←" left, "→"
-  right; an arrow is disabled when its move would be refused.
-- [dismissed] An arrow clicked, Esc, its card deleted, or a click
-  outside the pad and the cards: hidden.
-
-Actions:
-- [move] An arrow clicked: runs /operations/move-card with the card's
-  id and the arrow's direction: `up` for "↑", `down` for "↓", `left`
-  for "←", `right` for "→".
+- [pad-escape] On escape on ./pad:
+  - ./pad hidden

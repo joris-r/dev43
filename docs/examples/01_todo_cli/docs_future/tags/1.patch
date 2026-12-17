@@ -1,8 +1,8 @@
 diff --git a/docs/README.md b/docs/README.md
-index 555233f6e759a9e72e7d8b8f3d381bd6996f8a78..95502cbc868f5f52bce7fb24c6660084f11d7d00 100644
+index e9cf6dd64ef9324ae02974c075a85db04adc446c..95c2d0dd68e328ab773c9991893cce008b6de778 100644
 --- a/docs/README.md
 +++ b/docs/README.md
-@@ -5,5 +5,7 @@
+@@ -6,5 +6,7 @@ Documents:
  - [security.md](security.md): nothing to defend.
  - [model.md](model.md): what is stored, sets the vocabulary.
  - [operations.md](operations.md): what each action does to it.
@@ -11,12 +11,12 @@ index 555233f6e759a9e72e7d8b8f3d381bd6996f8a78..95502cbc868f5f52bce7fb24c6660084
  - [api.md](api.md): the commands and their output.
  - [scenarios.md](scenarios.md): typical use.
 diff --git a/docs/api.md b/docs/api.md
-index b3d925d2496ade892593e8b0c12cd6eedc51e058..c2591d1abad301f7a6249c977b51149461b9b677 100644
+index dbc5a51dc43ee6053efec4d903a2f4cda2a59da1..336cbc19800754e0023e644a9c4c6511f8bef649 100644
 --- a/docs/api.md
 +++ b/docs/api.md
-@@ -5,8 +5,13 @@
- One command, `todo`, with a subcommand per call.
- 
+@@ -3,8 +3,13 @@
+ Statements:
+ - One command, `todo`, with a subcommand per call.
  - [exit] A line on stderr: exit code 1; otherwise exit code 0.
 -- [usage] No subcommand, an unknown one, or an argument missing or not
 -  of its input's type: prints the usage on stderr; no operation runs.
@@ -30,56 +30,67 @@ index b3d925d2496ade892593e8b0c12cd6eedc51e058..c2591d1abad301f7a6249c977b511494
  
  ## Add task
  
-@@ -14,6 +19,7 @@ One command, `todo`, with a subcommand per call.
- spaces, runs /operations/add-task.
+@@ -17,6 +22,7 @@ Runs:
  
+ Answers:
  - [empty] On stderr: `Text is empty.`
 +- [hash] On stderr: `No "#" in a task.`
  - [stored] `Added <number>: <text>`, `<number>` the **number** of
    `task`.
  
-@@ -26,6 +32,20 @@ spaces, runs /operations/add-task.
+@@ -34,6 +40,30 @@ Answers:
    `<number>` its **number**, `<mark>` `x` when done, a space
    otherwise.
  
 +## Tag task
 +
-+`todo tag <number> <tag>` runs /operations/tag-task.
++Call:
++- `todo tag <number> <tag>`
 +
++Runs:
++- /operations/tag-task
++
++Answers:
 +- [missing] On stderr: `No task <number>.`
 +- [tagged] `Tagged <number>: <tag>`, `<tag>` in its **normal form**.
 +
 +## Untag task
 +
-+`todo untag <number> <tag>` runs /operations/untag-task.
++Call:
++- `todo untag <number> <tag>`
 +
++Runs:
++- /operations/untag-task
++
++Answers:
 +- [missing] On stderr: `No task <number>.`
 +- [untagged] `Untagged <number>: <tag>`, `<tag>` in its **normal form**.
 +
  ## Mark done
  
- `todo done <number>` runs /operations/mark-done.
+ Call:
 diff --git a/docs/migrations.md b/docs/migrations.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..c3cf3878dcd1b7bc0ce891de4e6d8c9f08e046ef
+index 0000000000000000000000000000000000000000..d669e01dbbbeb970a88a242d918355c06989e345
 --- /dev/null
 +++ b/docs/migrations.md
-@@ -0,0 +1,10 @@
-+# Migrations
+@@ -0,0 +1,11 @@
++# Todo: migrations
 +
 +## Hash removal
 +
-+Earlier: tasks have no `tags`, and their texts may hold `#`.
++Earlier:
++- tasks have no `tags`, and their texts may hold `#`.
 +
 +Cases:
 +- [cleaned] Effect: each task whose text holds only `#` is removed;
 +  each other task has every `#` removed from its text; no task has a
 +  tag.
 diff --git a/docs/model.md b/docs/model.md
-index fe04f143ddadeeb5ab078b995f9c1a5f4f0be947..96dba6d0772662617d27855883216f522a32ab34 100644
+index 617687ed659299f6d77c4b07166cafa1b8e0d390..08849238e837721b1dfc9d66daa20556ac132507 100644
 --- a/docs/model.md
 +++ b/docs/model.md
-@@ -16,7 +16,22 @@ Something the user has to do.
+@@ -19,7 +19,24 @@ Meaning:
  
  Entity:
  - `text: string`, what to do.
@@ -92,9 +103,11 @@ index fe04f143ddadeeb5ab078b995f9c1a5f4f0be947..96dba6d0772662617d27855883216f52
 +
 +## Tag
 +
-+A word the user puts on tasks to group them.
++Meaning:
++- A word the user puts on tasks to group them.
 +
-+- A `string`.
++Subset of:
++- `string`
 +
 +Invariants:
 +- [word] Not empty, with no whitespace and no `#`.
@@ -103,10 +116,10 @@ index fe04f143ddadeeb5ab078b995f9c1a5f4f0be947..96dba6d0772662617d27855883216f52
 +Definitions:
 +- [normal] The **normal form** of a string: the string in lowercase.
 diff --git a/docs/operations.md b/docs/operations.md
-index 98ca1af79589e09df178d82fbee8bf935a1b253b..b63ceba0a5ef1a006253d4912239a20e26b65b46 100644
+index 9535c53f8a2fbf1ebd613602815f0afbc6bf8a6d..3a7be81433b1d0492e936caf107885d333b6bbf7 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
-@@ -11,9 +11,10 @@ Inputs:
+@@ -10,9 +10,10 @@ Inputs:
  
  Cases:
  1. [empty] When `text` is empty.
@@ -120,7 +133,7 @@ index 98ca1af79589e09df178d82fbee8bf935a1b253b..b63ceba0a5ef1a006253d4912239a20e
     - Result: `task: /model/task`, `<task>`.
  
  ## List tasks
-@@ -23,6 +24,29 @@ Cases:
+@@ -22,6 +23,29 @@ Cases:
  2. [listed] Otherwise:
     - Result: `tasks: list of /model/task`, the list.
  
@@ -151,25 +164,25 @@ index 98ca1af79589e09df178d82fbee8bf935a1b253b..b63ceba0a5ef1a006253d4912239a20e
  
  Inputs:
 diff --git a/docs/overview.md b/docs/overview.md
-index 6a91986c16401bdab6a5faaf41d4995a5117372a..8598ff0376341415633e86e161fd240300afda3b 100644
+index db5bc29327fafc8e5a4aad7898ed94564689064a..8f85c86d93d11ccdc12670a6e188c98522b97200 100644
 --- a/docs/overview.md
 +++ b/docs/overview.md
-@@ -6,4 +6,4 @@ task, see what is left, tick it off.
- ## Non-goals
+@@ -6,4 +6,4 @@ Purpose:
  
+ Non-goals:
  - No sync, sharing or accounts.
 -- No due dates, priorities or tags.
 +- No due dates or priorities.
 diff --git a/docs/technical.md b/docs/technical.md
-index cfb1bc8bd4f0ed0c4124e23b04aef382e354dede..eabf196b36ddc9c35ddb4fa015795a6cd8e4c379 100644
+index 61f42aa7e1aee33faed4d3e9166619a70a568d5a..36f941a4a9cb76688e70dad318dda950c41c7b80 100644
 --- a/docs/technical.md
 +++ b/docs/technical.md
-@@ -7,6 +7,8 @@
+@@ -6,6 +6,8 @@ Stack:
  - Tasks are stored in one JSON file, `~/.todo.json`, created on first
    write.
  - The operations run in the process.
 +- The migrations run on the first read of a list stored in an
 +  earlier form.
  
- ## Tests
- 
+ Test levels:
+ - Command: unittest, running the `todo` command on a temporary file;

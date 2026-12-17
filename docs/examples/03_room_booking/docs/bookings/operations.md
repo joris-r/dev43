@@ -1,7 +1,6 @@
-# Operations
+# Bookings: operations
 
-## Initial state
-
+Initial state:
 - [empty] No room and no booking.
 
 ## Add room
@@ -18,7 +17,8 @@ Cases:
 
 ## Show day
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -41,7 +41,8 @@ Cases:
 
 ## Book
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -64,7 +65,8 @@ Cases:
 
 ## Cancel
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -81,7 +83,8 @@ Cases:
 
 ## Delete account
 
-Extends /accounts/operations/delete-account.
+Extends:
+- /accounts/operations/delete-account
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -94,7 +97,8 @@ Cases:
 
 ## Clean up
 
-Extends /accounts/operations/clean-up.
+Extends:
+- /accounts/operations/clean-up
 
 Inputs:
 - `now: /time/model/instant`

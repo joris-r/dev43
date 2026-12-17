@@ -1,28 +1,44 @@
-# Model
+# Kanban: model
 
-## Column
+## State
 
-One of three fixed stages of work.
+Meaning:
+- Everything the application stores.
 
-- [stages] `todo`, `doing` or `done`, in that order.
+Fields:
+- `cards: set of /model/card`, all the cards.
+
+Invariants:
+- [contiguous] In each column, the positions of its cards run from 1
+  to their number, each used once.
+
+Definitions:
+- [order] The **board order**: the cards by column, in **column
+  order**, then by position.
 
 ## Card
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
-- `id: integer`, identifies the card.
-  - [unique] No two cards share it.
+Entity:
 - `title: string`, what to do.
-  - [trimmed] Not empty, with no whitespace at its start or end.
 - `column: /model/column`, the card's stage.
 - `position: integer`, the card's place in its column, 1 at the top.
-  - [contiguous] In each column, the positions run from 1 to the
-    number of cards in it, each used once.
 
-## Board
+Invariants:
+- [trimmed] Its `title` is not empty, with no whitespace at its start
+  or end.
 
-The state: everything the application stores.
+## Column
 
-- `cards: set of /model/card`, all the cards.
+Meaning:
+- A stage of work.
 
-Board order: the cards by column, in column order, then by position.
+One of:
+- `todo`
+- `doing`
+- `done`
+
+Definitions:
+- [order] The **column order**: `todo`, `doing`, then `done`.

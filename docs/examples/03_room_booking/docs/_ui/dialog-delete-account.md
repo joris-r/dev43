@@ -1,22 +1,20 @@
-# Dialog Delete account
+# Room booking: Dialog Delete account
 
-## View
-
+View:
 1. [question] "Delete your account? This cannot be undone."
 2. [message] Initially hidden.
 3. [confirm] Button "Delete".
 4. [keep] Button "Keep".
 
-## Events
-
-- [confirm] On click on ./view/confirm:
+Events:
+- [confirm-click] On click on ./confirm:
   - runs /accounts/operations/delete-account
 
   Outcomes:
   - [deleted]
     - goes to Page Sign up
   - [no-answer]
-    - ./view/message shows "The account cannot be deleted now. Try again."
+    - ./message shows "The account cannot be deleted now. Try again."
 
-- [keep] On click on ./view/keep:
+- [keep-click] On click on ./keep:
   - closes

@@ -5,8 +5,9 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 ## `README.md`
 
 ````markdown
-# Todo documentation
+# Todo: index
 
+Documents:
 - [overview.md](overview.md): what the tool is for.
 - [technical.md](technical.md): stack and storage.
 - [security.md](security.md): nothing to defend.
@@ -19,13 +20,13 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 ## `overview.md`
 
 ````markdown
-# Overview
+# Todo: overview
 
-A personal to-do list for the terminal. One user, one machine: add a
-task, see what is left, tick it off.
+Purpose:
+- A personal to-do list for the terminal. One user, one machine: add a
+  task, see what is left, tick it off.
 
-## Non-goals
-
+Non-goals:
 - No sync, sharing or accounts.
 - No due dates, priorities or tags.
 ````
@@ -33,49 +34,46 @@ task, see what is left, tick it off.
 ## `technical.md`
 
 ````markdown
-# Technical
+# Todo: technical
 
-## Stack
-
+Stack:
 - Python 3.12, standard library only.
 - Installed as a `todo` command.
 - Tasks are stored in one JSON file, `~/.todo.json`, created on first
   write.
 - The operations run in the process.
 
-## Tests
-
-### Levels
-
+Test levels:
 - Command: unittest, running the `todo` command on a temporary file;
   it observes the output, the exit code and the stored tasks.
 
-### Budget
-
+Test budget:
 - Command: at most 30 s.
 
-### Checks
-
+Checks:
 - Full: `python3 -m unittest`.
 ````
 
 ## `security.md`
 
 ````markdown
-# Security
+# Todo: security
 
-One local user, who owns the data and the machine: nothing to defend.
+Assets:
+- None: one local user, who owns the data and the machine.
 ````
 
 ## `model.md`
 
 ````markdown
-# Model
+# Todo: model
 
 ## State
 
-Everything the tool stores.
+Meaning:
+- Everything the tool stores.
 
+Fields:
 - `tasks: list of /model/task`, all the tasks.
 
 Definitions:
@@ -84,7 +82,8 @@ Definitions:
 
 ## Task
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
 Entity:
 - `text: string`, what to do.
@@ -97,10 +96,9 @@ Invariants:
 ## `operations.md`
 
 ````markdown
-# Operations
+# Todo: operations
 
-## Initial state
-
+Initial state:
 - [empty] The list holds no task.
 
 ## Add task
@@ -151,29 +149,37 @@ Cases:
 ## `api.md`
 
 ````markdown
-# API
+# Todo: api
 
-## General
-
-One command, `todo`, with a subcommand per call.
-
+Statements:
+- One command, `todo`, with a subcommand per call.
 - [exit] A line on stderr: exit code 1; otherwise exit code 0.
 - [usage] No subcommand, an unknown one, or an argument missing or not
   of its input's type: prints the usage on stderr; no operation runs.
 
 ## Add task
 
-`todo add <text>`, `<text>` the rest of the line, its words joined by
-spaces, runs /operations/add-task.
+Call:
+- `todo add <text>`, `<text>` the rest of the line, its words joined
+  by spaces
 
+Runs:
+- /operations/add-task
+
+Answers:
 - [empty] On stderr: `Text is empty.`
 - [stored] `Added <number>: <text>`, `<number>` the **number** of
   `task`.
 
 ## List tasks
 
-`todo list` runs /operations/list-tasks.
+Call:
+- `todo list`
 
+Runs:
+- /operations/list-tasks
+
+Answers:
 - [empty] `Nothing to do.`
 - [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
   `<number>` its **number**, `<mark>` `x` when done, a space
@@ -181,16 +187,26 @@ spaces, runs /operations/add-task.
 
 ## Mark done
 
-`todo done <number>` runs /operations/mark-done.
+Call:
+- `todo done <number>`
 
+Runs:
+- /operations/mark-done
+
+Answers:
 - [missing] On stderr: `No task <number>.`
 - [again] `Done <number>: <text>`, `<text>` the text of `task`.
 - [done] `Done <number>: <text>`, `<text>` the text of `task`.
 
 ## Remove task
 
-`todo rm <number>` runs /operations/remove-task.
+Call:
+- `todo rm <number>`
 
+Runs:
+- /operations/remove-task
+
+Answers:
 - [missing] On stderr: `No task <number>.`
 - [removed] `Removed <number>: <text>`, `<text>` the text of `task`.
 ````
@@ -198,12 +214,14 @@ spaces, runs /operations/add-task.
 ## `scenarios.md`
 
 ````markdown
-# Scenarios
+# Todo: scenarios
 
 ## First day
 
-The user has never used the tool.
+Start:
+- The user has never used the tool.
 
+Steps:
 1. They add "buy milk", then "call Ann".
 2. They list: both appear, as 1 and 2, not done.
 3. They call Ann and run `todo done 2`.
@@ -211,8 +229,10 @@ The user has never used the tool.
 
 ## Cleaning up
 
-The list holds 1 "buy milk" (done) and 2 "call Ann".
+Start:
+- The list holds 1 "buy milk" (done) and 2 "call Ann".
 
+Steps:
 1. The user removes 1.
 2. They list: "call Ann" is now task 1.
 ````

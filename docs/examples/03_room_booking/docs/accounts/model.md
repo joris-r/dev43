@@ -1,7 +1,8 @@
-# Model
+# Accounts: model
 
 ## Accounts
 
+Fields:
 - `users: set of /accounts/model/user`, in the database.
 - `sessions: set of /accounts/model/session`, in the database.
 - `visitors: set of /accounts/model/visitor`, each kept by its own
@@ -13,7 +14,8 @@ Invariants:
 
 ## User
 
-A member of the staff who books rooms.
+Meaning:
+- A member of the staff who books rooms.
 
 Entity:
 - `email: /accounts/model/email`
@@ -22,9 +24,11 @@ Entity:
 
 ## Email
 
-An email address.
+Meaning:
+- An email address.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] One `@`, at most 254 characters, trimmed, in lower case.
@@ -36,9 +40,11 @@ Definitions:
 
 ## Name
 
-The name a user shows to others.
+Meaning:
+- The name a user shows to others.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 60 characters, trimmed.
@@ -48,9 +54,11 @@ Definitions:
 
 ## Password
 
-A secret a user chooses. Not stored: a user holds its hash.
+Meaning:
+- A secret a user chooses. Not stored: a user holds its hash.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [length] 8 to 128 characters.
@@ -61,7 +69,8 @@ Definitions:
 
 ## Session
 
-A signed-in browser.
+Meaning:
+- A signed-in browser.
 
 Entity:
 - `token: string`, 64 hexadecimal characters from 32 random bytes;
@@ -75,7 +84,8 @@ Definitions:
 
 ## Visitor
 
-A browser using the software.
+Meaning:
+- A browser using the software.
 
 Entity:
 - `session: optional /accounts/model/session`, the session its

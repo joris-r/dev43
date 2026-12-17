@@ -1,16 +1,16 @@
-# Page Day
+# Room booking: Page Day
 
-At `/day/<date>`; `/` shows today, and a `<date>` not a date
-goes to `/`.
+Route:
+- `/day/<date>`; `/` shows today, and a `<date>` not a date
+  goes to `/`.
 
-## View
-
+View:
 1. [header] Component Header.
 2. [nav]
    1. [previous] Link "Previous day".
    2. [date] The date.
    3. [next] Link "Next day".
-3. [grid] The day of the last ./events/show/day, empty before it:
+3. [grid] The day of the last ./show/day, empty before it:
    one column per room of `rooms`, one row per quarter hour from
    08:00 to 20:00.
    1. [room] Column head: the room's name and capacity.
@@ -22,34 +22,34 @@ goes to `/`.
 5. [message] Initially hidden.
 6. [dialog] Dialog Cancel, closed.
 
+Statements:
 - [text] Titles are shown as plain text.
 
-## Events
-
+Events:
 - [show] On any of:
   - arrival
   - every 60 seconds
-  - close of ./view/form
-  - close of ./view/dialog
+  - close of ./form
+  - close of ./dialog
 
   Does:
   - runs /bookings/operations/show-day
 
   Outcomes:
   - [day]
-    - ./view/grid shows its result
-    - ./view/message hidden
+    - ./grid shows its result
+    - ./message hidden
   - [no-answer]
-    - ./view/message shows "The day cannot be updated now."
+    - ./message shows "The day cannot be updated now."
 
-- [previous] On click on ./view/previous:
+- [previous-click] On click on ./previous:
   - goes to Page Day, the date before
 
-- [next] On click on ./view/next:
+- [next-click] On click on ./next:
   - goes to Page Day, the date after
 
-- [slot] On click on a ./view/slot:
-  - opens ./view/form with its room and start
+- [slot-click] On click on a ./slot:
+  - opens ./form with its room and start
 
-- [cancel] On click on a ./view/cancel:
-  - opens ./view/dialog with its booking
+- [cancel-click] On click on a ./cancel:
+  - opens ./dialog with its booking

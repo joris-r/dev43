@@ -1,7 +1,6 @@
-# Operations
+# Todo: operations
 
-## Initial state
-
+Initial state:
 - [empty] The list holds no task.
 
 ## Add task

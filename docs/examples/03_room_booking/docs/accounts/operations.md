@@ -1,7 +1,6 @@
-# Operations
+# Accounts: operations
 
-## Initial state
-
+Initial state:
 - [empty] No user and no session.
 - [new-visitor] A browser that keeps nothing for the software is a
   visitor with no `session`.
@@ -74,7 +73,8 @@ Cases:
 
 ## Show account
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -89,7 +89,8 @@ Cases:
 
 ## Log out
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -102,7 +103,8 @@ Cases:
 
 ## Delete account
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`

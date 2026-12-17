@@ -5,8 +5,9 @@ The specification of a small kanban web application, in `docs/`. Match its form 
 ## `README.md`
 
 ````markdown
-# Kanban documentation
+# Kanban: index
 
+Documents:
 - [overview.md](overview.md): what the app is for.
 - [technical.md](technical.md): stack and architecture.
 - [security.md](security.md): what is defended, from whom.
@@ -21,13 +22,14 @@ The specification of a small kanban web application, in `docs/`. Match its form 
 ## `overview.md`
 
 ````markdown
-# Overview
+# Kanban: overview
 
-A kanban to-do board, as a local web application. A didactic project,
-for a single user on their own machine: cards move from To do to Done.
+Purpose:
+- A kanban to-do board, as a local web application. A didactic
+  project, for a single user on their own machine: cards move from To
+  do to Done.
 
-## Non-goals
-
+Non-goals:
 - No accounts, sharing or remote access.
 - No custom columns.
 ````
@@ -35,74 +37,65 @@ for a single user on their own machine: cards move from To do to Done.
 ## `technical.md`
 
 ````markdown
-# Technical
+# Kanban: technical
 
-## Stack
-
+Stack:
 - Server: Python 3.12, Flask, SQLite in `kanban.db` in the working
   directory.
 - [!loopback] The server listens on `127.0.0.1:8000` alone.
 - Page: plain HTML, CSS and JavaScript, served by the same server.
 
-## Architecture
-
+Architecture:
 - A local server and a single web page, which updates without a
   reload.
 - The operations run on the server.
 
-## Tests
-
-### Levels
-
+Test levels:
 - HTTP: pytest and Flask's test client; it observes the operations,
   their results and the state, and cannot observe the browser.
 - Browser: Playwright; it observes the display and the triggers.
 
-### Budget
-
+Test budget:
 - HTTP: at most 30 s.
 - Browser: at most 1 min.
 
-### Checks
-
+Checks:
 - Full: `./check`, running the tests and Ruff.
 ````
 
 ## `security.md`
 
 ````markdown
-# Security
+# Kanban: security
 
-## Assets
-
+Assets:
 - The cards, which only the user reads and changes.
 
-## Actors
-
+Actors:
 - A foreign page: a page of another site, open in the user's browser.
 - A local program: any other program on the user's machine.
 
-## Boundaries
+## The HTTP interface
 
-- The HTTP interface: the cards, for the user's page, foreign pages
-  and local programs.
-- The database: `kanban.db`, for local programs.
+Exposes:
+- The cards, for the user's page, foreign pages and local programs.
 
-## Threats
-
-### The HTTP interface
-
+Threats:
 - [foreign-page] A foreign page reads or changes the cards.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
-    - /technical/stack/loopback
+    - /technical/general/loopback
     - /api/general/origin
 - [!local-request] A local program reads or changes the cards through
   the HTTP interface.
   - Accepted: every card, for any program the user runs.
 
-### The database
+## The database
 
+Exposes:
+- `kanban.db`, for local programs.
+
+Threats:
 - [!local-db] A local program reads or changes `kanban.db`.
   - Accepted: every card, for any program the user runs.
 ````
@@ -110,12 +103,14 @@ for a single user on their own machine: cards move from To do to Done.
 ## `model.md`
 
 ````markdown
-# Model
+# Kanban: model
 
 ## State
 
-Everything the application stores.
+Meaning:
+- Everything the application stores.
 
+Fields:
 - `cards: set of /model/card`, all the cards.
 
 Invariants:
@@ -128,7 +123,8 @@ Definitions:
 
 ## Card
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
 Entity:
 - `title: string`, what to do.
@@ -141,7 +137,8 @@ Invariants:
 
 ## Column
 
-A stage of work.
+Meaning:
+- A stage of work.
 
 One of:
 - `todo`
@@ -155,10 +152,9 @@ Definitions:
 ## `operations.md`
 
 ````markdown
-# Operations
+# Kanban: operations
 
-## Initial state
-
+Initial state:
 - [empty] The board holds no card.
 
 ## Show board
@@ -181,7 +177,8 @@ Cases:
 
 ## Move card
 
-Records the progress or the priority of a card.
+Purpose:
+- Records the progress or the priority of a card.
 
 Inputs:
 - `card: /model/card`
@@ -239,14 +236,12 @@ Cases:
 ## `api.md`
 
 ````markdown
-# API
+# Kanban: api
 
-## General
-
-JSON in and out; a card reads `{"id": 1, "title": "write tests",
-"column": "todo", "position": 1}`, with an id no other card has; an
-input typed as a card is its id.
-
+Statements:
+- JSON in and out; a card reads `{"id": 1, "title": "write tests",
+  "column": "todo", "position": 1}`, with an id no other card has; an
+  input typed as a card is its id.
 - [origin] A call whose `Host` is not `127.0.0.1:8000` or
   `localhost:8000`, or whose `Origin`, when present, is not
   `http://<its Host>`: 403, `Forbidden.`; no operation runs.
@@ -257,23 +252,36 @@ input typed as a card is its id.
 
 ## Show board
 
-`GET /cards` runs /operations/show-board.
+Call:
+- `GET /cards`
 
+Runs:
+- /operations/show-board
+
+Answers:
 - [result] 200 with `cards`.
 
 ## Add card
 
-`POST /cards` with `{"title": "write tests"}` runs
-/operations/add-card.
+Call:
+- `POST /cards` with `{"title": "write tests"}`
 
+Runs:
+- /operations/add-card
+
+Answers:
 - [empty] 400, `Title is empty.`
 - [accepted] 201 with `card`.
 
 ## Move card
 
-`PATCH /cards/<card>` with `{"direction": "up"}` runs
-/operations/move-card.
+Call:
+- `PATCH /cards/<card>` with `{"direction": "up"}`
 
+Runs:
+- /operations/move-card
+
+Answers:
 - [missing] 404, `No card <card>.`
 - [up] 200 with `card`.
 - [down] 200 with `card`.
@@ -283,8 +291,13 @@ input typed as a card is its id.
 
 ## Delete card
 
-`DELETE /cards/<card>` runs /operations/delete-card.
+Call:
+- `DELETE /cards/<card>`
 
+Runs:
+- /operations/delete-card
+
+Answers:
 - [missing] 404, `No card <card>.`
 - [removed] 204.
 ````
@@ -292,22 +305,21 @@ input typed as a card is its id.
 ## `ui.md`
 
 ````markdown
-# UI
+# Kanban: ui
 
 ## Page Board
 
-At `/`.
+Route:
+- `/`
 
-### View
-
+View:
 1. [banner] Error banner; initially hidden.
 2. [columns] The three columns, side by side, in **column order**.
    1. [name] Its name: "To do" for `todo`, "Doing" for `doing`,
       "Done" for `done`.
    2. [title] In To do only: a text field, with the placeholder
       `New card`; initially empty.
-   3. [cards] Its cards in the last ./events/show/result, by
-      position.
+   3. [cards] Its cards in the last ./show/result, by position.
       1. [card] A card: its title.
          1. [delete] Button "×".
 3. [pad] Move pad, next to the card it is open on; initially hidden.
@@ -316,103 +328,105 @@ At `/`.
       the left, "→" for `right` on the right.
    2. [close] Button "Close".
 
+Statements:
 - [edge] An arrow is disabled when its move would be the case
   /operations/move-card/edge.
 
-### Events
-
+Events:
 - [show] On any of:
   - arrival
-  - ./events/title-change/accepted
-  - ./events/delete/missing
-  - ./events/delete/removed
-  - ./events/direction/missing
-  - ./events/direction/up
-  - ./events/direction/down
-  - ./events/direction/left
-  - ./events/direction/right
+  - ./title-change/accepted
+  - ./delete-click/missing
+  - ./delete-click/removed
+  - ./direction-change/missing
+  - ./direction-change/up
+  - ./direction-change/down
+  - ./direction-change/left
+  - ./direction-change/right
 
   Does:
   - runs /operations/show-board
 
   Outcomes:
   - [result]
-    - ./view/cards show its cards
+    - ./cards show its cards
   - [no-answer]
-    - ./view/banner shows "Server unreachable."
+    - ./banner shows "Server unreachable."
 
-- [title-change] On change of ./view/title:
+- [title-change] On change of ./title:
   - runs /operations/add-card
 
   Outcomes:
   - [empty]
-    - ./view/banner shows "Title is empty."
+    - ./banner shows "Title is empty."
   - [accepted]
-    - ./view/title empty
-    - ./view/banner hidden
+    - ./title empty
+    - ./banner hidden
   - [no-answer]
-    - ./view/banner shows "Server unreachable."
+    - ./banner shows "Server unreachable."
 
-- [title-escape] On escape on ./view/title:
-  - ./view/title empty
+- [title-escape] On escape on ./title:
+  - ./title empty
 
-- [card] On click on a ./view/card:
-  - ./view/pad is open on the card, also when open on another
+- [card-click] On click on a ./card:
+  - ./pad is open on the card, also when open on another
 
-- [delete] On click on a ./view/delete:
+- [delete-click] On click on a ./delete:
   - runs /operations/delete-card with `card` from the card of
-    ./view/delete
+    ./delete
 
   Outcomes:
   - [missing]
-    - ./view/banner shows "This card no longer exists."
+    - ./banner shows "This card no longer exists."
   - [removed]
-    - ./view/banner hidden
-    - ./view/pad hidden, if open on that card
+    - ./banner hidden
+    - ./pad hidden, if open on that card
   - [no-answer]
-    - ./view/banner shows "Server unreachable."
+    - ./banner shows "Server unreachable."
 
-- [direction] On change of ./view/direction:
-  - runs /operations/move-card with `card` from the card ./view/pad
-    is open on
+- [direction-change] On change of ./direction:
+  - runs /operations/move-card with `card` from the card ./pad is
+    open on
 
   Outcomes:
   - [missing]
-    - ./view/banner shows "This card no longer exists."
-    - ./view/pad hidden
+    - ./banner shows "This card no longer exists."
+    - ./pad hidden
   - [up]
-    - ./view/banner hidden
-    - ./view/pad hidden
+    - ./banner hidden
+    - ./pad hidden
   - [down]
-    - ./view/banner hidden
-    - ./view/pad hidden
+    - ./banner hidden
+    - ./pad hidden
   - [left]
-    - ./view/banner hidden
-    - ./view/pad hidden
+    - ./banner hidden
+    - ./pad hidden
   - [right]
-    - ./view/banner hidden
-    - ./view/pad hidden
+    - ./banner hidden
+    - ./pad hidden
   - [edge]
-    - ./view/banner shows "Cannot move there."
+    - ./banner shows "Cannot move there."
   - [no-answer]
-    - ./view/banner shows "Server unreachable."
+    - ./banner shows "Server unreachable."
 
-- [close] On click on ./view/close:
-  - ./view/pad hidden
+- [close-click] On click on ./close:
+  - ./pad hidden
 
-- [pad] On escape on ./view/pad:
-  - ./view/pad hidden
+- [pad-escape] On escape on ./pad:
+  - ./pad hidden
 ````
 
 ## `scenarios.md`
 
 ````markdown
-# Scenarios
+# Kanban: scenarios
 
 ## First card
 
-The board is empty.
+Start:
+- The board is empty.
 
+Steps:
 1. The user types "write tests" and presses Enter.
 2. The card appears in To do, and the field is empty again.
 3. They click the card, then "→", twice: the card is in Done.
@@ -420,28 +434,35 @@ The board is empty.
 
 ## Clearing done work
 
-The board holds "write tests" in Done.
+Start:
+- The board holds "write tests" in Done.
 
+Steps:
 1. The user clicks "×" on it.
 2. The board is empty.
 3. They reload the page: the board is still empty.
 
 ## Prioritizing
 
-To do holds "write tests", then "fix bug".
+Start:
+- To do holds "write tests", then "fix bug".
 
+Steps:
 1. The user clicks "fix bug", then "↑".
 2. To do shows "fix bug", then "write tests".
 3. They reload the page: the order is kept.
 
 ## Foreign page
 
-Plays: /security/threats/the-http-interface/foreign-page.
+Plays:
+- /security/the-http-interface/foreign-page
 
-The board holds "write tests" in To do.
+Start:
+- The board holds "write tests" in To do.
 
-1. A foreign page sends `POST /cards` with `{"title": "spam"}` as plain
-   text.
+Steps:
+1. A foreign page sends `POST /cards` with `{"title": "spam"}` as
+   plain text.
 2. It is refused, 403.
 3. The user reloads the page: the board holds only "write tests".
 ````

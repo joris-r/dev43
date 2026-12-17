@@ -1,9 +1,11 @@
-# Model
+# Todo: model
 
 ## State
 
-Everything the tool stores.
+Meaning:
+- Everything the tool stores.
 
+Fields:
 - `tasks: list of /model/task`, all the tasks.
 
 Definitions:
@@ -12,7 +14,8 @@ Definitions:
 
 ## Task
 
-Something the user has to do.
+Meaning:
+- Something the user has to do.
 
 Entity:
 - `text: string`, what to do.

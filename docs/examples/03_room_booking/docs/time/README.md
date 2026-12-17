@@ -1,5 +1,4 @@
-# Time
+# Time: index
 
-Depends on: none.
-
-- [model.md](model.md)
+Documents:
+- [model.md](model.md): instants and dates.

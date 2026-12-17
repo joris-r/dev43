@@ -1,8 +1,11 @@
-# Bookings
+# Bookings: index
 
-Depends on: /accounts, /time.
+Depends on:
+- [/accounts](../accounts/README.md): users and sessions.
+- [/time](../time/README.md): instants and dates.
 
-- [model.md](model.md)
-- [operations.md](operations.md)
-- [outbound.md](outbound.md)
-- [contents.md](contents.md)
+Documents:
+- [model.md](model.md): rooms and bookings.
+- [operations.md](operations.md): book, cancel, show a day.
+- [outbound.md](outbound.md): the confirmation email.
+- [contents.md](contents.md): the goal of its text.

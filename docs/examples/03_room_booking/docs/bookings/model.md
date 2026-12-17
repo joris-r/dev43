@@ -1,7 +1,8 @@
-# Model
+# Bookings: model
 
 ## Bookings
 
+Fields:
 - `rooms: set of /bookings/model/room`, in the database.
 - `bookings: set of /bookings/model/booking`, in the database.
 
@@ -17,7 +18,8 @@ Entity:
 
 ## Room name
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 40 characters, trimmed.
@@ -27,16 +29,19 @@ Definitions:
 
 ## Capacity
 
-The number of seats of a room.
+Meaning:
+- The number of seats of a room.
 
-- An `integer`.
+Subset of:
+- `integer`
 
 Invariants:
 - [range] From 1 to 50.
 
 ## Booking
 
-A room held by a user for a slot.
+Meaning:
+- A room held by a user for a slot.
 
 Entity:
 - `room: /bookings/model/room`
@@ -59,9 +64,11 @@ Definitions:
 
 ## Title
 
-What the booking is for.
+Meaning:
+- What the booking is for.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 80 characters, trimmed, with no line break.
@@ -71,8 +78,10 @@ Definitions:
 
 ## Busy slot
 
-A slot of a room booked by another user, without who or why.
+Meaning:
+- A slot of a room booked by another user, without who or why.
 
+Fields:
 - `room: /bookings/model/room`
 - `start: /time/model/instant`
 - `end: /time/model/instant`

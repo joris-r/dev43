@@ -1,34 +1,33 @@
-# Dialog Cancel
+# Room booking: Dialog Cancel
 
-Given `booking: /bookings/model/booking`.
+Given:
+- `booking: /bookings/model/booking`
 
-## View
-
+View:
 1. [question] "Cancel `<title>`, `<room>`, `<start>` to `<end>`?",
    with the booking's title, room name, start and end times.
 2. [message] Initially hidden.
 3. [confirm] Button "Cancel booking".
 4. [keep] Button "Keep".
 
-## Events
-
-- [confirm] On click on ./view/confirm:
+Events:
+- [confirm-click] On click on ./confirm:
   - runs /bookings/operations/cancel with `booking` from `booking`
 
   Outcomes:
   - [cancelled]
     - closes
   - [unknown]
-    - ./view/message shows "This booking no longer exists."
-    - ./view/confirm hidden
+    - ./message shows "This booking no longer exists."
+    - ./confirm hidden
   - [not-owner]
-    - ./view/message shows "This booking no longer exists."
-    - ./view/confirm hidden
+    - ./message shows "This booking no longer exists."
+    - ./confirm hidden
   - [started]
-    - ./view/message shows "This booking has started."
-    - ./view/confirm hidden
+    - ./message shows "This booking has started."
+    - ./confirm hidden
   - [no-answer]
-    - ./view/message shows "The booking cannot be cancelled now. Try again."
+    - ./message shows "The booking cannot be cancelled now. Try again."
 
-- [keep] On click on ./view/keep:
+- [keep-click] On click on ./keep:
   - closes

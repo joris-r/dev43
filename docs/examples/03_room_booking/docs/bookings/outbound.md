@@ -1,19 +1,22 @@
-# Outbound
+# Bookings: outbound
 
-## General
-
+Statements:
 - [!delivery] At most once: an email not yet sent when the software
   stops is lost.
 
 ## Booking confirmation
 
-After /bookings/operations/book/booked.
+After:
+- /bookings/operations/book/booked
 
+Request:
 - [message] Email to the email of `booking`'s user, from
   `rooms@example.org`, through the office SMTP relay, with the
   subject "Booked: <room>, <date>", `<room>` the room's name and
   `<date>` the **date** of its start, text
   /bookings/contents/booking-confirmation.
+
+Answers:
 - [sent] The relay accepts it.
 - [failed] Any other answer, or none within 10 s: logged, then
   dropped; the booking stays.

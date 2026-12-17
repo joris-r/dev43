@@ -1,5 +1,11 @@
-# Room booking
+# Room booking: index
 
+Depends on:
+- [/accounts](accounts/README.md): users and sessions.
+- [/bookings](bookings/README.md): rooms and their bookings.
+- [/time](time/README.md): instants and dates, shared by the domains.
+
+Documents:
 - [overview.md](overview.md): purpose and non-goals.
 - [technical.md](technical.md): stack, architecture, tests.
 - [security.md](security.md): threat model.
@@ -9,6 +15,3 @@
   job.
 - [design.md](design.md): look rules.
 - [scenarios.md](scenarios.md): end-to-end scenarios.
-- [accounts/](accounts/README.md): users and sessions.
-- [bookings/](bookings/README.md): rooms and their bookings.
-- [time/](time/README.md): instants and dates, shared by the domains.

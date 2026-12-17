@@ -1,5 +1,6 @@
-# UI
+# Room booking: ui index
 
+Sections:
 - [General](general.md)
 - [Page Log in](page-log-in.md)
 - [Page Sign up](page-sign-up.md)
