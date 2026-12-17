@@ -13,6 +13,24 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.17: readable paths
+
+- 4.17.0 (2026-12-17): a tag of the anonymous section has the path
+  `/<file>/general/<tag>`; each file of a folder `_<kind>/` is one
+  section of `<kind>.md`, at the same path. Run the migration step
+  To 4.17.
+  - core: the segment `general` of the anonymous section.
+  - specification: no `##` is named `General`; `_<kind>/` splits
+    `<kind>.md`, one section per file titled with its name, the
+    anonymous section `general.md`; the human chooses the form.
+  - `check.py`: [paths] reports a path defined twice and a `##` named
+    `General`; [form] a `##` in a file of `_<kind>/` and a kind in both
+    forms; the changed operations read `_operations/` and list the
+    anonymous section as `/operations/general`.
+  - migrate: step To 4.17 rewrites the paths of the anonymous
+    sections and of the folders.
+  - `docs/examples/` cite `/operations/general/<tag>`.
+
 ### 4.16: normalised documents
 
 - 4.16.0 (2026-12-17): every document of the specification has one
