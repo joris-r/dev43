@@ -98,18 +98,20 @@ Final review).
   - `operations.md`: the actions on that data, queries included;
   - `ui.md`: what the user meets;
   - `contents.md`: the authored text (pages, help, emails, notices);
-  - the scenarios, in `scenarios.md` or in `_scenarios/`, never both:
-    the functional tests, the ones the human controls. Each scenario
-    is one end-to-end test.
+  - `scenarios.md`: the functional tests, the ones the human
+    controls. Each scenario is one end-to-end test.
 - The top level spans domains. A domain folder holds what is specific
   to it; its `README.md` declares the domains it depends on.
 - A UI component shared across domains goes at the top level, or in
   the lowest domain the others depend on; each screen that uses it
   places it.
 - A folder of one kind of document starts with `_`; a domain folder
-  does not. `_scenarios/` holds several files, grouped as the project
-  likes, one `##` section per scenario; its paths drop the `_`:
-  `/scenarios/checkout/<scenario>`.
+  does not. `_design/` holds the mockups. Any other `_<kind>/` splits
+  `<kind>.md`: each `##` section becomes a file, named by its slug and
+  titled `# <domain>: <section>`; the anonymous section becomes
+  `general.md`. The paths stay those of `<kind>.md`:
+  `_scenarios/checkout.md` is `/scenarios/checkout`. A kind is in one
+  form, never both; the human chooses it, on the agent's proposal.
 
 ### Form
 
@@ -117,7 +119,8 @@ Every document has one structure:
 
 - One title, `# <domain>: <role>`. The domain is the folder's
   domain; at the top level, the software's name. The role is the file
-  name: `index` for a `README.md`, `UI` for `ui.md`.
+  name: `index` for a `README.md`, `UI` for `ui.md`; the section's
+  name in a folder of one kind.
 - The anonymous section, between the title and the first `##`, holds
   what applies to the whole document.
 - Every `##` has a free name: one subject (a concept, an operation, an
@@ -358,15 +361,16 @@ next commit; the rest becomes a later increment.
 Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
 
 - [paths] Every path a document cites resolves, and every file of a
-  `Mockup:` exists; no `##` is named `General`; `docs/` cites
-  nothing in `docs_future/`.
+  `Mockup:` exists; no `##` is named `General`; no path is defined
+  twice; `docs/` cites nothing in `docs_future/`.
 - [names] A concept or operation has the same section name in every
   document.
 - [form] Every document follows the Form: its title from its path; in
   each section, only clauses of its document's words, in their order,
   each once and followed by a list; every operation has `Cases:`;
   `Values:` alone after `Meaning:`; every `##` of `design.md` names an
-  element of a `ui.md`.
+  element of a `ui.md`; a kind is in one form, a file of `_<kind>/`
+  one section.
 - [overlap] Every patch of a feature applies to `docs/` with the
   patches before it. [paths], [names], [form], [depends] and [reach]
   also run on `docs/` after each patch, and report what the patch brings.

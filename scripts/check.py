@@ -157,11 +157,29 @@ def md_files(root):
             yield p
 
 
+def section_file(rel):
+    """Whether a document is a file of a folder of one kind, and so one
+    section; `general.md` there is the anonymous section."""
+    return any(x.startswith("_") for x in rel.split("/")[:-1])
+
+
+def file_section(rel, lines):
+    """The name of the section a file of a folder of one kind holds: the
+    role of its title, else its file name; None for `general.md`."""
+    stem = rel.rsplit("/", 1)[-1][:-3]
+    if not section_file(rel) or stem == GENERAL:
+        return None
+    first = next((t for t, _ in lines if t.strip()), "")
+    m = TITLE.match(first)
+    return m.group(2) if m else stem
+
+
 def doc_parts(rel):
     """The domain, document kind and path of a document: a folder of one
-    kind of document starts with `_`, and its paths drop the `_`
+    kind of document starts with `_`, and each of its files is a `##`
+    section of that kind, its path dropping the `_`
     (`tasks/_scenarios/checkout.md` is in /tasks, kind scenarios, at
-    /tasks/scenarios/checkout)."""
+    /tasks/scenarios/checkout, as `## Checkout` of `tasks/scenarios.md`)."""
     parts = rel[:-3].split("/")
     k = next((k for k, x in enumerate(parts) if x.startswith("_")), len(parts) - 1)
     domain = "/".join(parts[:k])
@@ -542,6 +560,7 @@ class Index:
     def __init__(self, tree):
         self.tree = tree
         self.targets = set()
+        self.defined = {}    # path of a section or a tag: its origin
         self.domains = set()
         self.sections = []   # (domain, document kind, name, slug, origin, section path)
         self.tags = []       # (path, origin, statement, document kind, no test)
@@ -560,11 +579,28 @@ class Index:
         for d in self.domains:
             self.targets.add("/" + d)
 
+    def define(self, path, origin):
+        """A path of a section or a tag, defined once: the files of a
+        folder of one kind share its paths."""
+        if path in self.defined:
+            first = self.defined[path]
+            report("paths", origin, f"{path} is already defined at {first[0]}:{first[1]}")
+            return
+        self.defined[path] = origin
+        self.targets.add(path)
+
     def parse(self, rel, domain, stem, base, lines):
-        self.targets.add(base)
-        section, sec_path, seen, code, span = None, base + "/" + GENERAL, {}, False, False
-        clause = None
-        self.targets.add(sec_path)
+        section, seen, code, span, clause = file_section(rel, lines), {}, False, False, None
+        if section_file(rel):
+            self.targets.add(base.rsplit("/", 1)[0])
+            sec_path = base
+            if section is not None:
+                self.sections.append((domain, stem, section, slug(section), lines[0][1], sec_path))
+            self.define(sec_path, lines[0][1])
+        else:
+            self.targets.add(base)
+            sec_path = base + "/" + GENERAL
+            self.targets.add(sec_path)
         folder = rel.rsplit("/", 1)[0] + "/" if "/" in rel else ""
         prose = []   # (text outside code, origin), for NOT_TESTABLE across lines
         for i, (text, origin) in enumerate(lines):
@@ -577,12 +613,14 @@ class Index:
                 span = False
             prose.append((strip_code(text, span)[0], origin))
             m = H2.match(text)
+            if m and section_file(rel):
+                continue   # reported by [form]
             if m:
                 section, sec_path, seen, clause = m.group(1), base + "/" + slug(m.group(1)), {}, None
                 if slug(section) == GENERAL:
                     report("paths", origin, f"section {section} takes the path {sec_path} "
                            "of the anonymous section; rename it")
-                self.targets.add(sec_path)
+                self.define(sec_path, origin)
                 self.sections.append((domain, stem, section, slug(section), origin, sec_path))
                 continue
             plain, span = strip_code(text, span)
@@ -613,7 +651,7 @@ class Index:
                 if text[m.end():].lstrip().startswith("["):
                     report("tag-start", origin, f"tag [{m.group(2)}] is followed by a bracket; start the statement with a word")
                 path = sec_path + "/" + tag
-                self.targets.add(path)
+                self.define(path, origin)
                 self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
         self.not_testable(prose)
 
@@ -672,7 +710,15 @@ def check_form(index):
         domain, kind, _ = doc_parts(rel)
         if kind in CLAUSES:   # a document the Layout does not list is not checked
             form_title(rel, domain, kind, lines)
-            form_sections(kind, lines, ui)
+            form_sections(kind, lines, ui, rel)
+    # a kind is in one form: <kind>.md or _<kind>/, never both
+    split = {rel.rsplit("/", 1)[0] for rel in index.tree if section_file(rel)}
+    for rel, lines in index.tree.items():
+        folder, _, name = rel.rpartition("/")
+        twin = (folder + "/" if folder else "") + "_" + name[:-3]
+        if twin in split:
+            report("form", (lines[0][1][0] if lines else rel, 1),
+                   f"{name} and {twin}/ both hold the kind; keep one form")
 
 
 def form_title(rel, domain, kind, lines):
@@ -688,9 +734,13 @@ def form_title(rel, domain, kind, lines):
         report("form", origin, f"the title is not `# {name}: {'UI' if role == 'ui' else role}`")
 
 
-def form_sections(kind, lines, ui):
+def form_sections(kind, lines, ui, rel=""):
     words = CLAUSES[kind]
-    section, origin, clause, used, code, comment = None, None, None, [], False, False
+    section, origin, clause, used, code, comment = file_section(rel, lines), None, None, [], False, False
+    if section is not None:
+        origin = lines[0][1]
+        if kind == "design" and slug(section) not in ui:
+            report("form", origin, f"design section {section} names no element of a ui.md")
     pending = None   # a clause word not yet followed by its list
 
     def close():
@@ -718,6 +768,9 @@ def form_sections(kind, lines, ui):
         if not text or H1.match(text):
             continue
         m = H2.match(text)
+        if m and section_file(rel):
+            report("form", o, "a ## heading; a file of a folder of one kind is one section")
+            continue
         if m:
             close()
             section, origin, clause, used, pending = m.group(1), o, None, [], None
@@ -871,10 +924,14 @@ def dependents(index, domain):
 def operations(tree):
     out = {}
     for rel, lines in tree.items():
-        if rel.split("/")[-1] != "operations.md":
+        domain, kind, base = doc_parts(rel)
+        if kind != "operations":
             continue
-        domain = "/".join(rel.split("/")[:-1])
-        base = "/" + (domain + "/" if domain else "") + "operations"
+        if section_file(rel):   # one section, the whole file
+            body = "\n".join(t for t, _ in lines if not H1.match(t)).strip()
+            if body:
+                out[base] = (domain, body)
+            continue
         name, body = "", []   # "": the anonymous section, which applies to every operation
         for text, _ in lines + [("## ", None)]:
             if H1.match(text):

@@ -244,6 +244,33 @@ class Form(Project):
         out = self.spec("operations.md", OPERATIONS + "\n## General\n\nCases:\n- [ok] Always: ok.\n")
         self.assertIn("section General takes the path /operations/general", out)
 
+    def test_a_file_of_a_folder_of_one_kind_is_a_section(self):
+        self.write(f"{self.docs}/ui.md", "# Todo: UI\n\n## Page\n\nActions:\n"
+                   "- [pay] Runs /scenarios/checkout, /scenarios/general/paid.\n")
+        self.write(f"{self.docs}/_scenarios/general.md", "# Todo: general\n\nStatements:\n"
+                   "- [paid] Every scenario ends paid.\n")
+        scenario = "Start:\n- A cart.\n\nSteps:\n1. Pays.\n"
+        self.spec("_scenarios/checkout.md", f"# Todo: Checkout\n\n{scenario}", code=0)
+        out = self.spec("scenarios.md", f"# Todo: scenarios\n\n## Checkout\n\n{scenario}")
+        self.assertIn("/scenarios/checkout is already defined at docs/_scenarios/checkout.md:1", out)
+        out = self.spec("_scenarios/checkout.md", f"# Todo: Checkout\n\n## Refund\n\n{scenario}")
+        self.assertIn("a ## heading; a file of a folder of one kind is one section", out)
+
+    def test_a_kind_is_in_one_form(self):
+        out = self.spec("_operations/remove.md",
+                        "# Todo: Remove\n\nTrigger:\n- At night.\n\nCases:\n- [removes] Always: removes.\n")
+        self.assertIn("operations.md and _operations/ both hold the kind", out)
+
+    def test_a_file_of_operations_lists_as_its_operation(self):
+        (self.root / self.docs / "operations.md").unlink()
+        self.write(f"{self.docs}/_operations/add.md",
+                   "# Todo: Add\n\nTrigger:\n- Each evening.\n\nCases:\n- [adds] Always: adds a task.\n")
+        self.write(f"{self.docs}/_operations/general.md",
+                   "# Todo: general\n\nAll operations:\n- [full] Refused when full.\n")
+        out = self.check("spec")
+        self.assertIn("  /operations/add: dependents every domain", out)
+        self.assertIn("  /operations/general: dependents every domain", out)
+
     def test_a_mockup_exists(self):
         ui = "# Todo: UI\n\n## Card\n\nMockup:\n- `_design/card.html`\n\nShows:\n- [title] Its title.\n"
         self.assertIn("mockup _design/card.html does not exist", self.spec("ui.md", ui))

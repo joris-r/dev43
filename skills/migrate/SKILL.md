@@ -270,12 +270,19 @@ The patches of a feature, before `docs/` changes:
 when this is the only step, the increment is Specification and Tests,
 the Tests changing citations only, its Verification the one gate.
 
-### To 4.17: the anonymous section in the paths
+### To 4.17: the anonymous section and the folders in the paths
+
+In the documents, the patches of `docs_future/` and the citations of
+the tests:
 
 - A tag of an anonymous section takes the segment `general`:
-  `/<file>/<tag>` becomes `/<file>/general/<tag>`, in the documents,
-  the patches of `docs_future/` and the citations of the tests.
+  `/<file>/<tag>` becomes `/<file>/general/<tag>`.
 - A `##` named `General` is renamed, marked, and its citations follow.
+- A file of a `_<kind>/` folder holding several `##` goes back into
+  `<kind>.md`, or splits into one file per section: propose one to the
+  human. Its paths drop the file: `/scenarios/<file>/<scenario>`
+  becomes `/scenarios/<scenario>`. A section named like one of
+  another file is renamed, marked.
 
 `check.py spec` lists in [paths] what is left. No behavior changes:
 the increment is Specification and Tests, as in To 4.16.
