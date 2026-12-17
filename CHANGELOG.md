@@ -13,6 +13,59 @@ every statement carries a tag, every test cites paths. Agents check
 each phase in a fresh context; the human reviews the specification.
 Projects on Dev43 3 migrate with `dev43:migrate`.
 
+### 4.17: readable paths
+
+- 4.17.0 (2026-12-17): a tag of the anonymous section has the path
+  `/<file>/general/<tag>`; each file of a folder `_<kind>/` is one
+  section of `<kind>.md`, at the same path. Run the migration step
+  To 4.17.
+  - core: the segment `general` of the anonymous section.
+  - specification: no `##` is named `General`; `_<kind>/` splits
+    `<kind>.md`, one section per file titled with its name, the
+    anonymous section `general.md`; the human chooses the form.
+  - `check.py`: [paths] reports a path defined twice and a `##` named
+    `General`; [form] a `##` in a file of `_<kind>/` and a kind in both
+    forms; the changed operations read `_operations/` and list the
+    anonymous section as `/operations/general`.
+  - migrate: step To 4.17 rewrites the paths of the anonymous
+    sections and of the folders.
+  - `docs/examples/` cite `/operations/general/<tag>`.
+
+### 4.16: normalised documents
+
+- 4.16.0 (2026-12-17): every document of the specification has one
+  form: a title from its path, an anonymous section for the whole
+  document, `##` subjects, and clause words followed by lists. Run the
+  migration step To 4.16.
+  - specification: the Form, and the clause words of each document;
+    `## General` of `operations.md` becomes `All operations:` and
+    `Shared rules:`, `## Initial state` the clause `Initial state:`;
+    `ui.md` names each mockup under `Mockup:`; `cli.md` and `web.md`
+    rewritten to the form.
+  - core: a tag of the anonymous section has the path `/<file>/<tag>`;
+    a threat `/security/<boundary>/<tag>`.
+  - `check.py`: the new check [form]; [paths] checks the `Mockup:`
+    files and the tags of an anonymous section; `Depends on:`,
+    `Extends:` and `Trigger:` read as lists; a change of the anonymous
+    section of `operations.md` is listed as `/operations`.
+  - soundness: [initial], [design], [threats], [access] and [applies]
+    name the new form.
+  - migrate: step To 4.16 rewrites the documents, the patches of the
+    features and the citations of the tests; no decision changes.
+  - `docs/examples/` rewritten to the form.
+
+### 4.15: a case changes only the state of its domain
+
+- 4.15.0 (2026-12-17): a case changes only the state of its domain; a
+  dependent domain adds its effects by extending the operation.
+  - specification: the rule, in the Layout of `operations.md`.
+  - soundness: [state] checks that every value an operation changes
+    is of its domain.
+  - principles: each domain holds its data and the operations that
+    change it.
+  - migrate: step To 4.15 moves each effect on another domain's state
+    into that domain's operation, or merges the domains.
+
 ### 4.14: configurable specification and future folders
 
 - 4.14.0 (2026-12-11): `.dev43.toml` at the project root may declare

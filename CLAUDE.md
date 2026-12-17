@@ -36,12 +36,13 @@ with its tests, and they pass before a commit.
 
 Each piece of work follows three steps:
 
-1. Exploration: discuss in plain text, one point at a time, with a
-   recommendation; the human answers in their own words. Before
-   production, ask the human whether they have a subject to raise.
-2. Production: write the change without interruption, marking each
-   choice you are unsure of.
+1. Exploration: discuss in plain text, one point at a time. No wall of
+   text. Require the word `next` to move into production.
+2. Production: write the change without interruption, marking in the
+   file each choice you are unsure of.
 3. Verification: the human reviews the change and rules on the marks.
+   Offer to review the marks one by one. Require the word `next` to
+   end the verification.
 
 ## Commits
 
