@@ -1436,11 +1436,11 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
     outs = [b for b in body[stop + 1:] if b.indent is not None]
     listed = set()
     for t in (t.rstrip(";.").strip() for t in triggers):
-        if t == "arrival" or t.startswith("every ") or OUTCOME.match(t):
+        if t in ("arrival", "start") or t.startswith("every ") or OUTCOME.match(t):
             continue
         e = ELEMENT.search(t)
         if not e:
-            report("interfaces", it.origin, f'{name}: trigger "{t}" is arrival, every <duration>, '
+            report("interfaces", it.origin, f'{name}: trigger "{t}" is arrival, start, every <duration>, '
                    "an action on ./<element>, or an outcome")
             continue
         el = e.group(1)

@@ -57,6 +57,7 @@ Events:
 
 - [<tag>] On any of:
   - arrival
+  - start
   - every <duration>
   - close of ./<dialog>
   - <outcome>
@@ -112,9 +113,12 @@ Events:
 - A trigger is one of:
   - `arrival`: arrival on the page, directly by its route or from
     another page;
+  - `start`: the first arrival of a run of the UI, e.g. opening it
+    in a browser tab or reloading it; it fires once per run, in every
+    section then on display;
   - `every <duration>`: a timer;
   - an action on a control, `<action> on <element>`, named by the
-    project, e.g. `click on ./save`, `change of ./start`,
+    project, e.g. `click on ./save`, `change of ./from`,
     `escape on ./dialog`;
   - an event a component raises, `<event> from <element>`, the
     element holding the component, e.g. `submit from ./form`;

@@ -893,8 +893,8 @@ class Interfaces(Project):
                               "- [cancel-click] On click on ./cancel:\n\n  Does:\n"))
 
     def test_a_trigger_names_its_kind(self):
-        self.ui("  - arrival\n", "  - every 60 seconds\n  - /ui/dialog-rename/save-click/renamed\n", code=0)
-        self.assertIn('/ui/page-board/show: trigger "a click" is arrival, every <duration>',
+        self.ui("  - arrival\n", "  - start\n  - every 60 seconds\n  - /ui/dialog-rename/save-click/renamed\n", code=0)
+        self.assertIn('/ui/page-board/show: trigger "a click" is arrival, start, every <duration>',
                       self.ui("  - arrival\n", "  - a click\n"))
         self.assertIn("/ui/page-board/rename-click: ./edit is no element of /ui/page-board",
                       self.ui("On click on a ./rename:", "On click on a ./edit:"))
@@ -902,7 +902,7 @@ class Interfaces(Project):
                       self.ui("close of ./dialog", "close of ./items"))
 
     def test_change_of_page_is_no_trigger(self):
-        self.assertIn('/ui/page-board/show: trigger "change of page" is arrival',
+        self.assertIn('/ui/page-board/show: trigger "change of page" is arrival, start',
                       self.ui("  - arrival\n", "  - change of page\n"))
 
     def test_the_clauses_of_a_section(self):
