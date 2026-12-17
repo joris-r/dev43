@@ -13,13 +13,14 @@ before the implementation and are read-only during it.
 
 ## Exploration
 
-1. Read the change and `## Tests` in `docs/technical.md`.
+1. Read the change and the test clauses of `docs/technical.md`:
+   `Test levels:`, `Test budget:`, `Test rules:`, `Checks:`.
 2. Decide what to test, and at which of its levels. The
    specification gives the cases; choose here the values that exercise
    them, edges included.
 3. Raise to the human only what the specification must settle: a
    state or an input no case settles, a statement that cannot be
-   tested, a new need for `## Tests`. Each one is a
+   tested, a new need for the test clauses of `technical.md`. Each one is a
    change of the specification (see `dev43:core`, Specification); a
    statement accepted as not testable gets a `!` tag.
 
@@ -49,7 +50,7 @@ Work without interrupting.
   - a migration: from stored data of the earlier form, the state
     after it; one test per case of `migrations.md`, never edited once
     the migration is released.
-- A statement is tested once, at the cheapest level of `### Levels`
+- A statement is tested once, at the cheapest level of `Test levels:`
   that can observe it. A higher-level test of a tag checks only what the
   lower level cannot observe. The scenarios are the end-to-end tests.
 - A test checks nothing the specification leaves free or unstated: of
@@ -100,7 +101,7 @@ Run:
 - The new tests fail for the right reason, or already pass and are
   named in the hand-over. In the `tests-only` and `specify-existing`
   shapes, instead: the Full check of `docs/technical.md` passes, and
-  each suite stays within its Budget.
+  each suite stays within its `Test budget:`.
 
 Agent checks, in a fresh context (see `dev43:core`, Agent checks), on
 the tests added or changed by the increment:

@@ -91,7 +91,8 @@ Run:
 
 - The Full check of `docs/technical.md` passes, except disputed
   tests.
-- [budget] Each suite runs within its Budget of `docs/technical.md`.
+- [budget] Each suite runs within its `Test budget:` of
+  `docs/technical.md`.
   A suite over it is made faster, or a raise of its Budget is
   proposed to the human, marked.
 - Tests written in a Tests phase are unchanged since the last Tests

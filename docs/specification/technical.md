@@ -43,10 +43,11 @@ Checks:
 - `technical.md` has only its anonymous section: `Stack:`,
   `Architecture:`, `Conventions:`, `Test levels:`, `Test budget:`,
   `Test rules:`, then `Checks:`.
-- `Stack:`, `Test levels:` and `Checks:` always; `Architecture:` when
-  the software has more than one part, e.g. a server and a
-  single-page application; the others when the human cares about
-  one.
+- `Stack:`, `Test levels:`, `Test budget:` and `Checks:` always;
+  `Architecture:` when the software has more than one part, e.g. a
+  server and a single-page application; the others when the human
+  cares about one.
+
 - With one part, the item of the operations goes in `Stack:`, and
   the repository layout in `Conventions:`.
 - Its statements carry no tag, except a rule another document cites,
