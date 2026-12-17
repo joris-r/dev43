@@ -12,9 +12,11 @@ checking the type.
 ```
 ## Title
 
-What the booking is for.
+Meaning:
+- What the booking is for.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] 1 to 80 characters, trimmed, with no line break.
@@ -36,9 +38,11 @@ Entity:
 
 ## Password
 
-A secret a user chooses. Not stored: a user holds its hash.
+Meaning:
+- A secret a user chooses. Not stored: a user holds its hash.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [length] 8 to 128 characters.
@@ -95,8 +99,10 @@ all of it: a type outside the state, with only what they may see.
 ```
 ## Busy slot
 
-A slot of a room booked by another user, without who or why.
+Meaning:
+- A slot of a room booked by another user, without who or why.
 
+Fields:
 - `room: /bookings/model/room`
 - `start: /time/model/instant`
 - `end: /time/model/instant`

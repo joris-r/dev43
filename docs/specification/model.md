@@ -13,15 +13,17 @@ returns, is in its cases.
 
 Each section defines a type, in one of four shapes. A type, a field
 or a variant states its meaning, unless its name makes it obvious:
-then its line ends after its type.
+then `Meaning:` is left out, and a field's line ends after its type.
 
 A product, made of fields:
 
 ```
 ## <Type>
 
-<Meaning.>
+Meaning:
+- <Meaning.>
 
+Fields:
 - `<field>: <type>`, <meaning>.
 
 Invariants:
@@ -36,7 +38,8 @@ An entity, a product with an identity of its own:
 ```
 ## <Type>
 
-<Meaning.>
+Meaning:
+- <Meaning.>
 
 Entity:
 - `<field>: <type>`, <meaning>.
@@ -53,7 +56,8 @@ A sum, one of its variants:
 ```
 ## <Type>
 
-<Meaning.>
+Meaning:
+- <Meaning.>
 
 One of:
 - `<variant>`, <meaning>.
@@ -71,9 +75,11 @@ A subset of another type, by its invariants:
 ```
 ## <Type>
 
-<Meaning.>
+Meaning:
+- <Meaning.>
 
-- A `<type>`.
+Subset of:
+- `<type>`
 
 Invariants:
 - [<tag>] <Invariant.>
@@ -81,6 +87,11 @@ Invariants:
 Definitions:
 - [<tag>] <**Name**>: <rule>.
 ```
+
+- The clauses are in this order: `Meaning:`, one of `Fields:`,
+  `Entity:`, `One of:` or `Subset of:`, then `Invariants:` and
+  `Definitions:`, each only when needed.
+- The anonymous section holds only `Statements:`, when needed.
 
 ## Types
 
@@ -99,7 +110,7 @@ Definitions:
 
 ## Entities
 
-- An entity's fields follow `Entity:`. It has an identity of its own:
+- An entity's fields are under `Entity:`. It has an identity of its own:
   two entities with the same fields are still two.
 - An entity is held in the state type of its domain; any other field
   typed as an entity refers to one held there.
@@ -117,7 +128,7 @@ Definitions:
 - An invariant holds in every state and reads on one state alone.
 - The invariants of a type are its validity: a value breaking one is
   not of the type.
-- The invariants of a type are in its `Invariants:` list, after its
+- The invariants of a type are in its `Invariants:` clause, after its
   fields or the type it is a subset of.
 
 ## Definitions
@@ -132,9 +143,11 @@ Definitions:
 ```
 ## Email
 
-An email address.
+Meaning:
+- An email address.
 
-- A `string`.
+Subset of:
+- `string`
 
 Invariants:
 - [form] One `@`, at most 254 characters, trimmed, in lower case.

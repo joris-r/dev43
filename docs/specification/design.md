@@ -8,8 +8,9 @@ show. Both are checked by eye.
 `design.md`, without mockups:
 
 ```
-# Design
+# <domain>: design
 
+Statements:
 - <A look rule the mockups cannot show, e.g. a font, a change with
   the screen width, an animation.>
 ```
@@ -18,7 +19,7 @@ show. Both are checked by eye.
 
 ```
 _design/
-  general.md        the look rules, titled # General
+  general.md        the look rules, titled # <domain>: general
   <section>.html    one mockup per section of ui.md with a look of its own
   ...               the files the mockups share, e.g. a style sheet, sample images
 ```
@@ -26,8 +27,8 @@ _design/
 ## Mockups
 
 - One mockup per section of `ui.md` with a look of its own: a page,
-  a dialog or a component. It is named after its section:
-  `_design/page-day.html` for `## Page Day`.
+  a dialog or a component. It is named after its section's slug:
+  `_design/page-day.html` for Page Day.
 - It is drawn from its section: it shows the elements of the
   section, and nothing the section lacks.
 - One titled frame per variant: each state of the section, each
@@ -43,7 +44,7 @@ _design/
   the frames, e.g. with the screen width, an animation; and what
   holds for every page, e.g. the fonts, a punctuation.
 - A rule the mockups show is left to them.
-- A bulleted list, untagged.
+- Under `Statements:` of the anonymous section, untagged.
 
 ## Where it lives
 
@@ -62,8 +63,9 @@ _design/
 The look rules of a website designed for phones first:
 
 ```
-# General
+# Photos: general
 
+Statements:
 - Designed first for a phone; on a wider screen, the text column
   grows up to 40 rem.
 - The visitor's system font, with no downloaded font.

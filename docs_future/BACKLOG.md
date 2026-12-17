@@ -29,6 +29,9 @@ See also https://github.com/joris-r/dev43/issues
 - v5: no hardcoded tags. The reserved tags (`no-answer`,
   `invalid-<input>`, `request`, `failed`) are fixed by the form; find
   a form where the project names them.
+- v5: one list of every reserved tag, in
+  `docs/specification/README.md`: today `invalid-<input>` and
+  `no-answer` in `ui.md`, `request` and `failed` in `outbound.md`.
 - v5: a definition declares its arguments in a syntax of their own,
   each named and typed; today they are read from the prose after its
   name, e.g. "the **managed association** of a slug for a visitor at

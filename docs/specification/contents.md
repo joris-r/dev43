@@ -8,16 +8,16 @@ its goal.
 ## Skeleton
 
 ```
-# Contents
+# <domain>: contents
 
-## General
-
+Constraints:
 - <A constraint every text meets, e.g. a tone, the one contact
   address.>
 
 ## <Text>
 
-Goal: <what its reader learns or does>.
+Goal:
+- <What its reader learns or does.>
 
 Constraints:
 - <A constraint on its text, e.g. a part it gives, an order, a
@@ -26,13 +26,12 @@ Constraints:
 
 ## Sections
 
-- `## General` comes first, when needed: the constraints every text
-  meets, a bulleted list.
+- The anonymous section, when needed, holds `Constraints:`: those
+  every text meets.
 - Then one section per text, named after it.
 - A section starts with `Goal:`, the communication goal of the text:
-  what its reader learns or does. A text with several readers has a
-  bulleted list, one goal per reader.
-- `Constraints:` follows, when needed: a bulleted list.
+  what its reader learns or does, one goal per reader.
+- `Constraints:` follows, when needed.
 - No tags.
 
 ## What it holds
@@ -52,9 +51,8 @@ Constraints:
 ## Citations
 
 - The part of an interface a text belongs to cites its section, by
-  path: a page, a dialog or a component by a line after its first,
-  `Text: /contents/<text>.`; an element or a send in its line,
-  `text /contents/<text>`.
+  path: a page, a dialog or a component by its clause `Text:`; an
+  element or a send in its item, `text /contents/<text>`.
 - A citation of a text adds no tag.
 - Every section is cited.
 
@@ -62,11 +60,9 @@ Constraints:
 
 - In the domain of the interfaces that cite it, or at the top level
   when a top-level interface does.
-- A large one is a folder in place of its file, `_contents/`: one
-  file per section, named after it, `general.md` included; its `#`
-  title is the section's name. The paths stay those of the file:
-  `/contents/welcome-email` for `_contents/welcome-email.md`. Its
-  `README.md` is the map of its sections.
+- A large one may be a folder, `_contents/`, as
+  [a folder of one kind](README.md#folders-of-one-kind) says:
+  `/contents/welcome-email` for `_contents/welcome-email.md`.
 
 ## Coverage
 
@@ -78,17 +74,17 @@ Constraints:
 A booking web application:
 
 ```
-# Contents
+# Booking: contents
 
-## General
-
+Constraints:
 - Informal, with no technical terms.
 - The only contact given is the support address.
 
 ## Welcome email
 
-Goal: the new member knows their account is ready, and makes a first
-booking.
+Goal:
+- The new member knows their account is ready, and makes a first
+  booking.
 
 Constraints:
 - It gives the link to the booking page.
@@ -97,6 +93,6 @@ Constraints:
 ## Page Help
 
 Goal:
-- the member understands how a booking is confirmed and cancelled;
-- the manager knows how to open a slot.
+- The member understands how a booking is confirmed and cancelled.
+- The manager knows how to open a slot.
 ```

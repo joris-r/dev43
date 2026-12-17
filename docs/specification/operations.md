@@ -12,15 +12,16 @@ state but through an operation, or a migration of stored data
 ## Skeleton
 
 ```
-## Initial state
-
+Initial state:
 - [<tag>] <State before the first operation.>
 
 ## <Operation>
 
-<Purpose, only if unclear.>
+Purpose:
+- <Purpose, only if unclear.>
 
-Extends <operation>.
+Extends:
+- <operation>
 
 Inputs:
 - `<name>: <type>`
@@ -47,9 +48,12 @@ Cases:
 - [<tag>] Effect: <change of the state>.
 ```
 
-- `## Initial state` is the first section, when the domain stores
-  anything.
-- `Extends`, `Inputs:` and `Definitions:` only when needed.
+- `Initial state:` is in the anonymous section, when the domain
+  stores anything; `Statements:` may follow it. Its tags have the
+  segment `general`: `/operations/general/<tag>`.
+- An operation's clauses are in this order: `Purpose:`, `Extends:`,
+  `Inputs:`, `Definitions:`, `Cases:`; each but `Cases:` only when
+  needed.
 
 ## Cases
 
@@ -158,7 +162,8 @@ which keeps the invariants alone. An `Effect:` line runs it:
 
 ## Extension
 
-An extension is declared by `Extends <operation>.` It is a refinement
+An extension is declared by `Extends:`, the path of the operation
+it extends. It is a refinement
 of the operation it extends. Every operation can be extended, and
 each one is a specification: tests cite its cases, run through any
 operation extending it.
@@ -187,7 +192,8 @@ in Event-B composition, each domain acting on its own state.
 ```
 ## Delete account
 
-Extends /accounts/operations/delete-account.
+Extends:
+- /accounts/operations/delete-account
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -215,7 +221,8 @@ in Event-B, refining its free case.
 ```
 ## Item request
 
-Extends /accounts/operations/signed-in-request.
+Extends:
+- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`
@@ -231,7 +238,8 @@ Cases:
 
 ## Rename
 
-Extends /boards/operations/item-request.
+Extends:
+- /boards/operations/item-request
 
 Inputs:
 - `visitor: /accounts/model/visitor`

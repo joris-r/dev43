@@ -10,20 +10,26 @@ structure of the screen, and the mockups are drawn from it.
 ## Skeleton
 
 ```
-## General
-
+Inputs:
 - `<input>`: <what every run gives it, e.g. the visitor of this
   browser>.
+
+Statements:
 - [<tag>] <A mapping by type, e.g. what a value kept by the browser
   that is not of its type is read as.>
+
+Outcomes:
 - [<case>] <Outcome of an inherited case, for every page.>
 
 ## Page <name>
 
-At `<route>`.
+Route:
+- `<route>`
 
-### View
+Text:
+- /contents/<text>
 
+View:
 1. [<tag>] <Element>: <what it shows>; initially <its value>.
    1. [<tag>] <Element inside it.>
 2. [<tag>] <Element>: <what it follows>, <if not always>.
@@ -31,14 +37,14 @@ At `<route>`.
 4. [<tag>] Dialog <name> or Component <name>, closed.
 5. [<tag>] <Element>: text /contents/<text>.
 
+Statements:
 - [<tag>] <Rule on those elements.>
 
-### Events
-
+Events:
 - [<tag>] On arrival:
   - <change, or run>
 
-- [<control>] On <action> on ./view/<control>:
+- [<control>-<action>] On <action> on ./<control>:
   - runs <operation> with `<input>` from <source>
 
   Outcomes:
@@ -52,7 +58,7 @@ At `<route>`.
 - [<tag>] On any of:
   - arrival
   - every <duration>
-  - close of ./view/<dialog>
+  - close of ./<dialog>
   - <outcome>
 
   Does:
@@ -61,30 +67,27 @@ At `<route>`.
 
 ## Sections
 
-- `## General` comes first, then one section per page, dialog or
-  component, named after its kind, then its name: `Page <name>`,
+- The anonymous section, when needed, holds `Inputs:`, `Statements:`
+  and `Outcomes:`, in this order. Then one section per page, dialog
+  or component, named after its kind, then its name: `Page <name>`,
   `Dialog <name>` or `Component <name>`.
-- A page starts with `At <route>.`; a dialog or a component with
-  `Given <values>.`, when it has values.
-- A component that stays on screen from page to page, e.g. a header,
-  then says `Kept across pages.`: it keeps what it shows when its page
-  changes, and its arrival is its first display; `change of page`
-  then fires at each later change of that page.
-- A section has two groups, each only when needed: `### View`, its
-  elements and the rules on them, then `### Events`. In `_ui/`, where
-  a file is one section, they are `## View` and `## Events`.
-- A path gives its group: `./view/<tag>` for an element,
-  `./events/<tag>` for an event, `./events/<tag>/<outcome>` for an
-  outcome.
+- A page starts with `Route:`; a dialog or a component with `Given:`,
+  its values, when it has some.
+- Its clauses are in this order, each only when needed: `Route:` or
+  `Given:`, `Text:`, `View:`, `Statements:`, `Events:`.
+- `View:` holds its elements, `Statements:` the rules on them,
+  `Events:` its events. Elements and events share the tags of their
+  section: a path is `./<tag>` for an element or an event,
+  `./<event>/<outcome>` for an outcome.
 
 ## View
 
 - The elements are a numbered tree in display order: top to bottom,
   then left to right; nesting follows the screen. The rules on them
-  follow, a bulleted list.
+  are under `Statements:`, a bulleted list.
 - An element is tagged when a test, a rule or an event points at
-  it. Its tag is unique in its section, and its path is
-  `./view/<tag>`, also when nested.
+  it. Its tag is unique in its section, and its path is `./<tag>`,
+  also when nested.
 - Every value shown is a given value, a value of the route, a result
   of an operation, or a definition of those.
 - A page's document title, when the human cares, is its first
@@ -93,40 +96,38 @@ At `<route>`.
   - its initial value, e.g. `initially empty`, `initially hidden`;
   - what it follows, always up to date: its data, the clock or
     another element, e.g. `if not started`, `the day of the last
-    ./events/show/day`.
+    ./show/day`; across pages when it says so, e.g. `the track of
+    the last /ui/page-album/play-click/playing, across pages`.
 - A component is a part held by several sections, e.g. a header. The
   element holding it names it, with its values.
 
 ## Events
 
-- An event's tag is the tag of its control when an action on a
-  control triggers it, and else names what it does, e.g. `[show]`.
-  When a control triggers several events, each adds its action:
-  `[title-change]`, `[title-escape]`.
+- An event's tag is the tag of its control then its action when an
+  action on a control triggers it, e.g. `[save-click]`,
+  `[title-escape]`, and else names what it does, e.g. `[show]`.
 - An event states its trigger on its line, `On <trigger>:`, then
   what it does, one item each. With several triggers, it says
   `On any of:`, one item each, then `Does:` before what it does.
 - A trigger is one of:
   - `arrival`: arrival on the page, directly by its route or from
     another page;
-  - `change of page`, in a component kept across pages: the page
-    holding it changes, after its first display;
   - `every <duration>`: a timer;
   - an action on a control, `<action> on <element>`, named by the
-    project, e.g. `click on ./view/save`, `change of ./view/start`,
-    `escape on ./view/dialog`;
+    project, e.g. `click on ./save`, `change of ./start`,
+    `escape on ./dialog`;
   - an event a component raises, `<event> from <element>`, the
-    element holding the component, e.g. `submit from ./view/form`;
+    element holding the component, e.g. `submit from ./form`;
   - a dialog closing, `close of <element>`, the element holding the
     dialog;
   - a follow-up, an outcome by its path, e.g.
-    `./events/save/renamed` in its section,
-    `/ui/dialog-rename/events/save/renamed` in another.
+    `./save-click/renamed` in its section,
+    `/ui/dialog-rename/save-click/renamed` in another.
 - An event does any of, in order:
   - changes elements of its section;
   - runs an operation: `runs <operation>`;
   - raises an event to the section holding its component, with
-    values: `raises submit with ./view/login, ./view/password`;
+    values: `raises submit with ./login, ./password`;
   - opens a dialog, given values;
   - closes its dialog;
   - goes to a page.
@@ -134,7 +135,7 @@ At `<route>`.
 - An event that runs an operation lists its outcomes after
   `Outcomes:`, each tagged, then what it does, one item each. An
   outcome's tag is unique under its event, and its path follows it:
-  `./events/<event>/<outcome>`.
+  `./<event>/<outcome>`.
 - An outcome runs no operation: a follow-up does.
 - An event changes only the elements it names. Every other element
   keeps what it shows, also while a run waits for its answer;
@@ -149,12 +150,12 @@ At `<route>`.
 ## Running an operation
 
 - An input takes, by its name, an element, a given value, a value of
-  the route or a value its event raises, or else what `## General`
-  gives. Any other input is bound in the run, `runs <operation> with
-  `<input>` from <source>`, the inputs separated by commas, in place
-  of `## General`. A source may be a fetch of `outbound.md`.
+  the route or a value its event raises, or else what `Inputs:` of
+  the anonymous section gives. Any other input is bound in the run,
+  `runs <operation> with `<input>` from <source>`, the inputs
+  separated by commas, in place of `Inputs:`. A source may be a fetch of `outbound.md`.
 - Each case of the operation has its outcome, also when two say the
-  same, unless `## General` answers it.
+  same, unless `Outcomes:` of the anonymous section answers it.
 - Two outcomes are not cases, and their tags are reserved:
   - `invalid-<input>`: the source of that input holds a value not of
     its type, e.g. a text field for a `/model/login`; the operation
@@ -173,79 +174,77 @@ A page and its dialog:
 ```
 ## Page Board
 
-At `/boards/<id>`.
+Route:
+- `/boards/<id>`
 
-### View
-
-1. [title] The board's title of the last ./events/show/shown; empty
-   before it.
+View:
+1. [title] The board's title of the last ./show/shown; empty before
+   it.
 2. [items] Its items, in order.
    1. [item] An item: its title.
       1. [rename] Button "Rename".
 3. [message] Initially hidden.
 4. [dialog] Dialog Rename, closed.
 
-### Events
-
+Events:
 - [show] On any of:
   - arrival
-  - close of ./view/dialog
+  - close of ./dialog
 
   Does:
   - runs /boards/operations/show-board
 
   Outcomes:
   - [unknown]
-    - ./view/message shows "This board no longer exists."
+    - ./message shows "This board no longer exists."
   - [shown]
-    - ./view/title and ./view/items show its result
+    - ./title and ./items show its result
   - [no-answer]
-    - ./view/message shows "The board cannot be shown now."
+    - ./message shows "The board cannot be shown now."
 
-- [rename] On click on a ./view/rename:
-  - opens ./view/dialog with its item
+- [rename-click] On click on a ./rename:
+  - opens ./dialog with its item
 
 ## Dialog Rename
 
-Given `item: /boards/model/item`.
+Given:
+- `item: /boards/model/item`
 
-### View
-
+View:
 1. [title] Text field for a title; initially the item's title.
 2. [message] Initially hidden.
 3. [save] Button "Save".
 4. [cancel] Button "Cancel".
 
-### Events
-
-- [save] On click on ./view/save:
+Events:
+- [save-click] On click on ./save:
   - runs /boards/operations/rename with `id` from `item`
 
   Outcomes:
   - [invalid-title]
-    - ./view/message shows "A title is not empty."
+    - ./message shows "A title is not empty."
   - [unknown]
-    - ./view/message shows "This item was deleted."
-    - ./view/save disabled
+    - ./message shows "This item was deleted."
+    - ./save disabled
   - [owner]
-    - ./view/message shows "This item is no longer yours."
-    - ./view/save disabled
+    - ./message shows "This item is no longer yours."
+    - ./save disabled
   - [renamed]
     - closes
   - [no-answer]
-    - ./view/message shows "Not saved, try again."
+    - ./message shows "Not saved, try again."
 
-- [cancel] On click on ./view/cancel:
+- [cancel-click] On click on ./cancel:
   - closes
 ```
 
 The case `unauthenticated` of both runs is answered once, under
-`## General`.
+`Outcomes:` of the anonymous section.
 
 ## Where the UI lives
 
 - The project chooses: one `ui.md` per domain when its domains have
   screens of their own, or one top-level `ui.md`. A component held
   across domains goes in the top-level one.
-- `_ui/README.md`, the map of a large UI, lists the pages, under each
-  the dialogs it opens, then the components.
+- `_ui/README.md`, the map of a large UI, lists under `Sections:`
+  the pages, under each the dialogs it opens, then the components.

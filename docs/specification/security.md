@@ -7,26 +7,23 @@ or accepted by the human.
 ## Skeleton
 
 ```
-# Security
+# <domain>: security
 
-## Assets
-
+Assets:
 - <What the software protects.>
 
-## Actors
-
+Actors:
 - <Whom it defends against.>
 
-<Who> trust <whom>.
+Trust:
+- <Who> trust <whom>.
 
-## Boundaries
+## <Boundary>
 
-- <Name>: <what it exposes>, for <whom>.
+Exposes:
+- <What it exposes>, for <whom>.
 
-## Threats
-
-### <Boundary>
-
+Threats:
 - [<tag>] <A threat on an asset.>
   - Mitigated: <how, in a few words>.
     - <path of a statement or a section that mitigates it>
@@ -35,35 +32,34 @@ or accepted by the human.
 
 ## Sections
 
-- `## Assets`, `## Actors`, `## Boundaries`, then `## Threats`.
-- `## Assets` and `## Actors` are lists, untagged.
-- A trust line follows the list of actors, untagged: `The managers
-  of an association trust each other.` A pair it covers needs no
-  threat.
-- `## Boundaries`: one line per boundary, its name first, then what
-  it exposes and the actors at it: `- Share link: the shared
-  schedule, for whoever holds the link.`
-- `## Threats`: one `###` group per boundary that has threats, named
-  after it, in the order of `## Boundaries`. A threat across several
-  boundaries is split into one per boundary, each with its own tag.
+- The anonymous section holds `Assets:`, `Actors:` and `Trust:`, in
+  this order, untagged.
+- `Trust:` holds the pairs of actors that trust each other: `The
+  managers of an association trust each other.` A pair it covers
+  needs no threat.
+- Then one section per boundary, named after it: `Exposes:`, what it
+  exposes and the actors at it, then `Threats:`, when it has some.
+- A threat across several boundaries is split into one per boundary,
+  each with its own tag. Its path is `/security/<boundary>/<tag>`.
 
 ## Where it lives
 
 - The top level always has one `security.md`. With nothing to
-  defend, a few lines say so. Empty, it is not written yet.
+  defend, its `Assets:` has one item, `None: <why>.` Empty, it is not written yet.
 - A domain may have its own, for the threats on its own assets. Each
-  of its sections is optional.
+  of its clauses and sections is optional.
 - It adds to the top-level one and never contradicts it.
 - A threat sits under a boundary of its own `security.md`, or of the
-  `security.md` of a domain it depends on; a threat of the top level,
-  under any. Boundaries and actors several domains share go in a
-  domain they depend on.
+  `security.md` of a domain it depends on, in a section of the same
+  name holding only `Threats:`; a threat of the top level, under any.
+  Boundaries and actors several domains share go in a domain they
+  depend on.
 - A domain's threat cites the statements of its domain and of the
   domains it depends on.
 
 ## Threats
 
-- A threat is one tagged line on an asset, then its ruling in nested
+- A threat is one tagged item on an asset, then its ruling in nested
   items:
   - `Mitigated: <how, in a few words>.`, then one nested item per
     path of a statement that mitigates it, or of a section, which
@@ -73,7 +69,7 @@ or accepted by the human.
 - The words after `Mitigated:` say what its paths state, without
   restating them; the statements hold the detail.
 - The text of a ruling may refer to another threat's ruling, by its
-  path: `as /security/threats/own-browser/stolen-session says`. Its
+  path: `as /security/own-browser/stolen-session says`. Its
   nested paths are statements of behavior, never a threat.
 - A mitigation is stated where its behavior lives, e.g. a case of
   `operations.md`, an answer of `api.md`, a `!` rule of
@@ -86,13 +82,13 @@ or accepted by the human.
   matter to the human.
 - Each actor at a boundary, and each asset that an operation
   reachable across it reads or changes for that actor: a threat of
-  that boundary covers the pair, unless a trust line does.
+  that boundary covers the pair, unless `Trust:` does.
 
 ## Coverage
 
 - A threat is covered by the test of an abuse scenario that plays
-  it: its `Plays:` line cites the threat's path, e.g.
-  `/security/threats/public/guess`.
+  it: its `Plays:` cites the threat's path, e.g.
+  `/security/public/guess`.
 - A threat no scenario plays is tagged `!`: `[!enumeration]`. Its
   mitigation is covered by the tests of the statements it cites.
 
@@ -100,38 +96,31 @@ A web application where associations share a schedule; an abuse
 scenario plays `[guess]`:
 
 ```
-# Security
+# Schedule: security
 
-## Assets
-
+Assets:
 - The schedule of each association: who may read it, and who may
   change it.
 - The users' emails.
 
-## Actors
-
+Actors:
 - An anonymous attacker on the internet.
 - A member of another association.
 - A volunteer acting beyond their role.
 - Someone with access to a user's inbox.
 
-The managers of an association trust each other.
+Trust:
+- The managers of an association trust each other.
 
-## Boundaries
+## Public
 
-- Public: the public pages and actions, for anyone.
-- Association: the pages and actions of an association, for its
-  members, as volunteer or manager.
-- Inbox: the email inbox, which receives the sign-in codes, for
-  whoever can read it.
+Exposes:
+- The public pages and actions, for anyone.
 
-## Threats
-
-### Public
-
+Threats:
 - [guess] An attacker guesses a token or a session id.
   - Mitigated: tokens and session ids too long to guess.
-    - /technical/conventions/token
+    - /technical/general/token
 - [!enumeration] Someone who knows an email learns whether it has an
   account.
   - Accepted: Sign in tells whether it has an account.
@@ -143,24 +132,34 @@ The managers of an association trust each other.
   - Accepted: 5 codes an hour, 5 tries each, for each email, against
     a million codes.
 
-### Association
+## Association
 
+Exposes:
+- The pages and actions of an association, for its members, as
+  volunteer or manager.
+
+Threats:
 - [!other-association] A user who is not a member reads or changes an
   association.
   - Mitigated: every operation of an association refuses
     non-members.
-    - /accounts/operations/general/member
+    - /accounts/operations/member-request/not-member
 - [!volunteer] A volunteer runs an operation of the managers.
   - Mitigated: the managers' operations refuse volunteers.
-    - /accounts/operations/general/manager
+    - /accounts/operations/manager-request/volunteer
 - [!former-member] A removed member keeps reaching the association
   with their session.
   - Mitigated: removal ends the membership, which the mitigation of
-    /security/threats/association/other-association then refuses.
+    /security/association/other-association then refuses.
     - /accounts/operations/remove-member
 
-### Inbox
+## Inbox
 
+Exposes:
+- The email inbox, which receives the sign-in codes, for whoever can
+  read it.
+
+Threats:
 - [!inbox-code] Someone with access to the inbox signs in with a code
   from it.
   - Mitigated: a code lasts 30 minutes and one sign-in.

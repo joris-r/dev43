@@ -8,33 +8,35 @@ without an index, fails a test.
 ## Skeleton
 
 ```
-# Performance
+# <software>: performance
 
-## Sizes
-
+Sizes:
 - <Path of a section of model.md>: <how many, at a horizon>.
 - <An input that can be large>: <how large>.
 
-## Response times
+Measured:
+- <Where, from what to what>, on <machine>, at the sizes above.
 
-Measured <where, from what to what>, on <machine>, at the sizes above.
-
+Response times:
 - [<tag>] <Pages, runs or calls>: at most <duration>.
 ```
 
 ## Sections
 
-- `## Sizes`, then `## Response times`.
-- `## Sizes`: one line per section of `model.md` whose values the
+- `performance.md` has only its anonymous section: `Sizes:`,
+  `Measured:`, then `Response times:`.
+- `Sizes:`: one item per section of `model.md` whose values the
   state holds with no maximum number, e.g. an entity: its path, then
   how many, in all or per owner, at a horizon, e.g. `after 5 years`.
-  Then one line per input that can be large, e.g. an uploaded file.
-  Its lines carry no tag.
-- `## Response times`: one line first says how a time is measured and
-  on which machine, untagged. Then one tagged line per limit: what
-  it holds for, by path or as a group, then the duration: the pages
-  and the runs of `ui.md`, the calls of `api.md`.
-- A line for a group names what it leaves out, e.g. `Every other
+  Then one item per input that can be large, e.g. an uploaded file.
+  Its items carry no tag.
+- `Measured:`: its one item says how a time is measured and on which
+  machine, untagged.
+- `Response times:`: one tagged item per limit: what it holds for,
+  by path or as a group, then the duration: the pages and the runs
+  of `ui.md`, the calls of `api.md`. Its path is
+  `/performance/general/<tag>`.
+- An item for a group names what it leaves out, e.g. `Every other
   page, run and call`: each is under exactly one limit.
 
 ## Where it lives
@@ -59,7 +61,7 @@ Measured <where, from what to what>, on <machine>, at the sizes above.
   PostgreSQL seeded to the sizes of performance.md`.
 - A limit is covered on each page, run and call it holds for: one
   test each, citing its path, e.g.
-  `/performance/response-times/pages`.
+  `/performance/general/pages`.
 - The sizes are not cited: the seed follows them. The level checks,
   before timing, that the seeded data reaches each size.
 
@@ -67,21 +69,20 @@ A web application where associations plan the shifts of their
 members:
 
 ```
-# Performance
+# Shifts: performance
 
-## Sizes
-
+Sizes:
 - /core/model/association: 500, after 5 years.
 - /core/model/membership: 50 per association.
 - /planning/model/slot: 20 per association.
 - /planning/model/registration: 2 per member per week, kept 5 years.
 - /planning/model/absence: 10 per member per year, kept 5 years.
 
-## Response times
+Measured:
+- On the server, from the request received to the end of its
+  answer, on 4 cores, at the sizes above.
 
-Measured on the server, from the request received to the end of its
-answer, on 4 cores, at the sizes above.
-
+Response times:
 - [export] /api/export-registrations: at most 5 s.
 - [pages] Every other page, run and call: at most 300 ms.
 ```

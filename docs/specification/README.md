@@ -33,7 +33,7 @@ In `docs/`, each only when needed; `technical.md` and `security.md`
 always.
 
 A domain is a folder of `docs/` holding its own documents; its
-`README.md` says `Depends on: /tasks, /users.`
+`README.md` lists, under `Depends on:`, the domains it depends on.
 
 The top level is the whole software: it may depend on every domain,
 and no domain depends on it. It holds what spans the domains, e.g. the
@@ -63,47 +63,100 @@ Each document, what it holds, and what its tags mark:
   - tags for cases and definitions.
 - `migrations.md`: changes of stored data of an earlier form
   - tags for cases.
-- `ui.md` or `_ui/`: the elements of each page, and the events that
-  change them
+- `ui.md`: the elements of each page, and the events that change them
   - tags for elements, events and outcomes.
-- `api.md` or `_api/`: calls into the software
+- `api.md`: calls into the software
   - tags for answers.
-- `outbound.md` or `_outbound/`: calls the software makes
+- `outbound.md`: calls the software makes
   - tags for requests and answers.
-- `contents.md` or `_contents/`: the communication goals of the
-  texts
+- `contents.md`: the communication goals of the texts
   - no tags.
 - `design.md` or `_design/`: look rules, mockups
   - no tags.
-- `scenarios.md` or `_scenarios/`: documented end-to-end tests
+- `scenarios.md`: documented end-to-end tests
   - no tags: a test cites a scenario by its section path.
 
-## Sections
+## Index
 
-- One `##` section per type, operation, element or scenario; a type
-  or operation has the same name across documents.
-- `###` groups items inside a section, in place of a prefix every
-  item repeats. A section holds either items or groups, never both.
-- The one `#` heading is the title of the document.
+`README.md`, in each domain and at the top level:
+
+- `Depends on:`: one domain per item, its path linked to its
+  `README.md`, then its role: `- [/time](../time/README.md): instants
+  and dates.` The top level depends on every domain: the list is the
+  index of the domains.
+- `Documents:`: one document or folder per item, linked, then its
+  role.
+
+## Overview
+
+`overview.md`, at the top level:
+
+- `Purpose:`: what the software is for.
+- `Non-goals:`: what it is not for, a capability it lacks included.
+
+## Form
+
+Every document has one form:
+
+- One title, `# <domain>: <role>`. The domain is the folder's
+  domain, e.g. `Accounts`; at the top level, the software's name. The
+  role is the file name: `model` for `model.md`, `index` for a
+  `README.md`; in a folder of one kind, the section's name.
+- The anonymous section, between the title and the first `##`, holds
+  what applies to the whole document.
+- Each `##` is one subject: a type, an operation, a page, a call, a
+  boundary, a text, a scenario. A type or an operation has the same
+  name in every document. No `##` is named `General`.
+- A section, anonymous or not, holds only clauses. A clause is its
+  word on its own line, then a list:
+
+  ```markdown
+  Inputs:
+  - `visitor: /accounts/model/visitor`
+  ```
+
+  A clause of one value is still a list. The words of each document
+  are in its file, in their order, each at most once per section.
+- `Statements:` is the generic clause, in any section of any
+  document, at any place in it: what no other clause fits, tagged or
+  not.
+- There are no `###` headings and no tables.
+
+## Folders of one kind
+
+- A large document is a folder in place of its file, `_<kind>/` for
+  `<kind>.md`, once the human chooses it, on the agent's proposal: a
+  kind is in one form, never both.
+- Each file of the folder is one section of `<kind>.md`, named by its
+  slug and titled `# <domain>: <section>`. The anonymous section is
+  `general.md`, titled `# <domain>: general`. A file holds no `##`.
+- The paths stay those of `<kind>.md`: `/ui/page-day/grid` for
+  `_ui/page-day.md`, `/ui/general/<tag>` for `_ui/general.md`.
+- Its `README.md`, titled `# <domain>: <kind> index`, is the map of
+  its sections: `Sections:`, one file per item, linked.
+- `_design/` is not a split `design.md`: it holds the mockups, as
+  [design.md](design.md) says.
 
 ## Tags and paths
 
-- A tag starts a line, unique under its heading: `- [empty] …`.
+- A tag starts a line, unique in its section: `- [empty] …`.
   Brackets only define a tag; a citation is a path.
 - A `!` tag marks what no test cites.
 - A path follows the headings under the title:
-  `/<domain>/<file>/<section>/<tag>`, or
-  `/<domain>/<file>/<section>/<group>/<tag>`. At the top level, it
-  has no domain: `/operations/quote/too-heavy`.
+  `/<domain>/<file>/<section>/<tag>`. At the top level, it has no
+  domain: `/operations/quote/too-heavy`. The clause words are not in
+  the path.
+- A tag of the anonymous section has the segment `general`:
+  `/operations/general/<tag>`.
 - Where its document says so, a tag nested under a tagged item is
   unique under it, and its path follows it: an outcome of `ui.md`,
-  `/ui/page-board/events/show/shown`.
+  `/ui/page-board/show/shown`.
 - Under its section, a path may start with `./`, which stands for
-  the path of that section; a group is written: `./view/title` in
-  Page Board for `/ui/page-board/view/title`.
+  the path of that section: `./title` in Page Board for
+  `/ui/page-board/title`.
 - The items of "any of:" or "all of:" carry no tag, since the
   statement above them carries it: an item citing a tag gives its
-  path, e.g. `- ./events/save/renamed`.
+  path, e.g. `- ./save-click/renamed`.
 
 ## Clauses
 
@@ -112,7 +165,7 @@ Each document, what it holds, and what its tags mark:
 
 ## Lists
 
-The items of a section or of a statement are a list:
+The items of a clause or of a statement are a list:
 
 - numbered when their order matters: the cases of an operation, read
   in order; the keys of a sort; the elements of a page, in display
@@ -120,9 +173,12 @@ The items of a section or of a statement are a list:
 - bulleted otherwise: fields, inputs, invariants, definitions, the
   conditions of "any of:" or "all of:".
 
+The lines that continue an item are indented. A nested list stays
+nested: the outcomes of an event, the ruling of a threat.
+
 ## Keywords
 
-- The keywords of the form are in English: the labels, e.g.
+- The keywords of the form are in English: the clause words, e.g.
   `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
   `applies`. The content is in the project's language.
 
@@ -131,17 +187,12 @@ The items of a section or of a statement are a list:
 The interfaces say how information and actions flow between the
 software and the outside: `ui.md`, `api.md`, `outbound.md`.
 
-- A large interface is a folder in place of its file, `_ui/`,
-  `_api/` or `_outbound/`: one file per section, named after it,
-  `general.md` included; its `#` title is the section's name. The
-  paths stay those of the file: `/ui/page-day/view/grid` for
-  `_ui/page-day.md`. Its `README.md` is the map of its sections.
 - An interface cites operations; an operation never cites an
   interface.
 - An operation that no interface runs is allowed: the model and the
   operations say what may happen, the interfaces what does.
-- `## General`, when needed, is its first section: what holds for
-  every other one.
+- Its anonymous section, when needed, holds what holds for every
+  section.
 - It gives every input of the operation it runs, the caller included,
   e.g. `visitor`, and `now` when the operation takes it.
 - It maps what it receives to inputs by type alone, e.g. a language
@@ -159,7 +210,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - The part that runs an operation holds only its binding and one
   line per case of the operation, its tag naming the case, also when
   two say the same: its tags name exactly the cases, and the reserved
-  tags of its document. Under `## General`, the answer to an
+  tags of its document. In the anonymous section, the answer to an
   inherited case holds for every operation inheriting it, in place of
   its line.
 - An interface does not restate what the model and the operations
@@ -192,7 +243,13 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `model.md`, `operations.md`, the interfaces, `security.md` and
   `performance.md`; a displayed text, e.g. a label of a mockup, is
   not a use.
-- A definition of constants by keys may be a Markdown table, after
-  its line; each column besides the keys is a value it names.
+- A definition of constants by keys nests one item per key, its
+  values after it:
+
+  ```
+  - [rate] The **rate** of a zone:
+    - `eu`: 5 €;
+    - `world`: 12 €.
+  ```
 - A use names a definition of its operation or of the one it extends,
   of its domain's `model.md`, or of a domain it depends on.

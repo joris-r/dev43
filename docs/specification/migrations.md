@@ -10,8 +10,11 @@ model it was written for.
 ```
 ## <Change>
 
-After: <path>, <path>.
-Earlier: <how the stored data differs from the model>.
+After:
+- <path>
+
+Earlier:
+- <how the stored data differs from the model>
 
 Cases:
 1. [<tag>] When <condition on the stored data>:
@@ -40,7 +43,8 @@ Cases:
 
 ## After
 
-- `After:` cites the migrations that run before this one; without
+- `After:` cites the migrations that run before this one, one per
+  item; without
   it, the migration depends on none.
 - It cites migrations of its domain or of a domain its domain depends
   on.
@@ -50,18 +54,20 @@ Cases:
 ## Earlier
 
 - Every migration has its `Earlier:`.
-- `Earlier:` states only how the stored data differs from the model
+- `Earlier:` states, one difference per item, only how the stored data differs from the model
   the migration was written for; all it does not name is that model.
 - A field, a type or a value that model no longer has is declared
   there with its type:
 
   ```
-  Earlier: users have `email_verified_at`, a time or none.
+  Earlier:
+  - users have `email_verified_at`, a time or none.
   ```
 - A rename is a migration:
 
   ```
-  Earlier: sessions name `shared` as `public`.
+  Earlier:
+  - sessions name `shared` as `public`.
   ```
 
 ## Cases
@@ -80,19 +86,23 @@ A web application where associations plan the shifts of their
 members:
 
 ```
-# Migrations
+# Core: migrations
 
 ## Name trim
 
-Earlier: names may have blank characters at their ends.
+Earlier:
+- names may have blank characters at their ends.
 
 Cases:
 - [trimmed] Effect: each association's name becomes its trimmed form.
 
 ## Name lines
 
-After: /core/migrations/name-trim.
-Earlier: names may hold line breaks.
+After:
+- /core/migrations/name-trim
+
+Earlier:
+- names may hold line breaks.
 
 Cases:
 - [lines] Effect: each association's name has each run of blank
@@ -101,7 +111,8 @@ Cases:
 
 ## Session sharing
 
-Earlier: sessions have no `shared` nor `created_at`.
+Earlier:
+- sessions have no `shared` nor `created_at`.
 
 Cases:
 - [existing] Effect: each session is not shared, and created `now`.
