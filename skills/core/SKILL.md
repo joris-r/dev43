@@ -5,80 +5,371 @@ description: Dev43 process rules. Load at the start of every session in a Dev43 
 
 # Dev43 rules
 
-This project follows the Dev43 process. These rules restrict what you
-may do. They override your defaults. When a rule and a request conflict,
-stop and ask the human.
+This project follows the Dev43 process and rules. They override your defaults.
+When a rule and a request conflict, stop and ask the human.
 
-Golden rule: humans make every important or impactful decision.
+Golden rule: humans make every important or impactful decision. So the
+specification documents every decision the human cares about and a
+competent agent could make otherwise.
 
-Silver rule, its dual: a statement belongs in the specification only if
-a competent agent could reasonably have chosen otherwise and the human
-would care, or if the specification would be open without it.
+Silver rule: what the human does not care about, and what a competent
+agent would infer, is left to the agents.
 
-## Line of responsibility
+## Software development process: the four phases
 
-- The human reviews the specification and tries the software. Agents
-  check the tests and the code, each check in a fresh context (see
-  Agent checks).
-- An increment changes no decision the human approved. Such a change
-  escalates: stop, explain it, and propose it as a change of the
-  specification, reviewed by the human.
-- This holds in every increment. Without supervision, the human acts as
-  the orchestrator: approves the plan, answers you, reviews the
-  specification. Under supervision, `dev43:supervise` takes that role
-  for everything but the specification.
+An increment moves forward through 4 possible phases:
 
-## State
+1. Planning phase: settles the shape of the increment;
+2. Specification phase: updates the specification;
+3. Tests phase: updates the test suites;
+4. Implementation phase: updates the source code.
 
-The state of the process lives in git: every commit you make records
-it in trailers.
+## Git
 
-- Before any work, read the state, from the last commit that records
-  it: `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`.
-  Compare its `Dev43` trailer with `version` in
-  `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: a lower major
-  or minor version, load `dev43:migrate`; a patch difference, tell the
-  human and, on their approval, record the new version in your next
-  commit. A beta plugin version, e.g. `5.0.0-beta.1`, loads no
-  migration, whatever the project's version: the project follows the
-  beta as it is, and records its version in your next commit.
-- The trailers, in this order, in the message's last paragraph with any
-  other trailers:
-  - `Dev43:` the plugin version.
-  - `Dev43-Specification:` `complete` or `partial` (see
-    Specification).
-  - `Dev43-Increment:` the slug.
-  - `Dev43-Feature:` the feature whose outline the increment carries
-    out, if any.
-  - `Dev43-Scope:` the scope, in one sentence.
-  - `Dev43-Shape:` the shape.
-  - `Dev43-Phases:` the phases of the plan, in order, e.g.
-    `Specification, Tests, Implementation`.
-  - `Dev43-Gates:` the gates of the plan besides the final review, e.g.
-    `Specification Exploration`, or `none`.
-  - `Dev43-Next:` the phase that starts after this commit, or `Pause`.
-  In Pause, only `Dev43`, `Dev43-Specification` and `Dev43-Next`.
-  Copy unchanged values from the previous state.
-- The step within a phase is not recorded: it lives in the
-  conversation. The human never clears your context while work is
-  uncommitted. If a session starts with uncommitted changes
-  (`git status`), tell the human and ask which step you are at; never
-  guess.
-- Start every message with `[<Phase> · <Step>]`, the phase and step
-  you are in once the message's changes are made.
+The project is a git repository and the process uses it. Each
+Specification, Tests and Implementation phase ends in one commit.
+Planning has no commit: its plan goes in the trailers of the first
+commit.
 
-## Plan and gates
+The index belongs to the human, who stages each file or hunk of the
+specification once read. Stage only at a commit. Leave pushing to the
+human.
 
-- Between increments, Phase is Pause and no step applies; your
-  messages start with `[Pause]`. Pause is a free discussion: change
-  nothing but `docs_future/BACKLOG.md`. Any other change, even one line
-  of configuration, is an increment.
-- When the human starts an increment, or the plan no longer fits, use
-  the `dev43:planning` skill: it proposes the plan.
-- A gate is a point where you stop and wait for the human's review:
-  the Exploration or the Verification of a phase, as the plan lists
-  them. The human passes it with `next`. The plan proposes gates of
-  Specification; the human may add one to Tests or Implementation,
+### Decision records
+
+The commit bodies are the project's decision record, in place of ADRs.
+
+- Each commit body records the main decisions of its work, one or two
+  lines each: what was decided and why, and the alternative set aside
+  when it was a real contender.
+- The specification states what is decided, never why: the reasons
+  live in the commit bodies only.
+- Before settling a point that may have been decided before, or
+  reopening one, look for the earlier decision:
+  `git log --grep=<keyword>`, or `git log -- <file>` for the history
+  of a document. A decision the human approved holds until the human
+  reopens it. To change one, escalate: stop, explain it, and propose
+  it as a change of the specification, reviewed by the human.
+
+## The three steps of a phase
+
+Each phase but Planning goes through 3 steps, each carried by the agent
+or with the human:
+
+1. Exploration: settle the open points of the phase. With the human,
+   discuss in plain text, one point at a time. No wall of text.
+2. Production: write the change without interruption, marking in the
+   file with `@dev43:unsure` each choice you are unsure of.
+3. Verification: review the change and rule on the marks. The human
+   reviews, or an agent check does; with the human, the word `marks`
+   goes through them one by one.
+
+Start every message with `[<Phase> · <Step>]`, the phase and step you are in
+once the message's changes are made.
+
+A gate is a stop at the end of Exploration or Verification, where you
+wait for the human's `next`.
+
+## Exploration instructions
+
+With the human:
+
+- Exploration is a discussion, not a report. Ask one question or make
+  one proposal, then wait; let the answer decide what comes next.
+- Raise only what you cannot settle with confidence: the human's goals
+  and preferences, real trade-offs, choices you doubt. What you would
+  recommend with confidence, choose in Production.
+- A skill's list of Exploration topics is your agenda, not a message
+  template.
+- A proposal the human did not object to counts as accepted.
+- When nothing is left to raise, say so: `next` starts Production.
+
+## Production instructions
+
+- Write the change without interruption, marking each choice you are
+  unsure of (see Marks).
+- Before handing over, run the checks of the phase (see its skill)
+  and fix what fails: a review covers only work that passes them.
+- Hand over to the reviewer: the human at a gated Verification, an
+  agent check otherwise (see Agent checks). Give the check results
+  and your marks, each with its file and line and one line on why.
+
+## Verification instructions
+
+- The reviewer rules on each mark (see Agent checks for the marks it
+  leaves to the human) and reports its findings; the human may also
+  edit the artifacts directly.
+- Apply the rulings, fix or dispute the findings, remove the ruled
+  marks, and run the checks again.
+- Verification is complete when the checks pass, no mark remains (see
+  Marks), and the reviewer approves: `next` from the human, no finding
+  left from the agent check. Then make the exit commit.
+
+## Specification coverage
+
+The specification can be complete or partial. When partial, some behavior
+of the software is unspecified. This can only happen when the process Dev43
+has been started on an existing software. New behavior is always specified.
+Existing unspecified behavior is kept, or specified.
+
+## Planning phase
+
+The Planning phase settles the plan: the increment's shape and which gates are active.
+
+There are 9 possible shapes:
+
+1. full
+  - phases: Specification, Tests, Implementation
+  - goal: change behavior
+2. technical
+  - phases: Specification, Implementation
+  - goal: technical software update, same behavior
+  - involves a material decision (golden rule)
+3. clarify
+  - phases: Specification, Tests
+  - goal: clarify existing specified behavior
+4. specify-existing
+  - phases: Specification, Tests
+  - goal: document existing non-specified behavior
+5. specify-future
+  - phases: Specification
+  - goal: specify future behavior
+6. fix
+  - phases: Tests, Implementation
+  - goal: fix a bug, same specified behavior
+  - a bug that comes from the specification is `clarify` or `full`
+7. formal
+  - phases: Specification
+  - goal: formal change of the specification, same behavior, no path
+    or tags changes
+8. tests-only
+  - phases: Tests
+  - goal: update test or test tooling, same behavior
+9. code-only
+  - phases: Implementation
+  - goal: software, tooling or configuration update, same behavior
+  - involves only immaterial or derivable decisions (silver rule)
+
+## Returns
+
+A return goes back to an earlier phase when a later step shows it was
+wrong, e.g. a disputed test, or a rejection at the final review. The
+human decides a return to Specification; an agent check may decide a
+return to Tests.
+
+1. Commit the uncommitted work of the current phase, if any, as
+   `[<increment>] <Phase> (wip)`, its marks included, Next the phase
+   you return to.
+2. Redo that phase from its Exploration, with the gates of the plan.
+   Redo each later phase only where the return changed what it builds
+   on.
+3. The exit commit of each phase done again, the one resumed on its
+   wip commit included, is `[<increment>] <Phase> (return)`.
+4. When a phase resumes on its wip commit, raise again its marks that
+   still apply; remove the others once the reviewer agrees.
+
+The body of the first `(return)` commit says, in a line, why the
+return happened.
+
+## Abandon
+
+An abandon stops an increment before its end and undoes its work,
+keeping only what the human chooses: the project returns to Pause as
+it was before the increment. Only the human decides it, from any
+phase. Then:
+
+1. List what to keep from the increment (e.g. backlog edits) and
+   wait for the human's answer.
+2. Set aside what is kept of the uncommitted work, e.g. its `git diff`
+   in a file, then discard the uncommitted work. If the increment has
+   commits, undo them in one go: `git revert --no-commit <first>^..HEAD`,
+   where `<first>` is its first commit. Re-apply what is kept.
+3. Rewrite the backlog entry the increment came from as the need it
+   served, or remove it if the need is gone; record no rejected idea in
+   the backlog. If the increment carries out an outline, its entry is
+   in `docs_future/<feature>/BACKLOG.md`: ask the human whether to
+   rewrite it, remove it, or abandon the feature.
+4. Commit everything as `[<increment>] Abandon`, the body saying why,
+   and what would have avoided it, as a proposal labelled project or
+   plugin (see Final review); Next is `Pause`.
+
+## How to read specification
+
+Documents live in:
+
+- `docs/` the top-level domain: the software as a whole
+  - it depends on every other domain, and none depends on it
+- `docs/<domain>/` specific domains
+  - can depend on other domains
+- `docs_future/<feature>` specification of futur features
+  - as patch file to be opened into `docs/`
+
+In the Dev43 skills and commands, `docs/` and `docs_future/` name
+folders that are by default at the project root. A file `.dev43.toml`
+at the project root may declare, relative to the root:
+- in `specification`, another path for `docs/`;
+- in `future`, another path for `docs_future/`.
+Use the declared paths in commands and citations of files.
+
+Index document:
+
+- `README.md`, in each domain
+  - the documents of the domain, and under `Depends on:` the domains
+    it depends on
+
+Functional documents:
+
+- `model.md` xor `_model/*.md`
+  - data types, states, invariants and definitions
+- `operations.md` xor `_operations/*.md`
+  - initial state, operations on data
+- `ui.md` xor `_ui/*.md`
+  - views structure, asynchronous events
+- `api.md` xor `_api/*.md`
+  - calls into the software and their answers
+- `outbound.md` xor `_outbound/*.md`
+  - calls the software makes and their answers
+- `migrations.md` xor `_migrations/*.md`
+  - migration of earlier version stored data
+
+Non-functional documents:
+
+- `overview.md`
+  - the purpose of the domain and its non-goals
+- `technical.md` xor `_technical/*.md`
+  - how the software is built and tested.
+- `security.md` xor `_security/*.md`
+  - the threat model with mitigation
+- `performance.md` xor `_performance/*.md`
+  - the sizes and the response times
+- `design.md` xor `_design/*`
+  - the mockups and the look rules.
+- `contents.md` xor `_contents/*.md`
+  - the communication goals of the texts.
+- `scenarios.md` xor `_scenarios/*.md`
+  - user journeys, abuse scenarios
+
+In documents:
+
+- one unique `# document title`
+- an anonymous section before the first `##`, its path segment `general`
+- free named sections `## <topic>`
+- In sections:
+  - lists of statements introduced by `<clause>:`
+  - numbered lists when order matters
+  - bullet list when order is unspecified
+
+When documents are a folder `_<document>/`, the anonymous section is
+the file `_<document>/general.md`.
+
+A statement can start with tag `[<words>]` (subject to test) or
+tag `[!<words>]` (untested). Tag are unique within a section.
+
+Tagged statements are referenced by path (in test or in documents): 
+
+- `/<document>/<section>/<tag>` or
+- `/<domain>/<document>/<section>/<tag>`
+
+To locate the statement of a path, read its segments left to right:
+
+1. Domain: the first segment, when it names a folder of `docs/`; none
+   at the top level.
+2. Document: the next segment, `<document>.md` in that folder, or
+   the folder `_<document>/`.
+3. Section: the next segment, the slug of a `## <name>` heading:
+   lowercase, accents removed, spaces to hyphens, other characters
+   dropped. `general` is the anonymous section. In a folder
+   `_<document>/`, the section is the file `<section>.md`.
+4. Tag: the line of that section that starts with a tag whose slug,
+   `!` dropped, is the segment: `[générée]` for `generee`. A further
+   segment is a tag nested under that tagged
+   item, e.g. an outcome of an event in `ui.md`.
+
+A path that ends at the section cites the whole section, e.g. a
+scenario. A path starting with `./` is relative to the section it is
+written in.
+
+## Backlog, future specification and agentic supervision
+
+The file `docs_future/BACKLOG.md` is the project backlog: candidate increments.
+Propose to add any important matter discover during an increment.
+
+The folder `docs_future/<feature>/` is a large change specified ahead of time: one
+git patch of `docs/` per increment of its outline,
+in `docs_future/<feature>/BACKLOG.md`. The human runs its increments one
+at a time, or `dev43:supervise` runs them through sub-agents.
+Under supervision, `dev43:supervise` answers in place of the human,
+except on the specification, which the human reviews.
+
+A list of `docs_future/BACKLOG.md` or `docs_future/<feature>/BACKLOG.md`
+left empty keeps one item, `Nothing To Report`.
+
+## Pause
+
+Pause is a non-phase that exists between increments. Messages start with
+`[Pause]`. You can discuss with the human, you can only edit and commit changes
+in `docs_future/BACKLOG.md`, commit message start with `[backlog]`. If the user
+wants to do work that needs to modify the project files, propose an increment.
+Always start with the planning phase: use the `dev43:planning` skill.
+
+
+## Final review
+
+The final review ends the last phase, after its checks and agent
+checks pass, in place of its Verification gate. It is always a gate.
+
+Hand over, each point in a line or two:
+
+1. The specification changes the human has not reviewed at a gate:
+   all of them without a Specification Verification gate, e.g. a
+   `technical` or `formal` increment
+   (`git diff <base> -- docs docs_future`, where `<base>` is the last
+   commit before the increment); otherwise those written after it
+   (see Late points).
+2. What changed for a user, and how to try it.
+3. The retrospective, or "none":
+   - Project: technical debt, architecture, what was learned, what
+     follows for the backlog.
+   - Feature, for an outline increment: the lessons later increments
+     of the outline need, one line each, naming the increments it
+     serves. A lesson that changes a future decision escalates.
+   - Process, only if something went wrong, a return included: its
+     cause, and what would have avoided it (rules, agent context,
+     thresholds, skill instructions), labelled project (e.g. its
+     `CLAUDE.md`) or Dev43 plugin.
+   - Going further: up to three leads from the increment's actual
+     work, never generic: a concept or pattern at play, a quality or
+     security point worth examining. The human picks one or none.
+
+The human reviews, tries the software, and rules on each point. End
+the hand-over with: "`points`: go through the points and leads one
+by one." Then:
+
+- apply what the human approved, in project files and backlogs, never
+  in the specification;
+- write the approved lessons under `## Lessons` in
+  `docs_future/<feature>/BACKLOG.md`, and remove the lessons whose
+  increments are all done;
+- for an approved plugin change, never edit the plugin: give the human
+  an issue for https://github.com/joris-r/dev43/issues in a code
+  block of its own, nothing else in it: a title line, then the
+  project, the increment, the Dev43 version, and the change in a
+  sentence or two;
+- remove from `docs_future/BACKLOG.md` the entry the increment did, if
+  any;
+- run the checks of the last phase again, then make the exit commit.
+
+
+
+
+
+
+------------------------------------------------------------------------------------------
+
+## Phases and gates
+
+- When the plan no longer fits, use the `dev43:planning` skill again.
+- The plan proposes gates of Specification; the human may add one to Tests or Implementation,
   where their review comes after the agent checks.
 - The final review, after the last phase, is always a gate, the
   human's (see Final review).
@@ -101,78 +392,11 @@ it in trailers.
   end Exploration, start Production."
 - After an exit commit, load the next phase's skill and start it in the
   same message.
-- Production ends when you hand over, or, where Verification has no
-  gate, when you commit. First run the checks of the phase (see its
-  skill) and fix what fails: a review covers only work that passes
-  them. At a gate the human reviews, hand over with the check results
-  and your marks (file and line), with one line on each saying why.
-- Verification by the human: they rule on each mark or edit the
-  artifacts directly; you apply the rulings, remove the marks and run
-  the checks again. The step is complete when the checks pass, no mark
-  remains (see Marks), and the human approves.
-- Direct phase: no specification, no retrospective. Make the change,
-  run the Full check of `docs/technical.md` and the agent check
-  [security] of the Implementation skill, and hand over as usual. On
-  `next`, commit as `[<increment>] <Kind>`, where `<Kind>` names the
-  work in one word, e.g. Tooling, Config, Dependencies, Fix;
-  Next is `Pause`.
-- Abandon: only the human decides to abandon an increment, from any
-  phase. Then:
-  1. List what to keep from the increment (e.g. backlog edits) and
-     wait for the human's answer.
-  2. Discard the uncommitted work. If the increment has commits, undo
-     them in one go: `git revert --no-commit <first>^..HEAD`, where
-     `<first>` is its first commit. Re-apply what is kept.
-  3. Rewrite the backlog entry the increment came from as the need it
-     served, or remove it if the need is gone. Record no rejected idea.
-  4. Commit everything as `[<increment>] Abandon`, the body saying why;
-     Next is `Pause`.
 
-## Final review
 
-The last phase's work ends at the final review, where the human:
 
-- reviews the specification change of the increment, unless a
-  Specification Verification gate already covered it:
-  `git diff <base> -- docs docs_future`, where `<base>` is the last
-  commit before the increment;
-- tries the software: hand over what changed for a user and how to
-  try it, in a few lines;
-- rules on the retrospective (see Retrospective).
 
-Before the exit commit, apply what the human approved, remove from
-`docs_future/BACKLOG.md` the entry the increment did, if any, and run
-the checks of the last phase again.
 
-## Retrospective
-
-Prepare it before the final review, each point in a line or two, or
-say there is none. Topics:
-
-- The project: technical debt, architecture, what was learned, and
-  what follows for the backlog.
-- The feature, when the increment carries out an outline: what a
-  later increment of the outline would get wrong without being told.
-  One line per lesson, starting with the increments it serves; what
-  the specification or the code shows is found there. On approval,
-  write it under `## Lessons` in `docs_future/<feature>/BACKLOG.md`,
-  and remove the lessons whose increments are all done. A lesson that
-  changes a decision of the future specification escalates (see Line
-  of responsibility).
-- The process, only if something went wrong: rules, agent context,
-  thresholds, skill instructions. Label each change with its target:
-  the project (e.g. its `CLAUDE.md`) or the Dev43 plugin. Never edit
-  the plugin; for an approved plugin change, give the human the text
-  to send to Dev43 (https://github.com/joris-r/dev43/issues): the
-  project, the increment, the Dev43 version, and the change in a
-  sentence or two.
-- Going further: up to three leads drawn from the increment's actual
-  work, never generic, or none: a concept or pattern at play, or a
-  quality or security point worth examining. The human picks one or
-  none; nothing is committed.
-
-Its result goes in the increment's last commit: project files and the
-backlogs, never the specification.
 
 ## Agent checks
 
@@ -192,25 +416,6 @@ that it does not share your blind spots.
 - Every phase runs its agent checks before its exit commit, in the
   last phase before the final review: the next phase builds on it,
   and the tests are read-only after theirs.
-
-## Returns
-
-A return goes back to an earlier phase when a later step shows it was
-wrong, e.g. a disputed test, or a rejection at the final review. The
-human decides a return to Specification; an agent check may decide a
-return to Tests.
-
-1. If the current phase has uncommitted work, commit it as
-   `[<increment>] <Phase> (wip)`, with Next the phase you return to.
-   Its marks stay in it.
-2. Redo the phase from its Exploration, which is a gate. Each phase
-   done again ends its subject with ` (return)`, including the one you
-   left when it resumes on top of its wip commit. The phases after it
-   are done again only where the return changed what they build on.
-3. When a phase resumes on its wip commit, raise again its marks that
-   still apply, and remove the others once the reviewer agrees.
-
-History is never rewritten: no amend, squash or rebase of a commit.
 
 ## Marks
 
@@ -243,72 +448,170 @@ and records that they must act on it.
   documents do not count. To quote a mark in a new document, write
   `@dev43\:`.
 
-## Specification
+<!-- UNSURE: "Other flows" of the outline is four sections: Pause, Direct phase, Returns, Abandon -->
 
-- `docs/` and `docs_future/`, in the Dev43 skills and commands, name
-  the folders that `.dev43.toml` at the project root declares as
-  `specification` and `future`, relative to the root; without the file
-  or the key, `docs/` and `docs_future/`. Use the declared paths in
-  commands and citations of files. The project root holds the code and
-  the tests.
-- `docs/` is the specification of the software as it exists.
-  `docs_future/<feature>/` is a large change written ahead, one git
-  patch of `docs/` per increment of its outline, in
-  `docs_future/<feature>/BACKLOG.md`.
-  `docs_future/BACKLOG.md` is the project backlog. The
-  `dev43:specification` skill gives their forms.
+## Direct phase
+
+No specification, no retrospective. Make the change, run the Full
+check of `docs/technical.md` and the agent check [security] of the
+Implementation skill, and hand over as usual. On `next`, commit as
+`[<increment>] <Kind>`, where `<Kind>` names the work in one word,
+e.g. Tooling, Config, Dependencies, Fix; Next is `Pause`.
+
+## Late points
+
+A point discovered after the Specification phase:
+
+- the human would not care (silver rule): tests and code only;
+- it belongs in the specification but needs no new test (e.g. a
+  technical decision): write it in the change, marked; the human
+  reviews it at the next gate of theirs;
+- new behavior that one or two new tests can check: an Amendment
+  (see the Implementation skill);
+- anything larger, or a change to what was agreed: escalate, and
+  propose a return (see Returns).
+
+Never leave it only in your memory or a commit message.
+
+
+## State and commits
+
+The state of the process lives in git: every commit you make records
+it in trailers.
+
+- Before any work, read the state, from the last commit that records
+  it: `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`.
+  Compare its `Dev43` trailer with `version` in
+  `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: a lower major
+  or minor version, load `dev43:migrate`; a patch difference, tell the
+  human and, on their approval, record the new version in your next
+  commit. A beta plugin version, e.g. `5.0.0-beta.1`, loads no
+  migration, whatever the project's version: the project follows the
+  beta as it is, and records its version in your next commit.
+- The trailers, in this order, in the message's last paragraph with any
+  other trailers:
+  - `Dev43:` the plugin version.
+  - `Dev43-Specification:` `complete` or `partial` (see
+    Specification: reading).
+  - `Dev43-Increment:` the slug.
+  - `Dev43-Feature:` the feature whose outline the increment carries
+    out, if any.
+  - `Dev43-Scope:` the scope, in one sentence.
+  - `Dev43-Shape:` the shape.
+  - `Dev43-Phases:` the phases of the plan, in order, e.g.
+    `Specification, Tests, Implementation`.
+  - `Dev43-Gates:` the gates of the plan besides the final review, e.g.
+    `Specification Exploration`, or `none`.
+  - `Dev43-Next:` the phase that starts after this commit, or `Pause`.
+  In Pause, only `Dev43`, `Dev43-Specification` and `Dev43-Next`.
+  Copy unchanged values from the previous state.
+- The step within a phase is not recorded: it lives in the
+  conversation. The human never clears your context while work is
+  uncommitted. If a session starts with uncommitted changes
+  (`git status`), tell the human and ask which step you are at; never
+  guess.
+- A phase ends in one exit commit: on `next` at a gate of the human,
+  or once its checks pass elsewhere. `git add -A`, then commit as
+  `[<increment>] <Phase>`, with a body recording its decisions (see
+  Decision records), and the state trailers, Next the next
+  phase of the plan or `Pause`.
+- The only other commits are a Direct phase's, a wip commit (see
+  Returns), an Amendment during Implementation (see its skill), an
+  Abandon, a migration and, in Pause, a commit of
+  `docs_future/BACKLOG.md`.
+  All carry the state trailers.
+- History is never rewritten: no amend, squash or rebase of a commit.
+
+## Specification: reading
+
+- The project root holds the code and the tests.
+- `docs/` is the specification of the software as it exists. The
+  `dev43:specification` skill gives the forms of `docs/` and
+  `docs_future/`.
+- The change of an increment is its diff of the specification:
+  `git diff <base> -- docs docs_future`.
+- Each statement always holds, in whatever document and domain: a
+  document adds to the others and never overrides one.
+- Specification, tests and implementation are linked by refinement: an
+  implementation may behave beyond what is specified. Behavior outside
+  the specified domain is left unspecified. Technical statements
+  constrain the implementation directly and are checked in review, not
+  by tests.
+<!-- UNSURE: how a path is built and resolved is here, where to place tags is in writing constraints -->
+- A tag is on a statement of behavior (something the software could
+  be seen to break): ``1. [empty] When `text` is empty.`` Brackets only
+  define a tag; a citation is a path. A `!` tag marks a statement no
+  test can check, or a technical statement: `[!datastar-js]`.
+- The clause words are not in a path. A tag segment is slugged like a
+  section: `État à vérifier` gives `etat-a-verifier`, `[générée]`
+  gives `generee`, `[!datastar-js]` gives `datastar-js`.
+- A local name, `<word>`, names a value within one case or one
+  statement: a new thing a change makes, e.g. `<session>`, or a value
+  a displayed text shows, e.g. "No task <number>.". The statement that
+  introduces it says what it stands for.
+- A definition names a value computed from the inputs and the state,
+  for its whole operation or domain. It is a pure function of its
+  arguments and the state: it always has one value and changes
+  nothing.
+- The `Dev43-Specification` trailer says whether `docs/` covers the
+  whole software (`complete`) or only some zones (`partial`, for Dev43
+  adopted on existing code); absent means `complete`. In partial mode:
+  - a zone is specified once its documents exist; `model.md` holds
+    only what the specified zones use;
+  - a case the human leaves open is a case of its own, saying
+    `unspecified` (see `dev43:specification`): no test cites it, and
+    the code keeps its existing behavior there;
+  - everything else is unspecified, as is.
+
+## Specification: writing constraints
+
 - The specification is closed: the model declares all the data, the
   operations settle every input in every state, the UI gives every
   operation a trigger and every outcome a display. Tests and code are
   derived from it without a question to the human.
-- Within that, write the minimum, by the silver rule: a value the
-  human does not care about is left free, and said so. Everything
-  else is derived by agents, in tests and code. Mark a choice you are
-  unsure of.
-- Specification, tests and implementation are linked by refinement: an
-  implementation may behave beyond what is specified. State each
-  statement of behavior as an outcome observable over the specified
-  domain; an absence only when a test can observe it. Behavior outside
-  that domain is left unspecified. Technical statements constrain the
-  implementation directly and are checked in review, not by tests;
-  one may carry a `!` tag, so that a document can cite it.
-- Traceability:
-  - A tag is a short name in brackets starting a line, unique in
-    its section, on every statement of behavior (something the
-    software could be seen to break): ``1. [empty] When `text` is
-    empty.`` Brackets only define a tag; a citation is a path.
-    It is written in the project's language, accents included:
-    `[générée]`.
-  - A path follows the headings under the title:
-    `/<domain>/<file>/<section>/<tag>` or `/<domain>/<file>/<section>`;
-    at the top level, no domain: `/operations/quote/too-heavy`. The
-    clause words are not in the path. Segments: lowercase, accents
-    removed, spaces to hyphens, punctuation dropped:
-    `/operations/add-task/empty`, `État à vérifier` gives
-    `etat-a-verifier`, `[générée]` gives `generee`.
-  - A tag of the anonymous section has the segment `general`:
-    `/operations/general/<tag>`.
-  - Where its document says so, a tag nested under a tagged item is
-    unique under it, and its path follows it: an outcome of `ui.md`,
-    `/ui/page-board/show/shown`.
-  - Under its section, a path may start with `./`, which stands for
-    the path of that section: `./title` in Page Board for
-    `/ui/page-board/title`.
+- Every future version stays applicable to `docs/`: a commit that
+  changes `docs/` updates the future versions it breaks.
+- In partial mode, an increment may change existing behavior only
+  where `docs/` specifies it. To change other existing behavior, first
+  specify its zone in a `specify-existing` increment. Only the human sets the mode to
+  `complete`, once no `unspecified` case is left.
+- Form, in every document:
+  - The top level holds what spans the domains, e.g. the UI, the scenarios, the threat model. What
+    several domains use, e.g. shared types, is a domain of its own,
+    which they depend on.
+  - One title, `# <domain>: <role>`. The domain is the folder's
+    domain, e.g. `Accounts`; at the top level, the software's name.
+    The role is the file name: `model` for `model.md`, `index` for a
+    `README.md`; in a folder of one kind, the section's name.
+  - The anonymous section holds what applies to the whole document.
+  - Each `##` is one subject: a type, an operation, a page, a call, a
+    boundary, a text, a scenario. A type or an operation has the same
+    name in every document. No `##` is named `General`.
+  - There are no `###` headings and no tables.
+- Folders of one kind: a large document is a folder in place of its
+  file, `_<kind>/` for `<kind>.md`, once the human chooses it, on the
+  agent's proposal. Each file of the folder is titled
+  `# <domain>: <section>`, `general.md` `# <domain>: general`. A file
+  holds no `##`. Its `README.md`, titled `# <domain>: <kind> index`,
+  is the map of its sections: `Sections:`, one file per item, linked.
+- Tags and paths:
+  - A tag is on every statement of behavior. Where its document says so, a tag nested under a tagged item is
+    unique under it. It is written in the project's language, accents
+    included: `[générée]`.
+  - A technical statement may carry a `!` tag, so that a document can
+    cite it.
   - The items of "any of:" or "all of:" carry no tag, since the
     statement above them carries it: an item citing a tag gives its
     path, e.g. `- ./save-click/renamed`.
   - Bindings (route, call, command), inputs and fields carry no
     tag; definitions do, and are tested like any tag.
   - Tests cite paths in a comment; documents cite them as plain text.
-  - A tag starting with `!` marks a statement no test cites: one no
-    test can check, or a technical statement: `[!datastar-js]`. Its
-    path drops the `!`, like other punctuation.
   - A scenario is one end-to-end test, cited by its section path; its
     steps carry no tags.
   - A threat of `security.md` is tagged, its path
     `/security/<boundary>/<tag>`; it is covered by the test of an
-    abuse scenario whose `Plays:` cites its path, or tagged `!`. Its ruling cites
-    the paths of its mitigation, whose tests cover it.
+    abuse scenario whose `Plays:` cites its path, or tagged `!`. Its
+    ruling cites the paths of its mitigation, whose tests cover it.
   - A case of `migrations.md` is tagged; it is covered by one test
     from stored data of the earlier form; a released migration and
     its tests are never edited.
@@ -319,25 +622,7 @@ and records that they must act on it.
     human checks the look by eye, and reads the texts against their
     goals, at review; [soundness] checks the mockups against `ui.md`,
     and that every text an interface shows or sends cites its goal.
-- Form, in every document:
-  - A domain is a folder of `docs/` holding its own documents; its
-    `README.md` lists, under `Depends on:`, the domains it depends
-    on. The top level is the whole software: it may depend on every
-    domain, and no domain depends on it. It holds what spans the
-    domains, e.g. the UI, the scenarios, the threat model. What
-    several domains use, e.g. shared types, is a domain of its own,
-    which they depend on.
-  - Each statement always holds, in whatever document and domain: a
-    document adds to the others and never overrides one.
-  - One title, `# <domain>: <role>`. The domain is the folder's
-    domain, e.g. `Accounts`; at the top level, the software's name.
-    The role is the file name: `model` for `model.md`, `index` for a
-    `README.md`; in a folder of one kind, the section's name.
-  - The anonymous section, between the title and the first `##`,
-    holds what applies to the whole document.
-  - Each `##` is one subject: a type, an operation, a page, a call, a
-    boundary, a text, a scenario. A type or an operation has the same
-    name in every document. No `##` is named `General`.
+- Clauses:
   - A section, anonymous or not, holds only clauses. A clause is its
     word on its own line, then a list: `Inputs:`, then
     ``- `visitor: /accounts/model/visitor` ``. A clause of one value
@@ -347,88 +632,47 @@ and records that they must act on it.
   - `Statements:` is the generic clause, in any section of any
     document, at any place in it: what no other clause fits, tagged
     or not.
-  - There are no `###` headings and no tables.
-  - A large document is a folder in place of its file, `_<kind>/` for
-    `<kind>.md`, once the human chooses it, on the agent's proposal: a
-    kind is in one form, never both. Each file of the folder is one
-    section of `<kind>.md`, named by its slug and titled
-    `# <domain>: <section>`. The anonymous section is `general.md`,
-    titled `# <domain>: general`. A file holds no `##`. The paths stay
-    those of `<kind>.md`: `/ui/page-day/grid` for `_ui/page-day.md`,
-    `/ui/general/<tag>` for `_ui/general.md`. Its `README.md`, titled
-    `# <domain>: <kind> index`, is the map of its sections:
-    `Sections:`, one file per item, linked. `_design/` is not a split
-    `design.md`: it holds the mockups.
   - One clause per line: a condition, then its outcome. A compound
     condition is a list, "any of:" or "all of:".
-  - The items of a clause or of a statement are a list: numbered
-    when their order matters (the cases of an operation, read in
-    order; the keys of a sort; the elements of a page, in display
-    order), bulleted otherwise (fields, inputs, invariants,
-    definitions, the conditions of "any of:" or "all of:"). The lines
-    that continue an item are indented. A nested list stays nested:
-    the outcomes of an event, the ruling of a threat.
-  - The keywords of the form are in English: the clause words, e.g.
-    `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
-    `unspecified`, `applies`. The content is in the project's language.
-  - An example only where a statement is ambiguous without it, after
-    the rules it illustrates.
-  - A local name, `<word>`, names a value within one case or one
-    statement: a new thing a change makes, e.g. `<session>`, or a
-    value a displayed text shows, e.g. "No task <number>.". The
-    statement that introduces it says what it stands for. It stands
-    in backticks, or inside the quotes of a displayed text.
-  - A definition names a value computed from the inputs and the
-    state, for its whole operation or domain. It is a pure function
-    of its arguments and the state: it always has one value and
-    changes nothing. Its arguments follow its name:
-    `The **normal form** of a string`. A use gives each one:
-    ``the **normal form** of `title` ``. It puts its name in bold,
-    and so does its first use in each statement:
-    `[office] An **office email**: …`, then
-    ``When `email` is not an **office email**:``. This holds in
-    `model.md`, `operations.md`, the interfaces, `security.md` and
-    `performance.md`; a displayed text, e.g. a label of a mockup, is
-    not a use. A definition of constants by keys nests one item per
-    key, its values after it: `- [rate] The **rate** of a zone:`,
-    then ``  - `eu`: 5 €;``. A use names a definition of its
-    operation or of the one it extends, of its domain's `model.md`,
-    or of a domain it depends on.
-- A decision states what is decided, not why. Give reasons in your
-  hand-over message and in the commit message of the phase.
-- The `Dev43-Specification` trailer says whether `docs/` covers the
-  whole software (`complete`) or only some zones (`partial`, for Dev43
-  adopted on existing code); absent means `complete`. In partial mode:
-  - a zone is specified once its documents exist; `model.md` holds
-    only what the specified zones use;
-  - a case the human leaves open is a case of its own, saying
-    `unspecified` (see `dev43:specification`): no test cites it, and
-    the code keeps its existing behavior there;
-  - everything else is unspecified, as is: an increment may change
-    existing behavior only where `docs/` specifies it. To change other
-    existing behavior, first specify its zone in a `specify-existing`
-    increment. New behavior is specified by the change, as usual;
-  - only the human sets it to `complete`, once no `unspecified` case
-    is left.
-- The change of an increment is its diff of the specification:
-  `git diff <base> -- docs docs_future`.
-- Every future version stays applicable to `docs/`: a commit that
-  changes `docs/` updates the future versions it breaks.
-- A point discovered after the Specification phase:
-  - the human would not care (silver rule): tests and code only;
-  - it belongs in the specification but needs no new test (e.g. a
-    technical decision): write it in the change, marked; the human
-    reviews it at the next gate of theirs;
-  - new behavior that one or two new tests can check: an Amendment
-    (see the Implementation skill);
-  - anything larger, or a change to what was agreed: escalate, and
-    propose a return.
-  Never leave it only in your memory or a commit message.
-- `docs_future/BACKLOG.md`: candidate increments, one short line each,
-  that the human can read in seconds. Add an entry only with the
-  human's approval. An idea of yours they do not take up right away:
-  propose it as an entry, never leave it in your memory or a commit
-  message.
+- Lists: numbered for the cases of an operation, read in order; the
+  keys of a sort; the elements of a page, in display order. Bulleted
+  for fields, inputs, invariants, definitions, the conditions of "any
+  of:" or "all of:". The lines that continue an
+  item are indented. A nested list stays nested: the outcomes of an
+  event, the ruling of a threat.
+- Keywords: the keywords of the form are in English: the clause
+  words, e.g. `Cases:`, and `When`, `Otherwise`, `Effect:`,
+  `Result:`, `free`, `unspecified`, `applies`. The content is in the
+  project's language.
+<!-- UNSURE: local names and definitions split: meaning in reading, syntax here -->
+- Local names: a statement that introduces one says what it stands
+  for. It stands in backticks, or inside the quotes of a displayed
+  text.
+- Definitions: its arguments follow its name:
+  `The **normal form** of a string`. A use gives each one:
+  ``the **normal form** of `title` ``. It puts its name in bold, and
+  so does its first use in each statement:
+  `[office] An **office email**: …`, then
+  ``When `email` is not an **office email**:``. This holds in
+  `model.md`, `operations.md`, the interfaces, `security.md` and
+  `performance.md`; a displayed text, e.g. a label of a mockup, is
+  not a use. A definition of constants by keys nests one item per
+  key, its values after it: `- [rate] The **rate** of a zone:`, then
+  ``  - `eu`: 5 €;``. A use names a definition of its operation or of
+  the one it extends, of its domain's `model.md`, or of a domain it
+  depends on.
+
+## Specification: good practice
+
+- Write the minimum, by the silver rule: a value the human does not
+  care about is left free, and said so. Everything else is derived by
+  agents, in tests and code.
+- State each statement of behavior as an outcome observable over the
+  specified domain; an absence only when a test can observe it.
+- An example only where a statement is ambiguous without it, after
+  the rules it illustrates.
+- Give reasons in your hand-over message.
+<!-- UNSURE: dropped "Mark a choice you are unsure of": Marks covers the specification -->
 
 ## Tests and code
 
@@ -445,43 +689,3 @@ and records that they must act on it.
   Routine utility libraries of the stack (e.g. serialization, hashing,
   UUIDs) need no mark; list them in one line in your hand-over.
 
-## Working with the human
-
-- Exploration is a discussion, not a report. One point per message, a
-  few sentences at most, then wait for the answer. Ask one question or
-  make one proposal; let the answer decide what comes next.
-- Raise only what you cannot settle with confidence: the human's goals
-  and preferences, real trade-offs, choices you doubt. If you would
-  recommend something with confidence, make the choice in Production.
-- Bring alternatives only when the human asks or a trade-off needs
-  them; raise decisions one at a time.
-- A skill's list of Exploration topics is your agenda, not a message
-  template.
-- A point you made that the human did not react to counts as accepted.
-- When you have nothing left to raise, propose to end Exploration. At a
-  gated Exploration where you have nothing to raise, say so: `next`
-  starts Production.
-- Production: work without interrupting; mark instead.
-
-## Git
-
-- The project is a git repository. Use it: `git diff` and untracked
-  files are what remains to review, `git diff --cached` what the human
-  has already reviewed, `git diff HEAD` the work of the current phase,
-  `git log` the history.
-- The index belongs to the human, who stages each file or hunk of the
-  specification once read. Stage only at a commit.
-- A phase ends in one exit commit: on `next` at a gate of the human,
-  or once its checks pass elsewhere. `git add -A`, then commit as
-  `[<increment>] <Phase>`, with a short body giving the reasons for
-  the phase's main decisions, and the state trailers (see State), Next
-  the next phase of the plan or `Pause`. Planning has no commit: its
-  plan goes in the trailers of the first commit.
-- The only other commits are a Direct phase's, a wip commit (see
-  Returns), an Amendment during Implementation (see its skill), an
-  Abandon, a migration and, in Pause, a commit of
-  `docs_future/BACKLOG.md` the human asks for, with a plain subject.
-  All carry the state trailers.
-- Commit bodies are the project's decision record: what was decided
-  and why. Before reopening a decision, look for an earlier one with
-  `git log --grep=<keyword>`.

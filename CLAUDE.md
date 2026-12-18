@@ -2,7 +2,7 @@
 
 Start by reading [process_principles.md](docs/process_principles.md).
 
-This repository is the Dev43 process, packaged as a Claude Code plugin.
+This repository is the Dev43 process itself, packaged as a Claude Code plugin.
 The operational rules live in [skills/](skills/).
 
 [process_principles.md](docs/process_principles.md) holds only the context and
@@ -10,19 +10,7 @@ the principles. Amend it only for an important topic, such as a new or
 changed principle. Never copy skill details into it.
 
 [docs/specification/](docs/specification/README.md) documents the form
-of a project's specification: what each document holds and how it is
-written. It leads, and the plugin follows it:
-
-- a change of the form changes `docs/specification/` first, and the
-  human reviews it;
-- then the skills and [check.py](scripts/check.py) follow it. The
-  skills state its rules in full, never by a link to it, so that
-  they are in the agent's context: the rules every document shares
-  in `dev43:core`, the rules of each document in
-  `dev43:specification`. They keep its order and its wording.
-
-[docs/future.md](docs/future.md) documents a project's
-`docs_future/`, the same way: it leads, and the skills follow it.
+of a project's specification.
 
 [docs_future/](docs_future/) holds the future work on the plugin: the
 backlog in [BACKLOG.md](docs_future/BACKLOG.md), and one folder per
