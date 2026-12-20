@@ -312,8 +312,10 @@ In documents:
 When documents are a folder `_<document>/`, the anonymous section is
 the file `_<document>/general.md`.
 
-A statement can start with tag `[<words>]` (subject to test) or
-tag `[!<words>]` (untested). Tag are unique within a section.
+A statement can start with a tag: `[<words>]`, checked by a test, or
+`[!<words>]`, for a statement no test can check or a technical one.
+Tags are unique within a section; a nested tag, under its tagged item.
+Brackets only define a tag; a citation is a path.
 
 Tagged statements are referenced by path (in test or in documents): 
 
@@ -334,6 +336,8 @@ To locate the statement of a path, read its segments left to right:
    `!` dropped, is the segment: `[générée]` for `generee`. A further
    segment is a tag nested under that tagged
    item, e.g. an outcome of an event in `ui.md`.
+
+The clause words, e.g. `Cases:`, are not in a path.
 
 A path that ends at the section cites the whole section, e.g. a
 scenario. A path starting with `./` is relative to the section it is
@@ -560,14 +564,6 @@ it in trailers.
   the specified domain is left unspecified. Technical statements
   constrain the implementation directly and are checked in review, not
   by tests.
-<!-- UNSURE: how a path is built and resolved is here, where to place tags is in writing constraints -->
-- A tag is on a statement of behavior (something the software could
-  be seen to break): ``1. [empty] When `text` is empty.`` Brackets only
-  define a tag; a citation is a path. A `!` tag marks a statement no
-  test can check, or a technical statement: `[!datastar-js]`.
-- The clause words are not in a path. A tag segment is slugged like a
-  section: `État à vérifier` gives `etat-a-verifier`, `[générée]`
-  gives `generee`, `[!datastar-js]` gives `datastar-js`.
 - A local name, `<word>`, names a value within one case or one
   statement: a new thing a change makes, e.g. `<session>`, or a value
   a displayed text shows, e.g. "No task <number>.". The statement that
@@ -666,10 +662,8 @@ it in trailers.
   words, e.g. `Cases:`, and `When`, `Otherwise`, `Effect:`,
   `Result:`, `free`, `unspecified`, `applies`. The content is in the
   project's language.
-<!-- UNSURE: local names and definitions split: meaning in reading, syntax here -->
-- Local names: a statement that introduces one says what it stands
-  for. It stands in backticks, or inside the quotes of a displayed
-  text.
+- Local names: `<word>`, in backticks, or inside the quotes of a
+  displayed text.
 - Definitions: a tag, then its signature, under the same name:
   ``- [expired] `expired(session: /model/session, t: time): boolean`: …``
   - Its rule names no input and no state but its arguments. It has a
