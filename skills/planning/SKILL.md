@@ -19,8 +19,8 @@ and do it there.
 
 Each folder of `docs_future/` other than its `BACKLOG.md` is an open
 feature. When the human starts an increment without naming its work,
-list the open features, each with the next increment of its outline,
-and the project backlog.
+e.g. by `next` in Pause, list the open features, each with the next
+increment of its outline, and the project backlog.
 
 An increment of a feature takes the first increment of its outline
 not done, with the lessons of `docs_future/<feature>/BACKLOG.md`. If a

@@ -26,7 +26,7 @@ decision they approved.
 
 ## State
 
-Read it from the commits (see `dev43:core`, State) and
+Read it from the commits (see `dev43:core`, What to do now) and
 `docs_future/<feature>/BACKLOG.md`: the next increment is the first of
 the outline not done. You can restart at any point. An increment left
 uncommitted by an interrupted sub-agent: tell the human.

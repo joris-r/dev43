@@ -6,6 +6,30 @@ See also https://github.com/joris-r/dev43/issues
 
 - Nothing to report
 
+## v5: review of the skills
+
+One skill at a time, in this order. For each: drop what `core` already
+says, align it with the new `core`, keep the goals and the limits.
+`core` is done.
+
+1. `planning`: what it repeats of the gates and the shapes of `core`.
+2. `specification`:
+   - split it, one skill per document or group of documents, loaded when
+     the change touches it; text optimized for the agent, the extra
+     explanation in `docs/specification/`;
+   - an agent in Tests or Implementation that adds a line (late point,
+     Amendment) lacks the writing rules, too long to load for one line;
+     the split may solve it;
+   - [soundness] runs before the human's review, as `core` says: its
+     Verification only says before the exit commit.
+3. `tests`: the exit and the hand-over, against Commits and Agent checks
+   of `core`.
+4. `implementation`: the same; the Amendment, described in `core` too.
+5. `supervise`: cites a section Retrospective that `core` no longer has.
+6. `soundness`: against the forms of `docs/specification/`.
+7. `migrate`: with the migration to 5, below.
+8. The commands `init`, `open` and `save`, and the `README.md`.
+
 ## Features
 
 - Agent safety: secrets in context and commits, commands run, trust
@@ -26,14 +50,6 @@ See also https://github.com/joris-r/dev43/issues
     `Unspecified.` in each interface running the operation.
 - Patterns: the shapes of `docs/specification/patterns.md` as a
   plugin file the specification skill offers.
-- Specification skill split: one skill per document or group of
-  documents, loaded when the change touches it; skill text optimized
-  for the agent, the extra explanation in `docs/specification/`.
-- v5: late points and writing rules. An agent in Tests or
-  Implementation that adds a line to the specification (late point,
-  Amendment) has only the reading rules of core: the writing rules are
-  in the specification skill, too long to load for one line. The split
-  above may solve it.
 - A server-rendered UI, e.g. htmx: how `api.md` answers with HTML
   without restating `ui.md`.
 - Effect semantics: study `Effect:` against B substitutions (frame,

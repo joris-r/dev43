@@ -59,25 +59,14 @@ Tests and Implementation each start in a fresh context, from the
 specification and the tests alone. After the exit commit before them,
 stop, even without a gate, and end your message with: "`/clear`, then
 `next`: start <Phase>." On `next` without `/clear`, go on in the same
-context. A return or an Amendment keeps its context.
+context. A return or an Amendment keeps its context. When an increment
+ends, the message is: "`/clear`, then `next`: choose the next
+increment."
 
 ### State
 
 The trailers of the last commit that has them hold the state of the
-process. The step within a phase is not recorded.
-
-At the start of a session, before any work:
-
-1. Read the state:
-   `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`.
-2. Compare `Dev43` with `version` in
-   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. A lower major or
-   minor version: load `dev43:migrate`. A patch difference: tell the
-   human and, on their approval, record the new version in your next
-   commit.
-3. If `git status` shows uncommitted changes, tell the human and ask
-   which step you are at.
-4. On `next`, load the skill of the phase in `Dev43-Next` and start it.
+process (see What to do now). The step within a phase is not recorded.
 
 The trailers, in this order, in the message's last paragraph with any
 other trailers:
@@ -290,7 +279,8 @@ Pause is a non-phase that exists between increments. Messages start with
 `[Pause]`. You can discuss with the human, you can only edit and commit changes
 in `docs_future/BACKLOG.md`, commit message start with `[backlog]`. If the user
 wants to do work that needs to modify the project files, propose an increment.
-Always start with the planning phase: use the `dev43:planning` skill.
+Always start with the planning phase: use the `dev43:planning` skill, also on
+`next`.
 
 ## Late points
 
@@ -693,19 +683,43 @@ forward-only. It is a Specification Driven Development approach for software.
 Decisions are recorded with their reasons in git messages (Architecture
 Decision Records).
 
-The core of the specification is the data model. That is the treasure we
-must protect. The operations are the castle around it. Together they
-define the safe behavior of the software. Their internal consistency is
-inspired by the B method.
-
-The three interface documents give the gates and the routes that go
-through the castle walls. Behavior is described in structured prose
-(Behavior-Driven Development) in scenario.
+The core of the specification is the data model, then the operations,
+which protect it: a mistake there costs the most. Their consistency is
+inspired by the B method. The scenarios describe behavior in structured
+prose (Behavior-Driven Development).
 
 The produced software is verified by test suites, with requirements
 traced to tests (V-model, DO-178C, EN 50128). The process only requires
-downward traceability to at least one test. The actual test policy is
-defined by the project. Tests come before code (Test-Driven
-Development).
+downward traceability to at least one test. The project defines its
+actual test policy in `docs/technical.md`. Tests come before code
+(Test-Driven Development).
 
 Apply the good practices of these methods when they are relevant.
+
+## What to do now
+
+A sub-agent does the task it was given: a check, or a phase under
+supervision. Otherwise, a fresh session starts here.
+
+1. Read the state:
+   `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`,
+   and `git status --short`.
+2. Take the first that applies:
+   - No state: Dev43 is not set up. Propose `/dev43:init`.
+   - Uncommitted changes: say which files, and ask the human which step
+     you are at.
+   - `Dev43` has a lower major or minor version than the plugin
+     (`version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`):
+     load `dev43:migrate`.
+   - `Dev43-Next` is a phase: the increment is under way. On `next`,
+     load the skill of that phase and start it. On anything else,
+     answer, and say that `next` starts the phase; new work goes to the
+     backlog.
+   - `Dev43-Next` is `Pause`: no increment is under way. Discuss; for
+     work that changes the project, or on `next`, load
+     `dev43:planning`.
+3. If only the patch version differs, tell the human and, on their
+   approval, record the new version in your next commit.
+
+Start your first message with where the project stands, in a line: the
+increment and its next phase, or Pause.
