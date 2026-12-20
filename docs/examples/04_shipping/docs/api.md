@@ -3,8 +3,9 @@
 Statements:
 - [http] JSON bodies, UTF-8; no authentication.
 - [size] A body over 4 KiB: 413, with no body.
-- [normal] A value is put in the **normal form** of its type, when it
-  has one, before its type is checked.
+- [normal] A value goes through the definition `normal-<type>` of its
+  type, `<type>` the name of the type, when it has one, before its
+  type is checked.
 - [invalid] A body not of the input types: 400,
   `{"error": "invalid", "field": "<field>"}`, `<field>` being the
   first such field, in the order of the inputs; no operation runs.

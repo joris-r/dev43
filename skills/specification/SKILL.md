@@ -179,9 +179,10 @@ Invariants:
 - [form] One `@`, at most 254 characters, trimmed, in lower case.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed and in
-  lower case.
-- [office] An **office email**: one ending in `@example.org`.
+- [normal-email] `normal-email(text: string): string`: `text` trimmed
+  and in lower case.
+- [office-email] `office-email(email: /accounts/model/email): boolean`:
+  `email` ends in `@example.org`.
 ```
 
 - A type is one of: the path of a section of `model.md`; a base type,
@@ -236,7 +237,7 @@ Inputs:
 - `<name>: <type>`
 
 Definitions:
-- [<tag>] <**Name**>: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 
 Cases:
 1. [<tag>] When <condition>.
@@ -290,8 +291,10 @@ Cases:
 - `Result:` gives values back, each typed like an input, one line
   each when several. A case without it returns nothing.
 - An effect or a result may be any value such that a condition holds,
-  e.g. `an id no card has`: the human does not care which. Its test
-  accepts every such value.
+  e.g. `an id no card has`, or any `<slug>` such that
+  `free-slug(<slug>, name, state.slugs)`: the human does not care
+  which. Some value meets the condition whenever the case applies.
+  Its test accepts every such value.
 - `Effect: free.` and `Result: free.` are the widest: any change
   keeping the invariants, any result.
 - In partial mode, a case the human leaves open says `unspecified`
@@ -324,16 +327,14 @@ Cases:
      - `service` is `express`;
      - any of:
        - `parcel` is a letter;
-       - the **zone** of `to` is `world`.
+       - `zone(to)` is `world`.
 3. [quoted] Otherwise:
    - Result:
-     - `price: /model/price`, the **price** of `parcel` to `to` by
-       `service`;
-     - `days: integer`, its **delivery days**.
+     - `price: /model/price`, `price(parcel, zone(to), service)`;
+     - `days: integer`, `delivery-days(zone(to), service)`.
 ```
 
-**zone**, **price** and **delivery days** are definitions of its
-`model.md`.
+`zone`, `price` and `delivery-days` are definitions of its `model.md`.
 
 Definitions:
 
@@ -422,7 +423,8 @@ Inputs:
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
-   - Effect: the **user**'s bookings are deleted.
+   - Effect: the bookings of `visitor.session.user` are
+     deleted.
 ```
 
 New-name extension:
@@ -636,8 +638,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   e.g. `visitor`, and `now` when the operation takes it.
 - It maps what it receives to inputs by type alone, e.g. a language
   kept by the browser that is not a /model/language is read as no
-  `language`. A condition on the state is a definition or a guard of
-  the operation.
+  `language`. A condition on the state is a guard of the operation.
 - A value not of its input's type reaches no operation: the interface
   says what it answers.
 - An input may come from a fetch of `outbound.md`, made once the
@@ -1988,8 +1989,11 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   `Definitions:` or `Statements:` clause; an entity is held in a field of the state, the first
   section, named after its domain, or `State` at the top level; a path used as a type is a section
   of a `model.md`, and cites like any other.
-- [definitions] A name in bold names a definition of its domain or of
-  a domain it depends on, a plural included.
+- [definitions] A definition is a tag, then its signature, under the
+  same name, unique among its domain and the domains it depends on. A
+  call, alone in its backticks, names a definition of these, at the
+  top level of any domain, and gives each argument. No name is in
+  bold.
 - [local-names] A local name, `<word>`, stands in backticks or inside
   the quotes of a displayed text.
 - [interfaces] In `ui.md`, `api.md` and `outbound.md`, file or

@@ -191,8 +191,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   e.g. `visitor`, and `now` when the operation takes it.
 - It maps what it receives to inputs by type alone, e.g. a language
   kept by the browser that is not a /model/language is read as no
-  `language`. A condition on the state is a definition or a guard of
-  the operation.
+  `language`. A condition on the state is a guard of the operation.
 - A value not of its input's type reaches no operation: the interface
   says what it answers.
 - An input may come from a fetch of `outbound.md`, made once the
@@ -226,25 +225,48 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 
 ## Definitions
 
-- A definition names a value computed from the inputs and the state,
-  for its whole operation or domain.
-- It is a pure function of its arguments and the state: it always has
-  one value and changes nothing.
-- Its arguments follow its name: `The **normal form** of a string`.
-  A use gives each one: ``the **normal form** of `title` ``.
-- It puts its name in bold, and so does its first use in each
-  statement: `[office] An **office email**: …`, then
-  ``When `email` is not an **office email**:``. This holds in
-  `model.md`, `operations.md`, the interfaces, `security.md` and
-  `performance.md`; a displayed text, e.g. a label of a mockup, is
-  not a use.
-- A definition of constants by keys nests one item per key, its
-  values after it:
+- A definition is a pure function of its arguments: it always has one
+  value and changes nothing. A condition is one whose value is a
+  `boolean`.
+- What it reads of the state is in its call: an argument, or a field
+  reached from one, e.g. the `created_at` of a `session`. Its rule
+  names no other input, nor the state.
+- It has a value for all its arguments: its type is `optional` when
+  there may be none.
+- It is a tag, then its signature, under the same name:
 
   ```
-  - [rate] The **rate** of a zone:
+  - [expired] `expired(session: /model/session, t: time): boolean`:
+    `t` is 7 days or more after `session.created_at`.
+  ```
+- A use is a call, alone in its backticks: ``When not
+  `expired(visitor.session, now)`.`` It gives each argument, in order:
+  an input, a local name, a value, a field or another call.
+- A dot reaches a field: `visitor.session.user`. A field of the state
+  is reached from the name of the state's section, in lower case:
+  `state.tasks` at the top level, `accounts.users` in a domain. An
+  answer of an interface reads the state after its operation.
+- A definition by keys nests one item per key, its value after it:
+
+  ```
+  - [rate] `rate(zone: /model/zone): /model/price`:
     - `eu`: 5 €;
     - `world`: 12 €.
   ```
-- A use names a definition of its operation or of the one it extends,
-  of its domain's `model.md`, or of a domain it depends on.
+- Its name is unique among its domain and the domains it depends on.
+  A document calls the definitions of these; at the top level, of any
+  domain.
+- A value the human leaves open within limits is no definition, since
+  it is not one value: a definition says whether a value fits, and the
+  effect takes any such value.
+
+  ```
+  - [free-slug] `free-slug(slug: string, name: string, taken: set of string): boolean`:
+    all of:
+    - `slug` has 1 to 60 characters, ASCII letters, digits or `-`;
+    - `slug` is not in `taken`;
+    - `slug` starts with the first ASCII letter of `name`, if any.
+  ```
+- State the steps of a computation only when the human would look at
+  a result and object to it; otherwise state the properties of the
+  result.

@@ -27,12 +27,13 @@ Inputs:
 - `now: /time/model/instant`
 
 Cases:
-1. [outside] When `email` is not an **office email**.
+1. [outside] When not `office-email(email)`.
 2. [taken] When a user has `email`.
 3. [created] Otherwise:
    - Effect:
-     - a new user `<user>`, with `email`, `name` and the **hash** of
-       `password`;
+     - a new user `<user>`, with `email`, `name` and, as
+       `password_hash`, any `<hash>` such that
+       `matches(password, <hash>)`;
      - runs /accounts/operations/start-session with `visitor`,
        `<user>`, `now`.
 
@@ -45,11 +46,12 @@ Inputs:
 - `now: /time/model/instant`
 
 Definitions:
-- [known] **Known**: a user has `email`, and `password` **matches**
-  their password hash.
+- [known] `known(email: /accounts/model/email, password: string, users: set of /accounts/model/user): boolean`:
+  a user `<user>` of `users` has `email`, and
+  `matches(password, <user>.password_hash)`.
 
 Cases:
-1. [rejected] When not **known**.
+1. [rejected] When not `known(email, password, accounts.users)`.
 2. [logged-in] Otherwise:
    - Effect: runs /accounts/operations/start-session with `visitor`,
      the user with `email`, `now`.
@@ -61,12 +63,11 @@ Inputs:
 - `now: /time/model/instant`
 
 Definitions:
-- [signed-in] **Signed in**: `visitor` has a `session`, not
-  **expired** at `now`.
-- [user] The **user**: the user of `visitor`'s `session`.
+- [signed-in] `signed-in(visitor: /accounts/model/visitor, t: /time/model/instant): boolean`:
+  `visitor` has a `session`, and not `expired(visitor.session, t)`.
 
 Cases:
-1. [unauthenticated] When not **signed in**.
+1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [other] Otherwise:
    - Effect: free.
    - Result: free.
@@ -84,8 +85,8 @@ Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [shown] Otherwise:
    - Result:
-     - `name: /accounts/model/name`, the **user**'s name;
-     - `email: /accounts/model/email`, the **user**'s email.
+     - `name: /accounts/model/name`, `visitor.session.user.name`;
+     - `email: /accounts/model/email`, `visitor.session.user.email`.
 
 ## Log out
 
@@ -113,7 +114,8 @@ Inputs:
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [deleted] Otherwise:
-   - Effect: the **user** and all their sessions are deleted.
+   - Effect: `visitor.session.user` and all their sessions are
+     deleted.
 
 ## Clean up
 
@@ -121,4 +123,5 @@ Inputs:
 - `now: /time/model/instant`
 
 Cases:
-- [cleaned] Effect: every session **expired** at `now` is deleted.
+- [cleaned] Effect: every session `<session>` such that
+  `expired(<session>, now)` is deleted.

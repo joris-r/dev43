@@ -13,7 +13,7 @@ Request:
 - [message] Email to the email of `booking`'s user, from
   `rooms@example.org`, through the office SMTP relay, with the
   subject "Booked: <room>, <date>", `<room>` the room's name and
-  `<date>` the **date** of its start, text
+  `<date>` being `date-of(booking.start)`, text
   /bookings/contents/booking-confirmation.
 
 Answers:

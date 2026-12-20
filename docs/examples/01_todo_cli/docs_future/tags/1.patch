@@ -19,10 +19,10 @@ index db1295d3e2791f123ff97e5d4d5bc491987b6e41..a97f075406dcb652bca847a511e1b71c
  - [api.md](api.md): the commands and their output.
  - [scenarios.md](scenarios.md): typical use.
 diff --git a/docs/api.md b/docs/api.md
-index dbc5a51dc43ee6053efec4d903a2f4cda2a59da1..336cbc19800754e0023e644a9c4c6511f8bef649 100644
+index de0f7b7f85316ad08ca10a3dae94345803bc907b..c77de75e77c10e05357dc529d83f06b95064caaf 100644
 --- a/docs/api.md
 +++ b/docs/api.md
-@@ -3,8 +3,13 @@
+@@ -3,8 +3,14 @@
  Statements:
  - One command, `todo`, with a subcommand per call.
  - [exit] A line on stderr: exit code 1; otherwise exit code 0.
@@ -33,21 +33,22 @@ index dbc5a51dc43ee6053efec4d903a2f4cda2a59da1..336cbc19800754e0023e644a9c4c6511
 +  runs.
 +- [tag] A tag that is not a /model/tag: on stderr `Not a tag: <tag>.`,
 +  `<tag>` as given; no operation runs.
-+- [normal] An argument is put in the **normal form** of its type, when
-+  it has one, before its type is checked.
++- [normal] An argument goes through the definition `normal-<type>` of
++  its type, `<type>` the name of the type, when it has one, before its
++  type is checked.
  
  ## Add task
  
-@@ -17,6 +22,7 @@ Runs:
+@@ -17,6 +23,7 @@ Runs:
  
  Answers:
  - [empty] On stderr: `Text is empty.`
 +- [hash] On stderr: `No "#" in a task.`
- - [stored] `Added <number>: <text>`, `<number>` the **number** of
-   `task`.
+ - [stored] `Added <number>: <text>`, `<number>` being
+   `number-of(task, state.tasks)`.
  
-@@ -34,6 +40,30 @@ Answers:
-   `<number>` its **number**, `<mark>` `x` when done, a space
+@@ -35,6 +42,30 @@ Answers:
+   `number-of(<task>, state.tasks)`, `<mark>` `x` when done, a space
    otherwise.
  
 +## Tag task
@@ -60,7 +61,7 @@ index dbc5a51dc43ee6053efec4d903a2f4cda2a59da1..336cbc19800754e0023e644a9c4c6511
 +
 +Answers:
 +- [missing] On stderr: `No task <number>.`
-+- [tagged] `Tagged <number>: <tag>`, `<tag>` in its **normal form**.
++- [tagged] `Tagged <number>: <tag>`, `<tag>` being `tag`.
 +
 +## Untag task
 +
@@ -72,7 +73,7 @@ index dbc5a51dc43ee6053efec4d903a2f4cda2a59da1..336cbc19800754e0023e644a9c4c6511
 +
 +Answers:
 +- [missing] On stderr: `No task <number>.`
-+- [untagged] `Untagged <number>: <tag>`, `<tag>` in its **normal form**.
++- [untagged] `Untagged <number>: <tag>`, `<tag>` being `tag`.
 +
  ## Mark done
  
@@ -95,10 +96,10 @@ index 0000000000000000000000000000000000000000..d669e01dbbbeb970a88a242d918355c0
 +  each other task has every `#` removed from its text; no task has a
 +  tag.
 diff --git a/docs/model.md b/docs/model.md
-index 617687ed659299f6d77c4b07166cafa1b8e0d390..08849238e837721b1dfc9d66daa20556ac132507 100644
+index 110d096e87d5243ede207c9831877f4c09f07d7b..adaf4e25ad6cc54357f93f5aca920357b2af262e 100644
 --- a/docs/model.md
 +++ b/docs/model.md
-@@ -19,7 +19,24 @@ Meaning:
+@@ -19,7 +19,25 @@ Meaning:
  
  Entity:
  - `text: string`, what to do.
@@ -122,9 +123,10 @@ index 617687ed659299f6d77c4b07166cafa1b8e0d390..08849238e837721b1dfc9d66daa20556
 +- [lower] In lowercase.
 +
 +Definitions:
-+- [normal] The **normal form** of a string: the string in lowercase.
++- [normal-tag] `normal-tag(text: string): string`: `text` in
++  lowercase.
 diff --git a/docs/operations.md b/docs/operations.md
-index 9535c53f8a2fbf1ebd613602815f0afbc6bf8a6d..3a7be81433b1d0492e936caf107885d333b6bbf7 100644
+index 91d7234eca076e56da269bb8e23d28b0c58216b5..70419d7b052958815beec33be74318c2e0f8baca 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
 @@ -10,9 +10,10 @@ Inputs:
@@ -141,7 +143,7 @@ index 9535c53f8a2fbf1ebd613602815f0afbc6bf8a6d..3a7be81433b1d0492e936caf107885d3
     - Result: `task: /model/task`, `<task>`.
  
  ## List tasks
-@@ -22,6 +23,29 @@ Cases:
+@@ -22,6 +23,32 @@ Cases:
  2. [listed] Otherwise:
     - Result: `tasks: list of /model/task`, the list.
  
@@ -152,9 +154,11 @@ index 9535c53f8a2fbf1ebd613602815f0afbc6bf8a6d..3a7be81433b1d0492e936caf107885d3
 +- `tag: /model/tag`
 +
 +Cases:
-+1. [missing] When `number` is the **number** of no task.
++1. [missing] When `number` is `number-of(<task>, state.tasks)` for no
++   task `<task>`.
 +2. [tagged] Otherwise:
-+   - Effect: the task whose **number** is `number` has `tag`.
++   - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
++     is `number` has `tag`.
 +
 +## Untag task
 +
@@ -163,10 +167,11 @@ index 9535c53f8a2fbf1ebd613602815f0afbc6bf8a6d..3a7be81433b1d0492e936caf107885d3
 +- `tag: /model/tag`
 +
 +Cases:
-+1. [missing] When `number` is the **number** of no task.
++1. [missing] When `number` is `number-of(<task>, state.tasks)` for no
++   task `<task>`.
 +2. [untagged] Otherwise:
-+   - Effect: the task whose **number** is `number` does not have
-+     `tag`.
++   - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
++     is `number` does not have `tag`.
 +
  ## Mark done
  

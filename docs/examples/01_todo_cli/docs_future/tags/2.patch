@@ -1,8 +1,8 @@
 diff --git a/docs/api.md b/docs/api.md
-index 336cbc19800754e0023e644a9c4c6511f8bef649..8faf600365aa5adb416fb29c3083d7e2604ce74a 100644
+index c77de75e77c10e05357dc529d83f06b95064caaf..11049f2087c0de54c9cf3a9f22aa7cb479842cb1 100644
 --- a/docs/api.md
 +++ b/docs/api.md
-@@ -29,16 +29,19 @@ Answers:
+@@ -30,17 +30,19 @@ Answers:
  ## List tasks
  
  Call:
@@ -14,20 +14,19 @@ index 336cbc19800754e0023e644a9c4c6511f8bef649..8faf600365aa5adb416fb29c3083d7e2
  
  Answers:
  - [empty] `Nothing to do.`
--- [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
--  `<number>` its **number**, `<mark>` `x` when done, a space
--  otherwise.
 +- [nomatch] `No task tagged <tag>.`
-+- [listed] One line per task of `tasks`,
-+  `<number>  [<mark>] <text>  <tags>`, `<number>` its **number**,
-+  `<mark>` `x` when done, a space otherwise; `  <tags>` only when it
-+  has tags: its tags in alphabetical order, each as `#<tag>`,
-+  separated by a space.
+ - [listed] One line per task `<task>` of `tasks`,
+-  `<number>  [<mark>] <text>`, `<number>` being
++  `<number>  [<mark>] <text>  <tags>`, `<number>` being
+   `number-of(<task>, state.tasks)`, `<mark>` `x` when done, a space
+-  otherwise.
++  otherwise; `  <tags>` only when it has tags: its tags in
++  alphabetical order, each as `#<tag>`, separated by a space.
  
  ## Tag task
  
 diff --git a/docs/operations.md b/docs/operations.md
-index 3a7be81433b1d0492e936caf107885d333b6bbf7..8db03656d0b1302d09b5fc4189def599b30bace8 100644
+index 70419d7b052958815beec33be74318c2e0f8baca..1922ddb29a5fea7872ef2715e43f67d7e93673ec 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
 @@ -18,10 +18,15 @@ Cases:

@@ -17,8 +17,8 @@ Runs:
 
 Answers:
 - [empty] On stderr: `Text is empty.`
-- [stored] `Added <number>: <text>`, `<number>` the **number** of
-  `task`.
+- [stored] `Added <number>: <text>`, `<number>` being
+  `number-of(task, state.tasks)`.
 
 ## List tasks
 
@@ -30,8 +30,9 @@ Runs:
 
 Answers:
 - [empty] `Nothing to do.`
-- [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
-  `<number>` its **number**, `<mark>` `x` when done, a space
+- [listed] One line per task `<task>` of `tasks`,
+  `<number>  [<mark>] <text>`, `<number>` being
+  `number-of(<task>, state.tasks)`, `<mark>` `x` when done, a space
   otherwise.
 
 ## Mark done

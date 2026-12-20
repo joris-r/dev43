@@ -592,10 +592,9 @@ it in trailers.
   statement: a new thing a change makes, e.g. `<session>`, or a value
   a displayed text shows, e.g. "No task <number>.". The statement that
   introduces it says what it stands for.
-- A definition names a value computed from the inputs and the state,
-  for its whole operation or domain. It is a pure function of its
-  arguments and the state: it always has one value and changes
-  nothing.
+- A definition is a pure function of its arguments: it always has one
+  value and changes nothing. What it reads of the state is in its
+  call: an argument, or a field reached from one.
 - The `Dev43-Specification` trailer says whether `docs/` covers the
   whole software (`complete`) or only some zones (`partial`, for Dev43
   adopted on existing code); absent means `complete`. In partial mode:
@@ -691,25 +690,33 @@ it in trailers.
 - Local names: a statement that introduces one says what it stands
   for. It stands in backticks, or inside the quotes of a displayed
   text.
-- Definitions: its arguments follow its name:
-  `The **normal form** of a string`. A use gives each one:
-  ``the **normal form** of `title` ``. It puts its name in bold, and
-  so does its first use in each statement:
-  `[office] An **office email**: …`, then
-  ``When `email` is not an **office email**:``. This holds in
-  `model.md`, `operations.md`, the interfaces, `security.md` and
-  `performance.md`; a displayed text, e.g. a label of a mockup, is
-  not a use. A definition of constants by keys nests one item per
-  key, its values after it: `- [rate] The **rate** of a zone:`, then
-  ``  - `eu`: 5 €;``. A use names a definition of its operation or of
-  the one it extends, of its domain's `model.md`, or of a domain it
-  depends on.
+- Definitions: a tag, then its signature, under the same name:
+  ``- [expired] `expired(session: /model/session, t: time): boolean`: …``
+  - Its rule names no input and no state but its arguments. It has a
+    value for all of them: its type is `optional` when there may be
+    none. One by keys nests one item per key: ``  - `eu`: 5 €;``.
+  - A use is a call, alone in its backticks, giving each argument:
+    ``When not `expired(visitor.session, now)`.``
+  - A dot reaches a field: `visitor.session.user`. A field of the
+    state is reached from the name of the state's section, in lower
+    case: `state.tasks` at the top level, `accounts.users` in a
+    domain. An answer of an interface reads the state after its
+    operation.
+  - Its name is unique among its domain and the domains it depends
+    on. A document calls the definitions of these; at the top level,
+    of any domain.
+  - A value left open within limits is no definition: a definition
+    says whether a value fits, and the effect takes any such value,
+    e.g. any `<slug>` such that `free-slug(<slug>, name, state.slugs)`.
 
 ## Specification: good practice
 
 - Write the minimum, by the silver rule: a value the human does not
   care about is left free, and said so. Everything else is derived by
   agents, in tests and code.
+- State the steps of a computation only when the human would look at
+  a result and object to it; otherwise state the properties of the
+  result.
 - State each statement of behavior as an outcome observable over the
   specified domain; an absence only when a test can observe it.
 - An example only where a statement is ambiguous without it, after

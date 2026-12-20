@@ -12,7 +12,8 @@ Invariants:
 - [minute] Its seconds are 0.
 
 Definitions:
-- [date] The **date** of an instant: its day in Europe/Paris.
+- [date-of] `date-of(t: /time/model/instant): /time/model/date`: the
+  day of `t` in Europe/Paris.
 
 ## Date
 
@@ -23,4 +24,5 @@ Subset of:
 - `date`
 
 Definitions:
-- [normal] The **normal form** of a string `YYYY-MM-DD`: that day.
+- [normal-date] `normal-date(text: string): optional /time/model/date`:
+  the day `text` writes as `YYYY-MM-DD`; none when it writes none.

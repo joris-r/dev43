@@ -34,9 +34,10 @@ Invariants:
 - [form] One `@`, at most 254 characters, trimmed, in lower case.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed and in
-  lower case.
-- [office] An **office email**: one ending in `@example.org`.
+- [normal-email] `normal-email(text: string): string`: `text` trimmed
+  and in lower case.
+- [office-email] `office-email(email: /accounts/model/email): boolean`:
+  `email` ends in `@example.org`.
 
 ## Name
 
@@ -50,7 +51,7 @@ Invariants:
 - [form] 1 to 60 characters, trimmed.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed.
+- [normal-name] `normal-name(text: string): string`: `text` trimmed.
 
 ## Password
 
@@ -64,8 +65,8 @@ Invariants:
 - [length] 8 to 128 characters.
 
 Definitions:
-- [hash] The **hash** of a password: its Argon2id hash.
-- [matches] A string **matches** a hash when the hash verifies it.
+- [matches] `matches(password: string, hash: string): boolean`: `hash`
+  is an Argon2id hash of `password`.
 
 ## Session
 
@@ -79,8 +80,8 @@ Entity:
 - `created_at: /time/model/instant`
 
 Definitions:
-- [expired] A session is **expired** at an instant `t` when `t` is 7
-  days or more after its `created_at`.
+- [expired] `expired(session: /accounts/model/session, t: /time/model/instant): boolean`:
+  `t` is 7 days or more after `session.created_at`.
 
 ## Visitor
 

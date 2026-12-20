@@ -40,10 +40,6 @@ See also https://github.com/joris-r/dev43/issues
   and `no-answer` and the triggers `arrival`, `start` and
   `every <duration>` in `ui.md`, the tags `request` and `failed` in
   `outbound.md`.
-- v5: a definition declares its arguments in a syntax of their own,
-  each named and typed; today they are read from the prose after its
-  name, e.g. "the **managed association** of a slug for a visitor at
-  a time `t`" (tool-lending).
 - v5: migration cite definition, they can change over time
 - v5: `docs/examples/02_kanban_web/docs/_design/`: one
   `page-board.html` with every state, in place of the v4 element

@@ -5,9 +5,9 @@ Common shapes of `model.md` and `operations.md`.
 ## Checked input
 
 A value typed by a person: a subset, its invariants, and a definition
-named **normal form**, from a given value to the type. What receives
-the given value, an interface or an operation, applies it before
-checking the type.
+`normal-<type>`, from a given value to the type. What receives the
+given value, an interface or an operation, applies it before checking
+the type.
 
 ```
 ## Title
@@ -22,13 +22,15 @@ Invariants:
 - [form] 1 to 80 characters, trimmed, with no line break.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed.
+- [normal-title] `normal-title(text: string): string`: `text` trimmed.
 ```
 
 ## Secret
 
 A value the software checks but never keeps: its type, the field
-holding its hash, the definitions that hash and verify it.
+holding its hash, the definition that verifies it. A hash is salted:
+the operation that sets it takes any `<hash>` such that
+`matches(password, <hash>)`.
 
 ```
 ## User
@@ -48,8 +50,8 @@ Invariants:
 - [length] 8 to 128 characters.
 
 Definitions:
-- [hash] The **hash** of a password: its Argon2id hash.
-- [matches] A string **matches** a hash when the hash verifies it.
+- [matches] `matches(password: string, hash: string): boolean`: `hash`
+  is an Argon2id hash of `password`.
 ```
 
 ## Clock
@@ -84,12 +86,13 @@ Entity:
 - `created_at: /time/model/instant`
 
 Definitions:
-- [expired] A session is **expired** at an instant `t` when `t` is 7
-  days or more after its `created_at`.
+- [expired] `expired(session: /accounts/model/session, t: /time/model/instant): boolean`:
+  `t` is 7 days or more after `session.created_at`.
 ```
 
-The guards read it at `now`: "not **expired** at `now`"; Clean up
-deletes "every session **expired** at `now`".
+The guards read it at `now`: "not `expired(visitor.session, now)`";
+Clean up deletes "every session `<session>` such that
+`expired(<session>, now)`".
 
 ## View for others
 

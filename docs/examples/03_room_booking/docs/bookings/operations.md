@@ -26,18 +26,20 @@ Inputs:
 - `date: /time/model/date`
 
 Definitions:
-- [of-day] The **bookings of the day**: those whose `start` has
-  `date` as its **date**.
+- [of-day] `of-day(bookings: set of /bookings/model/booking, date: /time/model/date): set of /bookings/model/booking`:
+  each `<booking>` of `bookings` such that `date-of(<booking>.start)`
+  is `date`.
 
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [day] Otherwise:
    - Result:
      - `rooms: list of /bookings/model/room`, every room, by name;
-     - `own: list of /bookings/model/booking`, the **bookings of the
-       day** of the **user**, by start;
-     - `busy: list of /bookings/model/busy-slot`, the other
-       **bookings of the day**, by start.
+     - `own: list of /bookings/model/booking`, those of
+       `of-day(bookings.bookings, date)` whose user is
+       `visitor.session.user`, by start;
+     - `busy: list of /bookings/model/busy-slot`, the others of
+       `of-day(bookings.bookings, date)`, by start.
 
 ## Book
 
@@ -55,12 +57,13 @@ Inputs:
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [unknown-room] When `room` names no room.
-3. [invalid] When `start` and `end` do not form a **valid slot**.
+3. [invalid] When not `valid-slot(start, end)`.
 4. [past] When `start` is before `now`.
-5. [taken] When a booking of the room **overlaps** `start` to `end`.
+5. [taken] When a booking `<booking>` of the room has
+   `overlap(<booking>.start, <booking>.end, start, end)`.
 6. [booked] Otherwise:
-   - Effect: a new booking `<booking>` of the room, for the **user**,
-     from `start` to `end`, with `title`.
+   - Effect: a new booking `<booking>` of the room, for
+     `visitor.session.user`, from `start` to `end`, with `title`.
    - Result: `booking: /bookings/model/booking`, `<booking>`.
 
 ## Cancel
@@ -76,7 +79,7 @@ Inputs:
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [unknown] When `booking` names no booking.
-3. [not-owner] When the booking is not the **user**'s.
+3. [not-owner] When `booking.user` is not `visitor.session.user`.
 4. [started] When the booking starts before `now`.
 5. [cancelled] Otherwise:
    - Effect: the booking is deleted.
@@ -93,7 +96,8 @@ Inputs:
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
-   - Effect: the **user**'s bookings are deleted.
+   - Effect: the bookings of `visitor.session.user` are
+     deleted.
 
 ## Clean up
 

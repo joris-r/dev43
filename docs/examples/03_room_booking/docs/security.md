@@ -26,10 +26,10 @@ Threats:
   - Mitigated: refused, as an unknown booking.
     - /bookings/operations/cancel/not-owner
 - [!outsider] An outsider opens an account.
-  - Mitigated: **office emails** only.
+  - Mitigated: only an email with `office-email(email)`.
     - /accounts/operations/sign-up/outside
 - [!impersonation] Someone opens an account under a colleague's unused
-  **office email**.
+  office email.
   - Accepted: the email is not verified; the colleague finds it taken
     and asks the admin.
 - [!enumeration] Someone learns who has an account.
@@ -62,4 +62,4 @@ Exposes:
 Threats:
 - [!stolen-database] Passwords read from a copy of the database.
   - Mitigated: stored as Argon2id hashes.
-    - /accounts/model/password/hash
+    - /accounts/model/password/matches

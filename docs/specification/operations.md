@@ -27,7 +27,7 @@ Inputs:
 - `<name>: <type>`
 
 Definitions:
-- [<tag>] <**Name**>: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 
 Cases:
 1. [<tag>] When <condition>.
@@ -81,8 +81,10 @@ Cases:
 - `Result:` gives values back, each typed like an input, one line
   each when several. A case without it returns nothing.
 - An effect or a result may be any value such that a condition holds,
-  e.g. `an id no card has`: the human does not care which. Its test
-  accepts every such value.
+  e.g. `an id no card has`, or any `<slug>` such that
+  `free-slug(<slug>, name, state.slugs)`: the human does not care
+  which. Some value meets the condition whenever the case applies.
+  Its test accepts every such value.
 - `Effect: free.` and `Result: free.` are the widest: any change
   keeping the invariants, any result.
 - In partial mode, a case the human leaves open says `unspecified`
@@ -115,16 +117,14 @@ Cases:
      - `service` is `express`;
      - any of:
        - `parcel` is a letter;
-       - the **zone** of `to` is `world`.
+       - `zone(to)` is `world`.
 3. [quoted] Otherwise:
    - Result:
-     - `price: /model/price`, the **price** of `parcel` to `to` by
-       `service`;
-     - `days: integer`, its **delivery days**.
+     - `price: /model/price`, `price(parcel, zone(to), service)`;
+     - `days: integer`, `delivery-days(zone(to), service)`.
 ```
 
-**zone**, **price** and **delivery days** are definitions of its
-`model.md`.
+`zone`, `price` and `delivery-days` are definitions of its `model.md`.
 
 ## Definitions
 
@@ -213,7 +213,8 @@ Inputs:
 Cases:
 1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
-   - Effect: the **user**'s bookings are deleted.
+   - Effect: the bookings of `visitor.session.user` are
+     deleted.
 ```
 
 ## New-name extension

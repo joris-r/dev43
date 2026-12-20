@@ -7,7 +7,8 @@ Route:
 
 View:
 1. [banner] Error banner; initially hidden.
-2. [columns] The three columns, side by side, in **column order**.
+2. [columns] The three columns, side by side, in the order of
+   `column-order()`.
    1. [name] Its name: "To do" for `todo`, "Doing" for `doing`,
       "Done" for `done`.
    2. [title] In To do only: a text field, with the placeholder

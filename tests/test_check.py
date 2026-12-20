@@ -232,10 +232,10 @@ Entity:
 - `owner: /users/model/user`
 
 Invariants:
-- [owned] A task is **open** or done.
+- [owned] A task is `open(task)` or done.
 
 Definitions:
-- [open] A task is **open** when not done.
+- [open] `open(task: /tasks/model/task): boolean`: `task` is not done.
 
 ## Title
 
@@ -318,15 +318,78 @@ class Model(Project):
             "- `users: set of /users/model/user`", "- `count: integer`"))
         self.assertIn("entity /users/model/user is held in no field of the state", out)
 
-    def test_a_bold_name_is_a_definition_in_reach(self):
-        out = self.findings("docs/users/model.md", USERS_MODEL + "\nInvariants:\n- [named] Every user is **open**.\n")
-        self.assertIn("**open** names no definition of /users", out)
-
-    def test_a_plural_names_its_definition(self):
-        self.write("docs/tasks/model.md", TASKS_MODEL + "- [some] Some tasks are **opens**.\n")
+    def test_a_call_names_a_definition_in_reach(self):
+        out = self.findings("docs/users/model.md", USERS_MODEL + "\nInvariants:\n- [named] Every user is `open(user)`.\n")
+        self.assertIn("`open(...)` calls no definition of /users", out)
+        self.write("docs/users/model.md", USERS_MODEL)
         self.write("docs/security.md", "# App: security\n\nAssets:\n- The tasks.\n\n## Page\n\n"
-                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads the **open** tasks.\n")
+                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads a task `open(task)`.\n")
         self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_call_gives_each_argument(self):
+        for call, count in (("open()", 0), ("open(task, now)", 2)):
+            out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", f"`{call}`"))
+            self.assertIn(f"`open` takes 1 argument(s), not {count}", out)
+
+    def test_a_call_among_the_arguments_or_before_a_field(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`open(last(a, b))`"))
+        self.assertIn("`last(...)` calls no definition", out)
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`last(a).task`"))
+        self.assertIn("`last(...)` calls no definition", out)
+        self.write("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`open(\"a, (b\")`"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_other_code_is_no_call(self):
+        self.write("docs/tasks/model.md", TASKS_MODEL.replace(
+            "`open(task)`", "`todo add (x)`, `POST /x(y)` or `open(`"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_definition_starts_with_its_signature(self):
+        signature = "`open(task: /tasks/model/task): boolean`"
+        for wrong in ("A task is open", "`open`", "`open(task): boolean`", "`open(task: /tasks/model/task)`"):
+            out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace(signature, wrong))
+            self.assertIn("a definition is `[<tag>]`, then its signature", out)
+
+    def test_a_signature_may_wrap_and_list_variants(self):
+        self.write("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`open(task,\n  up)`").replace(
+            "`open(task: /tasks/model/task): boolean`",
+            "`open(task: /tasks/model/task,\n  way: one of up, down): boolean`"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_definition_without_argument(self):
+        self.write("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`open()`").replace(
+            "`open(task: /tasks/model/task): boolean`", "`open(): boolean`"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_the_tag_is_the_name(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("- [open] `", "- [opened] `"))
+        self.assertIn("[opened] defines `open`", out)
+
+    def test_the_types_of_a_signature_resolve(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace(
+            "open(task: /tasks/model/task)", "open(task: /tasks/model/tusk)"))
+        self.assertIn("/tasks/model/tusk does not resolve", out)
+
+    def test_a_name_is_unique_in_reach(self):
+        again = "- [open] `open(title: string): boolean`: more.\n"
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\nDefinitions:\n" + again)
+        self.assertIn("`open` is defined twice in /tasks", out)
+        self.write("docs/tasks/model.md", TASKS_MODEL)
+        out = self.findings("docs/users/model.md", USERS_MODEL + "\nDefinitions:\n" + again)
+        self.assertIn("`open` is also defined in /users, which /tasks depends on", out)
+
+    def test_a_call_at_the_top_level_is_not_ambiguous(self):
+        self.write("docs/notes/README.md", readme("notes"))
+        self.write("docs/notes/model.md", "# Notes: model\n\n## Note\n\nSubset of:\n- `string`\n\n"
+                   "Definitions:\n- [open] `open(note: /notes/model/note): boolean`: not empty.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/security.md", "# App: security\n\nAssets:\n- The tasks.\n\n## Page\n\n"
+                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads a task `open(task)`.\n")
+        self.assertIn("`open(...)` is ambiguous", self.check("spec", code=1))
+
+    def test_no_name_is_in_bold(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "**open**"))
+        self.assertIn("**open**: no name is in bold", out)
 
     def test_no_domain_depends_on_the_top_level(self):
         self.write("docs/model.md", "# App: model\n\n## Shared\n\nSubset of:\n- `string`\n")
@@ -1774,9 +1837,9 @@ class Impacted(Project):
 
     def test_a_statement_using_a_changed_definition(self):
         model = ("# App: model\n\n## Task\n\nDefinitions:\n"
-                 "- [late] A **late task**: its date is past.\n")
+                 "- [late] `late(task: /model/task): boolean`: its date is past.\n")
         self.write("docs/model.md", model)
-        self.write("docs/operations.md", OPERATIONS + "- [late] When the task is a **late task**: refused.\n")
+        self.write("docs/operations.md", OPERATIONS + "- [late] When `late(task)`: refused.\n")
         self.write("tests/test_late.py", "# /operations/add/late\n")
         self.write("tests/test_def.py", "# /model/task/late\n")
         self.commit()

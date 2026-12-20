@@ -23,8 +23,8 @@ Below, docs/ and docs_future/ name these folders.
   check.py impacted [--base <rev>] [<file or dir>...]   the test files
                                   citing a path of docs/ new or changed
                                   since <rev>, or using one: a
-                                  definition by its bold name, a tag by
-                                  its path
+                                  definition by a call, a tag by its
+                                  path
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied, and n.patch on top
   check.py save                   n.patch from the edits, docs/ restored,
@@ -136,7 +136,12 @@ TYPED = re.compile(r"^[\w-]+:\s+(.+)$")
 # A type in backticks alone in model.md: `- A \`/time/model/instant\`.`
 WHOLE_PATH = re.compile(r"^/[a-z0-9][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*$")
 BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
-# The documents whose bold names a definition.
+# Inline code, which may wrap onto the next line.
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
+# The start of a signature or of a call: `expired(`.
+CALLED = re.compile(r"([^\W\d_][\w-]*)\(")
+FIELDS = re.compile(r"(?:\.[^\W\d_][\w-]*)*$")
+# The documents that define or call definitions.
 DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "security", "performance"}
 # The shapes of an increment of an outline that changes no specified behavior.
 NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|direct)`")
@@ -220,6 +225,81 @@ def strip_code(text, open_span):
 
 def is_fence(text):
     return text.lstrip().startswith("```")
+
+
+def arguments(text, start):
+    """The arguments of the parenthesis open at start, split at its
+    commas, and the text after it; None when it is never closed."""
+    args, begin, depth, quoted = [], start + 1, 0, False
+    for k in range(start, len(text)):
+        c = text[k]
+        if c == '"':
+            quoted = not quoted
+        elif quoted:
+            continue
+        elif c == "(":
+            depth += 1
+        elif c == "," and depth == 1:
+            args.append(text[begin:k].strip())
+            begin = k + 1
+        elif c == ")":
+            depth -= 1
+            if not depth:
+                last = text[begin:k].strip()
+                return args + [last] if args or last else [], text[k + 1:]
+    return None
+
+
+def signature(statement):
+    """The name, the parameters and the result of a definition, from its
+    statement: [<tag>] `<name>(<parameter>: <type>, ...): <type>`: ...;
+    None in another form."""
+    t = TAG.match(statement)
+    code = t and re.match(r"\s*`([^`]+)`:", statement[t.end():])
+    head = code and CALLED.match(code.group(1))
+    parsed = head and arguments(code.group(1), head.end() - 1)
+    result = parsed and re.match(r":\s+(\S.*)$", parsed[1])
+    if not result:
+        return None
+    params = []
+    for part in parsed[0]:
+        if not TYPED.match(part) and params:
+            params[-1] += ", " + part   # `one of a, b`
+        else:
+            params.append(part)
+    if not all(TYPED.match(p) for p in params):
+        return None
+    return head.group(1), params, result.group(1)
+
+
+def calls(code):
+    """The (name, number of arguments) of a code span that is a call,
+    which a field may follow, and of the calls among its arguments."""
+    head = CALLED.match(code)
+    parsed = head and arguments(code, head.end() - 1)
+    if not parsed or not FIELDS.match(parsed[1]):
+        return []
+    return [(head.group(1), len(parsed[0]))] + [c for a in parsed[0] for c in calls(a)]
+
+
+def code_spans(lines):
+    """The (text, origin) of the inline code of lines, outside the
+    fences; a span may wrap, within its item or paragraph."""
+    blocks, code, fresh = [], False, True
+    for text, origin in lines:
+        if is_fence(text):
+            code, fresh = not code, True
+        elif code or not text.strip():
+            fresh = True
+        else:
+            if fresh or ITEM.match(text) or text.startswith("#"):
+                blocks.append([])
+            blocks[-1].append((text, origin))
+            fresh = False
+    for block in blocks:
+        joined = "\n".join(t for t, _ in block)
+        for m in CODE_SPAN.finditer(joined):
+            yield " ".join(m.group(2).split()), block[joined.count("\n", 0, m.start())][1]
 
 
 # A tree maps a path relative to its root ("tasks/operations.md") to its
@@ -796,7 +876,12 @@ class Index:
                 seen[key] = origin
                 path = under + "/" + tag
                 self.targets.add(path)
-                self.tags.append((path, origin, self.statement(lines, i), stem, m.group(1) == "!"))
+                stmt = self.statement(lines, i)
+                self.tags.append((path, origin, stmt, stem, m.group(1) == "!"))
+                _, params, result = signature(stmt) or (None, [], "")
+                for c in CITE.findall(" ".join([*params, result])):
+                    self.cites.append((c, origin, rel))
+                    self.types.append((c, origin))
         self.not_testable(prose)
 
     def typed(self, text, origin, rel, stem):
@@ -1850,50 +1935,87 @@ def check_model(index):
                 report("model", sec.origin, f"entity {sec.path} is held in no field of the state {state.path}")
 
 
-def bold_name(text):
-    return " ".join(text.lower().split())
-
-
-def name_forms(name):
-    """A bold name, and its singular when it ends in s or es."""
-    return {name, name[:-1] if name.endswith("s") else name, name[:-2] if name.endswith("es") else name}
+def definitions(lines):
+    """The (tag, origin, signature) of each item of the Definitions:
+    clauses of a document; the tag or the signature is None when
+    missing."""
+    label, code = None, False
+    for i, (text, origin) in enumerate(lines):
+        if is_fence(text):
+            code = not code
+        elif code:
+            continue
+        elif text.startswith("#") or CLAUSE.match(text):
+            m = CLAUSE.match(text)
+            label = m and m.group(1)
+        elif label == "Definitions" and TOP_ITEM.match(text):
+            t = TAG.match(text)
+            yield t and t.group(2), origin, signature(Index.statement(lines, i))
 
 
 def check_definitions(index):
-    """A name in bold names a definition of its domain or of a domain it
-    depends on; at the top level, of any domain."""
-    defined, uses = {}, []   # domain -> names; (domain, name, origin)
+    """A definition is a tag and its signature, under the same name,
+    which is unique among its domain and the domains it depends on. A
+    call names one definition of these, at the top level of any domain,
+    and gives each of its arguments."""
+    defined, uses = {}, []   # domain -> name -> its parameters; (domain, name, count, origin)
+    origins = []             # (domain, name, origin)
     for rel, lines in index.tree.items():
         domain, kind, _ = doc_parts(rel)
         if kind not in DEFINITION_USERS:
             continue
-        prose, code, span, label = [], False, False, None
-        for i, (text, origin) in enumerate(lines):
-            if is_fence(text):
-                code, span = not code, False
+        for tag, origin, sig in definitions(lines):
+            if not sig:
+                report("definitions", origin, "a definition is `[<tag>]`, then its signature in backticks and `:`, "
+                       "e.g. [expired] `expired(session: /model/session, t: time): boolean`: ...")
                 continue
-            if code:
+            name, params, _ = sig
+            if name != tag:
+                report("definitions", origin, f"[{tag}] defines `{name}`: the tag is the name of the definition")
+            if name in defined.setdefault(domain, {}):
+                where = f"/{domain}" if domain else "the top level"
+                report("definitions", origin, f"`{name}` is defined twice in {where}")
+            else:
+                defined[domain][name] = params
+                origins.append((domain, name, origin))
+        for code, origin in code_spans(lines):
+            uses += [(domain, name, count, origin) for name, count in calls(code)]
+        prose, span = [], False
+        fenced = False
+        for text, origin in lines:
+            if is_fence(text):
+                fenced, span = not fenced, False
+                continue
+            if fenced:
                 continue
             if not text.strip() or text.startswith("#"):
                 span = False
-            if text.startswith("#") or CLAUSE.match(text):
-                label = CLAUSE.match(text) and CLAUSE.match(text).group(1)
             plain, span = strip_code(text, span)
             prose.append((plain, origin))
-            if label == "Definitions" and TAG.match(text):
-                stmt = strip_code(Index.statement(lines, i), False)[0]
-                head = stmt.split(":", 1)[0]
-                for m in BOLD.finditer(head):
-                    defined.setdefault(domain, set()).add(bold_name(m.group(1)))
         joined = "\n".join(t for t, _ in prose)
         for m in BOLD.finditer(joined):
-            uses.append((domain, bold_name(m.group(1)), prose[joined.count("\n", 0, m.start())][1]))
-    for domain, name, origin in uses:
-        scope = (set().union(*defined.values()) if not domain else
-                 set().union(*(defined.get(d, set()) for d in [domain, *index.deps(domain)])))
-        if not name_forms(name) & scope:
+            report("definitions", prose[joined.count("\n", 0, m.start())][1],
+                   f"**{' '.join(m.group(1).split())}**: no name is in bold; a definition is used by a call")
+
+    def reach(domain):
+        return list(dict.fromkeys([domain, *index.deps(domain)])) if domain else list(defined)
+
+    for domain, name, origin in origins:
+        for other in reach(domain) if domain else []:
+            if other != domain and name in defined.get(other, {}):
+                report("definitions", origin, f"`{name}` is also defined in /{other}, which /{domain} depends on")
+    for domain, name, count, origin in uses:
+        found = [d for d in reach(domain) if name in defined.get(d, {})]
+        if not found:
             where = f"/{domain} or a domain it depends on" if domain else "any domain"
-            report("definitions", origin, f"**{name}** names no definition of {where}")
+            report("definitions", origin, f"`{name}(...)` calls no definition of {where}")
+        elif domain in found or len(found) == 1:
+            params = defined[domain if domain in found else found[0]][name]
+            if len(params) != count:
+                report("definitions", origin, f"`{name}` takes {len(params)} argument(s), not {count}")
+        else:
+            report("definitions", origin, f"`{name}(...)` is ambiguous: defined in "
+                   + " and ".join(f"/{d}" for d in found))
 
 
 def unquoted(text, close):
@@ -2249,37 +2371,28 @@ def blocks(tree):
 
 def changed_paths(before, after):
     """The paths of after whose text is new or changed since before, and
-    those whose text uses one of them: a definition by its bold name, a
-    tag by its path."""
+    those whose text uses one of them: a definition by a call, a tag by
+    its path."""
     index, now = blocks(after)
     _, then = blocks(before)
     changed = {p for p, text in now.items() if then.get(p) != text}
     path_of = {origin: path for path, origin, *_ in index.tags}
-    names = {}   # bold name of a definition -> its path
-    for rel, lines in after.items():
-        label, code = None, False
-        for text, origin in lines:
-            if is_fence(text):
-                code = not code
-            if code or is_fence(text):
-                continue
-            if text.startswith("#") or CLAUSE.match(text):
-                m = CLAUSE.match(text)
-                label = m and m.group(1)
-            if label == "Definitions" and origin in path_of:
-                head = now[path_of[origin]].split(":", 1)[0]
-                for m in BOLD.finditer(head):
-                    names[bold_name(m.group(1))] = path_of[origin]
+    names = {}   # name of a definition -> its paths
+    for lines in after.values():
+        for _, origin, sig in definitions(lines):
+            if sig and origin in path_of:
+                names.setdefault(sig[0], set()).add(path_of[origin])
+    called = {p: {name for code, _ in code_spans([(t, None) for t in text.split("\n")])
+                  for name, _ in calls(code)} for p, text in now.items()}
     tags = set(path_of.values())
     while True:
-        used = {n for n, p in names.items() if p in changed}
+        used = {n for n, paths in names.items() if paths & changed}
         more = set()
         for path, text in now.items():
             if path in changed or path not in tags:
                 continue
-            bold = {f for m in BOLD.finditer(text) for f in name_forms(bold_name(m.group(1)))}
             cited = set(CITE.findall(text))
-            if bold & used or cited & changed & tags:
+            if called[path] & used or cited & changed & tags:
                 more.add(path)
         if not more:
             return changed

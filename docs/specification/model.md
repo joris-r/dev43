@@ -30,7 +30,7 @@ Invariants:
 - [<tag>] <Invariant.>
 
 Definitions:
-- [<tag>] <**Name**>: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
 An entity, a product with an identity of its own:
@@ -48,7 +48,7 @@ Invariants:
 - [<tag>] <Invariant.>
 
 Definitions:
-- [<tag>] <**Name**>: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
 A sum, one of its variants:
@@ -67,7 +67,7 @@ Invariants:
 - [<tag>] <Invariant.>
 
 Definitions:
-- [<tag>] <**Name**>: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
 A subset of another type, by its invariants:
@@ -85,7 +85,7 @@ Invariants:
 - [<tag>] <Invariant.>
 
 Definitions:
-- [<tag>] <**Name**>: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
 - The clauses are in this order: `Meaning:`, one of `Fields:`,
@@ -153,7 +153,8 @@ Invariants:
 - [form] One `@`, at most 254 characters, trimmed, in lower case.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed and in
-  lower case.
-- [office] An **office email**: one ending in `@example.org`.
+- [normal-email] `normal-email(text: string): string`: `text` trimmed
+  and in lower case.
+- [office-email] `office-email(email: /accounts/model/email): boolean`:
+  `email` ends in `@example.org`.
 ```

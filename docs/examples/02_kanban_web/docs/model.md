@@ -13,8 +13,9 @@ Invariants:
   to their number, each used once.
 
 Definitions:
-- [order] The **board order**: the cards by column, in **column
-  order**, then by position.
+- [board-order] `board-order(cards: set of /model/card): list of /model/card`:
+  `cards` by column, in the order of `column-order()`, then by
+  position.
 
 ## Card
 
@@ -41,4 +42,5 @@ One of:
 - `done`
 
 Definitions:
-- [order] The **column order**: `todo`, `doing`, then `done`.
+- [column-order] `column-order(): list of /model/column`: `todo`,
+  `doing`, then `done`.

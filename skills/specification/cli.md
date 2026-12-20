@@ -70,8 +70,8 @@ Fields:
 - `tasks: list of /model/task`, all the tasks.
 
 Definitions:
-- [number] The **number** of a task: its position in `tasks`, starting
-  at 1.
+- [number-of] `number-of(task: /model/task, tasks: list of /model/task): integer`:
+  the position of `task` in `tasks`, starting at 1.
 
 ## Task
 
@@ -119,12 +119,15 @@ Inputs:
 - `number: integer`
 
 Cases:
-1. [missing] When `number` is the **number** of no task.
-2. [again] When `number` is the **number** of a done task:
-   - Result: `task: /model/task`, that task.
+1. [missing] When `number` is `number-of(<task>, state.tasks)` for no
+   task `<task>`.
+2. [again] When `number` is `number-of(<task>, state.tasks)` for a done
+   task `<task>`:
+   - Result: `task: /model/task`, `<task>`.
 3. [done] Otherwise:
-   - Effect: the task whose **number** is `number` is done.
-   - Result: `task: /model/task`, that task.
+   - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
+     is `number` is done.
+   - Result: `task: /model/task`, `<task>`.
 
 ## Remove task
 
@@ -132,11 +135,12 @@ Inputs:
 - `number: integer`
 
 Cases:
-1. [missing] When `number` is the **number** of no task.
+1. [missing] When `number` is `number-of(<task>, state.tasks)` for no
+   task `<task>`.
 2. [removed] Otherwise:
-   - Effect: the task whose **number** is `number` is removed from the
-     list.
-   - Result: `task: /model/task`, that task.
+   - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
+     is `number` is removed from the list.
+   - Result: `task: /model/task`, `<task>`.
 ````
 
 ## `api.md`
@@ -161,8 +165,8 @@ Runs:
 
 Answers:
 - [empty] On stderr: `Text is empty.`
-- [stored] `Added <number>: <text>`, `<number>` the **number** of
-  `task`.
+- [stored] `Added <number>: <text>`, `<number>` being
+  `number-of(task, state.tasks)`.
 
 ## List tasks
 
@@ -174,8 +178,9 @@ Runs:
 
 Answers:
 - [empty] `Nothing to do.`
-- [listed] One line per task of `tasks`, `<number>  [<mark>] <text>`,
-  `<number>` its **number**, `<mark>` `x` when done, a space
+- [listed] One line per task `<task>` of `tasks`,
+  `<number>  [<mark>] <text>`, `<number>` being
+  `number-of(<task>, state.tasks)`, `<mark>` `x` when done, a space
   otherwise.
 
 ## Mark done

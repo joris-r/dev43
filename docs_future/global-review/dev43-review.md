@@ -75,6 +75,9 @@ stable, derived from the name), not steps such as the cut at 60.
 - guidance for the author: state steps only when the human would look
   at a result and object to it; otherwise state properties.
 
+**Done in v5:** a definition stays a function; by properties, it is a
+condition on a value, and the effect takes any value that meets it.
+
 ## 4. Test volume — concept kept, metrics wanted
 
 Test suites are ~4,700 lines for ~4,200 of code; AssociationPage has

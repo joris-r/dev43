@@ -9,8 +9,8 @@ Fields:
 - `tasks: list of /model/task`, all the tasks.
 
 Definitions:
-- [number] The **number** of a task: its position in `tasks`, starting
-  at 1.
+- [number-of] `number-of(task: /model/task, tasks: list of /model/task): integer`:
+  the position of `task` in `tasks`, starting at 1.
 
 ## Task
 

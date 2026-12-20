@@ -28,12 +28,15 @@ Inputs:
 - `number: integer`
 
 Cases:
-1. [missing] When `number` is the **number** of no task.
-2. [again] When `number` is the **number** of a done task:
-   - Result: `task: /model/task`, that task.
+1. [missing] When `number` is `number-of(<task>, state.tasks)` for no
+   task `<task>`.
+2. [again] When `number` is `number-of(<task>, state.tasks)` for a done
+   task `<task>`:
+   - Result: `task: /model/task`, `<task>`.
 3. [done] Otherwise:
-   - Effect: the task whose **number** is `number` is done.
-   - Result: `task: /model/task`, that task.
+   - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
+     is `number` is done.
+   - Result: `task: /model/task`, `<task>`.
 
 ## Remove task
 
@@ -41,8 +44,9 @@ Inputs:
 - `number: integer`
 
 Cases:
-1. [missing] When `number` is the **number** of no task.
+1. [missing] When `number` is `number-of(<task>, state.tasks)` for no
+   task `<task>`.
 2. [removed] Otherwise:
-   - Effect: the task whose **number** is `number` is removed from the
-     list.
-   - Result: `task: /model/task`, that task.
+   - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
+     is `number` is removed from the list.
+   - Result: `task: /model/task`, `<task>`.

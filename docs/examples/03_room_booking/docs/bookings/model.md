@@ -8,7 +8,8 @@ Fields:
 
 Invariants:
 - [room-name] No two rooms have the same name.
-- [overlap] No two bookings of the same room **overlap**.
+- [no-overlap] No two bookings `<a>` and `<b>` of the same room have
+  `overlap(<a>.start, <a>.end, <b>.start, <b>.end)`.
 
 ## Room
 
@@ -25,7 +26,8 @@ Invariants:
 - [form] 1 to 40 characters, trimmed.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed.
+- [normal-room-name] `normal-room-name(text: string): string`:
+  `text` trimmed.
 
 ## Capacity
 
@@ -51,16 +53,18 @@ Entity:
 - `title: /bookings/model/title`
 
 Invariants:
-- [slot] `start` and `end` form a **valid slot**.
+- [slot] `valid-slot(start, end)`.
 
 Definitions:
-- [valid] A **valid slot**: a `start` and an `end` such that all of:
+- [valid-slot] `valid-slot(start: /time/model/instant, end: /time/model/instant): boolean`:
+  all of:
   - `start` is before `end`;
   - both fall on a quarter hour;
-  - both have the same **date**, from 08:00 to 20:00;
+  - `date-of(start)` is `date-of(end)`, and both are from 08:00 to
+    20:00;
   - `end` is at most 4 hours after `start`.
-- [overlaps] Two slots **overlap** when each starts before the other
-  ends.
+- [overlap] `overlap(start: /time/model/instant, end: /time/model/instant, other-start: /time/model/instant, other-end: /time/model/instant): boolean`:
+  `start` is before `other-end`, and `other-start` before `end`.
 
 ## Title
 
@@ -74,7 +78,7 @@ Invariants:
 - [form] 1 to 80 characters, trimmed, with no line break.
 
 Definitions:
-- [normal] The **normal form** of a string: the string trimmed.
+- [normal-title] `normal-title(text: string): string`: `text` trimmed.
 
 ## Busy slot
 

@@ -44,6 +44,11 @@ In scope:
   depends on its domain.
 - [determined] A case fixes the state after it and its result, but
   for the values it leaves free.
+- [definitions] A definition reads only its arguments and the fields
+  reached from them, and has one value for all of them.
+- [feasible] Where an effect or a result takes any value such that a
+  condition holds, some value meets it in every state where the case
+  applies.
 - [extension] An extension refines the operation it extends: where
   an inherited case applies, it keeps that case's effect and result,
   adding with `applies, and:` only effects outside its frame; its own

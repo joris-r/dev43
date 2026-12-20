@@ -12,8 +12,9 @@ Statements:
 - [cookie] The cookie `session` holds the token of the visitor's
   session, or is cleared when it has none; `HttpOnly`, `Secure`,
   `SameSite=Lax`, for 7 days.
-- [normal] An input is put in the **normal form** of its type, when it
-  has one, before its type is checked.
+- [normal] An input goes through the definition `normal-<type>` of its
+  type, `<type>` the name of the type, when it has one, before its
+  type is checked.
 - [malformed] A call with an input missing or not of its type: 422,
   error `invalid-<input>`, the first such input in the order of the
   operation's inputs; no operation runs.

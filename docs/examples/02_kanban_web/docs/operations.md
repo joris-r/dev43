@@ -6,8 +6,8 @@ Initial state:
 ## Show board
 
 Cases:
-- [result] Result: `cards: list of /model/card`, all cards, in
-  **board order**.
+- [result] Result: `cards: list of /model/card`,
+  `board-order(state.cards)`.
 
 ## Add card
 

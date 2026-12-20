@@ -5,8 +5,9 @@ Inputs:
 - `now`: the server's clock, as /api/general gives it.
 
 Statements:
-- [normal] A field is put in the **normal form** of its type, when it
-  has one, before its type is checked.
+- [normal] A field goes through the definition `normal-<type>` of its
+  type, `<type>` the name of the type, when it has one, before its
+  type is checked.
 
 Outcomes:
 - [unauthenticated] On any page, for an operation run by any event:
