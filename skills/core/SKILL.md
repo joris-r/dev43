@@ -45,8 +45,10 @@ human.
 ### Commits
 
 - Each phase but Planning ends in one exit commit, once its Verification
-  is complete: `git add -A`, then `[<increment>] <Phase>`, the body
-  recording its decisions (see Decision records).
+  is complete: `git add -A`, then `[<increment>] <Phase>`. The body
+  records its decisions (see Decision records), and what a fresh
+  context would lose: each open mark (see Late points) with its reason,
+  and the points for the retrospective (see Final review).
 - Planning has no commit: its plan goes in the trailers of the first
   commit.
 - The only other commits are a wip commit (see Returns), an Amendment,
@@ -77,6 +79,7 @@ other trailers:
 - `Dev43-Increment:` the slug.
 - `Dev43-Feature:` the feature whose outline the increment carries
   out, if any.
+- `Dev43-Supervised:` `yes` during a supervised run, else absent.
 - `Dev43-Scope:` the scope, in one sentence.
 - `Dev43-Shape:` the shape.
 - `Dev43-Phases:` the phases of the plan, in order, e.g.
@@ -85,8 +88,9 @@ other trailers:
   `Specification Exploration`, or `none`.
 - `Dev43-Next:` the phase that starts after this commit, or `Pause`.
 
-In Pause, only `Dev43`, `Dev43-Specification` and `Dev43-Next`. Copy
-unchanged values from the previous state.
+In Pause, only `Dev43`, `Dev43-Specification` and `Dev43-Next`; between
+two increments of a supervised run, also `Dev43-Feature` and
+`Dev43-Supervised`. Copy unchanged values from the previous state.
 
 ### Decision records
 
@@ -118,7 +122,7 @@ or with the human:
    goes through them one by one.
 
 Start every message with `[<Phase> · <Step>]`, the phase and step you are in
-once the message's changes are made.
+once the message's changes are made; in Planning, with `[Planning]`.
 
 ## Gates
 
@@ -139,8 +143,9 @@ wait for the human's `next`.
   Implementation waits, for a fresh context (see Commits).
 - Stop anyway when you need the human: a point where the human matters
   that you cannot settle with confidence, a mark on the specification
-  in the Specification phase, an escalation. Treat it as a gate, and
-  say in a line that the plan missed it.
+  in the Specification phase, an Amendment, a disputed finding, an
+  escalation. Treat it as a gate, and say in a line that the plan missed
+  it.
 
 ## Exploration instructions
 
@@ -218,8 +223,8 @@ any.
 ## Specification coverage
 
 The specification can be complete or partial. When partial, some behavior
-of the software is unspecified. This can only happen when the process Dev43
-has been started on an existing software. New behavior is always specified.
+of the software is unspecified. This only happens when Dev43 was started
+on existing software. New behavior is always specified.
 Existing unspecified behavior is kept, or specified.
 
 The `Dev43-Specification` trailer says which: `complete`, also when it
@@ -264,7 +269,7 @@ There are 9 possible shapes:
 7. formal
   - phases: Specification
   - goal: formal change of the specification, same behavior, no path
-    or tags changes
+    or tag changes
 8. tests-only
   - phases: Tests
   - goal: update test or test tooling, same behavior
@@ -276,9 +281,9 @@ There are 9 possible shapes:
 ## Pause
 
 Pause is a non-phase that exists between increments. Messages start with
-`[Pause]`. You can discuss with the human, you can only edit and commit changes
-in `docs_future/BACKLOG.md`, commit message start with `[backlog]`. If the user
-wants to do work that needs to modify the project files, propose an increment.
+`[Pause]`. Discuss with the human; edit and commit only
+`docs_future/BACKLOG.md`, the commit message starting with `[backlog]`. If the
+human wants work that modifies the project files, propose an increment.
 Always start with the planning phase: use the `dev43:planning` skill, also on
 `next`.
 
@@ -354,8 +359,8 @@ Documents live in:
   - it depends on every other domain, and none depends on it
 - `docs/<domain>/` specific domains
   - can depend on other domains
-- `docs_future/<feature>` specification of futur features
-  - as patch file to be opened into `docs/`
+- `docs_future/<feature>` specification of future features
+  - as patch files, to be opened into `docs/`
 
 In the Dev43 skills and commands, `docs/` and `docs_future/` name
 folders that are by default at the project root. A file `.dev43.toml`
@@ -379,13 +384,13 @@ Functional documents:
 - `operations.md` xor `_operations/*.md`
   - initial state, operations on data
 - `ui.md` xor `_ui/*.md`
-  - views structure, asynchronous events
+  - structure of the views, asynchronous events
 - `api.md` xor `_api/*.md`
   - calls into the software and their answers
 - `outbound.md` xor `_outbound/*.md`
   - calls the software makes and their answers
 - `migrations.md` xor `_migrations/*.md`
-  - migration of earlier version stored data
+  - migration of the stored data of earlier versions
 
 Non-functional documents:
 
@@ -420,7 +425,7 @@ A statement can start with a tag: `[<words>]`, checked by a test, or
 Tags are unique within a section; a nested tag, under its tagged item.
 Brackets only define a tag; a citation is a path.
 
-Tagged statements are referenced by path (in test or in documents): 
+Tagged statements are referenced by path (in tests or in documents):
 
 - `/<document>/<section>/<tag>` or
 - `/<domain>/<document>/<section>/<tag>`
@@ -523,11 +528,15 @@ Sections are a `Page`, a `Dialog` or a `Component`, a part held by
 several sections.
 
 - `Route:` is the address of a page; `Given:`, the values a dialog or
-  a component receives.
+  a component receives; `Text:`, the section of `contents.md` its text
+  follows.
 - `View:` is the tree of elements, in display order. An element states
   its initial value, or what it follows, always up to date.
 - `Events:` each give a trigger, then what it does: change elements, run
   an operation, open or close a dialog, go to a page.
+- `raises <event>`, in a component, sends an event with its values to
+  the section holding the component, where it is a trigger:
+  `<event> from <element>`.
 - `arrival` is each arrival on the page; `start`, only the first of a
   run of the UI.
 - An event changes only the elements it names, also while a run waits
@@ -615,19 +624,22 @@ plays. A scenario adds no rule.
 
 ## Backlog, future specification and agentic supervision
 
-The file `docs_future/BACKLOG.md` is the project backlog: candidate increments.
-Propose to add any important matter discover during an increment.
+The file `docs_future/BACKLOG.md` is the project backlog: candidate
+increments, one short line each, that the human reads in seconds. Propose
+to add any important matter discovered during an increment.
 
-The folder `docs_future/<feature>/` is a large change specified ahead of time: one
-git patch of `docs/` per increment of its outline,
-in `docs_future/<feature>/BACKLOG.md`. The human runs its increments one
+The folder `docs_future/<feature>/` is a large change specified ahead of
+time. Its `BACKLOG.md` holds the outline, the list of its increments. Each
+increment that changes `docs/` has its git patch of `docs/`, `<n>.patch`,
+next to it. The human runs its increments one
 at a time, or `dev43:supervise` runs them through sub-agents.
 Under supervision, `dev43:supervise` answers in place of the human,
 who reviews its rulings at the end, additions to the specification
 included. Only changing a decision the human approved pauses the work.
 
-A list of `docs_future/BACKLOG.md` or `docs_future/<feature>/BACKLOG.md`
-left empty keeps one item, `Nothing To Report`.
+The human organizes a `BACKLOG.md`, of the project or of a feature, in
+sections. Never remove one: when its list becomes empty, leave one item,
+`Nothing To Report`.
 
 ## Final review
 
@@ -643,7 +655,8 @@ Hand over, each point in a line or two:
    commit before the increment); otherwise those written after it
    (see Late points).
 2. What changed for a user, and how to try it.
-3. The retrospective, or "none":
+3. The retrospective, from this phase and the commit bodies of the
+   earlier ones, or "none":
    - Project: technical debt, architecture, what was learned, what
      follows for the backlog.
    - Feature, for an outline increment: the lessons later increments
@@ -711,6 +724,8 @@ supervision. Otherwise, a fresh session starts here.
    - `Dev43` has a lower major or minor version than the plugin
      (`version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`):
      load `dev43:migrate`.
+   - `Dev43-Supervised` is `yes`: a supervised run stopped midway. On
+     `next`, load `dev43:supervise` and resume it.
    - `Dev43-Next` is a phase: the increment is under way. On `next`,
      load the skill of that phase and start it. On anything else,
      answer, and say that `next` starts the phase; new work goes to the
@@ -722,4 +737,4 @@ supervision. Otherwise, a fresh session starts here.
    approval, record the new version in your next commit.
 
 Start your first message with where the project stands, in a line: the
-increment and its next phase, or Pause.
+increment and its next phase, the supervised run, or Pause.

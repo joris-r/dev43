@@ -28,19 +28,27 @@ decision they approved.
 
 Read it from the commits (see `dev43:core`, What to do now) and
 `docs_future/<feature>/BACKLOG.md`: the next increment is the first of
-the outline not done. You can restart at any point. An increment left
-uncommitted by an interrupted sub-agent: tell the human.
+the outline not done. You can restart at any point.
+
+Every commit of the run carries `Dev43-Supervised: yes`, so that a fresh
+session resumes it; between two increments, `Dev43-Feature` too. The
+last commit of the last increment drops both, and so does the next
+commit once the human stops the supervision.
+
+An increment left uncommitted by an interrupted sub-agent: tell the
+human.
 
 ## Each increment
 
 1. Plan it, as in `dev43:planning`, from the outline and the lessons.
    You approve the plan; its gates are for you.
 2. Start one sub-agent per phase, with a fresh context, once the
-   previous phase is committed. Give it the plan, the phase and the
-   lessons, and tell it that it runs under supervision: it loads
-   `dev43:core`, addresses you instead of the human, stops at each gate
-   and each point it cannot settle, ending its message with what it
-   needs, and ends at its exit commit. A return goes to a new
+   previous phase is committed. Give it the plan, the phase, the
+   lessons and the trailers of the run (see State), and tell it that it
+   runs under supervision: it loads `dev43:core`, addresses you instead
+   of the human, stops at each gate and each point it cannot settle,
+   ending its message with what it needs, and ends at its exit commit. A
+   return goes to a new
    sub-agent, with its reason.
 3. Answer its questions and pass its gates with `next` once their
    checks pass. Run each agent check in a fresh context of its own.
