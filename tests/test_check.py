@@ -116,6 +116,16 @@ class DefaultLayout(Project):
         self.write("tests/test_add.py", TEST + "# /operations/signin\n")
         self.assertIn("/operations/signin does not resolve", self.check("tests", code=1))
 
+    def test_an_outline_increment_without_a_patch_names_its_shape(self):
+        for shape in ("code-only", "tests-only", "fix"):
+            self.write(f"{self.future}/tools/BACKLOG.md",
+                       f"# Tools\n\n## Outline\n\n1. Lint: `{shape}`, the linter runs.\n")
+            self.assertIn("All checks pass.", self.check("spec"))
+        for shape in ("direct", "full"):
+            self.write(f"{self.future}/tools/BACKLOG.md",
+                       f"# Tools\n\n## Outline\n\n1. Lint: `{shape}`, the linter runs.\n")
+            self.assertIn("increment 1 has no patch and no shape", self.check("spec", code=1))
+
     def test_a_file_of_docs_future_is_no_test(self):
         self.write(f"{self.future}/test-notes/BACKLOG.md", "# Notes\n\n/operations/nothing\n")
         out = self.check("tests")

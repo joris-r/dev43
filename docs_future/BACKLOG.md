@@ -17,6 +17,7 @@ See also https://github.com/joris-r/dev43/issues
 - v5: the migration to 5, as steps of `dev43:migrate`:
   - paths that move, e.g. a threat under a `###` group: rewrite their
     citations; `check.py` reports each one left;
+  - an outline increment of shape `direct` becomes `code-only`;
   - an operation run once on stored data, e.g. Gilda's `## Migrate
     <x>` with `Trigger: once`, becomes a migration of `migrations.md`:
     its `Trigger:` becomes `Earlier:`, chained by `After:`;

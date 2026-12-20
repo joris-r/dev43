@@ -1,7 +1,7 @@
 # Form: a future specification
 
 A large change is written ahead in `docs_future/<feature>/`, one
-`future` increment per subject (see `dev43:planning`, Scope). It
+`specify-future` increment per subject (see `dev43:planning`, Scope). It
 holds:
 
 - `BACKLOG.md`;
@@ -33,9 +33,8 @@ them. A path in `docs_future/<feature>/BACKLOG.md` resolves against
 - the feature's description, in a few lines;
 - `## Outline`: the increments that build the feature, in order, each
   `<n>. <Name>: <its goal>`, in a line or two. An increment that
-  changes no specified behavior gives its shape (`code-only`,
-  `tests-only` or `direct`) and its work instead, and has a patch
-  only if it changes `docs/`. A feature made only of such increments
+  does not change `docs/` has no patch, and gives its shape
+  (`code-only`, `tests-only` or `fix`) and its work instead. A feature made only of such increments
   is its `BACKLOG.md` alone. A done increment keeps its number, reads
   `<Name> done` and has no patch;
 - `## Lessons`: what the increments taught that a later one needs,

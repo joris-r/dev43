@@ -17,7 +17,7 @@ unsupervised increment, for everything but the specification.
 - Supervised work starts in Pause, on a feature whose
   `docs_future/<feature>/` the human has approved and which settles
   every decision where the human matters. If one remains open, raise
-  it first: it is a `future` increment. So is a finding of the script
+  it first: it is a `specify-future` increment. So is a finding of the script
   checks of the specification: run them before the first increment.
 - Tell the human the increments of the outline you will run, and start
   on their `next`.
@@ -59,7 +59,7 @@ uncommitted by an interrupted sub-agent: tell the human.
      the project backlog.
 
    Both go in the increment's last commit. An important lesson pauses
-   the supervised work: it needs a `future` increment.
+   the supervised work: it needs a `specify-future` increment.
 6. Wait for the increment's last commit before the next one.
 
 ## End

@@ -25,7 +25,7 @@ docs_future/
 ## A future feature
 
 - A large change is written ahead in `docs_future/<feature>/`, one
-  `future` increment per subject.
+  `specify-future` increment per subject.
 - It holds its `BACKLOG.md`, and `<n>.patch` for each increment `n`
   of the outline that changes `docs/`: a git patch of `docs/`,
   applying to `docs/` with the patches before it.
@@ -40,9 +40,9 @@ docs_future/
 - The feature's description, in a few lines.
 - `## Outline`: the increments that build the feature, in order, each
   `<n>. <Name>: <its goal>`, in a line or two.
-  - An increment that changes no specified behavior gives its shape,
-    `code-only`, `tests-only` or `direct`, and its work instead; it
-    has a patch only if it changes `docs/`.
+  - An increment that does not change `docs/` has no patch, and gives
+    its shape, `code-only`, `tests-only` or `fix`, and its work
+    instead.
   - A feature made only of such increments is its `BACKLOG.md` alone.
   - A done increment keeps its number, reads `<Name> done` and has no
     patch.

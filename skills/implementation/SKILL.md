@@ -56,8 +56,8 @@ Work without interrupting until all tests pass, except disputed ones.
 - Never modify a test written in a Tests phase. If one seems wrong,
   leave it, mark it, explain why in your hand-over, and continue: it
   is a disputed test. Adding the mark, and removing it once the
-  reviewer has ruled, are the only allowed edits. In a `code-only`
-  increment, you may edit a test without changing what it
+  reviewer has ruled, are the only allowed edits. In an increment
+  without a Tests phase, you may edit a test without changing what it
   checks (e.g. a moved import); mark each such edit. One mark at the
   top of a test file covers all its mechanical renames: an identifier
   of the code renamed the same way at each use. Tests that
@@ -105,7 +105,8 @@ Run:
   proposed to the human, marked.
 - Tests written in a Tests phase are unchanged since the last Tests
   commit (`git diff <that commit>` on them shows nothing but marks).
-  In a `code-only` increment, it shows only marked edits that leave
+  In an increment without a Tests phase, the diff of the tests since
+  `<base>` shows only marked edits that leave
   what each test checks unchanged, a file's mechanical renames under
   its one mark.
 

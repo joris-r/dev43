@@ -378,7 +378,8 @@ by one." Then:
   sentence or two;
 - remove from `docs_future/BACKLOG.md` the entry the increment did, if
   any;
-- run the checks of the last phase again, then make the exit commit.
+- run the checks of the last phase again if these edits can affect
+  them, then make the exit commit.
 
 ## Main principles
 
@@ -491,16 +492,6 @@ and records that they must act on it.
   documents do not count. To quote a mark in a new document, write
   `@dev43\:`.
 
-<!-- UNSURE: "Other flows" of the outline is four sections: Pause, Direct phase, Returns, Abandon -->
-
-## Direct phase
-
-No specification, no retrospective. Make the change, run the Full
-check of `docs/technical.md` and the agent check [security] of the
-Implementation skill, and hand over as usual. On `next`, commit as
-`[<increment>] <Kind>`, where `<Kind>` names the work in one word,
-e.g. Tooling, Config, Dependencies, Fix; Next is `Pause`.
-
 ## Late points
 
 A point discovered after the Specification phase:
@@ -558,8 +549,7 @@ it in trailers.
   `[<increment>] <Phase>`, with a body recording its decisions (see
   Decision records), and the state trailers, Next the next
   phase of the plan or `Pause`.
-- The only other commits are a Direct phase's, a wip commit (see
-  Returns), an Amendment during Implementation (see its skill), an
+- The only other commits are a wip commit (see Returns), an Amendment during Implementation (see its skill), an
   Abandon, a migration and, in Pause, a commit of
   `docs_future/BACKLOG.md`.
   All carry the state trailers.

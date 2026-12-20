@@ -143,8 +143,8 @@ CALLED = re.compile(r"([^\W\d_][\w-]*)\(")
 FIELDS = re.compile(r"(?:\.[^\W\d_][\w-]*)*$")
 # The documents that define or call definitions.
 DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "security", "performance"}
-# The shapes of an increment of an outline that changes no specified behavior.
-NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|direct)`")
+# The shapes of an increment of an outline that does not change docs/.
+NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|fix)`")
 # A done increment of an outline keeps its number: `<n>. <Name> done`.
 DONE = re.compile(r"^\s*\d+\.\s+[^:]*\sdone\.?\s*$")
 ENTRY = re.compile(r"^(\d+)\.\s")

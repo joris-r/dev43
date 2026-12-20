@@ -74,10 +74,11 @@ Work without interrupting.
   elements that do not exist yet): it is a negative check, or behavior
   the existing code already meets. Name each in your hand-over and say
   why it passes.
-- In the `specify-existing` shape, instead of the two points above:
+- In an increment without an Implementation phase (`clarify`,
+  `specify-existing`, `tests-only`), instead of the two points above:
   every new test passes on the current code. A test that fails reveals
-  a counterexample: tell the human. On a bug, the statement leaves the
-  change, its test is deleted, and you propose an entry in
+  a counterexample: tell the human. On a bug, the statement, if the
+  change adds it, leaves the change, its test is deleted, and you propose an entry in
   `docs_future/BACKLOG.md` to fix it.
 - Write only the minimum non-test code the tests need to compile
   (stubs, signatures); mark it if it fixes an interface, or adds a
@@ -103,8 +104,8 @@ Script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
 Run:
 
 - The new tests fail for the right reason, or already pass and are
-  named in the hand-over. In the `tests-only` and `specify-existing`
-  shapes, instead: the Full check of `docs/technical.md` passes, and
+  named in the hand-over. In an increment without an
+  Implementation phase, instead: the Full check of `docs/technical.md` passes, and
   each suite stays within its `Test budget:`.
 
 Agent checks, in a fresh context (see `dev43:core`, Agent checks), on

@@ -9,7 +9,7 @@ Load `dev43:core` first if it is not loaded.
 
 Goal: a change of the specification for one increment, closed and
 minimal, approved by the human: in `docs/`, or in `docs_future/<feature>/` for
-the `future` shape.
+the `specify-future` shape.
 
 ## Exploration
 
@@ -70,11 +70,11 @@ Work without interrupting. By shape:
   its patch to `docs/` and deletes it; resolve any conflict marker or
   `.rej` file, keeping the decisions of both sides. In the outline,
   replace the increment's text by `<Name> done`, so that the numbers
-  of the increments stay stable; an increment without a patch only
-  does that. The last increment deletes `docs_future/<feature>/`,
+  of the increments stay stable; an increment without a patch does
+  only that, in its first phase. The last increment deletes `docs_future/<feature>/`,
   moving any open lesson and the points kept for the human to
   `docs_future/BACKLOG.md`.
-- `future`: write or update `docs_future/<feature>/`, in the form of
+- `specify-future`: write or update `docs_future/<feature>/`, in the form of
   [future.md](future.md); or delete it, for an abandoned feature.
 
 Follow the specification rules of `dev43:core`: closed, then minimal,
@@ -2046,7 +2046,7 @@ Script checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" spec`.
   cycle.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
-  `code-only`, `tests-only` or `direct`, or reads `<Name> done`.
+  `code-only`, `tests-only` or `fix`, or reads `<Name> done`.
 - [open] No feature is open.
 - [not-testable] No statement keeps `(not testable)`: a `!` tag marks it.
 

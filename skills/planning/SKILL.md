@@ -24,7 +24,7 @@ and the project backlog.
 
 An increment of a feature takes the first increment of its outline
 not done, with the lessons of `docs_future/<feature>/BACKLOG.md`. If a
-lesson calls the outline into question, propose a `future` increment
+lesson calls the outline into question, propose a `specify-future` increment
 first.
 
 ## Impact analysis
@@ -46,15 +46,15 @@ code, while `security.md` is empty, propose "write the threat model"
 first when the change adds an entry point.
 
 A change too large for one increment (a new domain, a reshaped model,
-several concepts or operations) is first written ahead, in a `future`
-increment.
+several concepts or operations) is first written ahead, in a
+`specify-future` increment.
 
 ## Scope
 
 An increment carries one small, coherent subject. The other subjects
 the human brings go to `docs_future/BACKLOG.md`, as entries they
-approve. This holds for every shape, `future` included: a future
-specification may hold a large change, but each `future` increment
+approve. This holds for every shape, `specify-future` included: a future
+specification may hold a large change, but each `specify-future` increment
 writes one subject of it, and the rest waits in the backlog.
 
 On the first increment of a project without source code, the scope
@@ -76,36 +76,28 @@ commit (see `dev43:core`, State).
 
 ### Shape
 
-- `full`: Specification, Tests, Implementation. The change alters
+Take one of the nine shapes of `dev43:core`, Planning phase. To choose:
+
+- `code-only` covers tooling, configuration, dependencies, `CLAUDE.md`,
+  a refactoring, and a small change outside the specification
+  (appearance that `_design/` does not show, assets, unspecified
+  wording). The existing suites must pass unmodified.
+- `technical` is for a change of `docs/technical.md`, or a structural
+  one (a new framework, a new repo layout).
+  An appearance change that `_design/` shows takes it too.
+- When `code-only` or `technical` changes existing code, show a short
+  before/after excerpt in the plan.
+- `specify-existing` has no Tests phase when the change specifies no
   behavior.
-- `code-only`: Specification, Implementation. The specified behavior
-  does not change; the code does, including a new implementation of an
-  existing specification. The existing suites must pass unmodified.
-  When existing code changes, show a short before/after excerpt in the
-  plan.
-- `tests-only`: Specification, Tests. Only tests or their tooling
-  change; the Tests phase runs the full check.
-- `specify-existing`: Specification, Tests. Specifies a zone of
-  existing behavior without changing it; no code changes. No Tests
-  phase when the change specifies no behavior (e.g. only
-  `technical.md`).
-- `future`: Specification. Writes, updates or deletes
+- `specify-future` writes, updates or deletes
   `docs_future/<feature>/`: a new feature, an important lesson, or an
   abandoned feature. `docs/` does not change.
-- `direct`: one Direct phase, starting at Production. Tooling,
-  configuration, dependencies, `CLAUDE.md` or `docs/technical.md`
-  change, or a small code change outside the specification
-  (appearance that `_design/` does not show, assets, unspecified
-  wording); specified behavior and tests do not. A structural change
-  (a new framework, a new repo layout), a refactoring, or an
-  appearance change that `_design/` shows takes `full` or `code-only`
-  instead.
 
 An increment of a feature usually takes `full`; its Specification
 only applies the increment's patch, `docs_future/<feature>/<n>.patch`,
 to `docs/`. An increment without a patch takes the shape its outline
-names; a `direct` one updates the feature in its Direct phase, as a
-Specification would (see `dev43:specification`, Production).
+names, and updates the feature in its first phase, as a Specification
+would (see `dev43:specification`, Production).
 
 ### Gates
 
