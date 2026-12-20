@@ -104,6 +104,26 @@ With the human:
   agent check otherwise (see Agent checks). Give the check results
   and your marks, each with its file and line and one line on why.
 
+## Marks
+
+A mark, `@dev43:unsure`, asks the reviewer to rule on a choice.
+
+- Mark each choice that you doubt and that neither the specification
+  nor the human dictated. Always mark a test you believe is wrong.
+- Mark a choice once, at its most authoritative place: specification
+  before test before code. The ruling holds everywhere.
+- Write the choice as normal content, which reads correctly once the
+  mark is removed. Explanations go in your hand-over message.
+- Put the mark in a comment on its own line, just above the content and
+  with its indentation; in Markdown, `<!-- @dev43:unsure -->`.
+- The reviewer accepts a mark by removing it, and rejects it by
+  changing the content, or asks you to do either.
+- No mark remains when both commands print nothing, `<base>` being the
+  last commit before the increment:
+  `git diff <base> | grep '^+.*@dev43:'` and
+  `git ls-files -o --exclude-standard -z | xargs -0 -r grep -Hn '@dev43:'`.
+  To quote a mark in a document, write `@dev43\:`.
+
 ## Verification instructions
 
 - The reviewer rules on each mark (see Agent checks for the marks it
@@ -461,36 +481,6 @@ that it does not share your blind spots.
   last phase before the final review: the next phase builds on it,
   and the tests are read-only after theirs.
 
-## Marks
-
-A mark draws the reviewer's attention to a choice you are unsure of,
-and records that they must act on it.
-
-- Mark `@dev43:unsure` each choice that neither the specification nor
-  the human dictated and that you doubt, on the line where it applies
-  (specification, test or code). A test you believe is wrong is always
-  marked.
-- Mark only choices you doubt. One the human would care about belongs
-  in the specification (silver rule), which they read in full.
-- Mark a choice once, at its most authoritative place: specification
-  before test before code. A ruling on that mark rules on the choice
-  everywhere.
-- Write the choice itself as normal content: the artifact must read
-  correctly once the mark is removed. The mark holds nothing else;
-  explanations go in your hand-over message.
-- In Markdown, put the mark in an HTML comment: `<!-- @dev43:unsure -->`.
-  In code, put it in a comment on its own line, just above the
-  statement, so that removing it leaves the formatting unchanged.
-- The reviewer accepts a mark by removing it, and rejects it by
-  changing the content (or asking you to). Remove a mark only once the
-  reviewer has ruled on it.
-- No mark remains when both commands print nothing:
-  `git diff <base> | grep '^+.*@dev43:'`, where `<base>` is the last
-  commit before the increment, and
-  `git ls-files -o --exclude-standard -z | xargs -0 -r grep -Hn '@dev43:'`.
-  Only a wip commit holds real marks, so marks quoted in other committed
-  documents do not count. To quote a mark in a new document, write
-  `@dev43\:`.
 
 ## Late points
 
