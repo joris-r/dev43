@@ -129,7 +129,9 @@ it does not share the blind spots of the author.
 An agent never changes a decision the human approved: such a change
 goes back to the human, as a change of the specification.
 
-This line holds in every increment, supervised or not.
+This line holds in every increment. Under supervision, the human
+reviews the small additions to the specification at the end of the
+feature, and a change of an approved decision still waits for them.
 
 
 ### Security in the specification
@@ -261,12 +263,15 @@ has approved a future specification that settles every
 decision where the human matters, its increments run without the
 human. An orchestrator agent runs them one at a time, each by a
 sub-agent, plans them from the future specification, and reviews at the
-gates. It answers what an agent can decide, and relays to the human
-only the decisions where the human matters; such a decision pauses the
-supervised work.
+gates. It rules on what comes up, small additions to the specification
+and accepted threats included, and logs its rulings. Only changing a
+decision the human approved pauses the supervised work: the human is
+not focused on a long run, and an approval given in passing protects
+nothing.
 
-At the end of the change, the human tries the software, guided by its
-scenarios.
+At the end of the change, the human reviews the rulings and tries the
+software, guided by its scenarios. What they want otherwise becomes a
+new increment.
 
 
 ### Version control as the record

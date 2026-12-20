@@ -49,8 +49,10 @@ docs_future/
 - `## Lessons`: what the increments taught that a later one needs,
   one line each, starting with the increments it serves; a lesson
   leaves with the last of them.
-- `## For the human`: under supervision, the retrospective points on
-  the project and the process the human would act on, one line each.
+- `## For the human`: under supervision, what the human reviews at the
+  end, one line each: the rulings of the orchestrator, and the
+  retrospective points on the project and the process they would act
+  on.
 
 ## Working on the patches
 

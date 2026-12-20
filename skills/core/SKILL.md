@@ -70,8 +70,8 @@ or with the human:
    discuss in plain text, one point at a time. No wall of text.
 2. Production: write the change without interruption, marking in the
    file with `@dev43:unsure` each choice you are unsure of.
-3. Verification: review the change and rule on the marks. The human
-   reviews, or an agent check does; with the human, the word `marks`
+3. Verification: review the change and rule on the marks. The agent
+   checks review, then the human at a gate, where the word `marks`
    goes through them one by one.
 
 Start every message with `[<Phase> · <Step>]`, the phase and step you are in
@@ -94,9 +94,9 @@ wait for the human's `next`.
   Exploration yourself, then start Production; once Verification is
   complete, make the exit commit.
 - Stop anyway when you need the human: a point where the human matters
-  that you cannot settle with confidence, a mark on the specification,
-  an escalation. Treat it as a gate, and say in a line that the plan
-  missed it.
+  that you cannot settle with confidence, a mark on the specification
+  in the Specification phase, an escalation. Treat it as a gate, and
+  say in a line that the plan missed it.
 
 ## Exploration instructions
 
@@ -118,9 +118,9 @@ With the human:
   unsure of (see Marks).
 - Before handing over, run the checks of the phase (see its skill)
   and fix what fails: a review covers only work that passes them.
-- Hand over to the reviewer: the human at a gated Verification, an
-  agent check otherwise (see Agent checks). Give the check results
-  and your marks, each with its file and line and one line on why.
+- Hand over to the agent checks (see Agent checks), then to the human
+  at a gated Verification. Give the check results and your marks, each
+  with its file and line and one line on why.
 
 ## Marks
 
@@ -150,8 +150,26 @@ A mark, `@dev43:unsure`, asks the reviewer to rule on a choice.
 - Apply the rulings, fix or dispute the findings, remove the ruled
   marks, and run the checks again.
 - Verification is complete when the checks pass, no mark remains (see
-  Marks), and the reviewer approves: `next` from the human, no finding
-  left from the agent check. Then make the exit commit.
+  Marks) but those waiting for the human's next gate (see Late points),
+  no finding is left from the agent checks, and at a gate the human
+  says `next`. Then make the exit commit.
+
+## Agent checks
+
+An agent check is a review by a sub-agent with a fresh context, so
+that it does not share your blind spots. Every phase runs its agent
+checks (see its skill) at Verification, before the human's review if
+any.
+
+- Give it the checks to run, the paths of the specification to check
+  against, the diff, your marks and the disputed tests. Leave out the
+  rest of your reasoning.
+- It reports each finding with its file and line. Fix it or dispute it;
+  a disputed finding goes to the human.
+- It rules on the marks in tests and code. A mark on the specification,
+  or on a decision the human approved, goes to the human.
+- A re-check covers only the fixes. After three checks that still
+  report findings, the human decides.
 
 ## Specification coverage
 
@@ -207,6 +225,18 @@ in `docs_future/BACKLOG.md`, commit message start with `[backlog]`. If the user
 wants to do work that needs to modify the project files, propose an increment.
 Always start with the planning phase: use the `dev43:planning` skill.
 
+## Late points
+
+A point found after the Specification phase goes, by its size:
+
+- the human would not care (silver rule): in tests and code only;
+- a small addition that needs no new test, e.g. a technical decision:
+  in the specification, marked; go on, the human reviews it at their
+  next gate, the final review at the latest;
+- a small addition that one or two new tests can check: an Amendment;
+- anything larger, or a change to what was agreed: escalate, and
+  propose a return.
+
 ## Returns
 
 A return goes back to an earlier phase when a later step shows it was
@@ -236,9 +266,6 @@ skips the return: the human reviews the addition, an agent check covers
 its tests, and both are committed as `[<increment>] Amendment`; then
 Implementation goes on. The steps are in the `dev43:implementation`
 skill, Amendment.
-
-Anything larger, or a change to an existing statement or test, is a
-return.
 
 ## Abandon
 
@@ -372,7 +399,8 @@ git patch of `docs/` per increment of its outline,
 in `docs_future/<feature>/BACKLOG.md`. The human runs its increments one
 at a time, or `dev43:supervise` runs them through sub-agents.
 Under supervision, `dev43:supervise` answers in place of the human,
-except on the specification, which the human reviews.
+who reviews its rulings at the end, additions to the specification
+included. Only changing a decision the human approved pauses the work.
 
 A list of `docs_future/BACKLOG.md` or `docs_future/<feature>/BACKLOG.md`
 left empty keeps one item, `Nothing To Report`.
@@ -452,42 +480,6 @@ Apply the good practices of these methods when they are relevant.
 
 
 ------------------------------------------------------------------------------------------
-
-## Agent checks
-
-An agent check is a review by a sub-agent with a fresh context, so
-that it does not share your blind spots.
-
-- Give it the checks to run (see the phase's skill), the paths of the
-  specification it checks against, and the diff to check. Leave out
-  your reasoning, except on what it rules on: your marks and disputed
-  tests.
-- It reports each finding with its file and line. Fix each one, or
-  dispute it: a disputed finding goes to the human.
-- A re-check covers only the fixes and the findings it resolves. After
-  three checks that still report findings, the human decides.
-- It rules on your marks in tests and code, except a mark that touches
-  a decision the human approved: that one goes to the human.
-- Every phase runs its agent checks before its exit commit, in the
-  last phase before the final review: the next phase builds on it,
-  and the tests are read-only after theirs.
-
-
-## Late points
-
-A point discovered after the Specification phase:
-
-- the human would not care (silver rule): tests and code only;
-- it belongs in the specification but needs no new test (e.g. a
-  technical decision): write it in the change, marked; the human
-  reviews it at the next gate of theirs;
-- new behavior that one or two new tests can check: an Amendment
-  (see the Implementation skill);
-- anything larger, or a change to what was agreed: escalate, and
-  propose a return (see Returns).
-
-Never leave it only in your memory or a commit message.
-
 
 ## State and commits
 
