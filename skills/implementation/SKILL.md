@@ -28,7 +28,8 @@ with what the return phases committed, they win (tests are read-only).
 A small addition to the specification found during Implementation (a
 statement that one or two new tests can check) skips the return loop:
 
-1. Write the addition in `docs/` and its new tests, marked as usual.
+1. Write the addition in `docs/`, as `dev43:specification`, Writing,
+   says, and its new tests, marked as usual.
    Existing tests stay unchanged.
 2. Run the checks of the Specification phase on the addition (see
    its skill, Verification), [soundness] included.

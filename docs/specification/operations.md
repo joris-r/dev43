@@ -78,6 +78,8 @@ Cases:
   stays as it was. Another domain's state changes by an operation of
   that domain: the case runs it, from a domain depending on that one;
   a domain depending on the case's one extends the case's operation.
+  So all that can change the state of a domain is in that domain, its
+  extensions of other domains' operations included.
 - `Result:` gives values back, each typed like an input, one line
   each when several. A case without it returns nothing.
 - An effect or a result may be any value such that a condition holds,

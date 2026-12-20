@@ -9,6 +9,11 @@ The properties of `model.md` are invariants: true of every value, in
 every state. A property of one operation, e.g. which values it
 returns, is in its cases.
 
+The other documents are judged against the model, so a rule stated here
+protects every operation at once, and a mistake here costs the most.
+Prefer a type that makes a wrong state impossible to write, when it
+stays as easy to read; otherwise, an invariant.
+
 ## Skeleton
 
 Each section defines a type, in one of four shapes. A type, a field

@@ -83,6 +83,10 @@ Events:
 
 ## View
 
+An element follows something, or keeps its value until an event changes
+it: so what is on display is known at any moment, also while a run waits
+for its answer.
+
 - The elements are a numbered tree in display order: top to bottom,
   then left to right; nesting follows the screen. The rules on them
   are under `Statements:`, a bulleted list.
@@ -115,7 +119,8 @@ Events:
     another page;
   - `start`: the first arrival of a run of the UI, e.g. opening it
     in a browser tab or reloading it; it fires once per run, in every
-    section then on display;
+    section then on display, e.g. for a component held on every page
+    to load once;
   - `every <duration>`: a timer;
   - an action on a control, `<action> on <element>`, named by the
     project, e.g. `click on ./save`, `change of ./from`,

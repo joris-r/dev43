@@ -10,24 +10,15 @@ See also https://github.com/joris-r/dev43/issues
 
 One skill at a time, in this order. For each: drop what `core` already
 says, align it with the new `core`, keep the goals and the limits.
-`core` and `planning` are done.
+`core`, `planning` and `specification` are done.
 
-1. `specification`:
-   - split it, one skill per document or group of documents, loaded when
-     the change touches it; text optimized for the agent, the extra
-     explanation in `docs/specification/`;
-   - an agent in Tests or Implementation that adds a line (late point,
-     Amendment) lacks the writing rules, too long to load for one line;
-     the split may solve it;
-   - [soundness] runs before the human's review, as `core` says: its
-     Verification only says before the exit commit.
-2. `tests`: the exit and the hand-over, against Commits and Agent checks
+1. `tests`: the exit and the hand-over, against Commits and Agent checks
    of `core`.
-3. `implementation`: the same; the Amendment, described in `core` too.
-4. `supervise`: cites a section Retrospective that `core` no longer has.
-5. `soundness`: against the forms of `docs/specification/`.
-6. `migrate`: with the migration to 5, below.
-7. The commands `init`, `open` and `save`, and the `README.md`.
+2. `implementation`: the same; the Amendment, described in `core` too.
+3. `supervise`: cites a section Retrospective that `core` no longer has.
+4. `soundness`: against the forms of `docs/specification/`.
+5. `migrate`: with the migration to 5, below.
+6. The commands `init`, `open` and `save`, and the `README.md`.
 
 ## Features
 
@@ -61,7 +52,8 @@ says, align it with the new `core`, keep the goals and the limits.
   and `no-answer` and the triggers `arrival`, `start` and
   `every <duration>` in `ui.md`, the tags `request` and `failed` in
   `outbound.md`.
-- v5: migration cite definition, they can change over time
+- v5: `check.py` [migrations] reports a migration that calls a
+  definition or runs an operation.
 - v5: `docs/examples/02_kanban_web/docs/_design/`: one
   `page-board.html` with every state, in place of the v4 element
   mockups.

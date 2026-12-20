@@ -124,6 +124,9 @@ Cases:
   a new migration.
 - Its model is the one of the change that adds it, in the history; a
   later change of the model leaves it as written.
+- It calls no definition and runs no operation: it writes out the rule
+  in full. These can change in a later increment, and the meaning of a
+  released migration would change with them.
 
 ## Coverage
 

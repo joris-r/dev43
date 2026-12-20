@@ -300,6 +300,9 @@ A point found after the Specification phase goes, by its size:
 - anything larger, or a change to what was agreed: escalate, and
   propose a return.
 
+Before adding to the specification in a later phase, load
+`dev43:specification`, and read its file of the document you add to.
+
 ## Returns
 
 A return goes back to an earlier phase when a later step shows it was

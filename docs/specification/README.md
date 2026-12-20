@@ -1,8 +1,16 @@
 # The specification
 
 The specification of a Dev43 project lives in its `docs/`. This folder
-documents its form: one file per document, and here the rules they
-share.
+documents its form, for a human: one file per document, and here the
+rules they share, with the reasons behind them.
+
+The agents work from a shorter version, in
+[skills/specification/](../../skills/specification/): the logic of each
+document and its constraints. A rule is a constraint there only if
+breaking it fails a script check, misleads a reader, or leaves the
+specification open or contradictory; the rest is left to the agent, so
+that it can handle a subject the form did not foresee. A change of the
+form is decided here first, then carried there.
 
 Documents:
 
@@ -26,6 +34,7 @@ Documents:
 - [security.md](security.md): the threat model.
 - [performance.md](performance.md): the sizes and the response
   times.
+- [checks.md](checks.md): what the script checks.
 
 ## Documents
 
@@ -183,6 +192,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 
 - An interface cites operations; an operation never cites an
   interface.
+- The interfaces hold no condition on the state, so that a rule holds
+  however the operation is called.
 - An operation that no interface runs is allowed: the model and the
   operations say what may happen, the interfaces what does.
 - Its anonymous section, when needed, holds what holds for every
@@ -230,7 +241,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `boolean`.
 - What it reads of the state is in its call: an argument, or a field
   reached from one, e.g. the `created_at` of a `session`. Its rule
-  names no other input, nor the state.
+  names no other input, nor the state. So a reader sees at each use
+  all that it depends on.
 - It has a value for all its arguments: its type is `optional` when
   there may be none.
 - It is a tag, then its signature, under the same name:

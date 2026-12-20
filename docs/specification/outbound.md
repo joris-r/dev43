@@ -10,6 +10,10 @@ A call is one of:
 - a fetch: an interface makes it before running an operation, and its
   answer is an input of that operation.
 
+The outside can be slow, down or wrong, and the state stays right
+anyway: a failed send leaves a change already stored, a failed fetch
+runs nothing.
+
 `outbound.md` runs no operation. An answer that changes the state
 runs one through `api.md`, as a call by the system.
 
