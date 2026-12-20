@@ -29,7 +29,7 @@ On a project already framed, raise only the topics the change touches.
 
 On the first increment of a project without source code, the scope
 is the trivial feature the plan set (see `dev43:planning`, Scope). The
-purpose and constraints discussed here go in `overview.md`; the
+purpose and constraints discussed here go in `docs/README.md`; the
 specification covers the trivial feature alone, and the real features
 wait in the backlog.
 
@@ -48,8 +48,9 @@ later increment.
   the Full check, with the dependency audit of the stack when the
   software is exposed. Decide only what is costly to change later.
   On existing code, it describes them as they are.
-- Write `docs/overview.md`: what the software is for, for whom, its
-  security context, and its non-goals.
+- Write the purpose and the non-goals in `docs/README.md`: what the
+  software is for, for whom, its security context, and what it is not
+  for.
 - Leave `docs/security.md` empty. On existing code, "write the threat
   model" waits in the backlog.
 - Add to `docs_future/BACKLOG.md` the entry `- Write performance.md:

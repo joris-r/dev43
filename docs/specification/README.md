@@ -45,9 +45,7 @@ document adds to the others and never overrides one.
 
 Each document, what it holds, and what its tags mark:
 
-- `README.md`: the index of the documents
-  - no tags.
-- `overview.md`: the purpose, the non-goals
+- `README.md`: the purpose, the non-goals, the index of the documents
   - no tags.
 - `technical.md`: the stack, the architecture, the conventions, the
   tests
@@ -78,21 +76,17 @@ Each document, what it holds, and what its tags mark:
 
 ## Index
 
-`README.md`, in each domain and at the top level:
+`README.md`, in each domain and at the top level; `Purpose:` and
+`Non-goals:` always at the top level, in a domain only when needed:
 
+- `Purpose:`: what the software, or the domain, is for.
+- `Non-goals:`: what it is not for, a capability it lacks included.
 - `Depends on:`: one domain per item, its path linked to its
   `README.md`, then its role: `- [/time](../time/README.md): instants
   and dates.` The top level depends on every domain: the list is the
   index of the domains.
 - `Documents:`: one document or folder per item, linked, then its
   role.
-
-## Overview
-
-`overview.md`, at the top level:
-
-- `Purpose:`: what the software is for.
-- `Non-goals:`: what it is not for, a capability it lacks included.
 
 ## Form
 

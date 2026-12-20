@@ -93,8 +93,8 @@ The form shared by every document is in `dev43:core`, Specification.
 
 - Documents, each only when needed; `technical.md` and `security.md`
   always. What each holds, and what its tags mark:
-  - `README.md`: the index of the documents; no tags;
-  - `overview.md`: the purpose, the non-goals; no tags;
+  - `README.md`: the purpose, the non-goals, the index of the
+    documents; no tags;
   - `technical.md`: the stack, the architecture, the conventions,
     the tests; untagged, except a rule checked in review and not by a test,
     tagged `!`, e.g. `[!atomic]`;
@@ -116,16 +116,16 @@ The form shared by every document is in `dev43:core`, Specification.
   - `design.md` or `_design/`: look rules, mockups; no tags;
   - `scenarios.md`: documented end-to-end tests; no tags: a test
     cites a scenario by its section path.
-- `README.md`, in each domain and at the top level:
+- `README.md`, in each domain and at the top level; `Purpose:` and
+  `Non-goals:` always at the top level, in a domain only when needed:
+  - `Purpose:`: what the software, or the domain, is for.
+  - `Non-goals:`: what it is not for, a capability it lacks included.
   - `Depends on:`: one domain per item, its path linked to its
     `README.md`, then its role: `- [/time](../time/README.md):
     instants and dates.` The top level depends on every domain: the
     list is the index of the domains.
   - `Documents:`: one document or folder per item, linked, then its
     role.
-- `overview.md`, at the top level:
-  - `Purpose:`: what the software is for.
-  - `Non-goals:`: what it is not for, a capability it lacks included.
 - A folder of one kind of document starts with `_`; a domain folder
   does not. Any document may be one, as `dev43:core` says.
 - `model.md`, `operations.md`, `migrations.md`, the interfaces,

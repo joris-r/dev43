@@ -1,7 +1,15 @@
 # Kanban: index
 
+Purpose:
+- A kanban to-do board, as a local web application. A didactic
+  project, for a single user on their own machine: cards move from To
+  do to Done.
+
+Non-goals:
+- No accounts, sharing or remote access.
+- No custom columns.
+
 Documents:
-- [overview.md](overview.md): what the app is for.
 - [technical.md](technical.md): stack and architecture.
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.

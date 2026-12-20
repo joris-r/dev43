@@ -146,7 +146,7 @@ class Nested(Project):
         self.assertNotIn("/operations/nothing", out)
 
     def test_docs_citing_the_future_folder(self):
-        self.write(f"{self.docs}/overview.md", "# App: overview\n\nPurpose:\n- See docs_future/BACKLOG.md.\n")
+        self.write(f"{self.docs}/README.md", "# App: index\n\nPurpose:\n- See docs_future/BACKLOG.md.\n")
         self.assertIn("cites TECH_DOC/DEV43/docs_future/", self.check("spec", code=1))
 
     def test_open_save_round_trip(self):
@@ -1624,6 +1624,14 @@ class Form(Project):
     def test_the_top_level_has_one_name(self):
         self.write("docs/operations.md", OPERATIONS.replace("# App:", "# Tool:"))
         self.assertIn("the top level is named Tool here, App elsewhere", self.check("spec", code=1))
+
+    def test_the_index_starts_with_the_purpose(self):
+        purpose, goals = "\nPurpose:\n- Tasks.\n", "\nNon-goals:\n- Sharing.\n"
+        documents = "\nDocuments:\n- [operations.md](operations.md): the tasks.\n"
+        self.write("docs/README.md", "# App: index\n" + purpose + goals + documents)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/README.md", "# App: index\n" + documents + purpose)
+        self.assertIn("Purpose: comes before Documents:", self.check("spec", code=1))
 
     def test_a_clause_is_followed_by_a_list(self):
         self.write("docs/operations.md", OPERATIONS.replace("Cases:\n", "Inputs:\n\nCases:\n"))

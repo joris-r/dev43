@@ -39,7 +39,7 @@ may break, or a changed form of stored data, needs a migration of
 `migrations.md`; a released migration is never edited.
 
 A change that adds an asset, an actor, an entry point or a boundary,
-or that changes the security context of `overview.md`, has
+or that changes the security context of `docs/README.md`, has
 `security.md` in its scope, takes `full` or `specify-existing`,
 and has the Exploration of Specification as a gate. On existing
 code, while `security.md` is empty, propose "write the threat model"

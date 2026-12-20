@@ -1,8 +1,16 @@
 diff --git a/docs/README.md b/docs/README.md
-index e9cf6dd64ef9324ae02974c075a85db04adc446c..95c2d0dd68e328ab773c9991893cce008b6de778 100644
+index db1295d3e2791f123ff97e5d4d5bc491987b6e41..a97f075406dcb652bca847a511e1b71c7bf2513d 100644
 --- a/docs/README.md
 +++ b/docs/README.md
-@@ -6,5 +6,7 @@ Documents:
+@@ -6,12 +6,14 @@ Purpose:
+ 
+ Non-goals:
+ - No sync, sharing or accounts.
+-- No due dates, priorities or tags.
++- No due dates or priorities.
+ 
+ Documents:
+ - [technical.md](technical.md): stack and storage.
  - [security.md](security.md): nothing to defend.
  - [model.md](model.md): what is stored, sets the vocabulary.
  - [operations.md](operations.md): what each action does to it.
@@ -163,16 +171,6 @@ index 9535c53f8a2fbf1ebd613602815f0afbc6bf8a6d..3a7be81433b1d0492e936caf107885d3
  ## Mark done
  
  Inputs:
-diff --git a/docs/overview.md b/docs/overview.md
-index db5bc29327fafc8e5a4aad7898ed94564689064a..8f85c86d93d11ccdc12670a6e188c98522b97200 100644
---- a/docs/overview.md
-+++ b/docs/overview.md
-@@ -6,4 +6,4 @@ Purpose:
- 
- Non-goals:
- - No sync, sharing or accounts.
--- No due dates, priorities or tags.
-+- No due dates or priorities.
 diff --git a/docs/technical.md b/docs/technical.md
 index 61f42aa7e1aee33faed4d3e9166619a70a568d5a..36f941a4a9cb76688e70dad318dda950c41c7b80 100644
 --- a/docs/technical.md

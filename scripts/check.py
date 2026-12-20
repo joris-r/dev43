@@ -81,8 +81,7 @@ GENERAL = "general"   # the segment of the anonymous section in a path
 # slot lists its words, one of them at most. `Statements:` goes
 # anywhere.
 CLAUSES = {
-    "readme": ([["Depends on"], ["Documents"]], None),
-    "overview": ([["Purpose"], ["Non-goals"]], None),
+    "readme": ([["Purpose"], ["Non-goals"], ["Depends on"], ["Documents"]], None),
     "model": ([], [["Meaning"], ["Fields", "Entity", "One of", "Subset of"], ["Invariants"],
                    ["Definitions"]]),
     "operations": ([["Initial state"]], [["Purpose"], ["Extends"], ["Inputs"], ["Definitions"], ["Cases"]]),

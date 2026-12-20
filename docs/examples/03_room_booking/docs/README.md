@@ -1,12 +1,23 @@
 # Room booking: index
 
+Purpose:
+- The staff of one office book its meeting rooms from a web page. A
+  booking holds a room for up to 4 hours on one day. Its author gets
+  a confirmation email.
+
+Non-goals:
+- Recurring bookings.
+- Calendar invitations.
+- Password reset: a forgotten password means a new account.
+- Managing rooms from the web page: the server's admin adds them by
+  command line.
+
 Depends on:
 - [/accounts](accounts/README.md): users and sessions.
 - [/bookings](bookings/README.md): rooms and their bookings.
 - [/time](time/README.md): instants and dates, shared by the domains.
 
 Documents:
-- [overview.md](overview.md): purpose and non-goals.
 - [technical.md](technical.md): stack, architecture, tests.
 - [security.md](security.md): threat model.
 - [performance.md](performance.md): sizes and response times.

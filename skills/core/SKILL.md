@@ -150,6 +150,14 @@ There are 9 possible shapes:
   - goal: software, tooling or configuration update, same behavior
   - involves only immaterial or derivable decisions (silver rule)
 
+## Pause
+
+Pause is a non-phase that exists between increments. Messages start with
+`[Pause]`. You can discuss with the human, you can only edit and commit changes
+in `docs_future/BACKLOG.md`, commit message start with `[backlog]`. If the user
+wants to do work that needs to modify the project files, propose an increment.
+Always start with the planning phase: use the `dev43:planning` skill.
+
 ## Returns
 
 A return goes back to an earlier phase when a later step shows it was
@@ -193,6 +201,10 @@ phase. Then:
    and what would have avoided it, as a proposal labelled project or
    plugin (see Final review); Next is `Pause`.
 
+## Amendment
+
+TODO
+
 ## How to read specification
 
 Documents live in:
@@ -214,8 +226,10 @@ Use the declared paths in commands and citations of files.
 Index document:
 
 - `README.md`, in each domain
-  - the documents of the domain, and under `Depends on:` the domains
-    it depends on
+  - the purpose and the non-goals, of the software at the top level,
+    of the domain when needed elsewhere
+  - under `Depends on:`, the domains it depends on
+  - the documents of the domain
 
 Functional documents:
 
@@ -234,8 +248,6 @@ Functional documents:
 
 Non-functional documents:
 
-- `overview.md`
-  - the purpose of the domain and its non-goals
 - `technical.md` xor `_technical/*.md`
   - how the software is built and tested.
 - `security.md` xor `_security/*.md`
@@ -251,9 +263,9 @@ Non-functional documents:
 
 In documents:
 
-- one unique `# document title`
+- one unique `#` document title
 - an anonymous section before the first `##`, its path segment `general`
-- free named sections `## <topic>`
+- free named `##` sections
 - In sections:
   - lists of statements introduced by `<clause>:`
   - numbered lists when order matters
@@ -303,15 +315,6 @@ except on the specification, which the human reviews.
 
 A list of `docs_future/BACKLOG.md` or `docs_future/<feature>/BACKLOG.md`
 left empty keeps one item, `Nothing To Report`.
-
-## Pause
-
-Pause is a non-phase that exists between increments. Messages start with
-`[Pause]`. You can discuss with the human, you can only edit and commit changes
-in `docs_future/BACKLOG.md`, commit message start with `[backlog]`. If the user
-wants to do work that needs to modify the project files, propose an increment.
-Always start with the planning phase: use the `dev43:planning` skill.
-
 
 ## Final review
 

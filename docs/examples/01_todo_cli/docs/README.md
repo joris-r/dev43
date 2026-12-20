@@ -1,7 +1,14 @@
 # Todo: index
 
+Purpose:
+- A personal to-do list for the terminal. One user, one machine: add a
+  task, see what is left, tick it off.
+
+Non-goals:
+- No sync, sharing or accounts.
+- No due dates, priorities or tags.
+
 Documents:
-- [overview.md](overview.md): what the tool is for.
 - [technical.md](technical.md): stack and storage.
 - [security.md](security.md): nothing to defend.
 - [model.md](model.md): what is stored, sets the vocabulary.

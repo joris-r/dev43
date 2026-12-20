@@ -7,21 +7,6 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 ````markdown
 # Todo: index
 
-Documents:
-- [overview.md](overview.md): what the tool is for.
-- [technical.md](technical.md): stack and storage.
-- [security.md](security.md): nothing to defend.
-- [model.md](model.md): what is stored, sets the vocabulary.
-- [operations.md](operations.md): what each action does to it.
-- [api.md](api.md): the commands and their output.
-- [scenarios.md](scenarios.md): typical use.
-````
-
-## `overview.md`
-
-````markdown
-# Todo: overview
-
 Purpose:
 - A personal to-do list for the terminal. One user, one machine: add a
   task, see what is left, tick it off.
@@ -29,6 +14,14 @@ Purpose:
 Non-goals:
 - No sync, sharing or accounts.
 - No due dates, priorities or tags.
+
+Documents:
+- [technical.md](technical.md): stack and storage.
+- [security.md](security.md): nothing to defend.
+- [model.md](model.md): what is stored, sets the vocabulary.
+- [operations.md](operations.md): what each action does to it.
+- [api.md](api.md): the commands and their output.
+- [scenarios.md](scenarios.md): typical use.
 ````
 
 ## `technical.md`
