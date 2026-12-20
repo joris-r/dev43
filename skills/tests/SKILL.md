@@ -8,8 +8,8 @@ description: Dev43 Tests phase of an increment. Use when the plan of the increme
 Load `dev43:core` first if it is not loaded.
 
 Goal: a test suite that faithfully expresses the change of the
-specification (see `dev43:core`, Specification). Tests are written
-before the implementation and are read-only during it.
+specification (see `dev43:core`, How to read specification). Tests are
+written before the implementation and are read-only during it.
 
 ## Exploration
 
@@ -21,7 +21,7 @@ before the implementation and are read-only during it.
 3. Raise to the human only what the specification must settle: a
    state or an input no case settles, a statement that cannot be
    tested, a new need for the test clauses of `technical.md`. Each one is a
-   change of the specification (see `dev43:core`, Specification); a
+   change of the specification (see `dev43:core`, Late points); a
    statement accepted as not testable gets a `!` tag.
 
 ## Production

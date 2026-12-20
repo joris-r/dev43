@@ -54,7 +54,7 @@ the project's purpose, stack or conventions, read
 
 One point per message; raise only what you cannot settle with
 confidence, and settle the rest yourself in Production (see
-`dev43:core`, Working with the human).
+`dev43:core`, Exploration instructions).
 
 When you have nothing left to raise, propose to end Exploration.
 
@@ -77,8 +77,8 @@ Work without interrupting. By shape:
 - `specify-future`: write or update `docs_future/<feature>/`, in the form of
   [future.md](future.md); or delete it, for an abandoned feature.
 
-Follow the specification rules of `dev43:core`: closed, then minimal,
-no reasons, a tag on every statement of behavior. Mark the choices you
+Follow the Rules below: closed, then minimal, no reasons, a tag on
+every statement of behavior. Mark the choices you
 are unsure of.
 
 Run the Verification checks and fix what fails. Then hand over with
@@ -87,9 +87,37 @@ why; or, where Verification has no gate, make the exit commit. In the
 last phase, hand over for the final review instead (see `dev43:core`,
 Final review).
 
+## Rules
+
+- The specification is closed: the model declares all the data, the
+  operations settle every input in every state, the UI gives every
+  operation a trigger and every outcome a display. Tests and code are
+  derived from it without a question to the human.
+- Write the minimum, by the silver rule: a value the human does not
+  care about is left free, and said so. Everything else is derived by
+  agents, in tests and code.
+- State each statement of behavior as an outcome observable over the
+  specified domain; an absence only when a test can observe it.
+- State the steps of a computation only when the human would look at
+  a result and object to it; otherwise state the properties of the
+  result.
+- An example only where a statement is ambiguous without it, after
+  the rules it illustrates.
+- Give reasons in your hand-over message.
+- Every future version stays applicable to `docs/`: a commit that
+  changes `docs/` updates the future versions it breaks.
+- In partial mode:
+  - an increment may change existing behavior only where `docs/`
+    specifies it. To change other existing behavior, first specify its
+    zone in a `specify-existing` increment;
+  - `model.md` holds only what the specified zones use;
+  - only the human sets the mode to `complete`, once no `unspecified`
+    case is left.
+
 ## Layout
 
-The form shared by every document is in `dev43:core`, Specification.
+What each document means is in `dev43:core`, How to read
+specification; here is how to write it.
 
 - Documents, each only when needed; `technical.md` and `security.md`
   always. What each holds, and what its tags mark:
@@ -127,7 +155,7 @@ The form shared by every document is in `dev43:core`, Specification.
   - `Documents:`: one document or folder per item, linked, then its
     role.
 - A folder of one kind of document starts with `_`; a domain folder
-  does not. Any document may be one, as `dev43:core` says.
+  does not. Any document may be one, as Every document, below, says.
 - `model.md`, `operations.md`, `migrations.md`, the interfaces,
   `ui.md`, `api.md`, `outbound.md`, `technical.md`, `security.md`,
   `performance.md`, `contents.md`, `design.md` and `scenarios.md`:
@@ -136,6 +164,77 @@ The form shared by every document is in `dev43:core`, Specification.
 For the form of a whole specification, read the one matching the
 project's UI, next to this skill: [cli.md](cli.md) for a command line,
 [web.md](web.md) for a web application.
+
+### Every document
+
+- The top level holds what spans the domains, e.g. the UI, the
+  scenarios, the threat model. What several domains use, e.g. shared
+  types, is a domain of its own, which they depend on.
+- One title, `# <domain>: <role>`. The domain is the folder's domain,
+  e.g. `Accounts`; at the top level, the software's name. The role is
+  the file name: `model` for `model.md`, `index` for a `README.md`; in
+  a folder of one kind, the section's name.
+- Each `##` is one subject: a type, an operation, a page, a call, a
+  boundary, a text, a scenario. A type or an operation has the same
+  name in every document. No `##` is named `General`.
+- There are no `###` headings and no tables.
+- Folders of one kind: a large document is a folder in place of its
+  file, `_<kind>/` for `<kind>.md`, once the human chooses it, on the
+  agent's proposal. Each file of the folder is titled
+  `# <domain>: <section>`, `general.md` `# <domain>: general`. A file
+  holds no `##`. Its `README.md`, titled `# <domain>: <kind> index`,
+  is the map of its sections: `Sections:`, one file per item, linked.
+- Tags and paths:
+  - A tag is on every statement of behavior, in the project's
+    language, accents included: `[générée]`. Where its document says
+    so, a tag nested under a tagged item is unique under it.
+  - A technical statement may carry a `!` tag, so that a document can
+    cite it.
+  - The items of "any of:" or "all of:" carry no tag, since the
+    statement above them carries it: an item citing a tag gives its
+    path, e.g. `- ./save-click/renamed`.
+  - Bindings (route, call, command), inputs and fields carry no tag;
+    definitions do, and are tested like any tag.
+  - Tests cite paths in a comment; documents cite them as plain text.
+- Clauses:
+  - A section, anonymous or not, holds only clauses. A clause is its
+    word on its own line, then a list: `Inputs:`, then
+    ``- `visitor: /accounts/model/visitor` ``. A clause of one value
+    is still a list. The words of each document are in its rules, in
+    their order, each at most once per section.
+  - `Statements:` is the generic clause, in any section of any
+    document, at any place in it: what no other clause fits, tagged
+    or not.
+  - One clause per line: a condition, then its outcome. A compound
+    condition is a list, "any of:" or "all of:".
+- Lists: numbered for the cases of an operation, read in order; the
+  keys of a sort; the elements of a page, in display order. Bulleted
+  for fields, inputs, invariants, definitions, the conditions of "any
+  of:" or "all of:". The lines that continue an item are indented. A
+  nested list stays nested: the outcomes of an event, the ruling of a
+  threat.
+- Keywords are in English: the clause words, e.g. `Cases:`, and
+  `When`, `Otherwise`, `Effect:`, `Result:`, `free`, `unspecified`,
+  `applies`. The content is in the project's language.
+- Local names: `<word>`, in backticks, or inside the quotes of a
+  displayed text.
+- Definitions: a tag, then its signature, under the same name:
+  ``- [expired] `expired(session: /model/session, t: time): boolean`: …``
+  - Its rule names no input and no state but its arguments. It has a
+    value for all of them: its type is `optional` when there may be
+    none. One by keys nests one item per key: ``  - `eu`: 5 €;``.
+  - A use is a call, alone in its backticks, giving each argument:
+    ``When not `expired(visitor.session, now)`.``
+  - A field of the state is reached from the name of the state's
+    section, in lower case: `state.tasks` at the top level,
+    `accounts.users` in a domain. An answer of an interface reads the
+    state after its operation.
+  - Its name is unique among its domain and the domains it depends
+    on. A document calls the definitions of these; at the top level,
+    of any domain.
+  - A value left open within limits is no definition: a definition
+    says whether a value fits, and the effect takes any such value,
+    e.g. any `<slug>` such that `free-slug(<slug>, name, state.slugs)`.
 
 ### model.md
 
@@ -1705,7 +1804,7 @@ Where it lives:
 - In the domain of the interfaces that cite it, or at the top level
   when a top-level interface does.
 - A large one may be a folder, `_contents/`, as
-  a folder of one kind of `dev43:core` says:
+  a folder of one kind of Every document says:
   `/contents/welcome-email` for `_contents/welcome-email.md`.
 
 Coverage:
@@ -1885,7 +1984,7 @@ Where it lives:
 - At the top level, or in a domain when it uses only the interfaces of
   that domain and of the domains it depends on.
 - A large one may be a folder, `_scenarios/`, as
-  a folder of one kind of `dev43:core` says: one
+  a folder of one kind of Every document says: one
   scenario per file, `/scenarios/checkout` for
   `_scenarios/checkout.md`.
 

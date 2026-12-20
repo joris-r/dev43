@@ -233,6 +233,18 @@ of the software is unspecified. This can only happen when the process Dev43
 has been started on an existing software. New behavior is always specified.
 Existing unspecified behavior is kept, or specified.
 
+The `Dev43-Specification` trailer says which: `complete`, also when it
+is absent, or `partial`. When partial:
+
+- a zone is specified once its documents exist; everything else is
+  unspecified;
+- in a specified zone, a case the human leaves open says `unspecified`:
+  no test cites it, and the code keeps its existing behavior there.
+
+The code settles what the specification leaves open when the human
+would not care (silver rule); anything else is a late point (see Late
+points).
+
 ## Planning phase
 
 The Planning phase settles the plan: the increment's shape and which gates are active.
@@ -444,6 +456,173 @@ A path that ends at the section cites the whole section, e.g. a
 scenario. A path starting with `./` is relative to the section it is
 written in.
 
+### Every document
+
+- Each statement always holds, in whatever document and domain: a
+  document adds to the others and never overrides one.
+- The change of an increment is its diff of the specification:
+  `git diff <base> -- docs docs_future`, where `<base>` is the last
+  commit before the increment.
+- `Statements:` holds what no other clause fits.
+- The anonymous section holds for the whole document.
+- A local name, `<word>`, names a value within one case or one
+  statement, which says what it stands for: a new thing, e.g.
+  `<session>`, or a value a displayed text shows.
+- A definition, under `Definitions:`, is a pure function: a tag, its
+  signature, its rule. It reads only its arguments. A use is a call in
+  backticks, `expired(visitor.session, now)`.
+- A dot reaches a field: `visitor.session.user`. A field of the state
+  is reached from the name of the domain, `accounts.users`, or `state`
+  at the top level.
+
+### model.md
+
+All the data. Its first section, named after the domain, or `State` at
+the top level, is the state: everything the domain stores.
+
+- A section is a type, by its clause: `Fields:`, a product; `Entity:`,
+  a product with an identity of its own; `One of:`, a sum, one of its
+  variants; `Subset of:`, the values of a type that meet the
+  invariants.
+- A type is written as the path of its section, a base type, e.g.
+  `integer`, `one of a, b, c`, or `optional T`, `set of T`, `list of T`,
+  `map from T to U`.
+- `Invariants:` hold in every state: a value that breaks one is not of
+  the type.
+- A field typed as an entity is a reference to one held in the state.
+  Deleting an entity leaves no reference to it: an `optional` one then
+  names none.
+
+### operations.md
+
+An operation is the only way to read or change the state, besides a
+migration. It holds however it is called, and is atomic.
+`Initial state:` is the state before the first one.
+
+- `Cases:` are read in order: the first whose guard holds applies,
+  whole. `Otherwise` is the last.
+- `Effect:` lists every change; what it does not name stays as it was.
+  No `Effect:` means no change; no `Result:`, nothing returned.
+- An effect and a result read the state before the operation.
+- "any value such that", `free`: the human does not care which; tests
+  accept every fitting value, and the invariants still hold.
+- `runs <operation>`: applies the effect of that operation's matching
+  case, at the same time as the other effects.
+- `Extends:`: `<path> applies` takes over the cited case; `and:` adds
+  effects to it. An extension with the same name, in another domain,
+  always runs with the operation it extends.
+
+### Interfaces: ui.md, api.md, outbound.md
+
+How information and actions flow between the software and the outside.
+`ui.md` and `api.md` run operations; they bind the inputs and answer
+each case, and hold no condition on the state.
+
+- An input comes by its name from what is at hand, e.g. an element or
+  the route, from `Inputs:` of the anonymous section, or from the source
+  the run or the call gives.
+- A value not of its input's type reaches no operation: the interface
+  answers it.
+- Each outcome or answer has the tag of the case it answers. The
+  anonymous section answers the inherited cases it lists for every run
+  or call.
+
+### ui.md
+
+Sections are a `Page`, a `Dialog` or a `Component`, a part held by
+several sections.
+
+- `Route:` is the address of a page; `Given:`, the values a dialog or
+  a component receives.
+- `View:` is the tree of elements, in display order. An element states
+  its initial value, or what it follows, always up to date.
+- `Events:` each give a trigger, then what it does: change elements, run
+  an operation, open or close a dialog, go to a page.
+- `arrival` is each arrival on the page; `start`, only the first of a
+  run of the UI.
+- An event changes only the elements it names, also while a run waits
+  for its answer.
+- `Outcomes:` follow a run, one per case, and two that are not cases:
+  `invalid-<input>`, the value is not of its type and nothing runs;
+  `no-answer`, no answer came, e.g. a network failure.
+- A trigger may be an outcome, by its path: that event follows it.
+
+### api.md
+
+Each section is a call into the software: `Call:`, what the caller
+sends, or `Trigger:`, when the system calls itself, at a time or on an
+event. `Runs:` gives its operation, `With:` the sources of its inputs,
+`Answers:` the answer to each case.
+
+A call that reaches no operation is answered under `Statements:` of the
+anonymous section.
+
+### outbound.md
+
+Each section is a call the software makes:
+
+- a send, `After:` a case of an operation, leaves once the change is
+  stored. Its failure leaves the change in place.
+- a fetch, `For:` the values it is given, is made by an interface before
+  an operation, as the source of an input. If it fails, the operation
+  does not run and the interface answers.
+- `cached <duration>`: for that long, the same values give the same
+  answer without a request.
+- An answer that changes the state is the trigger of a call of `api.md`.
+
+### migrations.md
+
+Each section brings stored data of an earlier form to the model it was
+written for, once, before any operation.
+
+- `Earlier:` is only how the stored data differs from that model.
+- `After:` cites the migrations that run before it; the order of the
+  sections means nothing.
+- `Cases:` read as in `operations.md`.
+- A released migration and its tests are never edited.
+
+### security.md
+
+- `Assets:` are what is protected, `Actors:` from whom; `Trust:`, who
+  needs no protection from whom.
+- Each section is a boundary: `Exposes:`, what is reachable there and
+  by whom, then its `Threats:`.
+- `Mitigated:` cites the statements that answer the threat; `Accepted:`
+  is what the human accepts that the attacker still gets. A threat may
+  have both.
+- A threat is tested by the abuse scenario that plays it; tagged `!`,
+  by the tests of the statements it cites.
+
+### technical.md
+
+- Review checks its statements, not tests. A `!` tag there only lets a
+  document cite one.
+- `The operations run on …` says where the operations run; an item
+  naming an operation wins for that one.
+- `Test levels:`, `Test budget:` and `Test rules:` constrain the tests;
+  `Checks:` gives the commands to run.
+
+### performance.md
+
+`Sizes:` are how large the data grows, `Measured:` how a time is taken,
+and `Response times:` the limits at those sizes. How to meet them is
+left to the agent.
+
+### design.md, contents.md
+
+No test cites them: the human checks them at review.
+
+- `_design/` holds one mockup per section of `ui.md` with a look of its
+  own, and in `general.md` the rules the mockups cannot show.
+- `contents.md` gives each text its `Goal:` and `Constraints:`; the
+  wording is free within them.
+
+### scenarios.md
+
+Each section is one end-to-end test, cited by its section path: `Start:`,
+then `Steps:`. With `Plays:`, it is an attack, and cites the threats it
+plays. A scenario adds no rule.
+
 ## Backlog, future specification and agentic supervision
 
 The file `docs_future/BACKLOG.md` is the project backlog: candidate increments.
@@ -530,156 +709,3 @@ defined by the project. Tests come before code (Test-Driven
 Development).
 
 Apply the good practices of these methods when they are relevant.
-
-
-
-
-------------------------------------------------------------------------------------------
-
-## Specification: reading
-
-- The project root holds the code and the tests.
-- `docs/` is the specification of the software as it exists. The
-  `dev43:specification` skill gives the forms of `docs/` and
-  `docs_future/`.
-- The change of an increment is its diff of the specification:
-  `git diff <base> -- docs docs_future`.
-- Each statement always holds, in whatever document and domain: a
-  document adds to the others and never overrides one.
-- Specification, tests and implementation are linked by refinement: an
-  implementation may behave beyond what is specified. Behavior outside
-  the specified domain is left unspecified. Technical statements
-  constrain the implementation directly and are checked in review, not
-  by tests.
-- A local name, `<word>`, names a value within one case or one
-  statement: a new thing a change makes, e.g. `<session>`, or a value
-  a displayed text shows, e.g. "No task <number>.". The statement that
-  introduces it says what it stands for.
-- A definition is a pure function of its arguments: it always has one
-  value and changes nothing. What it reads of the state is in its
-  call: an argument, or a field reached from one.
-- The `Dev43-Specification` trailer says whether `docs/` covers the
-  whole software (`complete`) or only some zones (`partial`, for Dev43
-  adopted on existing code); absent means `complete`. In partial mode:
-  - a zone is specified once its documents exist; `model.md` holds
-    only what the specified zones use;
-  - a case the human leaves open is a case of its own, saying
-    `unspecified` (see `dev43:specification`): no test cites it, and
-    the code keeps its existing behavior there;
-  - everything else is unspecified, as is.
-
-## Specification: writing constraints
-
-- The specification is closed: the model declares all the data, the
-  operations settle every input in every state, the UI gives every
-  operation a trigger and every outcome a display. Tests and code are
-  derived from it without a question to the human.
-- Every future version stays applicable to `docs/`: a commit that
-  changes `docs/` updates the future versions it breaks.
-- In partial mode, an increment may change existing behavior only
-  where `docs/` specifies it. To change other existing behavior, first
-  specify its zone in a `specify-existing` increment. Only the human sets the mode to
-  `complete`, once no `unspecified` case is left.
-- Form, in every document:
-  - The top level holds what spans the domains, e.g. the UI, the scenarios, the threat model. What
-    several domains use, e.g. shared types, is a domain of its own,
-    which they depend on.
-  - One title, `# <domain>: <role>`. The domain is the folder's
-    domain, e.g. `Accounts`; at the top level, the software's name.
-    The role is the file name: `model` for `model.md`, `index` for a
-    `README.md`; in a folder of one kind, the section's name.
-  - The anonymous section holds what applies to the whole document.
-  - Each `##` is one subject: a type, an operation, a page, a call, a
-    boundary, a text, a scenario. A type or an operation has the same
-    name in every document. No `##` is named `General`.
-  - There are no `###` headings and no tables.
-- Folders of one kind: a large document is a folder in place of its
-  file, `_<kind>/` for `<kind>.md`, once the human chooses it, on the
-  agent's proposal. Each file of the folder is titled
-  `# <domain>: <section>`, `general.md` `# <domain>: general`. A file
-  holds no `##`. Its `README.md`, titled `# <domain>: <kind> index`,
-  is the map of its sections: `Sections:`, one file per item, linked.
-- Tags and paths:
-  - A tag is on every statement of behavior. Where its document says so, a tag nested under a tagged item is
-    unique under it. It is written in the project's language, accents
-    included: `[générée]`.
-  - A technical statement may carry a `!` tag, so that a document can
-    cite it.
-  - The items of "any of:" or "all of:" carry no tag, since the
-    statement above them carries it: an item citing a tag gives its
-    path, e.g. `- ./save-click/renamed`.
-  - Bindings (route, call, command), inputs and fields carry no
-    tag; definitions do, and are tested like any tag.
-  - Tests cite paths in a comment; documents cite them as plain text.
-  - A scenario is one end-to-end test, cited by its section path; its
-    steps carry no tags.
-  - A threat of `security.md` is tagged, its path
-    `/security/<boundary>/<tag>`; it is covered by the test of an
-    abuse scenario whose `Plays:` cites its path, or tagged `!`. Its
-    ruling cites the paths of its mitigation, whose tests cover it.
-  - A case of `migrations.md` is tagged; it is covered by one test
-    from stored data of the earlier form; a released migration and
-    its tests are never edited.
-  - A limit of `performance.md` is tagged; it is covered on each
-    page, run and call it holds for, by one test each citing its
-    path, at the level that seeds the sizes; the sizes carry no tag.
-  - `design.md` or `_design/`, and `contents.md`, have no tags: the
-    human checks the look by eye, and reads the texts against their
-    goals, at review; [soundness] checks the mockups against `ui.md`,
-    and that every text an interface shows or sends cites its goal.
-- Clauses:
-  - A section, anonymous or not, holds only clauses. A clause is its
-    word on its own line, then a list: `Inputs:`, then
-    ``- `visitor: /accounts/model/visitor` ``. A clause of one value
-    is still a list. The words of each document are in its rules
-    (see `dev43:specification`), in their order, each at most once
-    per section.
-  - `Statements:` is the generic clause, in any section of any
-    document, at any place in it: what no other clause fits, tagged
-    or not.
-  - One clause per line: a condition, then its outcome. A compound
-    condition is a list, "any of:" or "all of:".
-- Lists: numbered for the cases of an operation, read in order; the
-  keys of a sort; the elements of a page, in display order. Bulleted
-  for fields, inputs, invariants, definitions, the conditions of "any
-  of:" or "all of:". The lines that continue an
-  item are indented. A nested list stays nested: the outcomes of an
-  event, the ruling of a threat.
-- Keywords: the keywords of the form are in English: the clause
-  words, e.g. `Cases:`, and `When`, `Otherwise`, `Effect:`,
-  `Result:`, `free`, `unspecified`, `applies`. The content is in the
-  project's language.
-- Local names: `<word>`, in backticks, or inside the quotes of a
-  displayed text.
-- Definitions: a tag, then its signature, under the same name:
-  ``- [expired] `expired(session: /model/session, t: time): boolean`: …``
-  - Its rule names no input and no state but its arguments. It has a
-    value for all of them: its type is `optional` when there may be
-    none. One by keys nests one item per key: ``  - `eu`: 5 €;``.
-  - A use is a call, alone in its backticks, giving each argument:
-    ``When not `expired(visitor.session, now)`.``
-  - A dot reaches a field: `visitor.session.user`. A field of the
-    state is reached from the name of the state's section, in lower
-    case: `state.tasks` at the top level, `accounts.users` in a
-    domain. An answer of an interface reads the state after its
-    operation.
-  - Its name is unique among its domain and the domains it depends
-    on. A document calls the definitions of these; at the top level,
-    of any domain.
-  - A value left open within limits is no definition: a definition
-    says whether a value fits, and the effect takes any such value,
-    e.g. any `<slug>` such that `free-slug(<slug>, name, state.slugs)`.
-
-## Specification: good practice
-
-- Write the minimum, by the silver rule: a value the human does not
-  care about is left free, and said so. Everything else is derived by
-  agents, in tests and code.
-- State the steps of a computation only when the human would look at
-  a result and object to it; otherwise state the properties of the
-  result.
-- State each statement of behavior as an outcome observable over the
-  specified domain; an absence only when a test can observe it.
-- An example only where a statement is ambiguous without it, after
-  the rules it illustrates.
-- Give reasons in your hand-over message.

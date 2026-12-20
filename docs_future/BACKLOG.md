@@ -29,6 +29,11 @@ See also https://github.com/joris-r/dev43/issues
 - Specification skill split: one skill per document or group of
   documents, loaded when the change touches it; skill text optimized
   for the agent, the extra explanation in `docs/specification/`.
+- v5: late points and writing rules. An agent in Tests or
+  Implementation that adds a line to the specification (late point,
+  Amendment) has only the reading rules of core: the writing rules are
+  in the specification skill, too long to load for one line. The split
+  above may solve it.
 - A server-rendered UI, e.g. htmx: how `api.md` answers with HTML
   without restating `ui.md`.
 - Effect semantics: study `Effect:` against B substitutions (frame,

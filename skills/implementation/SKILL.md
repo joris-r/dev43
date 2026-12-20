@@ -21,7 +21,7 @@ with what the return phases committed, they win (tests are read-only).
    specification, and the technical choices the change needs
    (libraries, algorithms, interfaces). A choice the human would care
    about (silver rule) is a change of `docs/technical.md` (see
-   `dev43:core`, Specification); settle the others yourself.
+   `dev43:core`, Late points); settle the others yourself.
 
 ## Amendment
 
