@@ -36,12 +36,13 @@ of behavior, the model, the domains that depend on them (their
 `README.md`), stored data, tests, code, tooling; and what it could
 break, open features included. A changed invariant that stored data
 may break, or a changed form of stored data, needs a migration of
-`migrations.md`; a released migration is never edited.
+`migrations.md`.
 
 A change that adds an asset, an actor, an entry point or a boundary,
 or that changes the security context of `docs/README.md`, has
-`security.md` in its scope, takes `full` or `specify-existing`,
-and has the Exploration of Specification as a gate. On existing
+`security.md` in its scope, takes `full`, `specify-existing` or
+`specify-future`, and has Specification Exploration as a gate,
+unless the human reviewed it in `docs_future/<feature>/`. On existing
 code, while `security.md` is empty, propose "write the threat model"
 first when the change adds an entry point.
 
@@ -53,9 +54,8 @@ several concepts or operations) is first written ahead, in a
 
 An increment carries one small, coherent subject. The other subjects
 the human brings go to `docs_future/BACKLOG.md`, as entries they
-approve. This holds for every shape, `specify-future` included: a future
-specification may hold a large change, but each `specify-future` increment
-writes one subject of it, and the rest waits in the backlog.
+approve. A future specification may hold a large change, but each
+`specify-future` increment writes one subject of it.
 
 On the first increment of a project without source code, the scope
 is a trivial feature that runs through the whole stack, such as a
@@ -70,13 +70,12 @@ one sentence, the shape, the phases, and the gates, with a few words
 on why for each gate. If something in the impact cannot be settled
 from the project, raise it first, one point per message.
 
-Approving the plan is the first gate: on `next`, start the first phase
-with its skill. The plan is recorded in the trailers of the first
-commit (see `dev43:core`, State).
+The human approves the plan with `next`: start the first phase with its
+skill.
 
 ### Shape
 
-Take one of the nine shapes of `dev43:core`, Planning phase. To choose:
+Take one of the shapes of `dev43:core`, Planning phase. To choose:
 
 - `code-only` covers tooling, configuration, dependencies, `CLAUDE.md`,
   a refactoring, and a small change outside the specification
@@ -101,21 +100,10 @@ would (see `dev43:specification`, Production).
 
 ### Gates
 
-The final review is always a gate; do not list it. The other gates:
+List the gates besides the final review. Choose them from the potential
+impact of the change, not from its size:
 
-- Specification Exploration: the human discusses before the change is
-  written;
-- Specification Verification: the human reviews the change before
-  tests and code build on it.
-
-Propose no gate for Tests or Implementation: an agent check covers
-each before its exit commit. The human adds one when they want to
-review there.
-
-Choose the gates from the potential impact of the change, not from its
-size:
-
-- no specified behavior changes: the final review alone;
+- no specified behavior changes: none;
 - behavior changes, and the human reviewed it in
   `docs_future/<feature>/`: no Specification gate;
 - behavior changes, and the increment writes it: Specification
@@ -125,14 +113,14 @@ size:
   Specification Exploration;
 - the change is what later work builds on and would be costly to redo
   (the model, the stack, a new interface): Specification Verification;
-- the first increment of a project: every gate. It sets what all
-  later work builds on.
+- the first increment of a project: every gate, Tests and
+  Implementation included. It sets up the stack, the test suites and the
+  code that all later work copies.
 
 Follow the project's `CLAUDE.md` where it says more.
 
 ## Changing the plan
 
 When the plan no longer fits (a point the plan missed, a scope that
-grows), propose a new one in the same way. Once the human agrees,
-record it in the next commit. The phases already committed stay as
-they are.
+grows), propose a new one in the same way, and record it in the next
+commit. The phases already committed stay as they are.

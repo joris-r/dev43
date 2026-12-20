@@ -10,10 +10,9 @@ See also https://github.com/joris-r/dev43/issues
 
 One skill at a time, in this order. For each: drop what `core` already
 says, align it with the new `core`, keep the goals and the limits.
-`core` is done.
+`core` and `planning` are done.
 
-1. `planning`: what it repeats of the gates and the shapes of `core`.
-2. `specification`:
+1. `specification`:
    - split it, one skill per document or group of documents, loaded when
      the change touches it; text optimized for the agent, the extra
      explanation in `docs/specification/`;
@@ -22,13 +21,13 @@ says, align it with the new `core`, keep the goals and the limits.
      the split may solve it;
    - [soundness] runs before the human's review, as `core` says: its
      Verification only says before the exit commit.
-3. `tests`: the exit and the hand-over, against Commits and Agent checks
+2. `tests`: the exit and the hand-over, against Commits and Agent checks
    of `core`.
-4. `implementation`: the same; the Amendment, described in `core` too.
-5. `supervise`: cites a section Retrospective that `core` no longer has.
-6. `soundness`: against the forms of `docs/specification/`.
-7. `migrate`: with the migration to 5, below.
-8. The commands `init`, `open` and `save`, and the `README.md`.
+3. `implementation`: the same; the Amendment, described in `core` too.
+4. `supervise`: cites a section Retrospective that `core` no longer has.
+5. `soundness`: against the forms of `docs/specification/`.
+6. `migrate`: with the migration to 5, below.
+7. The commands `init`, `open` and `save`, and the `README.md`.
 
 ## Features
 

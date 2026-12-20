@@ -129,7 +129,8 @@ once the message's changes are made; in Planning, with `[Planning]`.
 A gate is a stop at the end of Exploration or Verification, where you
 wait for the human's `next`.
 
-- The plan proposes gates on Specification only. The human may add or
+- The plan proposes gates on Specification only, except in the first
+  increment of a project, which has every gate. The human may add or
   remove gates on any phase, at any time; record the change in the next
   commit. At a Verification gate of Tests or Implementation, the
   human's review comes after the agent checks.
