@@ -77,8 +77,26 @@ or with the human:
 Start every message with `[<Phase> · <Step>]`, the phase and step you are in
 once the message's changes are made.
 
+## Gates
+
 A gate is a stop at the end of Exploration or Verification, where you
 wait for the human's `next`.
+
+- The plan proposes gates on Specification only. The human may add or
+  remove gates on any phase, at any time; record the change in the next
+  commit. At a Verification gate of Tests or Implementation, the
+  human's review comes after the agent checks.
+- Only the word `next` passes a gate. Anything else ("ok", "yes",
+  "proceed", "nice") is discussion: answer it and stay. End each
+  message at a gate with what `next` will do, e.g. "`next`: end
+  Exploration, start Production."
+- Without a gate, go on without stopping: settle the points of
+  Exploration yourself, then start Production; once Verification is
+  complete, make the exit commit.
+- Stop anyway when you need the human: a point where the human matters
+  that you cannot settle with confidence, a mark on the specification,
+  an escalation. Treat it as a gate, and say in a line that the plan
+  missed it.
 
 ## Exploration instructions
 
@@ -145,6 +163,7 @@ Existing unspecified behavior is kept, or specified.
 ## Planning phase
 
 The Planning phase settles the plan: the increment's shape and which gates are active.
+When the plan no longer fits, use the `dev43:planning` skill again.
 
 There are 9 possible shapes:
 
@@ -433,38 +452,6 @@ Apply the good practices of these methods when they are relevant.
 
 
 ------------------------------------------------------------------------------------------
-
-## Phases and gates
-
-- When the plan no longer fits, use the `dev43:planning` skill again.
-- The plan proposes gates of Specification; the human may add one to Tests or Implementation,
-  where their review comes after the agent checks.
-- The final review, after the last phase, is always a gate, the
-  human's (see Final review).
-- Where the plan has no gate, go on without stopping. An ungated
-  Exploration: settle its points yourself, then start Production. An
-  ungated Verification: run the checks, then make the exit commit and
-  start the next phase.
-- In the last phase, the final review takes the place of the
-  Verification gate, if the plan has one: hand over for the final
-  review, and make the exit commit after it.
-- An ungated step still stops when it needs the human: a point where
-  the human matters that you cannot settle with confidence, a mark on
-  the specification, an escalation. Stop, treat it as a gate, and say
-  in a line that the plan missed it.
-- The human may add or remove gates at any time; record the change in
-  the next commit.
-- The human passes a gate with one word: `next`. Anything else ("ok",
-  "yes", "proceed", "nice") is discussion: answer it and do not move.
-  At a gate, end your message with what `next` will do, e.g. "`next`:
-  end Exploration, start Production."
-- After an exit commit, load the next phase's skill and start it in the
-  same message.
-
-
-
-
-
 
 ## Agent checks
 
