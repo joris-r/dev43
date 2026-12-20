@@ -1,6 +1,6 @@
 ---
 name: supervise
-description: Dev43 supervised increments. Use when the human asks to carry out the outline of a feature of docs_future/ without them. Orchestrates one sub-agent per increment, rules on what comes up, pauses only to change a decision the human approved, and gathers its rulings for their review at the end.
+description: Dev43 supervised increments. Use when the human asks to carry out the outline of a feature of docs_future/ without them. Orchestrates one sub-agent per phase of each increment, rules on what comes up, pauses only to change a decision the human approved, and gathers its rulings for their review at the end.
 ---
 
 # Supervise
@@ -8,10 +8,10 @@ description: Dev43 supervised increments. Use when the human asks to carry out t
 Load `dev43:core` first if it is not loaded.
 
 Goal: the increments of a feature's outline carried out one at a time,
-each by a sub-agent, without interrupting the human, who reviews your
-rulings at the end. You are the orchestrator: you hold the role the
-human holds in an unsupervised increment, except to change a decision
-they approved.
+each phase by a sub-agent, without interrupting the human, who reviews
+your rulings at the end. You are the orchestrator: you hold the role
+the human holds in an unsupervised increment, except to change a
+decision they approved.
 
 ## Start
 
@@ -35,10 +35,13 @@ uncommitted by an interrupted sub-agent: tell the human.
 
 1. Plan it, as in `dev43:planning`, from the outline and the lessons.
    You approve the plan; its gates are for you.
-2. Start one sub-agent for it, with a fresh context. Give it the plan,
-   and tell it that it runs under supervision: it loads `dev43:core`,
-   addresses you instead of the human, and stops at each gate and each
-   point it cannot settle, ending its message with what it needs.
+2. Start one sub-agent per phase, with a fresh context, once the
+   previous phase is committed. Give it the plan, the phase and the
+   lessons, and tell it that it runs under supervision: it loads
+   `dev43:core`, addresses you instead of the human, stops at each gate
+   and each point it cannot settle, ending its message with what it
+   needs, and ends at its exit commit. A return goes to a new
+   sub-agent, with its reason.
 3. Answer its questions and pass its gates with `next` once their
    checks pass. Run each agent check in a fresh context of its own.
 4. Rule yourself on what leaves the approved decisions unchanged: a
@@ -51,10 +54,10 @@ uncommitted by an interrupted sub-agent: tell the human.
 5. Only changing a decision the human approved pauses the supervised
    work: relay it to the human in a few lines, wait, and pass on the
    answer.
-6. At its final review, check that its specification change only
-   applies its patch to `docs/` and your rulings, its conflicts
-   resolved without changing a decision, and that the script checks
-   pass. Rule on its retrospective, so that the human reads
+6. At the final review of the increment, check that its specification
+   change only applies its patch to `docs/` and your rulings, its
+   conflicts resolved without changing a decision, and that the script
+   checks pass. Rule on its retrospective, so that the human reads
    `docs_future/<feature>/BACKLOG.md` in seconds: most points end
    here, with you.
    - A lesson is kept as `dev43:core` says (Retrospective), under

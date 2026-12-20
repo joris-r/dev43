@@ -261,7 +261,7 @@ Without supervision, the human acts as the orchestrator: approves the
 plan, answers the agent, and reviews the specification. Once the human
 has approved a future specification that settles every
 decision where the human matters, its increments run without the
-human. An orchestrator agent runs them one at a time, each by a
+human. An orchestrator agent runs them one at a time, each phase by a
 sub-agent, plans them from the future specification, and reviews at the
 gates. It rules on what comes up, small additions to the specification
 and accepted threats included, and logs its rulings. Only changing a
@@ -282,6 +282,11 @@ Planning, whose plan goes in the increment's first commit. The
 commit bodies are the decision record: what was decided and why. The
 commits also record the state of the process, so an agent learns where
 it stands from the last one, and can restart at any point.
+
+Tests and Implementation each start in a fresh context, from what is
+committed. So the tests come from the specification alone, and what was
+said but never written shows up as a gap. Between two phases the human
+clears the context, so the whole work stays visible to them.
 
 The history is never rewritten. An abandoned increment is reverted, not
 erased, so its reasons stay in the history. Work rejected after its

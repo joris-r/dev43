@@ -36,14 +36,68 @@ And a non-phase:
 
 ## Git
 
-The project is a git repository and the process uses it. Each
-Specification, Tests and Implementation phase ends in one commit.
-Planning has no commit: its plan goes in the trailers of the first
-commit.
+The project is a git repository and the process uses it.
 
 The index belongs to the human, who stages each file or hunk of the
 specification once read. Stage only at a commit. Leave pushing to the
 human.
+
+### Commits
+
+- Each phase but Planning ends in one exit commit, once its Verification
+  is complete: `git add -A`, then `[<increment>] <Phase>`, the body
+  recording its decisions (see Decision records).
+- Planning has no commit: its plan goes in the trailers of the first
+  commit.
+- The only other commits are a wip commit (see Returns), an Amendment,
+  an Abandon, a migration and, in Pause, a commit of
+  `docs_future/BACKLOG.md`.
+- Every commit ends with the state trailers (see State).
+- History is never rewritten: no amend, squash or rebase.
+
+Tests and Implementation each start in a fresh context, from the
+specification and the tests alone. After the exit commit before them,
+stop, even without a gate, and end your message with: "`/clear`, then
+`next`: start <Phase>." On `next` without `/clear`, go on in the same
+context. A return or an Amendment keeps its context.
+
+### State
+
+The trailers of the last commit that has them hold the state of the
+process. The step within a phase is not recorded.
+
+At the start of a session, before any work:
+
+1. Read the state:
+   `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`.
+2. Compare `Dev43` with `version` in
+   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. A lower major or
+   minor version: load `dev43:migrate`. A patch difference: tell the
+   human and, on their approval, record the new version in your next
+   commit.
+3. If `git status` shows uncommitted changes, tell the human and ask
+   which step you are at.
+4. On `next`, load the skill of the phase in `Dev43-Next` and start it.
+
+The trailers, in this order, in the message's last paragraph with any
+other trailers:
+
+- `Dev43:` the plugin version.
+- `Dev43-Specification:` `complete` or `partial` (see
+  Specification coverage).
+- `Dev43-Increment:` the slug.
+- `Dev43-Feature:` the feature whose outline the increment carries
+  out, if any.
+- `Dev43-Scope:` the scope, in one sentence.
+- `Dev43-Shape:` the shape.
+- `Dev43-Phases:` the phases of the plan, in order, e.g.
+  `Specification, Tests, Implementation`.
+- `Dev43-Gates:` the gates of the plan besides the final review, e.g.
+  `Specification Exploration`, or `none`.
+- `Dev43-Next:` the phase that starts after this commit, or `Pause`.
+
+In Pause, only `Dev43`, `Dev43-Specification` and `Dev43-Next`. Copy
+unchanged values from the previous state.
 
 ### Decision records
 
@@ -92,7 +146,8 @@ wait for the human's `next`.
   Exploration, start Production."
 - Without a gate, go on without stopping: settle the points of
   Exploration yourself, then start Production; once Verification is
-  complete, make the exit commit.
+  complete, make the exit commit. Only the start of Tests or
+  Implementation waits, for a fresh context (see Commits).
 - Stop anyway when you need the human: a point where the human matters
   that you cannot settle with confidence, a mark on the specification
   in the Specification phase, an escalation. Treat it as a gate, and
@@ -480,53 +535,6 @@ Apply the good practices of these methods when they are relevant.
 
 
 ------------------------------------------------------------------------------------------
-
-## State and commits
-
-The state of the process lives in git: every commit you make records
-it in trailers.
-
-- Before any work, read the state, from the last commit that records
-  it: `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`.
-  Compare its `Dev43` trailer with `version` in
-  `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: a lower major
-  or minor version, load `dev43:migrate`; a patch difference, tell the
-  human and, on their approval, record the new version in your next
-  commit. A beta plugin version, e.g. `5.0.0-beta.1`, loads no
-  migration, whatever the project's version: the project follows the
-  beta as it is, and records its version in your next commit.
-- The trailers, in this order, in the message's last paragraph with any
-  other trailers:
-  - `Dev43:` the plugin version.
-  - `Dev43-Specification:` `complete` or `partial` (see
-    Specification: reading).
-  - `Dev43-Increment:` the slug.
-  - `Dev43-Feature:` the feature whose outline the increment carries
-    out, if any.
-  - `Dev43-Scope:` the scope, in one sentence.
-  - `Dev43-Shape:` the shape.
-  - `Dev43-Phases:` the phases of the plan, in order, e.g.
-    `Specification, Tests, Implementation`.
-  - `Dev43-Gates:` the gates of the plan besides the final review, e.g.
-    `Specification Exploration`, or `none`.
-  - `Dev43-Next:` the phase that starts after this commit, or `Pause`.
-  In Pause, only `Dev43`, `Dev43-Specification` and `Dev43-Next`.
-  Copy unchanged values from the previous state.
-- The step within a phase is not recorded: it lives in the
-  conversation. The human never clears your context while work is
-  uncommitted. If a session starts with uncommitted changes
-  (`git status`), tell the human and ask which step you are at; never
-  guess.
-- A phase ends in one exit commit: on `next` at a gate of the human,
-  or once its checks pass elsewhere. `git add -A`, then commit as
-  `[<increment>] <Phase>`, with a body recording its decisions (see
-  Decision records), and the state trailers, Next the next
-  phase of the plan or `Pause`.
-- The only other commits are a wip commit (see Returns), an Amendment during Implementation (see its skill), an
-  Abandon, a migration and, in Pause, a commit of
-  `docs_future/BACKLOG.md`.
-  All carry the state trailers.
-- History is never rewritten: no amend, squash or rebase of a commit.
 
 ## Specification: reading
 
