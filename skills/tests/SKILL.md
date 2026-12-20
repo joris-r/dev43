@@ -30,6 +30,7 @@ Work without interrupting.
 
 - Each test cites, in a comment, the paths it checks. A scenario has
   one end-to-end test, citing its section path.
+- Never copy specification text into tests.
 - Every tag and scenario added or changed by the change has a test.
   What it establishes, by kind of statement:
   - a case: from a state meeting its condition, its result and the
@@ -79,7 +80,8 @@ Work without interrupting.
   change, its test is deleted, and you propose an entry in
   `docs_future/BACKLOG.md` to fix it.
 - Write only the minimum non-test code the tests need to compile
-  (stubs, signatures); mark it if it fixes an interface. If the project
+  (stubs, signatures); mark it if it fixes an interface, or adds a
+  dependency or service the specification does not name. If the project
   has no code yet, also set up the project and the test tooling, as
   `docs/technical.md` says.
 

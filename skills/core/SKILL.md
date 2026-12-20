@@ -24,6 +24,16 @@ An increment moves forward through 4 possible phases:
 3. Tests phase: updates the test suites;
 4. Implementation phase: updates the source code.
 
+There are also exceptional phases, when something goes wrong:
+
+- Return: redo an earlier phase that a later step shows was wrong.
+- Amendment: add a small missing statement during Implementation.
+- Abandon: stop the increment, undo its work, go back to Pause.
+
+And a non-phase:
+
+- Pause: between increments; discuss, and edit only the backlog.
+
 ## Git
 
 The project is a git repository and the process uses it. Each
@@ -179,6 +189,18 @@ return to Tests.
 The body of the first `(return)` commit says, in a line, why the
 return happened.
 
+## Amendment
+
+An amendment adds to the specification, during Implementation, a small
+statement found missing, one that one or two new tests can check. It
+skips the return: the human reviews the addition, an agent check covers
+its tests, and both are committed as `[<increment>] Amendment`; then
+Implementation goes on. The steps are in the `dev43:implementation`
+skill, Amendment.
+
+Anything larger, or a change to an existing statement or test, is a
+return.
+
 ## Abandon
 
 An abandon stops an increment before its end and undoes its work,
@@ -200,10 +222,6 @@ phase. Then:
 4. Commit everything as `[<increment>] Abandon`, the body saying why,
    and what would have avoided it, as a proposal labelled project or
    plugin (see Final review); Next is `Pause`.
-
-## Amendment
-
-TODO
 
 ## How to read specification
 
@@ -362,7 +380,29 @@ by one." Then:
   any;
 - run the checks of the last phase again, then make the exit commit.
 
+## Main principles
 
+The Dev43 process is a V-model at agile speed. It is incremental and
+forward-only. It is a Specification Driven Development approach for software.
+Decisions are recorded with their reasons in git messages (Architecture
+Decision Records).
+
+The core of the specification is the data model. That is the treasure we
+must protect. The operations are the castle around it. Together they
+define the safe behavior of the software. Their internal consistency is
+inspired by the B method.
+
+The three interface documents give the gates and the routes that go
+through the castle walls. Behavior is described in structured prose
+(Behavior-Driven Development) in scenario.
+
+The produced software is verified by test suites, with requirements
+traced to tests (V-model, DO-178C, EN 50128). The process only requires
+downward traceability to at least one test. The actual test policy is
+defined by the project. Tests come before code (Test-Driven
+Development).
+
+Apply the good practices of these methods when they are relevant.
 
 
 
@@ -675,20 +715,3 @@ it in trailers.
 - An example only where a statement is ambiguous without it, after
   the rules it illustrates.
 - Give reasons in your hand-over message.
-<!-- UNSURE: dropped "Mark a choice you are unsure of": Marks covers the specification -->
-
-## Tests and code
-
-- Never copy specification text into tests or code.
-- During Implementation, never change test code written in a Tests
-  phase. If such a test seems wrong, mark it, explain why in your
-  hand-over, and continue. Adding the mark, and removing it once the
-  reviewer has ruled, are the only allowed edits. In a `code-only`
-  increment, you may also make edits that leave what a test checks
-  unchanged (e.g. a moved import), each marked.
-- Add no dependency, service or interface unless the specification
-  names it or you mark it. Mark only a real choice: a new capability,
-  framework or service, or a library a competent agent might not pick.
-  Routine utility libraries of the stack (e.g. serialization, hashing,
-  UUIDs) need no mark; list them in one line in your hand-over.
-

@@ -54,13 +54,21 @@ Work without interrupting until all tests pass, except disputed ones.
   `docs/technical.md`, or with the test runner when it has none. The
   Full check runs once, before the hand-over.
 - Never modify a test written in a Tests phase. If one seems wrong,
-  leave it, mark it, and continue: it is a disputed test. In a
-  `code-only` increment, you may edit a test without changing what it
+  leave it, mark it, explain why in your hand-over, and continue: it
+  is a disputed test. Adding the mark, and removing it once the
+  reviewer has ruled, are the only allowed edits. In a `code-only`
+  increment, you may edit a test without changing what it
   checks (e.g. a moved import); mark each such edit. One mark at the
   top of a test file covers all its mechanical renames: an identifier
   of the code renamed the same way at each use. Tests that
   `docs/technical.md` leaves to Implementation are code.
 - Mark the technical choices you are unsure of.
+- Add no dependency, service or interface unless the specification
+  names it or you mark it. Mark only a real choice: a new capability,
+  framework or service, or a library a competent agent might not pick.
+  Routine utility libraries of the stack (e.g. serialization, hashing,
+  UUIDs) need no mark; list them in one line in your hand-over.
+- Never copy specification text into code.
 - A doubt on what the specification means, which the tests do not
   settle, is an opening in the specification: an Amendment, or a
   return to Specification.
