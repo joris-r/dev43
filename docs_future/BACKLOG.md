@@ -10,12 +10,11 @@ See also https://github.com/joris-r/dev43/issues
 
 One skill at a time, in this order. For each: drop what `core` already
 says, align it with the new `core`, keep the goals and the limits.
-`core`, `planning`, `specification`, `tests`, `implementation` and
-`supervise` are done.
+`core`, `planning`, `specification`, `tests`, `implementation`,
+`supervise` and `soundness` are done.
 
-1. `soundness`: against the forms of `docs/specification/`.
-2. `migrate`: with the migration to 5, below.
-3. The commands `init`, `open` and `save`, and the `README.md`.
+1. `migrate`: with the migration to 5, below.
+2. The commands `init`, `open` and `save`, and the `README.md`.
 
 ## Features
 

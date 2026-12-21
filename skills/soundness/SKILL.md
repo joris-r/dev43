@@ -19,10 +19,10 @@ that the specification is proved.
 - Called at the Verification of Specification, in a fresh context
   (see `dev43:core`, Agent checks): the operations the change adds or
   changes, the operations whose effects touch an invariant it adds or
-  changes, their extensions, the UI elements, mockups and scenarios
-  that the change touches or that use those operations, the
-  migrations it adds, and the threats and boundaries the change
-  touches.
+  changes, their extensions, the UI elements, the calls of `api.md`
+  and `outbound.md`, the mockups and the scenarios that the change
+  touches or that use those operations, the migrations it adds, and
+  the threats and boundaries the change touches.
   `check.py spec` lists the changed operations with their dependent
   domains and extensions. For a future version, check `docs/` with the
   feature applied up to each patch the change touches, as
@@ -49,6 +49,9 @@ In scope:
 - [feasible] Where an effect or a result takes any value such that a
   condition holds, some value meets it in every state where the case
   applies.
+- [parallel] The effects of a case, the operations it runs included,
+  change different data; each operation it runs keeps the invariants
+  alone.
 - [extension] An extension refines the operation it extends: where
   an inherited case applies, it keeps that case's effect and result,
   adding with `applies, and:` only effects outside its frame; its own
@@ -68,12 +71,22 @@ In scope:
   a migration reads is declared in the model or in its `Earlier:`,
   and every value it changes is of its domain.
 - [display] Every outcome of an operation the UI runs has a display;
-  every input of a trigger has a source; every value shown is a
-  field, a definition or a result; the UI changes only what is on
-  display.
-- [network] Every run of `ui.md` whose operation runs on another
-  part than the page, as `technical.md` says, has a `no-answer`
-  outcome.
+  every value shown is a field, a definition or a result; the UI
+  changes only what is on display.
+- [outcomes] A run of `ui.md` has `no-answer` when it crosses a
+  network: its operation runs on another part than the page, as
+  `technical.md` says, or one of its sources is a fetch. It has
+  `invalid-<input>` for each input whose source can hold a value
+  outside its type.
+- [answers] Every value an answer of `api.md` gives is of the result
+  of its case or of the state after it; a call that reaches no
+  operation, or whose fetch fails, is answered under `Statements:` of
+  the anonymous section.
+- [outbound] A send of `outbound.md` reads only the inputs and the
+  result of its case and the state after it; the answers of a fetch
+  yield a value of the type of the input it is the source of; an
+  answer that changes the state is the trigger of a call of
+  `api.md`.
 - [design] A mockup shows every element and variant of its `ui.md`
   section, and nothing the section lacks; the variants of a component
   with its own mockup are shown there, once.
@@ -100,8 +113,8 @@ In scope:
 - [access] Every operation reachable across a boundary states who may
   run it, in its cases, its own or inherited by an extension.
 - [performance] With a `performance.md`: every section of `model.md`
-  whose values the state holds with no maximum number has its size;
-  every page and run of `ui.md` and every call of `api.md` is under
+  whose values the state holds with no maximum number, and every
+  input that can be large, has its size; every page and run of `ui.md` and every call of `api.md` is under
   exactly one limit; `technical.md` has a level observing the
   response times, on data seeded to the sizes.
 
