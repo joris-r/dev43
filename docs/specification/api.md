@@ -74,9 +74,8 @@ Answers:
   output and an exit code.
 - It cites the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``.
-- `api.md` has no reserved tags: a call that reaches no operation is
-  answered under `Statements:` of the anonymous section, also a call
-  whose fetch fails.
+- A call that reaches no operation is answered under `Statements:`
+  of the anonymous section, also a call whose fetch fails.
 
 ## Running an operation
 

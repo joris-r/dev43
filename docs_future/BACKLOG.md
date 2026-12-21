@@ -31,14 +31,9 @@ See also https://github.com/joris-r/dev43/issues
   without restating `ui.md`.
 - Effect semantics: study `Effect:` against B substitutions (frame,
   parallel effects, running an operation) on a case study.
-- v5: no hardcoded tags. The reserved tags (`no-answer`,
-  `invalid-<input>`, `request`, `failed`) are fixed by the form; find
-  a form where the project names them.
-- v5: one list of every reserved tag and word, in
-  `docs/specification/README.md`: today the tags `invalid-<input>`
-  and `no-answer` and the triggers `arrival`, `start` and
-  `every <duration>` in `ui.md`, the tags `request` and `failed` in
-  `outbound.md`.
+- v5: one list of the reserved words, in
+  `docs/specification/README.md`: the triggers `arrival`, `start` and
+  `every <duration>` in `ui.md`. Tags are never reserved.
 - v5: `docs/specification/checks.md`: re-balance and structure it,
   the `spec` and `tests` checks under one intro, in sections.
 - v5: `check.py` [migrations] reports a migration that calls a

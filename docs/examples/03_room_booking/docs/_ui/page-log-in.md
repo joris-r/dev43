@@ -14,15 +14,19 @@ Events:
 - [submit-click] On click on ./submit:
   - runs /accounts/operations/log-in
 
-  Outcomes:
-  - [invalid-email]
+  Invalid:
+  - [email]
     - ./message shows the rule of /accounts/model/email/form
+
+  Outcomes:
   - [rejected]
     - ./message shows "Wrong email or password."
     - ./password emptied
   - [logged-in]
     - goes to the page left, or else to Page Day
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "You cannot log in now. Try again."
 
 - [signup-click] On click on ./signup:

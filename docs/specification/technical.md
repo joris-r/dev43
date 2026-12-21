@@ -89,7 +89,7 @@ Checks:
 - Each operation is under exactly one such item.
 - A run of `ui.md` crosses a network when its operation runs on
   another part than the page, reached over a network: it has a
-  `no-answer` outcome. A command line running its operations in its
+  `No answer:` outcome. A command line running its operations in its
   own process has none.
 
 ## Tests

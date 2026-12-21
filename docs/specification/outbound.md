@@ -34,7 +34,9 @@ Request:
 
 Answers:
 - [<tag>] <An answer, and what the software does on it.>
-- [<tag>] <Its failure: retried, dropped.>
+
+Failure:
+- [<tag>] <Any other answer, or none in a delay: retried, dropped.>
 
 ## <What is fetched>
 
@@ -46,7 +48,9 @@ Request:
 
 Answers:
 - [<tag>] <An answer: yields <value>.>
-- [<tag>] <Its failure: fails.>
+
+Failure:
+- [<tag>] <Any other answer, or none in a delay: fails.>
 ```
 
 ## Sections
@@ -57,8 +61,8 @@ Answers:
   it follows, one per item.
 - A fetch starts with `For:`, each value the calling interface gives,
   with its type; a fetch needing none has no `For:`.
-- Then `Request:`, its one tagged item, then `Answers:`, one tagged
-  item per answer, its failure last.
+- Then `Request:`, its one tagged item, `Answers:`, one tagged item
+  per answer, and `Failure:`, its one tagged item.
 
 ## Sends
 
@@ -67,8 +71,8 @@ Answers:
 - Its request gives the channel, the recipient and the format, and
   cites the text of `contents.md` it sends.
 - Its failure leaves the change of its case.
-- Every send has a failure answer: any answer it does not expect, or
-  none within a delay, and what the software does then, e.g. retried
+- Every send has a failure, under `Failure:`: any answer it does not
+  expect, or none within a delay, and what the software does then, e.g. retried
   3 times, then dropped.
 - The anonymous section says how the sends are delivered: at least
   once, surviving a stop of the software, or at most once. A send may
@@ -88,8 +92,8 @@ Answers:
 - An answer yields a value of the input's type, or fails. An answer
   meaning no value, e.g. no rate for that currency, yields one when
   the type allows it; the operation decides on it by a guard.
-- Every fetch has a failure answer: any answer it cannot read as a
-  value, or none within a delay.
+- Every fetch has a failure, under `Failure:`: any answer it cannot
+  read as a value, or none within a delay.
 - A failed fetch reaches no operation; the calling interface answers
   it as it answers a call that reaches no operation.
 - An answer may end with `cached <duration>`: for that long, a fetch
@@ -105,9 +109,8 @@ Answers:
   `Trigger:`: `[paid] On /outbound/payment/accepted.`
 - A callee with its own specification, e.g. a part released apart, is
   cited by the path of its call in `api.md`, in place of a channel
-  and a format. Each answer of that call has its item, tagged with
-  the answer's tag, and `request` and `failed` are reserved: the tags
-  are exactly `request`, the answers' tags and `failed`.
+  and a format. `Answers:` holds one item per answer of that call,
+  tagged with the answer's tag, and no other.
 - A callee without one, e.g. a third-party API, is described by its
   channel, its format and its answers.
 
@@ -130,6 +133,8 @@ Request:
 
 Answers:
 - [sent] An answer 2xx from the mail service.
+
+Failure:
 - [failed] Any other answer, or none within 10 s: retried 3 times,
   1 min apart, then dropped.
 
@@ -139,12 +144,14 @@ For:
 - `currency`: a /shop/model/currency.
 
 Request:
-- [request] GET `https://rates.example.com/latest?base=EUR`, JSON.
+- [query] GET `https://rates.example.com/latest?base=EUR`, JSON.
 
 Answers:
 - [rate] An answer 200 with a rate for `currency`: yields it, cached
   1 h.
 - [none] An answer 200 without it: yields no rate.
+
+Failure:
 - [failed] Any other answer, or none within 2 s: fails.
 
 ## Invoice
@@ -153,12 +160,14 @@ After:
 - /orders/operations/checkout/placed
 
 Request:
-- [request] /billing/api/create-invoice, with `<order>`'s total.
+- [invoice] /billing/api/create-invoice, with `<order>`'s total.
 
 Answers:
 - [created] Sent.
 - [over-limit] Dropped.
-- [failed] Any other answer, or none within 5 s: retried 3 times,
+
+Failure:
+- [unanswered] Any other answer, or none within 5 s: retried 3 times,
   then dropped.
 ```
 

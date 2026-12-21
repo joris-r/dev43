@@ -15,16 +15,18 @@ Events:
 - [submit-click] On click on ./submit:
   - runs /accounts/operations/sign-up
 
-  Outcomes:
-  - [invalid-email]
+  Invalid:
+  - [email]
     - ./message shows the rule of /accounts/model/email/form
     - ./login hidden
-  - [invalid-name]
+  - [name]
     - ./message shows the rule of /accounts/model/name/form
     - ./login hidden
-  - [invalid-password]
+  - [password]
     - ./message shows the rule of /accounts/model/password/length
     - ./login hidden
+
+  Outcomes:
   - [outside]
     - ./message shows "Use your @example.org address."
     - ./login hidden
@@ -33,7 +35,9 @@ Events:
     - ./login shown
   - [created]
     - goes to Page Day
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "You cannot sign up now. Try again."
     - ./login hidden
 

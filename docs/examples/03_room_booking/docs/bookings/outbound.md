@@ -18,5 +18,7 @@ Request:
 
 Answers:
 - [sent] The relay accepts it.
+
+Failure:
 - [failed] Any other answer, or none within 10 s: logged, then
   dropped; the booking stays.

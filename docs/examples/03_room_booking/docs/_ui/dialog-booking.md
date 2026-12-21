@@ -23,9 +23,11 @@ Events:
 - [book-click] On click on ./book:
   - runs /bookings/operations/book
 
-  Outcomes:
-  - [invalid-title]
+  Invalid:
+  - [title]
     - ./message shows the rule of /bookings/model/title/form
+
+  Outcomes:
   - [booked]
     - closes
   - [unknown-room]
@@ -37,7 +39,9 @@ Events:
     - ./message shows "This slot has started. Choose another."
   - [taken]
     - ./message shows "This slot was just booked. Choose another."
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "The booking cannot be saved now. Try again."
 
 - [close-click] On click on ./close:

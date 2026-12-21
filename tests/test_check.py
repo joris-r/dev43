@@ -764,7 +764,9 @@ Events:
     - ./message shows "This board no longer exists."
   - [shown]
     - ./title and ./items show its result
-  - [no-answer]
+
+  No answer:
+  - [offline]
     - ./message shows "The board cannot be shown now."
 
 - [rename-click] On click on a ./rename:
@@ -785,9 +787,11 @@ Events:
 - [save-click] On click on ./save:
   - runs /boards/operations/rename with `id` from `item`
 
-  Outcomes:
-  - [invalid-title]
+  Invalid:
+  - [title]
     - ./message shows "A title is not empty."
+
+  Outcomes:
   - [unknown]
     - ./message shows "This item was deleted."
     - ./save disabled
@@ -796,7 +800,9 @@ Events:
     - ./save disabled
   - [renamed]
     - closes
-  - [no-answer]
+
+  No answer:
+  - [offline]
     - ./message shows "Not saved, try again."
 
 - [cancel-click] On click on ./cancel:
@@ -856,6 +862,8 @@ Request:
 
 Answers:
 - [sent] An answer 2xx.
+
+Failure:
 - [failed] Any other answer, or none within 10 s: dropped.
 
 ## Mirror
@@ -865,12 +873,14 @@ After:
 - /boards/operations/show-board/shown
 
 Request:
-- [request] /api/rename, with the item's title.
+- [mirror] /api/rename, with the item's title.
 
 Answers:
 - [unknown] Dropped.
 - [owner] Dropped.
 - [renamed] Sent.
+
+Failure:
 - [failed] Any other answer: retried 3 times, then dropped.
 
 ## Rate
@@ -879,10 +889,12 @@ For:
 - `currency`: a string.
 
 Request:
-- [request] GET `https://rates.example.com/latest`, JSON.
+- [query] GET `https://rates.example.com/latest`, JSON.
 
 Answers:
 - [rate] An answer 200 with a rate: yields it, cached 1 h.
+
+Failure:
 - [failed] Any other answer, or none within 2 s: fails.
 """
 
@@ -1013,7 +1025,7 @@ class Interfaces(Project):
 
     def test_an_outcome_has_a_path_under_its_event(self):
         self.write("tests/test_ui.py", "# /ui/dialog-rename/save-click\n"
-                   "# /ui/page-board/show/no-answer\n# /ui/page-board/title\n")
+                   "# /ui/page-board/show/offline\n# /ui/page-board/title\n")
         out = self.check("tests", code=1)
         self.assertNotIn("does not resolve", out)
         self.assertIn("/ui/dialog-rename/save-click/renamed has no test", out)
@@ -1040,10 +1052,10 @@ class Interfaces(Project):
                       self.ui("  - [owner]\n    - ./message shows \"This item is no longer yours.\"\n"
                               "    - ./save disabled\n", ""))
 
-    def test_an_outcome_is_a_case_or_reserved(self):
-        self.assertIn("/ui/dialog-rename/save-click/invalid-name is no case of /boards/operations/rename, "
-                      "no-answer or invalid-<input>",
-                      self.ui("[invalid-title]", "[invalid-name]"))
+    def test_an_outcome_is_a_case(self):
+        self.assertIn("/ui/dialog-rename/save-click/no-answer is no case of /boards/operations/rename",
+                      self.ui("  No answer:\n  - [offline]\n    - ./message shows \"Not saved",
+                              "  - [no-answer]\n    - ./message shows \"Not saved"))
         self.assertIn("/ui/page-board/show/gone is no case of /boards/operations/show-board",
                       self.ui("  - [shown]\n", "  - [gone]\n    - closes\n  - [shown]\n"))
 
@@ -1086,8 +1098,29 @@ class Interfaces(Project):
         self.assertIn("a line outside a list is a clause word on its own line",
                       self.ui("View:\n1. [title] The board", "The view.\n\nView:\n1. [title] The board"))
 
+    def test_an_invalid_outcome_is_tagged_with_an_input(self):
+        self.assertIn("/ui/dialog-rename/save-click/name: an outcome of Invalid: is tagged with an input "
+                      "of /boards/operations/rename",
+                      self.ui("  Invalid:\n  - [title]", "  Invalid:\n  - [name]"))
+
+    def test_no_answer_holds_one_outcome(self):
+        self.assertIn("/ui/dialog-rename/save-click: No answer: holds one outcome",
+                      self.ui("  - [offline]\n    - ./message shows \"Not saved, try again.\"\n",
+                              "  - [offline]\n    - ./message shows \"Not saved, try again.\"\n"
+                              "  - [late]\n    - ./message shows \"Too slow.\"\n"))
+
+    def test_the_outcome_clauses_in_order(self):
+        self.assertIn("/ui/page-board/show: its outcomes follow Invalid:, Outcomes: and No answer:, "
+                      "in this order",
+                      self.ui("  Outcomes:\n  - [unknown]\n    - ./message shows \"This board no longer exists.\"\n"
+                              "  - [shown]\n    - ./title and ./items show its result\n\n"
+                              "  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n",
+                              "  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n\n"
+                              "  Outcomes:\n  - [unknown]\n    - ./message shows \"This board no longer exists.\"\n"
+                              "  - [shown]\n    - ./title and ./items show its result\n"))
+
     def test_outcomes_follow_a_run(self):
-        self.assertIn("/ui/dialog-rename/cancel-click: Outcomes: follow an event that runs an operation",
+        self.assertIn("/ui/dialog-rename/cancel-click: Outcomes: follows an event that runs an operation",
                       self.ui("- [cancel-click] On click on ./cancel:\n  - closes\n",
                               "- [cancel-click] On click on ./cancel:\n  - closes\n\n  Outcomes:\n"
                               "  - [done]\n    - closes\n"))
@@ -1173,7 +1206,9 @@ Events:
     - ./message shows "This item is no longer yours."
   - [renamed]
     - closes
-  - [no-answer]
+
+  No answer:
+  - [offline]
     - ./message shows "Not saved, try again."
 
 ## Component Title form
@@ -1259,9 +1294,13 @@ Events:
     def test_a_callee_with_a_specification_has_a_line_per_answer(self):
         self.assertIn("/outbound/mirror/owner is missing: each answer of /api/rename has its line",
                       self.outbound("- [owner] Dropped.\n", ""))
-        self.assertIn("/outbound/mirror/gone is no answer of /api/rename, request or failed",
+        self.assertIn("/outbound/mirror/gone is no answer of /api/rename",
                       self.outbound("- [renamed] Sent.", "- [renamed] Sent.\n- [gone] Dropped."))
-        self.outbound("- [request] /api/rename,", "- [request] PATCH `/api/items/<id>`,", code=0)
+        self.outbound("- [mirror] /api/rename,", "- [mirror] PATCH `/api/items/<id>`,", code=0)
+
+    def test_a_call_has_its_failure(self):
+        self.assertIn("/outbound/rate: a call has Failure:, its one tagged item",
+                      self.outbound("\nFailure:\n- [failed] Any other answer, or none within 2 s: fails.\n", ""))
 
     @unittest.expectedFailure
     def test_a_callee_answer_from_its_general_has_a_line(self):
@@ -1279,7 +1318,7 @@ Events:
         (self.root / "docs/outbound.md").unlink()
         self.write("docs/_outbound/README.md", "# App: outbound index\n\nSections:\n- [Notice](notice.md)\n")
         self.write("docs/_outbound/notice.md", "# App: Notice\n\nAfter:\n- /boards/operations/rename/gone\n\n"
-                   "Request:\n- [message] Email.\n\nAnswers:\n- [failed] Dropped.\n")
+                   "Request:\n- [message] Email.\n\nFailure:\n- [failed] Dropped.\n")
         self.assertIn("/outbound/notice: After: cites /boards/operations/rename/gone", self.check("spec", code=1))
 
     def test_an_operation_cites_no_interface(self):

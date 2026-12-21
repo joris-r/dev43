@@ -19,7 +19,9 @@ Events:
   Outcomes:
   - [shown]
     - ./identity shows its result
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "The account cannot be shown now."
 
 - [logout-click] On click on ./logout:
@@ -28,7 +30,9 @@ Events:
   Outcomes:
   - [ended]
     - goes to Page Log in
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "You cannot log out now. Try again."
 
 - [delete-click] On click on ./delete:

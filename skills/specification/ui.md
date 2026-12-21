@@ -53,19 +53,25 @@ Events:
   Outcomes:
   - [<case>]
     - <change>
-  - [no-answer]
+
+  No answer:
+  - [<tag>]
     - <change>
 
 - [<control>-<action>] On <action> on ./<control>:
   - runs <operation> with `<input>` from <source>, `<input>` from
     <source>
 
-  Outcomes:
-  - [invalid-<input>]
+  Invalid:
+  - [<input>]
     - <change>
+
+  Outcomes:
   - [<case>]
     - <change>
-  - [no-answer]
+
+  No answer:
+  - [<tag>]
     - <change>
 ```
 
@@ -109,12 +115,14 @@ Runs:
   route, the trigger's values, or `Inputs:` of the anonymous section.
   Any other is bound by `with`; its source may be a fetch of
   `outbound.md`.
-- The outcomes are exactly the cases, and two reserved tags:
-  - `no-answer`, for every run that crosses a network, as `technical.md`
-    says;
-  - `invalid-<input>`, for every input whose source can hold a value not
-    of its type, e.g. a text field. They are checked in the order of the
-    operation's inputs; the first that fails answers.
+- The outcomes follow three clauses, in order, each when needed:
+  - `Invalid:`, one per input whose source can hold a value not of its
+    type, e.g. a text field, tagged with the input's name. They are
+    checked in the order of the operation's inputs; the first that
+    fails answers, and nothing runs.
+  - `Outcomes:`, exactly the cases, tagged with the case's tag.
+  - `No answer:`, one outcome, its tag chosen by the project, for every
+    run that crosses a network, as `technical.md` says.
 - An outcome runs no operation: a follow-up does.
 
 Place: one `ui.md` per domain, or one at the top level, as the project

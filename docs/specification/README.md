@@ -213,10 +213,10 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   outside relies on is a tagged line.
 - The part that runs an operation holds only its binding and one
   line per case of the operation, its tag naming the case, also when
-  two say the same: its tags name exactly the cases, and the reserved
-  tags of its document. In the anonymous section, the answer to an
-  inherited case holds for every operation inheriting it, in place of
-  its line.
+  two say the same: its tags name exactly the cases. What is not a
+  case, e.g. no answer in `ui.md`, has a clause of its own. In the
+  anonymous section, the answer to an inherited case holds for every
+  operation inheriting it, in place of its line.
 - The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations
   say, e.g. that a chosen value stays until changed.

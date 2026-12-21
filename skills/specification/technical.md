@@ -54,8 +54,8 @@ Checks:
 - Each operation is under exactly one item saying where it runs: the
   item naming it, else `The operations run …` of its domain, else of the
   top level. If the top level has that item, no domain repeats it. A run
-  that reaches another part over a network has a `no-answer` outcome in
-  `ui.md`.
+  that reaches another part over a network has a `No answer:` outcome
+  in `ui.md`.
 - Every statement of the specification without `!` can be observed at
   some level. With a `performance.md`, a level observes the response
   times, on data seeded to its sizes.

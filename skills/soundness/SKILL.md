@@ -73,11 +73,11 @@ In scope:
 - [display] Every outcome of an operation the UI runs has a display;
   every value shown is a field, a definition or a result; the UI
   changes only what is on display.
-- [outcomes] A run of `ui.md` has `no-answer` when it crosses a
+- [outcomes] A run of `ui.md` has `No answer:` when it crosses a
   network: its operation runs on another part than the page, as
-  `technical.md` says, or one of its sources is a fetch. It has
-  `invalid-<input>` for each input whose source can hold a value
-  outside its type.
+  `technical.md` says, or one of its sources is a fetch. It has an
+  outcome under `Invalid:` for each input whose source can hold a
+  value outside its type.
 - [answers] Every value an answer of `api.md` gives is of the result
   of its case or of the state after it; a call that reaches no
   operation, or whose fetch fails, is answered under `Statements:` of

@@ -26,7 +26,9 @@ Events:
   - [started]
     - ./message shows "This booking has started."
     - ./confirm hidden
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "The booking cannot be cancelled now. Try again."
 
 - [keep-click] On click on ./keep:

@@ -88,7 +88,7 @@ CLAUSES = {
     "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
     "ui": ([["Inputs"], ["Outcomes"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
     "api": ([["Inputs"], ["Answers"]], [["Call", "Trigger"], ["Runs"], ["With"], ["Answers"]]),
-    "outbound": ([], [["After", "For"], ["Request"], ["Answers"]]),
+    "outbound": ([], [["After", "For"], ["Request"], ["Answers"], ["Failure"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
     "design": ([], None),
     "scenarios": ([], [["Plays"], ["Start"], ["Steps"]]),
@@ -1418,7 +1418,8 @@ def interface_sections(tree, kinds=INTERFACES):
     return out
 
 
-UI_LABELS = {"Does:", "Outcomes:"}
+OUTCOME_CLAUSES = ("Invalid:", "Outcomes:", "No answer:")
+UI_LABELS = {"Does:", *OUTCOME_CLAUSES}
 
 
 def items(lines):
@@ -1452,12 +1453,11 @@ def general_of(secs):
     return tags, inputs
 
 
-def answers(name, origin, present, ran, general_tags, reserved):
+def answers(name, origin, present, ran, general_tags):
     """The lines of runs: one per case of each operation, unless the
-    anonymous section answers the inherited case; no other tag but the
-    reserved ones. present maps a tag to its origin; name(tag) names it
-    in a message."""
-    allowed = set(reserved)
+    anonymous section answers the inherited case; no other tag. present
+    maps a tag to its origin; name(tag) names it in a message."""
+    allowed = set()
     for op in ran:
         allowed |= {slug(c.tag) for c in op.cases}
         for case in op.cases:
@@ -1471,8 +1471,7 @@ def answers(name, origin, present, ran, general_tags, reserved):
     names = ", ".join(op.path for op in ran)
     for tag, at in present.items():
         if tag not in allowed:
-            report("interfaces", at, f"{name(tag)} is no case of {names}"
-                   + (", no-answer or invalid-<input>" if reserved else ""))
+            report("interfaces", at, f"{name(tag)} is no case of {names}")
 
 
 RAISES = re.compile(r"\b[Rr]aises\s+([^\W_][\w-]*)\s+with\s+(.*)$")
@@ -1534,7 +1533,7 @@ def check_ui_section(sec, ops, general_tags, general_inputs, raises):
 
 def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs, holding, raises):
     """An event: On <trigger>: or On any of:, then Does:; what it does;
-    the outcomes of its run after Outcomes:."""
+    the outcomes of its run under Invalid:, Outcomes: and No answer:."""
     if not it.raw:
         report("interfaces", it.origin, f"{sec.path}: an event is tagged")
         return
@@ -1554,9 +1553,17 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
         if "Does:" in labels:
             report("interfaces", body[labels["Does:"]].origin, f"{name}: Does: follows only On any of:")
         triggers, start = [m.group(1)], 0
-    stop = labels.get("Outcomes:", len(body))
+    found = [(labels[c], c) for c in OUTCOME_CLAUSES if c in labels]
+    if [c for _, c in sorted(found)] != [c for _, c in found]:
+        report("interfaces", it.origin, f"{name}: its outcomes follow Invalid:, Outcomes: and "
+               "No answer:, in this order")
+    found.sort()
+    stop = found[0][0] if found else len(body)
     does = [b for b in body[start:stop] if b.indent is not None]
-    outs = [b for b in body[stop + 1:] if b.indent is not None]
+    clauses = {}       # clause -> its outcomes
+    for n, (k, c) in enumerate(found):
+        end = found[n + 1][0] if n + 1 < len(found) else len(body)
+        clauses[c] = [b for b in body[k + 1:end] if b.indent is not None]
     listed = set()
     for t in (t.rstrip(";.").strip() for t in triggers):
         if t in ("arrival", "start") or t.startswith("every ") or OUTCOME.match(t):
@@ -1579,20 +1586,28 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
         if r:
             run = r.group(1)
             listed |= {slug(x) for x in BOUND.findall(b.text)}
-    present, level = {}, None
-    for b in outs:
-        level = b.indent if level is None else level
-        if b.indent == level and b.raw:
-            present[tag_slug(b.raw)] = b.origin
-        elif b.indent > level and RUN.search(b.text):
-            report("interfaces", b.origin, f"{name}: an outcome runs no operation: a follow-up does")
-    if "Outcomes:" in labels and not run:
-        report("interfaces", body[stop].origin, f"{name}: Outcomes: follow an event that runs an operation")
+    present = {}       # clause -> {tag: origin}
+    for c, outs in clauses.items():
+        level, present[c] = None, {}
+        for b in outs:
+            level = b.indent if level is None else level
+            if b.indent == level and b.raw:
+                present[c][tag_slug(b.raw)] = b.origin
+            elif b.indent > level and RUN.search(b.text):
+                report("interfaces", b.origin, f"{name}: an outcome runs no operation: a follow-up does")
+    if found and not run:
+        report("interfaces", body[stop].origin, f"{name}: {found[0][1]} follows an event that runs "
+               "an operation")
+    if len(present.get("No answer:", {})) > 1:
+        report("interfaces", body[labels["No answer:"]].origin, f"{name}: No answer: holds one outcome")
     if run not in ops:
         return
     op = ops[run]
-    reserved = {"no-answer"} | {"invalid-" + slug(n) for n in op.inputs}
-    answers(lambda tag: f"{name}/{tag}", it.origin, present, [op], general_tags, reserved)
+    for tag, at in present.get("Invalid:", {}).items():
+        if tag not in {slug(n) for n in op.inputs}:
+            report("interfaces", at, f"{name}/{tag}: an outcome of Invalid: is tagged with an input "
+                   f"of {run}")
+    answers(lambda tag: f"{name}/{tag}", it.origin, present.get("Outcomes:", {}), [op], general_tags)
     for n in op.inputs:
         if slug(n) not in sources | listed:
             report("interfaces", it.origin, f"{name}: input {n} of {run} has no source: an element, "
@@ -1617,7 +1632,7 @@ def check_api_section(sec, ops, general_tags):
     if runs[0] not in ops:
         return
     answers(lambda tag: f"{sec.path}/{tag}", sec.origin, tagged(sec.clause("Answers")),
-            [ops[runs[0]]], general_tags, set())
+            [ops[runs[0]]], general_tags)
 
 
 def api_answers(all_secs):
@@ -1634,8 +1649,8 @@ def api_answers(all_secs):
 
 def check_outbound_section(sec, ops, calls):
     """A send follows cases of operations; no call runs an operation; a
-    callee with its own specification has an answer per answer of its
-    call."""
+    call has its request and its failure; a callee with its own
+    specification has an answer per answer of its call."""
     for it in items(sec.lines):
         if RUN.search(it.text):
             report("interfaces", it.origin, f"{sec.path}: outbound.md runs no operation: an answer "
@@ -1646,6 +1661,8 @@ def check_outbound_section(sec, ops, calls):
             if op not in ops or tag not in {slug(c.tag) for c in ops[op].cases}:
                 report("interfaces", origin, f"{sec.path}: After: cites {path}, no case of an operation")
     request = tagged(sec.clause("Request"))
+    if len(tagged(sec.clause("Failure"))) != 1:
+        report("interfaces", sec.origin, f"{sec.path}: a call has Failure:, its one tagged item")
     if not request:
         report("interfaces", sec.origin, f"{sec.path}: a call has Request:, its one tagged item")
         return
@@ -1655,15 +1672,13 @@ def check_outbound_section(sec, ops, calls):
     if not m or m.group(1) not in calls:
         return
     callee = m.group(1)
-    if "request" not in request:
-        report("interfaces", first.origin, f"{sec.path}: the request to {callee} is tagged [request]")
     for tag in calls[callee]:
         if tag not in present:
             report("interfaces", first.origin, f"{sec.path}/{tag} is missing: each answer of {callee} "
                    "has its line")
     for tag, at in present.items():
-        if tag not in calls[callee] and tag != "failed":
-            report("interfaces", at, f"{sec.path}/{tag} is no answer of {callee}, request or failed")
+        if tag not in calls[callee]:
+            report("interfaces", at, f"{sec.path}/{tag} is no answer of {callee}")
 
 
 def check_interfaces(index):

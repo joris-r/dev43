@@ -346,7 +346,9 @@ Events:
   Outcomes:
   - [result]
     - ./cards show its cards
-  - [no-answer]
+
+  No answer:
+  - [unreachable]
     - ./banner shows "Server unreachable."
 
 - [title-change] On change of ./title:
@@ -358,7 +360,9 @@ Events:
   - [accepted]
     - ./title empty
     - ./banner hidden
-  - [no-answer]
+
+  No answer:
+  - [unreachable]
     - ./banner shows "Server unreachable."
 
 - [title-escape] On escape on ./title:
@@ -377,7 +381,9 @@ Events:
   - [removed]
     - ./banner hidden
     - ./pad hidden, if open on that card
-  - [no-answer]
+
+  No answer:
+  - [unreachable]
     - ./banner shows "Server unreachable."
 
 - [direction-change] On change of ./direction:
@@ -402,7 +408,9 @@ Events:
     - ./pad hidden
   - [edge]
     - ./banner shows "Cannot move there."
-  - [no-answer]
+
+  No answer:
+  - [unreachable]
     - ./banner shows "Server unreachable."
 
 - [close-click] On click on ./close:

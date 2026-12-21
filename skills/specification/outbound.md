@@ -32,6 +32,8 @@ Request:
 
 Answers:
 - [<tag>] <An answer, and what the software does on it.>
+
+Failure:
 - [<tag>] <Any other answer, or none within <delay>: retried, dropped.>
 
 ## <What is fetched>
@@ -44,14 +46,16 @@ Request:
 
 Answers:
 - [<tag>] <An answer: yields <value>, cached <duration>.>
+
+Failure:
 - [<tag>] <Any other answer, or none within <delay>: fails.>
 ```
 
 ## Constraints
 
 - A send reads the inputs, the result and the state after the change.
-- Every call has a failure answer, last, covering any unexpected answer
-  and a delay.
+- Every call has its failure under `Failure:`, covering any unexpected
+  answer and a delay.
 - A fetch yields a value of the input's type, or fails. "No value", e.g.
   no rate for that currency, is a value when the type allows it, and the
   operation decides on it. It has no `For:` when it needs no value.
@@ -60,9 +64,9 @@ Answers:
 - An answer that triggers a call of `api.md` names the values it
   carries: ``[accepted] An answer 200 with `payment`: sent.``
 - A callee with its own specification, e.g. a part released apart: the
-  request, tagged `request`, starts with the path of its call,
-  `/billing/api/create-invoice`, and the answers are tagged exactly as
-  that call's, plus `failed`.
+  request starts with the path of its call,
+  `/billing/api/create-invoice`, and `Answers:` are tagged exactly as
+  that call's.
 
 Place: one `outbound.md` per domain, or one at the top level, as the
 project chooses.

@@ -551,9 +551,9 @@ several sections.
   run of the UI.
 - An event changes only the elements it names, also while a run waits
   for its answer.
-- `Outcomes:` follow a run, one per case, and two that are not cases:
-  `invalid-<input>`, the value is not of its type and nothing runs;
-  `no-answer`, no answer came, e.g. a network failure.
+- The outcomes of a run follow three clauses: `Invalid:`, one per
+  input whose value is not of its type, nothing runs; `Outcomes:`, one
+  per case; `No answer:`, no answer came, e.g. a network failure.
 - A trigger may be an outcome, by its path: that event follows it.
 
 ### api.md

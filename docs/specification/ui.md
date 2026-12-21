@@ -47,12 +47,16 @@ Events:
 - [<control>-<action>] On <action> on ./<control>:
   - runs <operation> with `<input>` from <source>
 
-  Outcomes:
-  - [invalid-<input>]
+  Invalid:
+  - [<input>]
     - <change>
+
+  Outcomes:
   - [<case>]
     - <change>
-  - [no-answer]
+
+  No answer:
+  - [<tag>]
     - <change>
 
 - [<tag>] On any of:
@@ -141,10 +145,11 @@ for its answer.
   - closes its dialog;
   - goes to a page.
 - An item of what an event does carries no punctuation at its end.
-- An event that runs an operation lists its outcomes after
-  `Outcomes:`, each tagged, then what it does, one item each. An
-  outcome's tag is unique under its event, and its path follows it:
-  `./<event>/<outcome>`.
+- An event that runs an operation lists its outcomes under the
+  clauses `Invalid:`, `Outcomes:` and `No answer:`, in this order,
+  each only when needed: each outcome tagged, then what it does, one
+  item each. An outcome's tag is unique under its event, and its path
+  follows it: `./<event>/<outcome>`.
 - An outcome runs no operation: a follow-up does.
 - An event changes only the elements it names. Every other element
   keeps what it shows, also while a run waits for its answer;
@@ -163,20 +168,19 @@ for its answer.
   the anonymous section gives. Any other input is bound in the run,
   `runs <operation> with `<input>` from <source>`, the inputs
   separated by commas, in place of `Inputs:`. A source may be a fetch of `outbound.md`.
-- Each case of the operation has its outcome, also when two say the
-  same, unless `Outcomes:` of the anonymous section answers it.
-- Two outcomes are not cases, and their tags are reserved:
-  - `invalid-<input>`: the source of that input holds a value not of
-    its type, e.g. a text field for a `/model/login`; the operation
-    does not run. The inputs are checked in the order of `Inputs:`,
-    and the first that fails gives the outcome. It is required for
-    every input whose source can hold a value outside its type.
-  - `no-answer`: the run gets no answer naming a case, e.g. a network
-    failure, a server error, a failed fetch, or no answer within a
-    delay. It is required for every run that crosses a network, as
-    [technical.md](technical.md#where-the-operations-run) says.
-- The outcome tags of a run are exactly its case tags, `no-answer`,
-  and `invalid-<input>` for inputs of the operation.
+- `Invalid:` holds one outcome per input whose source can hold a
+  value not of its type, e.g. a text field for a `/model/login`,
+  tagged with the input's name: the operation does not run. The
+  inputs are checked in the order of `Inputs:`, and the first that
+  fails gives the outcome.
+- `Outcomes:` holds one outcome per case of the operation, tagged
+  with the case's tag, also when two say the same, unless `Outcomes:`
+  of the anonymous section answers it.
+- `No answer:` holds the one outcome of a run that gets no answer
+  naming a case, e.g. a network failure, a server error, a failed
+  fetch, or no answer within a delay; the project names its tag. It
+  is required for every run that crosses a network, as
+  [technical.md](technical.md#where-the-operations-run) says.
 
 A page and its dialog:
 
@@ -208,7 +212,9 @@ Events:
     - ./message shows "This board no longer exists."
   - [shown]
     - ./title and ./items show its result
-  - [no-answer]
+
+  No answer:
+  - [offline]
     - ./message shows "The board cannot be shown now."
 
 - [rename-click] On click on a ./rename:
@@ -229,9 +235,11 @@ Events:
 - [save-click] On click on ./save:
   - runs /boards/operations/rename with `id` from `item`
 
-  Outcomes:
-  - [invalid-title]
+  Invalid:
+  - [title]
     - ./message shows "A title is not empty."
+
+  Outcomes:
   - [unknown]
     - ./message shows "This item was deleted."
     - ./save disabled
@@ -240,7 +248,9 @@ Events:
     - ./save disabled
   - [renamed]
     - closes
-  - [no-answer]
+
+  No answer:
+  - [offline]
     - ./message shows "Not saved, try again."
 
 - [cancel-click] On click on ./cancel:

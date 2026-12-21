@@ -13,7 +13,9 @@ Events:
   Outcomes:
   - [deleted]
     - goes to Page Sign up
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "The account cannot be deleted now. Try again."
 
 - [keep-click] On click on ./keep:

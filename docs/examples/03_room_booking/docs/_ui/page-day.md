@@ -39,7 +39,9 @@ Events:
   - [day]
     - ./grid shows its result
     - ./message hidden
-  - [no-answer]
+
+  No answer:
+  - [lost]
     - ./message shows "The day cannot be updated now."
 
 - [previous-click] On click on ./previous:
