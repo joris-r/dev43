@@ -681,8 +681,9 @@ Hand over, each point in a line or two:
      security point worth examining. The human picks one or none.
 
 The human reviews, tries the software, and rules on each point. End
-the hand-over with: "`points`: go through the points and leads one
-by one." Then:
+the hand-over with two lines: "`points`: go through the points and
+leads one by one." and "`next`: apply what you approved, then make the
+exit commit." Then:
 
 - apply what the human approved, in project files and backlogs, never
   in the specification;
