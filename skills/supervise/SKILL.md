@@ -30,10 +30,9 @@ Read it from the commits (see `dev43:core`, What to do now) and
 `docs_future/<feature>/BACKLOG.md`: the next increment is the first of
 the outline not done. You can restart at any point.
 
-Every commit of the run carries `Dev43-Supervised: yes`, so that a fresh
-session resumes it; between two increments, `Dev43-Feature` too. The
-last commit of the last increment drops both, and so does the next
-commit once the human stops the supervision.
+The trailers of the run are in `dev43:core`, State. The last commit of
+the last increment drops `Dev43-Supervised` and `Dev43-Feature`, and so
+does the next commit once the human stops the supervision.
 
 An increment left uncommitted by an interrupted sub-agent: tell the
 human.
@@ -65,14 +64,14 @@ human.
 6. At the final review of the increment, check that its specification
    change only applies its patch to `docs/` and your rulings, its
    conflicts resolved without changing a decision, and that the script
-   checks pass. Rule on its retrospective, so that the human reads
-   `docs_future/<feature>/BACKLOG.md` in seconds: most points end
-   here, with you.
-   - A lesson is kept as `dev43:core` says (Retrospective), under
-     `## Lessons`.
-   - A project or process point is kept when the human would act on
-     it: one line under `## For the human`, written as an entry of
-     the project backlog.
+   checks pass. Rule on its retrospective (see `dev43:core`, Final
+   review), so that the human reads `docs_future/<feature>/BACKLOG.md`
+   in seconds: most points end here, with you.
+   - A lesson goes under `## Lessons`, as core says.
+   - A project or process point, or a lead, is kept when the human
+     would act on it: one line under `## For the human`, written as an
+     entry of the project backlog; a plugin point, in a line labelled
+     plugin.
 
    Both go in the increment's last commit, with your rulings. A lesson
    that changes an approved decision pauses the supervised work: it
@@ -90,7 +89,9 @@ over to the human:
   ruled;
 - the points of `## For the human`, which the last increment moved to
   `docs_future/BACKLOG.md`, each in a line or two: your rulings, then
-  the retrospective points. The human rules on each. The backlog keeps
+  the retrospective points. A plugin point comes with its issue, as
+  `dev43:core` gives it (Final review), in a code block of its own.
+  The human rules on each. The backlog keeps
   the increments they want, a correction of a ruling they reject
   included; the rest leaves it.
 
