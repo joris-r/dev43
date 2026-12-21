@@ -35,7 +35,7 @@ statement that one or two new tests can check) skips the return loop:
    its skill, Verification), [soundness] included.
 3. Run the new tests: they must fail for the right reason.
 4. The human reviews the addition, and an agent check covers the new
-   tests (see the Tests skill, Checks).
+   tests (see the Tests skill, Verification).
 5. Commit only the specification and the new tests as
    `[<increment>] Amendment`, with the state trailers; Next stays
    Implementation.

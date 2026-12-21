@@ -10,15 +10,13 @@ See also https://github.com/joris-r/dev43/issues
 
 One skill at a time, in this order. For each: drop what `core` already
 says, align it with the new `core`, keep the goals and the limits.
-`core`, `planning` and `specification` are done.
+`core`, `planning`, `specification` and `tests` are done.
 
-1. `tests`: the exit and the hand-over, against Commits and Agent checks
-   of `core`.
-2. `implementation`: the same; the Amendment, described in `core` too.
-3. `supervise`: cites a section Retrospective that `core` no longer has.
-4. `soundness`: against the forms of `docs/specification/`.
-5. `migrate`: with the migration to 5, below.
-6. The commands `init`, `open` and `save`, and the `README.md`.
+1. `implementation`: the same; the Amendment, described in `core` too.
+2. `supervise`: cites a section Retrospective that `core` no longer has.
+3. `soundness`: against the forms of `docs/specification/`.
+4. `migrate`: with the migration to 5, below.
+5. The commands `init`, `open` and `save`, and the `README.md`.
 
 ## Features
 
@@ -52,6 +50,8 @@ says, align it with the new `core`, keep the goals and the limits.
   and `no-answer` and the triggers `arrival`, `start` and
   `every <duration>` in `ui.md`, the tags `request` and `failed` in
   `outbound.md`.
+- v5: `docs/specification/checks.md`: re-balance and structure it,
+  the `spec` and `tests` checks under one intro, in sections.
 - v5: `check.py` [migrations] reports a migration that calls a
   definition or runs an operation.
 - v5: `docs/examples/02_kanban_web/docs/_design/`: one

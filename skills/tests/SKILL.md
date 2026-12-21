@@ -66,14 +66,13 @@ Work without interrupting.
   build it.
 - New tests fail for the right reason before implementation (missing
   behavior, not syntax or setup errors). Run them alone to confirm,
-  not the whole suite. On a
-  return from Implementation, this applies only to new or changed
-  tests, and the wip code is in place: one may already pass because
-  of it; name it in your hand-over.
+  not the whole suite. On a return from Implementation, this applies
+  only to new or changed tests, and the wip code is in place: one may
+  already pass because of it.
 - A new test that already passes is not vacuous (e.g. a loop over
   elements that do not exist yet): it is a negative check, or behavior
-  the existing code already meets. Name each in your hand-over and say
-  why it passes.
+  the existing code, wip code included, already meets. List each, with
+  why it passes, for the agent checks and in the exit commit body.
 - In an increment without an Implementation phase (`clarify`,
   `specify-existing`, `tests-only`), instead of the two points above:
   every new test passes on the current code. A test that fails reveals
@@ -85,45 +84,32 @@ Work without interrupting.
   dependency or service the specification does not name. If the project
   has no code yet, also set up the project and the test tooling, as
   `docs/technical.md` says.
+- Every test file, verifier included, has `test` in its path: the
+  script reads only those.
 
-Mark the choices you are unsure of. Run the checks, agent checks
-included, and fix what fails. Then make the exit commit; in the last
-phase, hand over for the final review instead.
+## Verification
 
-## Checks
+In this order, fixing what fails before the next:
 
-Script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
-
-- [coverage] Every tag without `!` and every scenario has a test, and
-  no test cites a tag with `!`; an `unspecified` case, and the line
-  of an interface answering it, have no test; a threat a scenario plays is covered
-  by the test of that scenario; every test path resolves. Every test
-  file, verifier included, has `test` in its path, where the check
-  reads it.
-
-Run:
-
-- The new tests fail for the right reason, or already pass and are
-  named in the hand-over. In an increment without an
-  Implementation phase, instead: the Full check of `docs/technical.md` passes, and
-  each suite stays within its `Test budget:`.
-
-Agent checks, in a fresh context (see `dev43:core`, Agent checks), on
-the tests added or changed by the increment:
-
-- [faithful] Each new or changed test checks what its statement says,
-  and nothing the specification leaves free or unstated.
-- [cases] The test cases of each added or changed tag cover what it
-  says.
-- [level] Each new or changed test adds something to the lower-level
-  tests of its tag: flag one that repeats what they establish.
+1. The script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
+2. The run: the new tests fail for the right reason, or already pass
+   and are listed. In an increment without an Implementation phase,
+   instead: the Full check of `docs/technical.md` passes, and each
+   suite stays within its `Test budget:`.
+3. The agent checks, in a fresh context (see `dev43:core`, Agent
+   checks), on the tests added or changed by the increment. Give them
+   also the list of the tests that already pass.
+   - [faithful] Each new or changed test checks what its statement
+     says, and nothing the specification leaves free or unstated.
+   - [cases] The test cases of each added or changed tag cover what it
+     says.
+   - [level] Each new or changed test adds something to the
+     lower-level tests of its tag: flag one that repeats what they
+     establish.
+   - [passing] Each new test that already passes is a negative check,
+     or behavior the code already meets, not a vacuous one.
 
 ## Exit
 
-Checks pass and no marks remain, but those of late points (see
-`dev43:core`, Late points). Next phase: the next one of the plan.
-In the last phase, the human approves at the final review (see
-`dev43:core`, Final review); Next is `Pause`.
-From now on, tests are read-only.
-
-Commit as `[<increment>] Tests` (see `dev43:core`, Git).
+The exit commit, `[<increment>] Tests`, or the final review in the
+last phase (see `dev43:core`, Commits and Final review).

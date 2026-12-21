@@ -109,3 +109,14 @@ script.
 
 As a notice, not a finding: [reach] lists the operations no `ui.md`
 or `api.md` runs, no `Effect:` line runs and no operation extends.
+
+## Tests
+
+What `check.py tests` checks on the test files: every file with
+`test` in its path, verifier included.
+
+- [coverage] Every tag without `!` and every scenario has a test, and
+  no test cites a tag with `!`; an `unspecified` case, and the line of
+  an interface answering it, have no test; a threat a scenario plays
+  is covered by the test of that scenario; every path a test cites
+  resolves.
