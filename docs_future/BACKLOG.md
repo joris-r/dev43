@@ -6,15 +6,6 @@ See also https://github.com/joris-r/dev43/issues
 
 - Nothing to report
 
-## v5: review of the skills
-
-One skill at a time, in this order. For each: drop what `core` already
-says, align it with the new `core`, keep the goals and the limits.
-`core`, `planning`, `specification`, `tests`, `implementation`,
-`supervise`, `soundness` and `migrate` are done.
-
-1. The commands `init`, `open` and `save`, and the `README.md`.
-
 ## Features
 
 - Agent safety: secrets in context and commits, commands run, trust

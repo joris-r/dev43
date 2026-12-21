@@ -51,8 +51,9 @@ human.
   and the points for the retrospective (see Final review).
 - Planning has no commit: its plan goes in the trailers of the first
   commit.
-- The only other commits are a wip commit (see Returns), an Amendment,
-  an Abandon and, in Pause, a commit of `docs_future/BACKLOG.md`.
+- The only other commits are the `[init]` commit of `/dev43:init`, a
+  wip commit (see Returns), an Amendment, an Abandon and, in Pause, a
+  commit of `docs_future/BACKLOG.md`.
 - Every commit ends with the state trailers (see State).
 - History is never rewritten: no amend, squash or rebase.
 

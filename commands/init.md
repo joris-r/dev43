@@ -19,15 +19,17 @@ Set up the Dev43 process in the current project. Templates are in
    - present → append the template's lines, unchanged, after showing
      them to the human. The Dev43 rules stay in the `dev43:core` skill,
      never in `CLAUDE.md`.
-5. Ask the human where the specification and the future features go:
+5. Ask the human the name of the software, and where the specification
+   and the future features go:
    `docs/` and `docs_future/` at the project root by default, or other
    folders below it (e.g. when `docs/` already holds documents the
    process does not own). For other folders, write `.dev43.toml` at
    the project root, with the paths relative to it:
    `specification = "<path>"` and `future = "<path>"`. Below, `docs/`
    and `docs_future/` name the chosen folders.
-   Create `docs/technical.md` holding only the title `# Technical`,
-   `docs/security.md` holding only the title `# Security`, and
+   Create `docs/technical.md` holding only the title
+   `# <software>: technical`, `docs/security.md` holding only the title
+   `# <software>: security`, and
    `docs_future/BACKLOG.md` holding only the title `# Backlog`, with
    source code the entry `- Write the threat model.` under it.
 6. Stage and commit only the files you created or changed, as
@@ -38,7 +40,7 @@ Set up the Dev43 process in the current project. Templates are in
    `Dev43-Specification:` `complete` without source code, `partial`
    with it, and `Dev43-Next: Pause`.
 7. List what you created, then load `dev43:planning` and propose the
-   plan of the first increment, which frames the project (see the
-   `dev43:specification` skill, framing): shape `full` without source
-   code, `specify-existing` with it, and the Exploration and
-   Verification of Specification as gates.
+   plan of the first increment, which frames the project (see
+   `dev43:specification`, `framing.md`): shape `full` without source
+   code, `specify-existing` with it, and every gate (see `dev43:core`,
+   Gates).

@@ -2,8 +2,9 @@
 
 A specification-driven development process for humans and LLM agents,
 packaged as a Claude Code plugin. The process itself is described in
-[process_principles.md](docs/process_principles.md), and the
-released versions in [CHANGELOG.md](CHANGELOG.md).
+[process_principles.md](docs/process_principles.md), the form of the
+specification in [docs/specification/](docs/specification/README.md),
+and the released versions in [CHANGELOG.md](CHANGELOG.md).
 
 ## Why Dev43
 
@@ -89,8 +90,9 @@ Work in each phase happens in these three **steps**:
 
 1. **Exploration**: you discuss with the agent.
 2. **Production**: the agent does the work in one go.
-3. **Verification**: you review the produced work. The agent may place a
-   mark where it needs a human decision, which you must rule on.
+3. **Verification**: you review the specification, agents review the
+   tests and the code. A mark asks you to rule on a choice; the word
+   `marks` goes through them.
 
 You won't always go through all the phases and steps, only those needed by
 the complexity of the increment. The gates and shape of the increment are
@@ -105,7 +107,7 @@ only the decisions that need you.
 
 ## Examples
 
-[docs/examples/](docs/examples/) holds three example specifications:
+[docs/examples/](docs/examples/) holds four example specifications:
 
 - [01_todo_cli](docs/examples/01_todo_cli/docs/README.md): a CLI, with
   a feature written ahead in `docs_future/tags/`
@@ -114,6 +116,8 @@ only the decisions that need you.
 - [03_room_booking](docs/examples/03_room_booking/docs/README.md): a
   web app in three domains, with an API, a command line, a nightly
   job and an email
+- [04_shipping](docs/examples/04_shipping/docs/README.md): a price
+  and delivery quote, with an API and no stored state
 
 See [Gilda](https://github.com/joris-r/gilda) for a bigger project.
 
