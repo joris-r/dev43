@@ -98,10 +98,11 @@ script.
 - [performance] `performance.md` is at the top level only; only a
   limit of `Response times:` is tagged, and each is.
 - [migrations] `migrations.md` is next to a `model.md`; each
-  migration has `After:` when needed, then `Earlier:`, then `Cases:`
+  migration has `After:`, then `Earlier:`, then `Cases:`
   in the form of `operations.md`, with no `Inputs:`, `Definitions:`,
   `Extends:` or `Result:`; `After:` cites only migrations, with no
-  cycle.
+  cycle; in a domain, exactly one migration cites none of its own
+  domain.
 - [outline] Every patch of a feature is an increment of its outline,
   not done; an increment without a patch names its shape,
   `code-only`, `tests-only` or `fix`, or reads `<Name> done`.

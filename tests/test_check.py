@@ -1857,6 +1857,13 @@ class Migrations(Project):
         self.assertIn("After: cycle: /users/migrations/name-lines -> /users/migrations/name-trim "
                       "-> /users/migrations/name-lines", out)
 
+    def test_only_the_first_migration_has_no_after_of_its_domain(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "After:\n- /users/migrations/name-trim\n\n", ""))
+        self.assertIn("/users: only the first migration cites none of its domain in After:; "
+                      "here /users/migrations/name-trim, /users/migrations/name-lines",
+                      self.check("spec", code=1))
+
     def test_after_cites_its_domain_or_one_it_depends_on(self):
         self.write("docs/tasks/README.md", readme("tasks"))
         self.write("docs/tasks/model.md", "# Tasks: model\n\n## Tasks\n\nFields:\n- `tasks: set of /tasks/model/task`\n\n"

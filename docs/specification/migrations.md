@@ -32,8 +32,8 @@ Cases:
 
 - One `##` section per migration, named after the change, e.g.
   `## Name lines`.
-- `After:`, `Earlier:`, then `Cases:`, in this order; `After:` only
-  when needed.
+- `After:`, `Earlier:`, then `Cases:`, in this order; `After:` on
+  every migration but the first of its domain.
 
 ## Where it lives
 
@@ -44,10 +44,13 @@ Cases:
 ## After
 
 - `After:` cites the migrations that run before this one, one per
-  item; without
-  it, the migration depends on none.
+  item.
 - It cites migrations of its domain or of a domain its domain depends
   on.
+- In a domain, exactly one migration cites none of its own domain: the
+  first. Every other one cites at least one, so that each is ordered
+  after the first; a new migration cites the ones whose result it
+  reads, or else the last one.
 - The migrations form a DAG: no cycle. Their order is free beyond
   what `After:` states; the order of the sections carries none.
 

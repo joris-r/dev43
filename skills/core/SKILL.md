@@ -601,8 +601,9 @@ Each section brings stored data of an earlier form to the model it was
 written for, once, before any operation.
 
 - `Earlier:` is only how the stored data differs from that model.
-- `After:` cites the migrations that run before it; the order of the
-  sections means nothing.
+- `After:` cites the migrations that run before it; in a domain, only
+  the first cites none of its own domain. The order of the sections
+  means nothing.
 - `Cases:` read as in `operations.md`.
 - A released migration and its tests are never edited.
 

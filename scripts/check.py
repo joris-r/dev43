@@ -1340,7 +1340,8 @@ def check_migrations(index):
     """The form of migrations.md: next to a model.md; each migration
     After:, then Earlier:, then Cases: in the form of operations.md,
     with no input, no result and no extension; After: cites only
-    migrations, with no cycle."""
+    migrations, with no cycle; in a domain, exactly one migration cites
+    none of its own domain, the first."""
     for rel in index.tree:
         domain, kind, base = doc_parts(rel)
         if kind == "migrations" and (domain + "/model.md").lstrip("/") not in index.tree:
@@ -1382,6 +1383,15 @@ def check_migrations(index):
     for path in sorted(migs):
         if not state.get(path):
             visit(path, [path])
+    firsts = {}
+    for mig in migs.values():
+        if not any(p in migs and migs[p].domain == mig.domain for p, _ in mig.after):
+            firsts.setdefault(mig.domain, []).append(mig)
+    for domain, found in sorted(firsts.items()):
+        if len(found) > 1:
+            names = ", ".join(m.path for m in found)
+            report("migrations", found[1].origin,
+                   f"/{domain}: only the first migration cites none of its domain in After:; here {names}")
 
 
 # Interfaces: ui.md, api.md and outbound.md, each a file or a folder

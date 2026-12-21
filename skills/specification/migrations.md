@@ -39,8 +39,10 @@ Cases:
   result. They may read `now`.
 - The effects read the data before the migration. A step that reads what
   another leaves is a migration of its own, `After:` it.
-- `After:`, only when needed, cites migrations of the domain or of one
-  it depends on, with no cycle. The order of the sections means nothing.
+- `After:` cites migrations of the domain or of one it depends on,
+  with no cycle. In a domain, only the first migration cites none of
+  its own domain: a new one cites those whose result it reads, or else
+  the last one. The order of the sections means nothing.
 - The result meets every invariant of the model, whatever the earlier
   data.
 - A released migration is never edited, nor are its tests, even when the
