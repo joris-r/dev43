@@ -285,8 +285,9 @@ it stands from the last one, and can restart at any point.
 
 Tests and Implementation each start in a fresh context, from what is
 committed. So the tests come from the specification alone, and what was
-said but never written shows up as a gap. Between two phases the human
-clears the context, so the whole work stays visible to them.
+said but never written shows up as a gap. Each runs in a sub-agent,
+whose exchanges with the human are relayed word for word, so the whole
+work stays visible to them.
 
 The history is never rewritten. An abandoned increment is reverted, not
 erased, so its reasons stay in the history. Work rejected after its

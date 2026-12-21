@@ -57,14 +57,6 @@ specification once read. Stage only at a commit, and with `git mv` and
 - Every commit ends with the state trailers (see State).
 - History is never rewritten: no amend, squash or rebase.
 
-Tests and Implementation each start in a fresh context, from the
-specification and the tests alone. After the exit commit before them,
-stop, even without a gate, and end your message with: "`/clear`, then
-`next`: start <Phase>." On `next` without `/clear`, go on in the same
-context. A return or an Amendment keeps its context. When an increment
-ends, the message is: "`/clear`, then `next`: choose the next
-increment."
-
 ### State
 
 The trailers of the last commit that has them hold the state of the
@@ -140,13 +132,36 @@ wait for the human's `next`.
   Exploration, start Production."
 - Without a gate, go on without stopping: settle the points of
   Exploration yourself, then start Production; once Verification is
-  complete, make the exit commit. Only the start of Tests or
-  Implementation waits, for a fresh context (see Commits).
+  complete, make the exit commit.
 - Stop anyway when you need the human: a point where the human matters
   that you cannot settle with confidence, a mark on the specification
   in the Specification phase, an Amendment, a disputed finding, an
   escalation. Treat it as a gate, and say in a line that the plan missed
   it.
+
+## Phase agents
+
+Tests and Implementation each run in a phase agent: a sub-agent with a
+fresh context, working from the specification and the tests alone.
+
+- Start it as soon as the previous phase is committed, without
+  stopping. Give it the phase and the plan's trailers, and tell it to
+  load `dev43:core` and its phase skill, to stop at each gate, at each
+  point where it needs the human and before its agent checks, and to
+  end at its exit commit.
+- Relay word for word: its message to the human under `[<Phase>]`, and
+  the human's reply back to it, `next` included. Add nothing, settle
+  nothing.
+- Run its agent checks yourself, in a fresh context each (see Agent
+  checks), and pass their findings back to it word for word.
+- A return or an Amendment stays with it, in its context. Its exit
+  commit hands back to you: start the next phase agent, or Pause.
+
+Under supervision, `dev43:supervise` starts them, and answers in place
+of the human.
+
+When an increment ends, add the line: "`/clear` before the next
+increment keeps the context light."
 
 ## Exploration instructions
 
@@ -209,7 +224,8 @@ A mark, `@dev43:unsure`, asks the reviewer to rule on a choice.
 An agent check is a review by a sub-agent with a fresh context, so
 that it does not share your blind spots. Every phase runs its agent
 checks (see its skill) at Verification, before the human's review if
-any.
+any. A phase agent asks the agent that started it to run them (see
+Phase agents).
 
 - Give it the checks to run, the paths of the specification to check
   against, the diff, your marks and the disputed tests. Leave out the
@@ -722,8 +738,8 @@ Apply the good practices of these methods when they are relevant.
 
 ## What to do now
 
-A sub-agent does the task it was given: a check, or a phase under
-supervision. Otherwise, a fresh session starts here.
+A sub-agent does the task it was given: a check, or a phase. Otherwise,
+a fresh session starts here.
 
 1. Read the state:
    `git log -1 --grep='^Dev43-Next: ' --format='%h %s%n%(trailers)'`,
@@ -738,7 +754,8 @@ supervision. Otherwise, a fresh session starts here.
    - `Dev43-Supervised` is `yes`: a supervised run stopped midway. On
      `next`, load `dev43:supervise` and resume it.
    - `Dev43-Next` is a phase: the increment is under way. On `next`,
-     load the skill of that phase and start it. On anything else,
+     load the skill of that phase and start it, or its phase agent
+     for Tests or Implementation (see Phase agents). On anything else,
      answer, and say that `next` starts the phase; new work goes to the
      backlog.
    - `Dev43-Next` is `Pause`: no increment is under way. Discuss; for

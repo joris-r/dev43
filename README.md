@@ -67,9 +67,9 @@ Git is mandatory, the agent will init the repository if absent.
 
 The agent records where the process stands in trailers at the end of
 each commit message. So never clear the agent's context while work is
-uncommitted. Before Tests and before Implementation, the agent stops
-after its commit: type `/clear`, then `next`, to start the phase in a
-fresh context.
+uncommitted. Tests and Implementation each run in a sub-agent with a
+fresh context; the agent relays its messages and your replies word for
+word.
 
 You review the specification and try the software; agents check the
 tests and the code.
