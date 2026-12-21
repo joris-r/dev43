@@ -38,6 +38,11 @@ See also https://github.com/joris-r/dev43/issues
   the `spec` and `tests` checks under one intro, in sections.
 - v5: `check.py` [migrations] reports a migration that calls a
   definition or runs an operation.
+- Soundness eval suite, with `claude plugin eval`: small
+  specifications, each with a planted defect and the finding expected
+  (tag and path), and one clean one expecting none. Start with
+  [invariants], [extension], [migration], [threat-coverage],
+  [contents].
 - v5: `docs/examples/02_kanban_web/docs/_design/`: one
   `page-board.html` with every state, in place of the v4 element
   mockups.

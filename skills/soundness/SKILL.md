@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification, after the proof obligations of the B method. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance or where an operation runs; the human may also call it on the whole of docs/. Checks that every operation keeps the invariants, that every extension keeps the operation it extends, that every threat is ruled and none is missing, and that the documents agree.
+description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, a state or an input that no case settles, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance or where an operation runs; the human may also call it on the whole of docs/.
 ---
 
 # Soundness
@@ -17,25 +17,42 @@ that the specification is proved.
 ## Scope
 
 - Called at the Verification of Specification, in a fresh context
-  (see `dev43:core`, Agent checks): the operations the change adds or
-  changes, the operations whose effects touch an invariant it adds or
-  changes, their extensions, the UI elements, the calls of `api.md`
-  and `outbound.md`, the mockups and the scenarios that the change
-  touches or that use those operations, the migrations it adds, and
-  the threats and boundaries the change touches.
-  `check.py spec` lists the changed operations with their dependent
-  domains and extensions. For a future version, check `docs/` with the
-  feature applied up to each patch the change touches, as
+  (see `dev43:core`, Agent checks): what the change touches, for each
+  section of the checks.
+  - Operations: the operations the change adds or changes, those
+    whose effects touch an invariant it adds or changes, and their
+    extensions. `check.py spec` lists the changed operations with
+    their dependent domains and extensions.
+  - Migrations: the migrations it adds, and the changes of the model
+    a released state may break.
+  - Interfaces: the pages, runs and calls the change touches, those
+    that run the operations above, and those whose operation moves to
+    another part in `technical.md`.
+  - Mockups and texts: the mockups and the sections of `contents.md`
+    the change touches, and those of the interfaces above.
+  - Scenarios: the scenarios the change touches, and those that use
+    the operations or the interfaces above.
+  - Threat model: the threats and boundaries the change touches, and
+    those across which an operation above is reachable.
+  - Performance: the sizes and limits the change touches, and the
+    sections of `model.md`, the pages, runs and calls it adds.
+
+  For a future version, check `docs/` with the feature applied up to
+  each patch the change touches, as
   `check.py render <feature> --to <n>` writes it.
 - Called by the human: all of `docs/`, or the part they name.
 
-## Obligations
+## Checks
+
+Each section checks one document against those its heading names.
 
 The state after a case is what its `Effect:` states, the rest
 unchanged; a case without it changes nothing. An `unspecified` case
 has no obligation: it keeps the existing behavior, unchecked.
 
-In scope:
+### Operations against the model
+
+`operations.md` against `model.md`:
 
 - [initial] The initial state meets every invariant.
 - [invariants] Under the invariants and the case's condition, the
@@ -44,7 +61,7 @@ In scope:
   depends on its domain.
 - [determined] A case fixes the state after it and its result, but
   for the values it leaves free.
-- [definitions] A definition reads only its arguments and the fields
+- [well-defined] A definition reads only its arguments and the fields
   reached from them, and has one value for all of them.
 - [feasible] Where an effect or a result takes any value such that a
   condition holds, some value meets it in every state where the case
@@ -57,19 +74,34 @@ In scope:
   adding with `applies, and:` only effects outside its frame; its own
   cases replace only an inherited free case, and refine it; the two
   together keep the invariants linking their domains.
-- [migration] A migration the change adds takes every state meeting
-  the invariants of its earlier form, the model changed by its
-  `Earlier:`, to a state meeting the invariants of the model. A
-  change of the state, a type or an invariant within it, that a
-  released state may break has its migration.
-
-## Coherence
-
 - [state] Every value an operation reads or changes is declared in
   the model, every value it changes is of its domain, and every field
-  gets its value from the initial state or an operation. Every value
-  a migration reads is declared in the model or in its `Earlier:`,
-  and every value it changes is of its domain.
+  gets its value from the initial state or an operation.
+
+### Migrations against the model
+
+`migrations.md` against `model.md` and the earlier form, the model
+changed by its `Earlier:`:
+
+- [migration] A migration the change adds takes every state meeting
+  the invariants of its earlier form to a state meeting the
+  invariants of its domain and of every domain that depends on it. A
+  change of the state, a type or an invariant within it, that a
+  released state may break has its migration.
+- [migration-determined] A case fixes the state after it, but for
+  the values it leaves free.
+- [migration-feasible] Where an effect takes any value such that a
+  condition holds, some value meets it in every state where the case
+  applies.
+- [migration-state] Every value a migration reads is declared in the
+  model or in its `Earlier:`, and every value it changes is of its
+  domain.
+
+### Interfaces against the operations
+
+`ui.md`, `api.md` and `outbound.md` against `operations.md`,
+`model.md` and `technical.md`:
+
 - [display] Every outcome of an operation the UI runs has a display;
   every value shown is a field, a definition or a result; the UI
   changes only what is on display.
@@ -87,42 +119,65 @@ In scope:
   yield a value of the type of the input it is the source of; an
   answer that changes the state is the trigger of a call of
   `api.md`.
+
+### Mockups and texts against the interfaces
+
+`design.md` and `contents.md` against `ui.md`, `api.md` and
+`outbound.md`:
+
 - [design] A mockup shows every element and variant of its `ui.md`
   section, and nothing the section lacks; the variants of a component
   with its own mockup are shown there, once.
 - [contents] Every text an interface shows or sends, beyond what it
   states exactly, cites a section of `contents.md`.
-- [scenarios] Walk each scenario from its starting state: each action
-  is a trigger of `ui.md` or a call of `api.md`, available at that
-  step, or for an attacker a request across a boundary of
+
+### Scenarios against the interfaces and the operations
+
+`scenarios.md` against `ui.md`, `api.md`, `operations.md` and
+`security.md`:
+
+- [scenario-walk] Walk each scenario from its starting state: each
+  action is a trigger of `ui.md` or a call of `api.md`, available at
+  that step, or for an attacker a request across a boundary of
   `security.md`, and each thing got back is what the operations and
   the interfaces give. A thing shown that no statement gives is a
   missing statement.
+
+### Threat model against the operations
+
+`security.md` against `operations.md` and the interfaces:
+
 - [threats] Every threat of `security.md` comes through the boundary
   of its section, and is ruled: the words after `Mitigated:` say what
   its paths state, each path a statement or a section that mitigates
   it, and `Accepted:` states what remains.
   A ruling that refers to another threat's ruling holds as that one
   states it.
-- [coverage] For each actor of a boundary and each asset an
+- [threat-coverage] For each actor of a boundary and each asset an
   operation reachable across it reads or changes for that actor: a
-  threat of that boundary covers the pair, unless `Trust:` does. At Verification, check
-  the pairs the change adds or alters: a new actor, asset or
-  reachable operation, or a changed effect of one. A missing threat
-  is a finding: the threat to propose.
+  threat of that boundary covers the pair, unless `Trust:` does. At
+  Verification, check the pairs the change adds or alters: a new
+  actor, asset or reachable operation, or a changed effect of one. A
+  missing threat is a finding: the threat to propose.
 - [access] Every operation reachable across a boundary states who may
   run it, in its cases, its own or inherited by an extension.
-- [performance] With a `performance.md`: every section of `model.md`
-  whose values the state holds with no maximum number, and every
-  input that can be large, has its size; every page and run of `ui.md` and every call of `api.md` is under
-  exactly one limit; `technical.md` has a level observing the
-  response times, on data seeded to the sizes.
+
+### Performance against the model and the interfaces
+
+With a `performance.md`, against `model.md`, `ui.md`, `api.md` and
+`technical.md`:
+
+- [performance-limits] Every section of `model.md` whose values the
+  state holds with no maximum number, and every input that can be
+  large, has its size; every page and run of `ui.md` and every call of
+  `api.md` is under exactly one limit; `technical.md` has a level
+  observing the response times, on data seeded to the sizes.
 
 ## Report
 
 - A counterexample: the case path, the invariant path, and a state
   meeting the invariants and the condition that the case leads out
-  of them. For a coherence finding: the two paths that disagree, or
+  of them. For any other finding: the two paths that disagree, or
   the path and what it lacks.
 - An undecided obligation: the case, the invariant, and what leaves it
   open, e.g. a vague effect or an unstated meaning.
