@@ -12,25 +12,23 @@ with every deviation marked.
 
 ## Exploration
 
-When Implementation resumes after a return, its wip commit is in the
-history (see `dev43:core`, Returns): build on it. Where it disagrees
-with what the return phases committed, they win (tests are read-only).
+After a return, build on the wip commit; where it disagrees with what
+the return committed, the return wins.
 
 1. Read the change, the tests, and the code they touch.
 2. Find the fragile areas, the divergences between code and
    specification, and the technical choices the change needs
    (libraries, algorithms, interfaces). A choice the human would care
-   about (silver rule) is a change of `docs/technical.md` (see
+   about (golden rule) is a change of `docs/technical.md` (see
    `dev43:core`, Late points); settle the others yourself.
 
 ## Amendment
 
-A small addition to the specification found during Implementation (a
-statement that one or two new tests can check) skips the return loop:
+The steps of an Amendment (see `dev43:core`, Amendment):
 
 1. Write the addition in `docs/`, as `dev43:specification`, Writing,
-   says, and its new tests, marked as usual.
-   Existing tests stay unchanged.
+   says, and its new tests, marked as usual. Existing statements and
+   tests stay unchanged; otherwise, a return.
 2. Run the checks of the Specification phase on the addition (see
    its skill, Verification), [soundness] included.
 3. Run the new tests: they must fail for the right reason.
@@ -39,9 +37,6 @@ statement that one or two new tests can check) skips the return loop:
 5. Commit only the specification and the new tests as
    `[<increment>] Amendment`, with the state trailers; Next stays
    Implementation.
-
-Anything larger, or a change to an existing statement or test, goes
-through a return to Specification or Tests.
 
 ## Production
 
@@ -61,8 +56,7 @@ Work without interrupting until all tests pass, except disputed ones.
   without a Tests phase, you may edit a test without changing what it
   checks (e.g. a moved import); mark each such edit. One mark at the
   top of a test file covers all its mechanical renames: an identifier
-  of the code renamed the same way at each use. Tests that
-  `docs/technical.md` leaves to Implementation are code.
+  of the code renamed the same way at each use.
 - Mark the technical choices you are unsure of.
 - Add no dependency, service or interface unless the specification
   names it or you mark it. Mark only a real choice: a new capability,
@@ -79,11 +73,6 @@ Work without interrupting until all tests pass, except disputed ones.
 - Cite a path in code only where it explains something the reader
   would not otherwise see.
 
-Run the checks and fix what fails, except disputed tests. Then run the
-agent checks. Give the checking agent the disputed tests with your
-reasoning, and the routine libraries added. Then hand over for the
-final review.
-
 ## Disputed tests
 
 The checking agent rules on each disputed test: fix the code, or
@@ -91,49 +80,44 @@ correct the test (a return to Tests). A test that faithfully expresses
 a wrong decision goes to the human, as a return to Specification. A
 return follows `dev43:core`, Returns: the marks of the disputed tests
 are removed, as the return is the ruling, and the implementation work
-goes into the wip commit. The increment keeps its name, and
-Implementation resumes on that commit.
+goes into the wip commit.
 
-## Checks
+## Verification
 
-Run:
+In this order, fixing what fails before the next, disputed tests
+excepted:
 
-- The Full check of `docs/technical.md` passes, except disputed
-  tests.
-- [budget] Each suite runs within its `Test budget:` of
-  `docs/technical.md`.
-  A suite over it is made faster, or a raise of its Budget is
-  proposed to the human, marked.
-- Tests written in a Tests phase are unchanged since the last Tests
-  commit (`git diff <that commit>` on them shows nothing but marks).
-  In an increment without a Tests phase, the diff of the tests since
-  `<base>` shows only marked edits that leave
-  what each test checks unchanged, a file's mechanical renames under
-  its one mark.
-
-Agent checks, in a fresh context (see `dev43:core`, Agent checks), on
-the code changed by the increment:
-
-- [general] The code implements each statement of the change for
-  every state and input of its case, beyond the values of its tests.
-- [technical] The code follows `docs/technical.md`.
-- [choices] Every dependency, service or interface the specification
-  does not name is marked, or is a routine library of the stack.
-- [security] Every entry point, boundary, asset or dependency the code
-  adds is covered by `security.md`, and the code has none of the
-  common flaws of its stack: injection, secrets in code or logs, path
-  traversal, unsafe deserialization, weak cryptography or randomness,
-  data shown to an actor who may not see it. While `security.md` is
-  empty, only the common flaws. [general] covers the mitigations.
-
-A flaw is fixed or disputed, as any finding. Mark uncovered surface
-where it is in the code: at the final review, the human returns to
-Specification, or accepts it with a backlog entry to update
-`security.md`.
+1. The run: the Full check of `docs/technical.md` passes, except
+   disputed tests.
+   - [budget] Each suite runs within its `Test budget:` of
+     `docs/technical.md`. A suite over it is made faster, or a raise of
+     its budget is proposed to the human, marked.
+2. The tests: those written in a Tests phase are unchanged since the
+   last Tests commit (`git diff <that commit>` on them shows nothing
+   but marks). In an increment without a Tests phase, the diff of the
+   tests since `<base>` shows only marked edits that leave what each
+   test checks unchanged, a file's mechanical renames under its one
+   mark.
+3. The agent checks, in a fresh context (see `dev43:core`, Agent
+   checks), on the code changed by the increment. Give them also the
+   disputed tests with your reasoning, and the routine libraries added.
+   - [general] The code implements each statement of the change for
+     every state and input of its case, beyond the values of its tests.
+   - [technical] The code follows `docs/technical.md`.
+   - [choices] Every dependency, service or interface the specification
+     does not name is marked, or is a routine library of the stack.
+   - [security] Every entry point, boundary, asset or dependency the
+     code adds is covered by `security.md`, and the code has none of
+     the common flaws of its stack: injection, secrets in code or logs,
+     path traversal, unsafe deserialization, weak cryptography or
+     randomness, data shown to an actor who may not see it. While
+     `security.md` is empty, only the common flaws. [general] covers
+     the mitigations. A flaw is fixed or disputed, as any finding. Mark
+     uncovered surface where it is in the code: at the final review,
+     the human returns to Specification, or accepts it with a backlog
+     entry to update `security.md`.
 
 ## Exit
 
-Checks pass, no marks remain, and the human approves at the final
-review (see `dev43:core`, Final review). Next: `Pause`.
-
-Commit as `[<increment>] Implementation` (see `dev43:core`, Git).
+The final review, then the exit commit `[<increment>] Implementation`
+(see `dev43:core`, Final review and Commits).
