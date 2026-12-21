@@ -170,6 +170,7 @@ or that a reader must check by itself.
   - `world`: 12 €.
 ```
 
+- A signature longer than its line takes one argument per line.
 - The tag is the name, unique among the domain and those it depends on.
 - It has one value for all its arguments (`optional` when there may be
   none) and reads nothing else: no state, no clock.

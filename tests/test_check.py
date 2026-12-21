@@ -366,6 +366,12 @@ class Model(Project):
             "`open(task: /tasks/model/task,\n  way: one of up, down): boolean`"))
         self.assertIn("All checks pass.", self.check("spec"))
 
+    def test_a_signature_may_take_one_line_per_argument(self):
+        self.write("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`open(task, up)`").replace(
+            "`open(task: /tasks/model/task): boolean`",
+            "`open(\n      task: /tasks/model/task,\n      way: one of up, down\n  ): boolean`"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
     def test_a_definition_without_argument(self):
         self.write("docs/tasks/model.md", TASKS_MODEL.replace("`open(task)`", "`open()`").replace(
             "`open(task: /tasks/model/task): boolean`", "`open(): boolean`"))

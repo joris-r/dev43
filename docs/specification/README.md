@@ -251,6 +251,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   - [expired] `expired(session: /model/session, t: time): boolean`:
     `t` is 7 days or more after `session.created_at`.
   ```
+- A signature longer than its line takes one argument per line.
 - A use is a call, alone in its backticks: ``When not
   `expired(visitor.session, now)`.`` It gives each argument, in order:
   an input, a local name, a value, a field or another call.
