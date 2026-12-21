@@ -39,8 +39,8 @@ And a non-phase:
 The project is a git repository and the process uses it.
 
 The index belongs to the human, who stages each file or hunk of the
-specification once read. Stage only at a commit. Leave pushing to the
-human.
+specification once read. Stage only at a commit, and with `git mv` and
+`git rm`. Leave pushing to the human.
 
 ### Commits
 
