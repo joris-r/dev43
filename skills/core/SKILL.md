@@ -52,8 +52,7 @@ human.
 - Planning has no commit: its plan goes in the trailers of the first
   commit.
 - The only other commits are a wip commit (see Returns), an Amendment,
-  an Abandon, a migration and, in Pause, a commit of
-  `docs_future/BACKLOG.md`.
+  an Abandon and, in Pause, a commit of `docs_future/BACKLOG.md`.
 - Every commit ends with the state trailers (see State).
 - History is never rewritten: no amend, squash or rebase.
 
@@ -245,7 +244,7 @@ points).
 The Planning phase settles the plan: the increment's shape and which gates are active.
 When the plan no longer fits, use the `dev43:planning` skill again.
 
-There are 9 possible shapes:
+There are 10 possible shapes:
 
 1. full
   - phases: Specification, Tests, Implementation
@@ -278,6 +277,12 @@ There are 9 possible shapes:
   - phases: Implementation
   - goal: software, tooling or configuration update, same behavior
   - involves only immaterial or derivable decisions (silver rule)
+10. migrate
+  - phases: Specification, Tests, and Implementation if a new test
+    fails
+  - goal: bring the project to the current form of Dev43, same
+    decisions
+  - given by `dev43:migrate`
 
 ## Pause
 

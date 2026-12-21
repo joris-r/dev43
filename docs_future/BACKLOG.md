@@ -11,10 +11,9 @@ See also https://github.com/joris-r/dev43/issues
 One skill at a time, in this order. For each: drop what `core` already
 says, align it with the new `core`, keep the goals and the limits.
 `core`, `planning`, `specification`, `tests`, `implementation`,
-`supervise` and `soundness` are done.
+`supervise`, `soundness` and `migrate` are done.
 
-1. `migrate`: with the migration to 5, below.
-2. The commands `init`, `open` and `save`, and the `README.md`.
+1. The commands `init`, `open` and `save`, and the `README.md`.
 
 ## Features
 
@@ -24,7 +23,8 @@ says, align it with the new `core`, keep the goals and the limits.
   paths, e.g. the running software against the `_design/` mockups.
 - take the concurrency subject into account in the process,
   including the load of concurrent requests in `performance.md`
-- v5: the migration to 5, as steps of `dev43:migrate`:
+- v5: the migration to 5, as steps of `dev43:migrate`, under its
+  `### To 5.0`, in place of the guard that stops there:
   - paths that move, e.g. a threat under a `###` group: rewrite their
     citations; `check.py` reports each one left;
   - an outline increment of shape `direct` becomes `code-only`;
