@@ -42,6 +42,13 @@ See also https://github.com/joris-r/dev43/issues
   add `When all of:` to its skeleton or its constraints.
 - v5: `ui.md` has no word for making an element visible: "./content
   shows ./message" may place it or reveal it. Seen in tool-lending.
+- v5: trial of the new `ui.md` on Gilda
+  (`/home/joris/DEV/perso/gilda/`): rewrite the Occurrence menu of
+  `docs/planning/ui.md` in v5 form, in a Gilda session, without
+  committing. The first trial, at beta 43, took about 1,200 words
+  against 900 in v4. Expected: shorter, the holder closing its
+  confirmation, no event that only closes a dialog, and the shared
+  `No answer:` for its repeated generic error.
 - v5: a grammar and a semantics for each document of
   `docs/specification/`, as `ui.md` has them, one at a time, in this
   order:
