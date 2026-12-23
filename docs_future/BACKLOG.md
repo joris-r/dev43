@@ -40,6 +40,8 @@ See also https://github.com/joris-r/dev43/issues
   the `spec` and `tests` checks under one intro, in sections.
 - v5: `skills/specification/operations.md` shows only `When any of:`;
   add `When all of:` to its skeleton or its constraints.
+- v5: `ui.md` has no word for making an element visible: "./content
+  shows ./message" may place it or reveal it. Seen in tool-lending.
 - Soundness bench, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a

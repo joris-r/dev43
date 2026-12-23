@@ -19,6 +19,11 @@ The UI is event-driven:
 - Answers arrive in any order, and a second click sends a second run.
   A control that must run once says so: `disabled while a run of
   ./save-click waits`.
+- `the last ./show/result` is the last answer to arrive. Where another
+  order matters, the section says how, with its own elements and
+  events.
+- A page arrived on again or a dialog opened again is a new display: a
+  late answer sent from the earlier one changes nothing in it.
 
 Write what a person can see and do, in display order, then every event
 with every way it can end. Leave the look to the design. The mockups are
