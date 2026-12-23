@@ -6,7 +6,8 @@ wrong when it runs. It is here for whoever changes the form or the
 script.
 
 - [paths] Every path a document cites resolves, and none is defined
-  twice; `docs/` cites nothing in `docs_future/`.
+  twice; `docs/` cites nothing in `docs_future/`; several tags share
+  a line only in an interface.
 - [form] Every document follows the form: its title
   `# <domain>: <role>`, from its path, the top level under one name;
   in each section, only clauses of its document's words, in their
@@ -68,7 +69,12 @@ script.
     outcomes follow `Invalid:`, `Outcomes:` or `No answer:`, in this
     order, under an event that runs an operation; `Invalid:` is
     tagged with inputs of the operation, `No answer:` holds one
-    outcome.
+    outcome; an event runs at most one operation; `nothing:` is the
+    one item of an outcome tagged `[!<case>]`; `closes` alone is in a
+    dialog, `closes ./<tag>` names a dialog of its section; a value a
+    dialog or a component raises is a source of its holder's run; the
+    anonymous section may hold `No answer:`; a dialog or a component
+    cites no element of a section holding it.
   - In `api.md`: a call has `Call:`, or `Trigger:`, its one item
     tagged, then `Runs:`.
   - In `outbound.md`: no line runs an operation; `After:` cites cases
@@ -78,7 +84,11 @@ script.
     `api.md`, has its answers tagged with exactly the tags of that
     call's answers.
   - The answers of a run are tagged with exactly the cases of its
-    operation; a case the anonymous section answers has no line.
+    operation, cases with the same answer sharing its line, each tag
+    its own path; a case the anonymous section answers has no line.
+    An outcome of the anonymous section of `ui.md` also resolves under
+    each event that runs an operation, `./<event>/<tag>`; only its own
+    path needs a test.
 - [documents] The top level has `technical.md` and `security.md`.
 - [technical] In each `technical.md`, a tag starts with `!`. The
   top-level one has `Stack:`, `Test levels:`, `Test budget:` and

@@ -1233,6 +1233,86 @@ Events:
                    + dialog.replace(" with ./title", ""))
         self.assertIn("input title of /boards/operations/rename has no source", self.check("spec", code=1))
 
+    def test_cases_share_a_line(self):
+        owner = ("  - [unknown]\n    - ./message shows \"This item was deleted.\"\n    - ./save disabled\n"
+                 "  - [owner]\n    - ./message shows \"This item is no longer yours.\"\n    - ./save disabled\n")
+        shared = "  - [unknown], [owner]\n    - ./message shows \"Gone.\"\n    - ./save disabled\n"
+        self.ui(owner, shared, code=0)
+        self.write("tests/test_ui.py", "# /ui/dialog-rename/save-click/owner\n")
+        out = self.check("tests", code=1)
+        self.assertNotIn("/ui/dialog-rename/save-click/owner", out)
+        self.assertIn("/ui/dialog-rename/save-click/unknown has no test", out)
+        self.assertIn("/ui/dialog-rename/save-click/owner is missing",
+                      self.ui(owner, shared.replace(", [owner]", "")))
+        self.assertIn("/ui/dialog-rename/save-click/gone is no case",
+                      self.ui(owner, shared.replace("[owner]", "[owner], [gone]")))
+        self.write("docs/ui.md", UI)
+        self.api("- [unknown] 404, error `unknown`.\n- [owner] 403, error `not-yours`.", "- [unknown], [owner] 404.", code=0)
+
+    def test_tags_share_a_line_only_in_an_interface(self):
+        self.write("docs/notes.md", "# Notes\n\n## Part\n\n- [a], [b] A and B.\n")
+        self.assertIn("[b]: several tags share a line only in an interface", self.check("spec", code=1))
+
+    def test_nothing_is_the_outcome_of_a_case_that_cannot_happen(self):
+        owner = "  - [owner]\n    - ./message shows \"This item is no longer yours.\"\n    - ./save disabled\n"
+        self.ui(owner, "  - [!owner]\n    - nothing: the dialog opens only on the user's items\n", code=0)
+        self.assertIn("/ui/dialog-rename/save-click: nothing: is the one item of an outcome that cannot happen",
+                      self.ui(owner, "  - [owner]\n    - nothing: the dialog opens only on the user's items\n"))
+        self.assertIn("nothing: is the one item",
+                      self.ui(owner, "  - [!owner]\n    - nothing: never\n    - ./save disabled\n"))
+
+    def test_an_event_runs_at_most_one_operation(self):
+        self.assertIn("/ui/page-board/show: an event runs at most one operation",
+                      self.ui("  - runs /boards/operations/show-board\n",
+                              "  - runs /boards/operations/show-board\n  - runs /boards/operations/show-board\n"))
+
+    def test_closes_its_own_dialog_or_one_it_holds(self):
+        self.ui("  - opens ./dialog with its item\n", "  - opens ./dialog with its item\n  - closes ./dialog\n",
+                code=0)
+        self.assertIn("/ui/page-board/rename-click: closes alone is in a dialog",
+                      self.ui("  - opens ./dialog with its item\n", "  - closes\n"))
+        self.assertIn("/ui/page-board/show: ./items is no dialog of /ui/page-board",
+                      self.ui("    - ./title and ./items show its result\n",
+                              "    - ./title and ./items show its result\n    - closes ./items\n"))
+
+    def test_a_dialog_raises_its_values(self):
+        board = UI_BOARD.replace("  - opens ./dialog with its item\n",
+                                 "  - opens ./dialog with its item\n\n"
+                                 "- [dialog-done] On done from ./dialog:\n"
+                                 "  - runs /boards/operations/rename\n\n"
+                                 "  Outcomes:\n  - [unknown]\n    - ./message shows \"Gone.\"\n"
+                                 "  - [owner]\n    - ./message shows \"Not yours.\"\n"
+                                 "  - [renamed]\n    - closes ./dialog\n\n"
+                                 "  No answer:\n  - [late]\n    - ./message shows \"Not saved.\"\n").replace(
+            "[title] The board's title", "[heading] The board's title").replace("./title and", "./heading and")
+        rename = UI_RENAME.replace("- [title-escape] On escape on ./title:\n  - ./title empty\n",
+                                   "- [title-escape] On escape on ./title:\n"
+                                   "  - raises done with ./title\n")
+        self.write("docs/ui.md", "# App: ui\n\n" + UI_GENERAL + "\n" + board + "\n" + rename)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/ui.md", "# App: ui\n\n" + UI_GENERAL + "\n" + board + "\n"
+                   + rename.replace(" with ./title", ""))
+        self.assertIn("/ui/page-board/dialog-done: input title of /boards/operations/rename has no source",
+                      self.check("spec", code=1))
+
+    def test_a_shared_no_answer(self):
+        general = UI_GENERAL + "\nNo answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n"
+        own = "\n  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n"
+        board = UI_BOARD.replace(own, "")
+        self.write("docs/ui.md", "# App: ui\n\n" + general + "\n" + board + "\n" + UI_RENAME)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("tests/test_ui.py", "# /ui/page-board/show/offline\n# /ui/dialog-rename/save-click/offline\n")
+        out = self.check("tests", code=1)
+        self.assertNotIn("/ui/page-board/show/offline", out)
+        self.assertIn("/ui/general/offline has no test", out)
+
+    def test_a_held_section_cites_no_element_of_its_holder(self):
+        cite = "- [cancel-click] On click on ./cancel:\n  - closes\n"
+        self.ui(cite, cite + "\nStatements:\n- [after] It opens after /ui/page-board/show/shown.\n", code=0)
+        self.assertIn("/ui/dialog-rename: /ui/page-board/title is an element of /ui/page-board, which holds it",
+                      self.ui("1. [title] Text field for a title; initially the item's title.",
+                              "1. [title] Text field for a title; initially /ui/page-board/title."))
+
     def test_tests_cite_in_comments(self):
         self.write("tests/test_ui.py", 'route = "/ui/nowhere"\n'
                    'x = 1  # /ui/page-board/show/shown\n'

@@ -86,7 +86,7 @@ CLAUSES = {
                    ["Definitions"]]),
     "operations": ([["Initial state"]], [["Purpose"], ["Extends"], ["Inputs"], ["Definitions"], ["Cases"]]),
     "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
-    "ui": ([["Inputs"], ["Outcomes"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
+    "ui": ([["Inputs"], ["Outcomes"], ["No answer"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
     "api": ([["Inputs"], ["Answers"]], [["Call", "Trigger"], ["Runs"], ["With"], ["Answers"]]),
     "outbound": ([], [["After", "For"], ["Request"], ["Answers"], ["Failure"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
@@ -102,6 +102,8 @@ MAP_CLAUSES = ([["Sections"]], None)
 # letters of any script; ! = no test; an indented line without a list
 # marker continues the line above
 TAG = re.compile(r"^(?:\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+))?\[(!?)([^\W_][\w:-]*)\]")
+# In an interface, cases with the same answer share its line: `- [member], [other]`.
+MORE_TAG = re.compile(r"\s*,\s*\[(!?)([^\W_][\w:-]*)\]")
 # A numbered item ends its number with a dot: a wrapped line may start with a number, "30 kg."
 ITEM = re.compile(r"^\s*(?:[-*]|\d+(?:\.\d+)*\.)\s")
 CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
@@ -205,6 +207,16 @@ class Conditions:
         if CONDITIONS.search(HTML_COMMENT.sub("", text)):
             self.indent = indent if self.indent is None else self.indent
         return inside
+
+
+def more_tags(text, pos):
+    """The tags after the first, from pos, each (bang, tag), and where
+    they end."""
+    out = []
+    while (m := MORE_TAG.match(text, pos)):
+        out.append((m.group(1), m.group(2)))
+        pos = m.end()
+    return out, pos
 
 
 def tag_slug(tag):
@@ -790,6 +802,8 @@ class Index:
         self.extends = []    # (domain, extended path, own path, origin)
         self.types = []      # (path, origin): a path used as a type
         self.plays = []      # (scenario path, threat path, origin)
+        self.run_events = {}  # ui base -> the paths of its events that run an operation
+        self.shared = {}     # ui base -> the tags of its anonymous Outcomes: and No answer:
         for rel, lines in tree.items():
             domain, kind, base = doc_parts(rel)
             if domain:
@@ -799,6 +813,10 @@ class Index:
             self.parse(rel, domain, kind, base, lines)
         for d in self.domains:
             self.targets.add("/" + d)
+        # an outcome of the anonymous section of ui.md is cited per run too
+        for ui, events in self.run_events.items():
+            for event in events:
+                self.targets |= {event + "/" + tag for tag in self.shared.get(ui, ())}
 
     def parse(self, rel, domain, stem, base, lines):
         part = section_file(rel)
@@ -855,33 +873,49 @@ class Index:
                     self.extends.append((domain, c, sec_path, origin))
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
-            for c in RELATIVE.findall(plain):
-                self.cites.append((sec_path + c[1:], origin, rel))
+            anonymous = part == "general" or (part is None and section is None)
+            ui = "/" + "/".join(([domain] if domain else []) + ["ui"])
+            if not (stem == "ui" and anonymous):
+                # in the anonymous section of ui.md, ./ is the section that ran
+                for c in RELATIVE.findall(plain):
+                    self.cites.append((sec_path + c[1:], origin, rel))
+            if stem == "ui" and clause == "Events" and parent and RUN.search(plain):
+                self.run_events.setdefault(ui, set()).add(sec_path + "/" + parent)
             m = TAG.match(text)
             if conditions.inside(text):
                 m = None
             if m and m.group(2) == m.group(2).lower() and part != "map":
-                tag = tag_slug(m.group(2))
-                under = sec_path
-                if stem == "ui" and clause == "Events":
-                    # an outcome follows its event
-                    if text[:1].isspace() and parent:
-                        under = sec_path + "/" + parent
-                    else:
-                        parent = tag
-                key = (under, tag)
-                if key in seen:
-                    report("paths", origin, f"tag [{m.group(2)}] already used in this section, line {seen[key][1]}")
-                    continue
-                seen[key] = origin
-                path = under + "/" + tag
-                self.targets.add(path)
+                found = [(m.group(1), m.group(2))]
+                more = more_tags(text, m.end())[0]
+                if stem in INTERFACES:
+                    found += more
+                elif more:
+                    report("paths", origin, f"[{more[0][1]}]: several tags share a line only in "
+                           "an interface, ui.md, api.md or outbound.md")
                 stmt = self.statement(lines, i)
-                self.tags.append((path, origin, stmt, stem, m.group(1) == "!"))
-                _, params, result = signature(stmt) or (None, [], "")
-                for c in CITE.findall(" ".join([*params, result])):
-                    self.cites.append((c, origin, rel))
-                    self.types.append((c, origin))
+                for bang, raw in found:
+                    tag = tag_slug(raw)
+                    under = sec_path
+                    if stem == "ui" and clause == "Events":
+                        # an outcome follows its event
+                        if text[:1].isspace() and parent:
+                            under = sec_path + "/" + parent
+                        else:
+                            parent = tag
+                    if stem == "ui" and anonymous and clause in ("Outcomes", "No answer"):
+                        self.shared.setdefault(ui, set()).add(tag)
+                    key = (under, tag)
+                    if key in seen:
+                        report("paths", origin, f"tag [{raw}] already used in this section, line {seen[key][1]}")
+                        continue
+                    seen[key] = origin
+                    path = under + "/" + tag
+                    self.targets.add(path)
+                    self.tags.append((path, origin, stmt, stem, bang == "!"))
+                    _, params, result = signature(stmt) or (None, [], "")
+                    for c in CITE.findall(" ".join([*params, result])):
+                        self.cites.append((c, origin, rel))
+                        self.types.append((c, origin))
         self.not_testable(prose)
 
     def typed(self, text, origin, rel, stem):
@@ -1398,7 +1432,8 @@ def check_migrations(index):
 
 RUN = re.compile(r"\b[Rr]uns\s+(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
 ITEM_HEAD = re.compile(r"^(?:[-*]|\d+(?:\.\d+)*\.)\s+")
-LEAD_TAG = re.compile(r"^\[!?([^\W_][\w:-]*)\]\s*")
+LEAD_TAG = re.compile(r"^\[!?([^\W_][\w:-]*)\]")
+LEAD_SPACE = re.compile(r"\s*")
 CITED_TAG = re.compile(r"\[!?([^\W_][\w:-]*)\](?!\()")
 QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
 GIVEN_INPUT = re.compile(r"`([\w-]+):")
@@ -1410,9 +1445,11 @@ PATH = re.compile(r"(?<![\w/.`])(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
 
 class Item:
     """A list item, its wrapped lines joined, or a line of prose (indent
-    None). raw is its tag as written, without !."""
-    def __init__(self, indent, numbered, raw, text, origin):
+    None). raw is its tag as written, without !; tags, each of its tags
+    as (raw, untested), several when cases share the line."""
+    def __init__(self, indent, numbered, raw, text, origin, tags=()):
         self.indent, self.numbered, self.raw, self.text, self.origin = indent, numbered, raw, text, origin
+        self.tags = list(tags)
 
 
 def interface_sections(tree, kinds=INTERFACES):
@@ -1444,8 +1481,13 @@ def items(lines):
         elif ITEM.match(text):
             body = ITEM_HEAD.sub("", text.strip())
             t = None if conditions.inside(text) else LEAD_TAG.match(body)
+            tags, end = [], 0
+            if t:
+                more, end = more_tags(body, t.end())
+                tags = [(t.group(1), body.startswith("[!"))] + [(r, b == "!") for b, r in more]
+                end = LEAD_SPACE.match(body, end).end()
             out.append(Item(len(text) - len(text.lstrip()), text.strip()[0].isdigit(),
-                            t and t.group(1), body[t.end():] if t else body, origin))
+                            t and t.group(1), body[end:] if t else body, origin, tags))
         elif out and out[-1].indent is not None and text[:1].isspace() and not blank:
             out[-1].text += " " + text.strip()
         else:
@@ -1457,7 +1499,7 @@ def items(lines):
 def general_of(secs):
     """The tags of the anonymous sections, and the inputs their Inputs: give."""
     gen = [s for s in secs if s.general]
-    tags = {tag_slug(it.raw) for s in gen for it in items(s.lines) if it.raw}
+    tags = {tag_slug(r) for s in gen for it in items(s.lines) for r, _ in it.tags}
     inputs = {slug(m.group(1)) for s in gen for it in items(s.clause("Inputs"))
               if it.indent == 0 and (m := NAMED_INPUT.match(it.text))}
     return tags, inputs
@@ -1488,11 +1530,12 @@ RAISES = re.compile(r"\b[Rr]aises\s+([^\W_][\w-]*)\s+with\s+(.*)$")
 
 
 def raised(secs):
-    """component name -> {event: the values it raises}."""
+    """`component <name>` or `dialog <name>` -> {event: the values it
+    raises}."""
     out = {}
     for sec in secs:
-        if sec.name and sec.name.startswith("Component "):
-            comp = out.setdefault(sec.name[len("Component "):].strip().lower(), {})
+        if sec.name and sec.name.startswith(("Component ", "Dialog ")):
+            comp = out.setdefault(" ".join(sec.name.split()).lower(), {})
             for it in items(sec.clause("Events")):
                 m = RAISES.search(it.text)
                 if m:
@@ -1521,10 +1564,10 @@ def check_ui_section(sec, ops, general_tags, general_inputs, raises):
         sources |= {slug(n) for n in GIVEN_INPUT.findall(it.text)}
     for it in items(sec.clause("Route")):
         sources |= {slug(n) for n in ROUTE_VALUE.findall(it.text)}
-    holding = {}       # element -> the component it holds
+    holding = {}       # element -> the dialog or component it holds
     for t, text in elements.items():
-        if text.startswith("Component "):
-            name = text[len("Component "):].lower()
+        if text.startswith(("Component ", "Dialog ")):
+            name = " ".join(text.split()).lower()
             known = [c for c in raises if name.startswith(c)]
             if known:
                 holding[t] = max(known, key=len)
@@ -1594,17 +1637,32 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
     for b in does:
         r = RUN.search(b.text)
         if r:
+            if run:
+                report("interfaces", b.origin, f"{name}: an event runs at most one operation; a "
+                       "follow-up runs the next")
             run = r.group(1)
             listed |= {slug(x) for x in BOUND.findall(b.text)}
+        check_closes(name, sec, b, dialogs)
     present = {}       # clause -> {tag: origin}
     for c, outs in clauses.items():
-        level, present[c] = None, {}
+        level, present[c], groups = None, {}, []
         for b in outs:
             level = b.indent if level is None else level
             if b.indent == level and b.raw:
-                present[c][tag_slug(b.raw)] = b.origin
-            elif b.indent > level and RUN.search(b.text):
-                report("interfaces", b.origin, f"{name}: an outcome runs no operation: a follow-up does")
+                for r, _ in b.tags:
+                    present[c][tag_slug(r)] = b.origin
+                groups.append((b, []))
+            elif b.indent > level:
+                if RUN.search(b.text):
+                    report("interfaces", b.origin, f"{name}: an outcome runs no operation: a follow-up does")
+                if groups:
+                    groups[-1][1].append(b)
+                check_closes(name, sec, b, dialogs)
+        for head, kids in groups:
+            nothing = [k for k in kids if k.text.startswith("nothing:")]
+            if nothing and (len(kids) > 1 or not all(untested for _, untested in head.tags)):
+                report("interfaces", nothing[0].origin, f"{name}: nothing: is the one item of an "
+                       "outcome that cannot happen, tagged [!<case>]")
     if found and not run:
         report("interfaces", body[stop].origin, f"{name}: {found[0][1]} follows an event that runs "
                "an operation")
@@ -1624,9 +1682,27 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
                    "a given value, a value of the route, a raised value, Inputs: or with")
 
 
+CLOSES = re.compile(r"^closes\b(.*)$")
+
+
+def check_closes(name, sec, b, dialogs):
+    """closes, or closes the dialog, in a dialog: it closes itself;
+    closes ./<dialog>, in its holder."""
+    m = CLOSES.match(b.text)
+    if not m:
+        return
+    e = ELEMENT.search(m.group(1))
+    if e:
+        if e.group(1) not in dialogs:
+            report("interfaces", b.origin, f"{name}: ./{e.group(1)} is no dialog of {sec.path}")
+    elif not sec.name.startswith("Dialog "):
+        report("interfaces", b.origin, f"{name}: closes alone is in a dialog, closing it; its "
+               "holder says closes ./<dialog>")
+
+
 def tagged(lines):
     """The tags of the top items of a clause, each with its origin."""
-    return {tag_slug(it.raw): it.origin for it in items(lines) if it.indent == 0 and it.raw}
+    return {tag_slug(r): it.origin for it in items(lines) if it.indent == 0 for r, _ in it.tags}
 
 
 def check_api_section(sec, ops, general_tags):
@@ -1709,6 +1785,7 @@ def check_interfaces(index):
                 check_api_section(sec, ops, general_tags)
             else:
                 check_outbound_section(sec, ops, calls)
+    check_holders([s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs if not s.general])
     same = {own: path for _, path, own, _ in index.extends
             if own.rsplit("/", 1)[-1] == path.rsplit("/", 1)[-1]}
     for c, origin, rel in index.cites:
@@ -1718,6 +1795,29 @@ def check_interfaces(index):
             if c == own or c.startswith(own + "/"):
                 report("interfaces", origin, f"{c}: a same-name extension runs by the path "
                        f"it extends, {path}{c[len(own):]}")
+
+
+def check_holders(secs):
+    """A dialog or a component never cites an element of a section
+    holding it: it gets values through Given:."""
+    elements = {s.path: {tag_slug(it.raw) for it in items(s.clause("View")) if it.numbered and it.raw}
+                for s in secs}
+    held = {" ".join(s.name.split()).lower(): s.path for s in secs
+            if s.name.startswith(("Dialog ", "Component "))}
+    holders = {}       # held section -> the sections holding it
+    for s in secs:
+        for it in items(s.clause("View")):
+            text = " ".join(it.text.split()).lower()
+            known = [n for n in held if it.numbered and text.startswith(n)]
+            if known:
+                holders.setdefault(held[max(known, key=len)], set()).add(s.path)
+    for s in secs:
+        for holder in sorted(holders.get(s.path, ())):
+            for text, origin in s.lines:
+                for c in CITE.findall(INLINE_CODE.sub("", text)):
+                    if c.startswith(holder + "/") and c[len(holder) + 1:] in elements[holder]:
+                        report("interfaces", origin, f"{s.path}: {c} is an element of {holder}, which "
+                               "holds it: a held section gets values through Given:")
 
 
 def check_contents(index):

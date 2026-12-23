@@ -108,7 +108,8 @@ changed by its `Earlier:`:
 - [outcomes] A run of `ui.md` has `No answer:`, its own or the
   anonymous section's, when it crosses a network: its operation runs
   on another part than the page, as `technical.md` says, or one of its
-  sources is a fetch. It has an
+  sources is a fetch. When it is the anonymous section's, every element
+  that one names is in the run's section. It has an
   outcome under `Invalid:` for each input whose source can hold a
   value outside its type.
 - [answers] Every value an answer of `api.md` gives is of the result
