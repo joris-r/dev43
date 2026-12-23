@@ -221,9 +221,11 @@ something and is always up to date.
   [technical.md](technical.md#where-the-operations-run) says, unless
   `No answer:` of the anonymous section answers it.
 - An outcome of the anonymous section applies in the section that
-  sent the run, and is cited per run: `./<event>/<tag>`. The elements
+  sent the run, and is cited per run: `./<event>/<tag>`. It does the
+  same for every run, its text included, so one test covers it; a run
+  needing another keeps its own clause, which replaces it. The elements
   it names are in every section holding such a run, e.g. `./message`.
-- Cases with the same outcome share its line:
+- Cases with the same outcome share its line, in any order:
   `- [member], [other], [not-member]`. Each keeps its own path.
 - A case that cannot happen is tagged `[!<case>]`, its one item
   `nothing: <why it cannot happen>`, e.g.

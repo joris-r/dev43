@@ -155,15 +155,17 @@ Runs:
     checked in the order of the operation's inputs; the first that
     fails answers, and nothing runs.
   - `Outcomes:`, exactly the cases, tagged with the case's tag. Cases
-    with the same outcome share its line: `- [member], [other]`. A
+    with the same outcome share its line, in any order:
+    `- [member], [other]`. A
     case that cannot happen is `[!<case>]`, its one item
     `nothing: <why>`.
   - `No answer:`, one outcome, its tag chosen by the project, for every
     run that crosses a network, as `technical.md` says, unless the
     anonymous section's answers it. The elements that one names, e.g.
     `./message`, are in every section holding such a run.
-- An outcome of the anonymous section is cited per run:
-  `./<event>/<tag>`.
+- An outcome of the anonymous section does the same for every run, its
+  text included: a run needing another keeps its own clause, which
+  replaces it. It is cited per run: `./<event>/<tag>`.
 - Every case is named: no outcome stands for "all other cases".
 - An outcome runs no operation: a follow-up does.
 
