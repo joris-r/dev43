@@ -6,8 +6,19 @@ Follow also Interfaces, in [SKILL.md](SKILL.md).
 
 The screen is a tree of elements, and events that change them or run an
 operation. An element either follows something, and is then always up to
-date, or keeps its value until an event changes it. So one can tell what
-is on display at any moment, also while a run waits for its answer.
+date, or keeps its value until an event changes it.
+
+The UI is event-driven:
+
+- An event acts at once: it changes elements and sends its run, and
+  nothing waits for the answer.
+- The answer is a step of its own: its outcome changes the section
+  that sent the run, if still on display, and its follow-ups fire in
+  any case. A page that must refresh after a run of its dialog follows
+  the outcome, not the dialog's closing.
+- Answers arrive in any order, and a second click sends a second run.
+  A control that must run once says so: `disabled while a run of
+  ./save-click waits`.
 
 Write what a person can see and do, in display order, then every event
 with every way it can end. Leave the look to the design. The mockups are
@@ -23,6 +34,10 @@ Inputs:
 Outcomes:
 - [<case>] <Outcome of an inherited case, for every section.>
 
+No answer:
+- [<tag>]
+  - ./message shows <what failed>
+
 ## Page <name>
 
 Route:
@@ -36,8 +51,10 @@ View:
    1. [<tag>] <Element inside it.>
 2. [<tag>] <Element>: <what it follows>, e.g. the day of the last
    ./show/day.
-3. [<tag>] Button "<label>".
+3. [<tag>] Button "<label>"; disabled while a run of ./<tag>-click
+   waits.
 4. [<tag>] Dialog <name>, closed.
+5. [message] Message; initially hidden.
 
 Statements:
 - [<tag>] <Rule on those elements.>
@@ -46,6 +63,7 @@ Events:
 - [<tag>] On any of:
   - arrival
   - close of ./<dialog>
+  - <event> from ./<dialog or component>
 
   Does:
   - runs <operation>
@@ -69,6 +87,11 @@ Events:
   Outcomes:
   - [<case>]
     - <change>
+  - [<case>], [<case>]
+    - <change>
+    - closes ./<dialog>
+  - [!<case>]
+    - nothing: <why it cannot happen>
 
   No answer:
   - [<tag>]
@@ -77,7 +100,9 @@ Events:
 
 A section is a `Page`, a `Dialog` or a `Component`, a part several
 sections hold. A dialog or a component has `Given:`, the values it
-receives, in place of `Route:`, when it has some.
+receives, in place of `Route:`, when it has some: a dialog's are taken
+when it opens, a component's stay up to date. A held section never
+cites its holder's elements.
 
 ## Constraints
 
@@ -95,15 +120,19 @@ Elements:
 
 Events:
 
-- A trigger is `arrival`, `start`, `every <duration>`,
-  `<action> on ./<control>`, `<event> from ./<component>`,
-  `close of ./<dialog>`, or an outcome by its path: a follow-up.
+- A trigger is `arrival`, each time its section comes on display,
+  `start`, `every <duration>`, `<action> on ./<control>`,
+  `<event> from ./<dialog or component>`, `close of ./<dialog>`, or an
+  outcome by its path: a follow-up.
 - `Does:` follows only `On any of:`. After `On <trigger>:`, the items
   come directly.
-- An event, in order: changes elements of its section, runs an
-  operation, raises an event to the section holding its component
-  (`raises submit with ./login`), opens a dialog, closes its own, goes to
-  a page. These items have no final punctuation.
+- An event, in order: changes elements of its section, runs at most
+  one operation, raises an event to the section holding it
+  (`raises submit with ./login`), opens a dialog, closes its own
+  (`closes`) or one it holds (`closes ./<dialog>`), goes to a page.
+  These items have no final punctuation.
+- Opening a dialog or arriving on a page starts its elements from
+  their initial values.
 - It changes only what is on display, and only the elements it names.
   Undoing a change takes an event of its own.
 - An event of a control is tagged by the control then the action,
@@ -120,9 +149,17 @@ Runs:
     type, e.g. a text field, tagged with the input's name. They are
     checked in the order of the operation's inputs; the first that
     fails answers, and nothing runs.
-  - `Outcomes:`, exactly the cases, tagged with the case's tag.
+  - `Outcomes:`, exactly the cases, tagged with the case's tag. Cases
+    with the same outcome share its line: `- [member], [other]`. A
+    case that cannot happen is `[!<case>]`, its one item
+    `nothing: <why>`.
   - `No answer:`, one outcome, its tag chosen by the project, for every
-    run that crosses a network, as `technical.md` says.
+    run that crosses a network, as `technical.md` says, unless the
+    anonymous section's answers it. The elements that one names, e.g.
+    `./message`, are in every section holding such a run.
+- An outcome of the anonymous section is cited per run:
+  `./<event>/<tag>`.
+- Every case is named: no outcome stands for "all other cases".
 - An outcome runs no operation: a follow-up does.
 
 Place: one `ui.md` per domain, or one at the top level, as the project

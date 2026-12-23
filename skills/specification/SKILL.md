@@ -189,9 +189,9 @@ state, a change of it or a computed input belongs to an operation.
   `visitor`, and `now`.
 - It checks what it receives by type alone, and says what it answers to
   a value not of its type or to a failed fetch: no operation runs then.
-- It answers each case of the operation by one line, tagged with the
-  case's tag, also when two say the same; an `unspecified` case by
-  `Unspecified.` An inherited case may be answered once, in the
+- It answers each case of the operation, tagged with the case's tag;
+  cases with the same answer share its line, `- [member], [other]`;
+  an `unspecified` case by `Unspecified.` An inherited case may be answered once, in the
   anonymous section, in place of its line in each section.
 - It runs a same-name extension by the path of the operation it extends.
 - An operation never cites an interface. One that no interface runs is

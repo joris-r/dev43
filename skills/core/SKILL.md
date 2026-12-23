@@ -559,14 +559,16 @@ several sections.
 - `View:` is the tree of elements, in display order. An element states
   its initial value, or what it follows, always up to date.
 - `Events:` each give a trigger, then what it does: change elements, run
-  an operation, open or close a dialog, go to a page.
-- `raises <event>`, in a component, sends an event with its values to
-  the section holding the component, where it is a trigger:
+  an operation, raise an event, open or close a dialog, go to a page.
+- `raises <event>`, in a dialog or a component, sends an event with its
+  values to the section holding it, where it is a trigger:
   `<event> from <element>`.
-- `arrival` is each arrival on the page; `start`, only the first of a
-  run of the UI.
-- An event changes only the elements it names, also while a run waits
-  for its answer.
+- `arrival` is each time a section comes on display; `start`, only the
+  first arrival of a run of the UI.
+- An event changes only the elements it names, at once: a run is sent
+  and nothing waits. Its answer is a step of its own: its outcome
+  changes the section that sent it, if still on display, and its
+  follow-ups fire in any case.
 - The outcomes of a run follow three clauses: `Invalid:`, one per
   input whose value is not of its type, nothing runs; `Outcomes:`, one
   per case; `No answer:`, no answer came, e.g. a network failure.

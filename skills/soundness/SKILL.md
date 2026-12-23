@@ -105,9 +105,10 @@ changed by its `Earlier:`:
 - [display] Every outcome of an operation the UI runs has a display;
   every value shown is a field, a definition or a result; the UI
   changes only what is on display.
-- [outcomes] A run of `ui.md` has `No answer:` when it crosses a
-  network: its operation runs on another part than the page, as
-  `technical.md` says, or one of its sources is a fetch. It has an
+- [outcomes] A run of `ui.md` has `No answer:`, its own or the
+  anonymous section's, when it crosses a network: its operation runs
+  on another part than the page, as `technical.md` says, or one of its
+  sources is a fetch. It has an
   outcome under `Invalid:` for each input whose source can hold a
   value outside its type.
 - [answers] Every value an answer of `api.md` gives is of the result
