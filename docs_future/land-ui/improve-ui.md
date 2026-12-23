@@ -4,8 +4,9 @@ Dec 22, 2026 · @Joris
 
 The v5 structure of `ui.md` holds. What it lacks is mostly meaning, not form: it says what is on display while a run waits, but not what happens if the user acts meanwhile.
 
-Points 1 to 4 are settled in [ui-definition.md](ui-definition.md), the
-syntax and the semantics of `ui.md`.
+Points 1 to 4 are settled in
+[docs/specification/ui.md](../../docs/specification/ui.md), its
+grammar and its semantics.
 
 In order of priority:
 

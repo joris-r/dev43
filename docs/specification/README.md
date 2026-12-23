@@ -211,9 +211,10 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a tagged line.
-- The part that runs an operation holds only its binding and one
-  line per case of the operation, its tag naming the case, also when
-  two say the same: its tags name exactly the cases. What is not a
+- The part that runs an operation holds only its binding and one tag
+  per case of the operation, the tag naming the case: its tags name
+  exactly the cases. Cases with the same answer share its line,
+  `- [member], [other]`, each keeping its own path. What is not a
   case, e.g. no answer in `ui.md`, has a clause of its own. In the
   anonymous section, the answer to an inherited case holds for every
   operation inheriting it, in place of its line.

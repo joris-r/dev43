@@ -24,7 +24,9 @@ See also https://github.com/joris-r/dev43/issues
     its `Trigger:` becomes `Earlier:`, chained by `After:`;
   - in partial mode, a v4 line `- <case>: unspecified.` becomes a
     tagged numbered case, `When <case>: unspecified.`, with its line
-    `Unspecified.` in each interface running the operation.
+    `Unspecified.` in each interface running the operation;
+  - in `ui.md`, a refresh on `close of <dialog>` after a run of the
+    dialog becomes a follow-up of its outcome.
 - Patterns: the shapes of `docs/specification/patterns.md` as a
   plugin file the specification skill offers.
 - A server-rendered UI, e.g. htmx: how `api.md` answers with HTML
