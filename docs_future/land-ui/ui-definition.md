@@ -4,8 +4,8 @@ Dec 23, 2026 · draft for review
 
 The syntax says what a `ui.md` may contain. The semantics says what the
 screen does at each step. The syntax is the current one, made
-explicit, with two additions: a dialog raises events, and its holder
-may close it. The semantics is new: the UI is purely event-driven, and
+explicit, with these additions: a dialog raises events, its holder
+may close it, and outcomes have shorter forms. The semantics is new: the UI is purely event-driven, and
 an answer to a run is a trigger like any other.
 
 ## 1. Syntax
@@ -19,6 +19,7 @@ text. One rule per line of the document; nesting is by indentation.
 ```
 document   ::= [ anonymous ] { section }
 anonymous  ::= [ inputs ] [ statements ] [ general-outcomes ]
+               [ general-no-answer ]
 section    ::= "## " kind " " <name>
                [ route | given ] [ text ] [ view ] [ statements ] [ events ]
 kind       ::= "Page" | "Dialog" | "Component"
@@ -50,6 +51,8 @@ inputs     ::= "Inputs:"     { "- `" <input> "`: " <source> }
 statements ::= "Statements:" { "- [" tag "] " <rule> }
 general-outcomes
            ::= "Outcomes:"   { "- [" case "] " <outcome> }
+general-no-answer
+           ::= "No answer:"  "- [" tag "]" outcome-actions
 route      ::= "Route:"      "- `" <route pattern> "`"
 given      ::= "Given:"      { "- `" <name> ": " type "`" [ ", " <meaning> ] }
 text       ::= "Text:"       { "- " contents-path }
@@ -113,16 +116,30 @@ go         ::= "goes to Page " <name>
 
 ```
 run-clauses ::= [ invalid ] [ outcomes ] [ no-answer ]
-invalid     ::= "Invalid:"    { "- [" <input> "]"  outcome-actions }
-outcomes    ::= "Outcomes:"   { "- [" case "]"     outcome-actions }
-no-answer   ::= "No answer:"  "- [" tag "]"        outcome-actions
+invalid     ::= "Invalid:"    { "- " tags  outcome-actions }
+outcomes    ::= "Outcomes:"   { "- " tags  outcome-actions }
+no-answer   ::= "No answer:"  "- [" tag "]"  outcome-actions
+tags        ::= "[" tag "]" { ", [" tag "]" }
 outcome-actions
             ::= { "    - " ( change | raise | open | close | go ) }
+              | "    - nothing: " <why it cannot happen>
 ```
 
 - `outcomes` lists exactly the cases of the operation, minus those
-  `general-outcomes` answers.
-- `no-answer` is required when the run crosses a network.
+  `general-outcomes` answers; `invalid`, exactly the inputs that can
+  be not of their type.
+- **Grouped tags:** several cases sharing one outcome are on one line,
+  `- [member], [other], [not-member]`. Each keeps its own path.
+- **An outcome that cannot happen** is tagged `[!<case>]`, its one
+  action `nothing: <why it cannot happen>`, e.g.
+  `nothing: ./start and ./end offer only valid slots`. No test cites
+  it; the soundness check verifies the reason.
+- `no-answer` is required when the run crosses a network, unless
+  `general-no-answer` answers it. The shared one names elements every
+  section running such a run holds, e.g. `./message`.
+- Every shortcut expands into the long form, one line per tag, which
+  `check.py` can produce. There is no "all other cases": a case added
+  later would be answered without anyone choosing it.
 
 ### Paths
 
@@ -199,8 +216,12 @@ result, or no answer (failure or delay). The run leaves pending, and:
 3. In either case, every display on screen with an event triggered by
    this outcome path gets that trigger: its follow-ups.
 
-A case the run does not list is answered by `general-outcomes`, in the
-display that sent the run.
+A case the run does not list is answered by `general-outcomes`, and
+no answer by `general-no-answer` when the run has none, in the display
+that sent the run. Its path stays the run's: `./<event>/<tag>`.
+
+`nothing: …` changes nothing on screen. The outcome is still recorded,
+and its follow-ups fire.
 
 **Other triggers.**
 
@@ -246,6 +267,13 @@ After each step, the followed elements are computed again.
 - A dialog's given values are fixed when it opens; a component's stay
   up to date.
 - A held section never cites its holder's elements.
+- Shorter outcomes: grouped tags, a shared `No answer:`, and
+  `[!<case>]` with `nothing: <why>`. The rule of
+  [README.md, Interfaces](../../docs/specification/README.md#interfaces),
+  one line per case, becomes one tag per case, several tags sharing a
+  line, for `ui.md`, `api.md` and `outbound.md`.
+- An outcome of the anonymous section is cited per run,
+  `./<event>/<tag>`.
 - The wording "also while a run waits" becomes unnecessary in the View
   and Events rules, and in `dev43:core`.
 - The defaults of point 1 of [improve-ui.md](improve-ui.md) are no

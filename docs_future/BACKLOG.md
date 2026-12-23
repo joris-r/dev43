@@ -36,6 +36,8 @@ See also https://github.com/joris-r/dev43/issues
   `every <duration>` in `ui.md`. Tags are never reserved.
 - v5: `docs/specification/checks.md`: re-balance and structure it,
   the `spec` and `tests` checks under one intro, in sections.
+- v5: `skills/specification/operations.md` shows only `When any of:`;
+  add `When all of:` to its skeleton or its constraints.
 - Soundness bench, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a
