@@ -1,0 +1,12 @@
+diff --git a/docs/operations.md b/docs/operations.md
+index c08ec1b..377a017 100644
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -85,6 +85,4 @@ Inputs:
+ 
+ Cases:
+ 1. [unknown] /members/operations/remove-member/unknown applies.
+-2. [removed] /members/operations/remove-member/removed applies, and:
+-   - Effect: each tool `member` borrows has no borrower and no
+-     due date.
++2. [removed] /members/operations/remove-member/removed applies.

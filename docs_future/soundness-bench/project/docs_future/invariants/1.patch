@@ -1,0 +1,13 @@
+diff --git a/docs/operations.md b/docs/operations.md
+index c08ec1b..6dfd7e8 100644
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -43,7 +43,7 @@ Cases:
+ 1. [anonymous] /operations/member-request/anonymous applies.
+ 2. [unknown] When `tool` names no tool.
+ 3. [lent] When `tool` has a borrower.
+-4. [limit] When `borrowed(caller, state.tools)` is 3.
++4. [limit] When `borrowed(caller, state.tools)` is 4.
+ 5. [borrowed] Otherwise:
+    - Effect: `tool` has `caller` as its borrower, and is due 14 days
+      after `today`.

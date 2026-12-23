@@ -1,0 +1,11 @@
+diff --git a/docs/migrations.md b/docs/migrations.md
+index 3f31560..d19b115 100644
+--- a/docs/migrations.md
++++ b/docs/migrations.md
+@@ -6,5 +6,4 @@ Earlier:
+ - tools have no `due`.
+ 
+ Cases:
+-- [due] Effect: each tool with a borrower is due 14 days after the
+-  date of `now`; each other tool has no due date.
++- [due] Effect: each tool has no due date.

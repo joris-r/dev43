@@ -36,13 +36,11 @@ See also https://github.com/joris-r/dev43/issues
   `every <duration>` in `ui.md`. Tags are never reserved.
 - v5: `docs/specification/checks.md`: re-balance and structure it,
   the `spec` and `tests` checks under one intro, in sections.
+- Soundness bench, archived: a base project and one mutant per
+  check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a
   definition or runs an operation.
-- Soundness eval suite, with `claude plugin eval`: small
-  specifications, each with a planted defect and the finding expected
-  (tag and path), and one clean one expecting none. Start with
-  [invariants], [extension], [migration], [threat-coverage],
-  [contents].
 - v5: `docs/examples/02_kanban_web/docs/_design/`: one
   `page-board.html` with every state, in place of the v4 element
   mockups.
+- soudness: check if function are total and well-defined
