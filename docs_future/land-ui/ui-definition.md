@@ -3,9 +3,10 @@
 Dec 23, 2026 · draft for review
 
 The syntax says what a `ui.md` may contain. The semantics says what the
-screen does at each step. The syntax is the current one, made explicit.
-The semantics is new: the UI is purely event-driven, and an answer to a
-run is a trigger like any other.
+screen does at each step. The syntax is the current one, made
+explicit, with two additions: a dialog raises events, and its holder
+may close it. The semantics is new: the UI is purely event-driven, and
+an answer to a run is a trigger like any other.
 
 ## 1. Syntax
 
@@ -23,8 +24,24 @@ section    ::= "## " kind " " <name>
 kind       ::= "Page" | "Dialog" | "Component"
 ```
 
-- `route` only in a page; `given` only in a dialog or a component.
 - In `_ui/`, one file per section, its title in place of the heading.
+
+The three kinds follow the same rules. What differs comes from what
+each is:
+
+| | Page | Dialog | Component |
+|---|---|---|---|
+| `Route:` | yes | — | — |
+| `Given:` | — | yes, fixed | yes, live |
+| Held as | root of the screen | `Dialog X, closed`, opened by an event | `Component X`, shown with its holder |
+| `closes`, and `close of` in its holder | — | yes | — |
+| `raises` | — | yes | yes |
+
+- A dialog's values are given by `opens`, an action: they are taken
+  when it opens. A component's are given in the view, which follows
+  them: they stay up to date.
+- A held section never cites its holder's elements: it gets values
+  only through `Given:`. It may follow any outcome.
 
 ### Clauses
 
@@ -80,7 +97,7 @@ run        ::= "runs " operation-path
 binding    ::= "`" <input> "` from " <source>
 raise      ::= "raises " <event name> [ " with " element-ref { ", " element-ref } ]
 open       ::= "opens " element-ref [ " with " binding { ", " binding } ]
-close      ::= "closes" [ " the dialog" ]
+close      ::= "closes" [ " the dialog" | " " element-ref ]
 go         ::= "goes to Page " <name>
 ```
 
@@ -89,6 +106,8 @@ go         ::= "goes to Page " <name>
 - `run-clauses` appear only after a `run`.
 - `on a ./rename` means one control among the rows; the event acts on
   its row.
+- `closes` alone, or `closes the dialog`, is in a dialog and closes
+  it. `closes ./<dialog>` is in its holder.
 
 ### Outcomes
 
@@ -146,7 +165,9 @@ The UI moves by steps, one at a time; each step is atomic. A step
 starts with a trigger occurring in a display, and runs every event of
 that display whose trigger matches. A trigger that a step causes, e.g.
 a raise, a `close of` or an `arrival`, occurs after it, in a step of
-its own: a step never holds another step.
+its own: a step never holds another step. The triggers a step causes
+occur in the order of its actions, e.g. a raise before the `close of`
+of the same dialog.
 
 **Event step.** The event's actions apply to its display, in order:
 
@@ -157,11 +178,14 @@ its own: a step never holds another step.
   and added to pending. The step goes on at once: nothing waits for
   the answer.
 - **Raise:** the trigger `<event> from <element>` occurs in the parent
-  display, with the values.
+  display, with the values as they are now, even if this display
+  closes in the same step.
 - **Open:** creates a display of the dialog, its elements at their
-  initial values, under this display.
-- **Close:** removes this display and every display under it. Then
-  `close of <element>` occurs in its parent display.
+  initial values, under this display. Its given values are taken now.
+- **Close:** `closes` removes this display, `closes ./<dialog>` the
+  dialog open in that element, whichever display it is. Every display
+  under it goes too. Then `close of <element>` occurs in the holder.
+  A dialog already closed: nothing happens, and no `close of`.
 - **Go:** removes the page display and every display under it, then
   creates the new page display.
 
@@ -208,7 +232,7 @@ After each step, the followed elements are computed again.
 
 ## 3. What changes from docs/specification/ui.md
 
-- The syntax is unchanged, but these rules become explicit: at most one
+- The syntax is kept, and these rules become explicit: at most one
   run per event, the order of actions, the forms of `closes` and
   `goes to`.
 - New meaning: an outcome is a step of its own; a late outcome only
@@ -217,6 +241,11 @@ After each step, the followed elements are computed again.
 - `arrival` occurs at the creation of every display, dialogs and
   components included.
 - An element may follow the runs pending from its display.
+- A dialog raises events, like a component. Its holder may close it,
+  with `closes ./<dialog>`.
+- A dialog's given values are fixed when it opens; a component's stay
+  up to date.
+- A held section never cites its holder's elements.
 - The wording "also while a run waits" becomes unnecessary in the View
   and Events rules, and in `dev43:core`.
 - The defaults of point 1 of [improve-ui.md](improve-ui.md) are no
