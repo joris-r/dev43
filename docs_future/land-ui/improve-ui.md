@@ -6,7 +6,8 @@ The v5 structure of `ui.md` holds. What it lacks is mostly meaning, not form: it
 
 Points 1 to 4 are settled in
 [docs/specification/ui.md](../../docs/specification/ui.md), its
-grammar and its semantics.
+grammar and its semantics; point 5 in the skills, `check.py`, and the
+soundness checks [double-run] and [refresh].
 
 In order of priority:
 

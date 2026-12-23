@@ -112,6 +112,13 @@ changed by its `Earlier:`:
   that one names is in the run's section. It has an
   outcome under `Invalid:` for each input whose source can hold a
   value outside its type.
+- [double-run] A control whose run changes the state, as the
+  `Effect:` of its operation says, is `disabled while a run of` its
+  event `waits`, unless a second run leaves the state as one run does:
+  nothing waits for an answer, and a second action sends a second run.
+- [refresh] A section showing what a run of a dialog it holds changes
+  refreshes on the outcome of that run, a follow-up, not on `close of`
+  the dialog: the dialog may close before the answer.
 - [answers] Every value an answer of `api.md` gives is of the result
   of its case or of the state after it; a call that reaches no
   operation, or whose fetch fails, is answered under `Statements:` of
