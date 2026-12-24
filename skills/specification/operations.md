@@ -62,6 +62,7 @@ Cases:
 - Numbered, read in order, the last one `Otherwise`. A single case is
   unnumbered, without a guard: `- [<tag>] Effect: <change>.`
 - An input typed as an entity may name none: a case covers it.
+- An input meets the invariants of its type: no case checks them again.
 - An effect changes only the state of its domain. It changes another
   domain's by running an operation of that domain, which it depends on.
   A domain that depends on this one reacts by extending the operation.

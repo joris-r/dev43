@@ -42,6 +42,9 @@ A type is the path of a section of a `model.md`; `integer`, `decimal`,
 `one of a, b, c`; `optional T`, `set of T`, `list of T`,
 `map from T to U`.
 
+`one of a, b, c` in the field is enough for variants with no data and no
+meaning to state; otherwise, a section with `One of:`.
+
 ## Constraints
 
 - When the domain stores anything, its first section is the state,
@@ -51,13 +54,25 @@ A type is the path of a section of a `model.md`; `integer`, `decimal`,
 - Each entity is held in the state of its domain. A field typed as an
   entity designates one, in its domain or one it depends on, and does not
   copy it; `optional` when there may be none.
-- The project chooses the life of its entities: deleted, archived, kept.
-  When the state has several fields of one entity type, their meanings
-  say what each holds.
-- An invariant of an entity is about each one held.
+- When the state has several fields of one entity type, e.g. `active` and
+  `archived`, their meanings say what each holds.
+- What becomes of a field when the entity it designates is deleted is in
+  its meaning when it holds for every deletion, else in the operation.
 - An invariant reads one state alone, never a change from one state to
   the next.
 - A type, a field or a variant states its meaning, unless its name makes
   it obvious.
 - A variant has no tag.
+
+## Advice
+
+- `Entity:` when other data must designate it and see its changes, or
+  when two with the same fields are still two; otherwise `Fields:`: each
+  place holds its own copy.
+- A value computed from others is a definition, not a field: a field
+  could disagree with them.
+- An invariant goes on the narrowest type that can state it; on the
+  state only when it links several of its values.
+- Several `optional` fields valid only in some combinations are a
+  `One of:`, each variant with its own data.
 - A condition several operations share is a definition here.
