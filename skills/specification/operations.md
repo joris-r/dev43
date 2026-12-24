@@ -67,6 +67,10 @@ Cases:
   A domain that depends on this one reacts by extending the operation.
 - Effects and results read the state before the operation. The effects
   of a case apply together, on different data.
+- An entity given in a result is as the effect leaves it.
+- An effect that deletes an entity says what becomes of what refers to
+  it, unless the model does: cleared, deleted too, kept, or a case
+  refuses. In another domain, a same-name extension says it.
 - What the human does not care about is left open: "any `<slug>` such
   that <condition>", which some value must always meet; or
   `Effect: free.`, `Result: free.`: anything keeping the invariants.

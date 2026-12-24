@@ -48,9 +48,13 @@ A type is the path of a section of a `model.md`; `integer`, `decimal`,
   named after the domain, `State` at the top level: one type holding
   everything the domain stores. A type outside it, e.g. a result, is
   declared too.
-- Each entity is held in a field of the state of its domain. Any other
-  field typed as an entity refers to one held there, in its domain or
-  one it depends on; `optional` when it may refer to none.
+- Each entity is held in the state of its domain. A field typed as an
+  entity designates one, in its domain or one it depends on, and does not
+  copy it; `optional` when there may be none.
+- The project chooses the life of its entities: deleted, archived, kept.
+  When the state has several fields of one entity type, their meanings
+  say what each holds.
+- An invariant of an entity is about each one held.
 - An invariant reads one state alone, never a change from one state to
   the next.
 - A type, a field or a variant states its meaning, unless its name makes

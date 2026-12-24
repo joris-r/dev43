@@ -75,9 +75,11 @@ Cases:
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
   It changes only the state of its domain; what it does not name
-  stays as it was. Another domain's state changes by an operation of
-  that domain: the case runs it, from a domain depending on that one;
-  a domain depending on the case's one extends the case's operation.
+  stays as it was. When it deletes an entity, it says what becomes of
+  what refers to it, unless the model does.
+  Another domain's state changes by an operation of that domain: the
+  case runs it, from a domain depending on that one; a domain
+  depending on the case's one extends the case's operation.
   So all that can change the state of a domain is in that domain, its
   extensions of other domains' operations included.
 - `Result:` gives values back, each typed like an input, one line
@@ -100,7 +102,8 @@ Cases:
   invariants, `unspecified` keeps the existing behavior, unchecked
   against the invariants. To change it, specify it first.
 - The effect and the result read the state before; a new thing may
-  take a local name, e.g. `<session>`.
+  take a local name, e.g. `<session>`. An entity given in a result is
+  as the effect leaves it.
 
 A compound guard, in a domain with no state:
 

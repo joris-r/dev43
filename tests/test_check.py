@@ -328,6 +328,49 @@ class Model(Project):
             "- `users: set of /users/model/user`", "- `count: integer`"))
         self.assertIn("entity /users/model/user is held in no field of the state", out)
 
+    def test_an_entity_is_held_by_a_field(self):
+        for field in ("map from /users/model/user to integer", "integer`, for each `/users/model/user"):
+            out = self.findings("docs/users/model.md", USERS_MODEL.replace("set of /users/model/user", field))
+            self.assertIn("entity /users/model/user is held in no field of the state", out)
+        for field in ("map from string to /users/model/user", "optional /users/model/user"):
+            self.write("docs/users/model.md", USERS_MODEL.replace("set of /users/model/user", field))
+            self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_type_has_a_shape(self):
+        out = self.findings("docs/users/model.md", USERS_MODEL + "\n## Role\n\nMeaning:\n- What a user may do.\n")
+        self.assertIn("/users/model/role has no shape: one of Fields:, Entity:, One of:, Subset of:", out)
+
+    def test_a_type_follows_the_grammar(self):
+        for good in ("optional set of string", "map from date to list of integer", "one of on, off",
+                     "map from one of a, b to optional time"):
+            self.write("docs/users/model.md", USERS_MODEL.replace("name: string", f"name: {good}"))
+            self.assertIn("All checks pass.", self.check("spec"))
+        for bad in ("text", "set of", "map from date", "one of on or off", "string, integer"):
+            out = self.findings("docs/users/model.md", USERS_MODEL.replace("name: string", f"name: {bad}"))
+            self.assertIn(f"`{bad}` is no type", out)
+
+    def test_the_items_of_a_shape(self):
+        for bad in ("- The name.", "- `name`, a string.", "- `name: string` of the user."):
+            out = self.findings("docs/users/model.md", USERS_MODEL.replace("- `name: string`", bad))
+            self.assertIn("an item of Entity: is `<field>: <type>`", out)
+        self.write("docs/users/model.md", USERS_MODEL.replace("- `name: string`", "- `name: optional\n  string`, their\n  name."))
+        self.assertIn("All checks pass.", self.check("spec"))
+        role = USERS_MODEL + "\n## Role\n\nOne of:\n- `admin`\n- `guest: date`, until then.\n"
+        self.write("docs/users/model.md", role)
+        self.assertIn("All checks pass.", self.check("spec"))
+        out = self.findings("docs/users/model.md", role.replace("`admin`", "admin"))
+        self.assertIn("an item of One of: is `<variant>` or `<variant>: <type>`", out)
+
+    def test_a_subset_names_one_type(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("- `string`", "- text"))
+        self.assertIn("an item of Subset of: is a type in backticks", out)
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("- `string`", "- `string`\n- `integer`"))
+        self.assertIn("Subset of: names one type", out)
+
+    def test_an_invariant_has_a_tag(self):
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("- [form] 1 to", "- 1 to"))
+        self.assertIn("an invariant without a tag", out)
+
     def test_a_call_names_a_definition_in_reach(self):
         out = self.findings("docs/users/model.md", USERS_MODEL + "\nInvariants:\n- [named] Every user is `open(user)`.\n")
         self.assertIn("`open(...)` calls no definition of /users", out)

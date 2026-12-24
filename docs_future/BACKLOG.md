@@ -50,9 +50,8 @@ See also https://github.com/joris-r/dev43/issues
   confirmation, no event that only closes a dialog, and the shared
   `No answer:` for its repeated generic error.
 - v5: a grammar and a semantics for each document of
-  `docs/specification/`, as `ui.md` has them, one at a time, in this
-  order:
-  - `model.md`;
+  `docs/specification/`, as `ui.md` and `model.md` have them, one at a
+  time, in this order:
   - `operations.md`, then `migrations.md`, on the model's semantics;
   - `api.md`, then `outbound.md`, on the semantics of `ui.md`;
   - `security.md`, `scenarios.md`, `performance.md`, `technical.md`;

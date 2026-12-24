@@ -2025,11 +2025,84 @@ def check_performance(index):
                 report("performance", origin, "a limit of Response times: is tagged")
 
 
+SHAPES = ("Fields", "Entity", "One of", "Subset of")
+BASE_TYPES = {"integer", "decimal", "string", "boolean", "date", "time"}
+NAME = r"[^\W\d_][\w-]*"
+ENUMERATION = re.compile(rf"one of {NAME}(?:, {NAME})*$")
+# An item starting with code: "- `<field>: <type>`, <meaning>."
+CODE_ITEM = re.compile(r"[-*]\s+`([^`]*)`(?:, .+|\.)?$")
+
+
+def is_type(text):
+    """Whether text is a type, as the grammar of model.md says."""
+    if text in BASE_TYPES or WHOLE_PATH.match(text) or ENUMERATION.match(text):
+        return True
+    if text.startswith("map from "):
+        rest = text[len("map from "):]
+        return any(is_type(rest[:m.start()]) and is_type(rest[m.end():]) for m in re.finditer(" to ", rest))
+    m = re.match(r"(?:optional|set of|list of) ", text)
+    return bool(m) and is_type(text[m.end():])
+
+
+def held_types(text):
+    """The paths a field of this type holds: all but those in the key of
+    a map."""
+    if text.startswith("map from "):
+        rest = text[len("map from "):]
+        for m in re.finditer(" to ", rest):
+            if is_type(rest[:m.start()]) and is_type(rest[m.end():]):
+                return held_types(rest[m.end():])
+        return set()
+    m = re.match(r"(?:optional|set of|list of) ", text)
+    if m:
+        return held_types(text[m.end():])
+    return {text} if WHOLE_PATH.match(text) else set()
+
+
+def clause_items(lines):
+    """The top items of a clause, each on one line: (text, origin)."""
+    out = []
+    for text, origin in lines:
+        if TOP_ITEM.match(text):
+            out.append([text.strip(), origin])
+        elif out and text.strip():
+            out[-1][0] += " " + text.strip()
+    return out
+
+
+def check_shape(sec):
+    """The shape of a type: its fields, its variants or the type it is a
+    subset of, written as the grammar of model.md says, and a tag on
+    each invariant."""
+    if not any(sec.has(w) for w in SHAPES):
+        report("model", sec.origin, f"{sec.path} has no shape: one of {', '.join(w + ':' for w in SHAPES)}")
+    for word in SHAPES:
+        found = clause_items(sec.clause(word))
+        for text, origin in found:
+            m = CODE_ITEM.match(text)
+            code = m.group(1) if m else ""
+            name, colon, type_ = code.partition(": ")
+            if word == "Subset of":
+                if not is_type(code):
+                    report("model", origin, "an item of Subset of: is a type in backticks, e.g. `string`")
+            elif not re.fullmatch(NAME, name) or not (colon or word == "One of"):
+                form = "`<variant>` or `<variant>: <type>`" if word == "One of" else "`<field>: <type>`"
+                report("model", origin, f"an item of {word}: is {form}, then `, <meaning>.` when needed")
+            elif colon and not is_type(type_):
+                report("model", origin, f"`{type_}` is no type: a section of a model.md, a base type, `one of a, b`, "
+                       "`optional T`, `set of T`, `list of T` or `map from T to U`")
+        if word == "Subset of" and len(found) > 1:
+            report("model", found[1][1], "Subset of: names one type")
+    for text, origin in clause_items(sec.clause("Invariants")):
+        if not TAG.match(text):
+            report("model", origin, "an invariant without a tag")
+
+
 def check_model(index):
     """The form of model.md: tags in its Invariants: and Definitions:
-    clauses, entities held in the state, the first section, named after
-    the domain, or State at the top level; types are sections of a
-    model.md."""
+    clauses, each type in its shape, entities held in the state, the
+    first section, named after the domain, or State at the top level;
+    types are sections of a model.md."""
     for path, origin in index.types:
         if not re.search(r"(?:^|/)model/[a-z0-9-]+$", path):
             report("model", origin, f"{path} is used as a type, but is no section of a model.md")
@@ -2044,6 +2117,7 @@ def check_model(index):
                 t = TAG.match(text)
                 if t and origin not in allowed:
                     report("model", origin, f"tag [{t.group(2)}] outside the Invariants: and Definitions: clauses")
+            check_shape(sec)
         if section_file(rel):
             continue   # a file of _model/: the state is checked in model.md alone
         entities = [sec for sec in sections[1:] if sec.has("Entity")]
@@ -2054,9 +2128,12 @@ def check_model(index):
             report("model", state.origin, f"the first section, the state, is named after the domain /{domain}")
         elif not domain and slug(state.name) != "state":
             report("model", state.origin, "the first section, the state, is named State at the top level")
-        held = "\n".join(t for t, _ in state.lines)
+        held = set()
+        for text, _ in clause_items(state.clause("Fields")):
+            m = CODE_ITEM.match(text)
+            held |= held_types(m.group(1).partition(": ")[2]) if m else set()
         for sec in entities:
-            if not re.search(re.escape(sec.path) + r"(?![\w-])", held):
+            if sec.path not in held:
                 report("model", sec.origin, f"entity {sec.path} is held in no field of the state {state.path}")
 
 

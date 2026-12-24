@@ -510,9 +510,9 @@ the top level, is the state: everything the domain stores.
   `map from T to U`.
 - `Invariants:` hold in every state: a value that breaks one is not of
   the type.
-- A field typed as an entity is a reference to one held in the state.
-  Deleting an entity leaves no reference to it: an `optional` one then
-  names none.
+- The state holds the entities. A field typed as an entity designates
+  one, it does not copy it. What becomes of it when that entity is
+  deleted is said by the operation or the model.
 
 ### operations.md
 
@@ -524,7 +524,8 @@ migration. It holds however it is called, and is atomic.
   whole. `Otherwise` is the last.
 - `Effect:` lists every change; what it does not name stays as it was.
   No `Effect:` means no change; no `Result:`, nothing returned.
-- An effect and a result read the state before the operation.
+- An effect and a result read the state before the operation. An entity
+  given in a result is as the effect leaves it.
 - "any value such that", `free`: the human does not care which; tests
   accept every fitting value, and the invariants still hold.
 - `runs <operation>`: applies the effect of that operation's matching

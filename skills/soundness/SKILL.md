@@ -59,6 +59,11 @@ has no obligation: it keeps the existing behavior, unchecked.
   state after a case meets every invariant of its domain.
 - [dependents] It also meets the invariants of every domain that
   depends on its domain.
+- [references] For each entity a case deletes, what becomes of every
+  field that may designate it, in its domain and in those that depend on
+  it, is said: by the case, a same-name extension or the model, unless a
+  guard excludes that there is one. Whatever is said is right; only a
+  silence is a finding.
 - [determined] A case fixes the state after it and its result, but
   for the values it leaves free.
 - [well-defined] A definition reads only its arguments and the fields

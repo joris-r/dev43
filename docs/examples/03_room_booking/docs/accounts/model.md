@@ -90,4 +90,4 @@ Meaning:
 
 Entity:
 - `session: optional /accounts/model/session`, the session its
-  browser keeps; absent while signed out.
+  browser keeps; absent while signed out, and once it is deleted.

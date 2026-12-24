@@ -44,9 +44,14 @@ script.
   `Dev43-Specification` trailer is `partial`. A same-name extension is in another domain and adds no
   case, input or result.
 - [model] In `model.md`, a tag is in an `Invariants:`,
-  `Definitions:` or `Statements:` clause; an entity is held in a field of the state, the first
-  section, named after its domain, or `State` at the top level; a path used as a type is a section
-  of a `model.md`, and cites like any other.
+  `Definitions:` or `Statements:` clause; each invariant has a tag; a
+  section has its shape, one of `Fields:`, `Entity:`, `One of:` or
+  `Subset of:`; each field, variant and `Subset of:` type is written as
+  the grammar of [model.md](model.md#grammar) says; an entity is held
+  in a field of the `Fields:` of the state, other than as the key of a
+  map; the state is the first section, named after its domain, or
+  `State` at the top level; a path used as a type is a section of a
+  `model.md`, and cites like any other.
 - [definitions] A definition is a tag, then its signature, under the
   same name, unique among its domain and the domains it depends on. A
   call, alone in its backticks, names a definition of these, at the
