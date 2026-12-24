@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, a state or an input that no case settles, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance or where an operation runs; the human may also call it on the whole of docs/.
+description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance or where an operation runs; the human may also call it on the whole of docs/.
 ---
 
 # Soundness
@@ -9,8 +9,8 @@ Load `dev43:core` first if it is not loaded.
 
 Goal: find where the specification is unsound, open or incoherent: a
 case of an operation that can break an invariant, as the proof
-obligations of the B method would, a state or an input no case
-settles, and a document that contradicts another. It is reasoning,
+obligations of the B method would, an effect or a result left
+vague, and a document that contradicts another. It is reasoning,
 not proof: it reports counterexamples and undecided obligations, never
 that the specification is proved.
 
@@ -47,7 +47,9 @@ that the specification is proved.
 Each section checks one document against those its heading names.
 
 The state after a case is what its `Effect:` states, the rest
-unchanged; a case without it changes nothing. An `unspecified` case
+unchanged; a case without it changes nothing. Outside all its guards,
+an operation changes nothing and returns nothing: this keeps the
+invariants, and is no finding. An `unspecified` case
 has no obligation: it keeps the existing behavior, unchecked.
 
 ### Operations against the model
@@ -77,7 +79,8 @@ has no obligation: it keeps the existing behavior, unchecked.
 - [extension] An extension refines the operation it extends: where
   an inherited case applies, it keeps that case's effect and result,
   adding with `applies, and:` only effects outside its frame; its own
-  cases replace only an inherited free case, and refine it; the two
+  cases replace only an inherited free case, and refine it; outside
+  all the guards of that operation, it does nothing; the two
   together keep the invariants linking their domains.
 - [state] Every value an operation reads or changes is declared in
   the model, every value it changes is of its domain, and every field

@@ -19,7 +19,7 @@ written before the implementation and are read-only during it.
    specification gives the cases; choose here the values that exercise
    them, edges included.
 3. Raise to the human only what the specification must settle: a
-   state or an input no case settles, a statement that cannot be
+   vague effect or result, a statement that cannot be
    tested, a new need for the test clauses of `technical.md`. Each one is a
    change of the specification (see `dev43:core`, Late points); a
    statement accepted as not testable gets a `!` tag.

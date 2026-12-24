@@ -1274,9 +1274,10 @@ def check_case_form(op, check="operations"):
     if not numbered:
         if len(cases) > 1:
             report(check, cases[1].origin, f"{op.path}: several cases are numbered")
-        elif re.match(r"^(?:When|Otherwise)\b", cases[0].head):
-            report(check, cases[0].origin, f"{op.path}: a single case is unnumbered, without a guard")
-        return
+            return
+        if cases[0].head.startswith("Otherwise"):
+            report(check, cases[0].origin, f"{op.path}: Otherwise follows other cases")
+            return
     for k, case in enumerate(cases):
         last = k == len(cases) - 1
         where = f"{op.path}/{slug(case.tag)}"
@@ -1286,16 +1287,18 @@ def check_case_form(op, check="operations"):
             if case.adds and not case.items:
                 report(check, case.origin, f"{where}: applies, and: is followed by its Effect:")
             continue
-        if case.head.startswith("Otherwise"):
-            if not last:
-                report(check, case.origin, f"{where}: Otherwise is the last case")
-        elif last:
-            report(check, case.origin, f"{where}: the last case is Otherwise")
+        if case.head.startswith("Otherwise") and not last:
+            report(check, case.origin, f"{where}: Otherwise is the last case")
         if case.head.startswith(("When ", "Otherwise")):
+            if EFFECT_OR_RESULT.search(case.head):
+                report(check, case.origin, f"{where}: Effect: and Result: are items under the guard")
+                continue
             end = ":" if case.items else "."
             if not case.head.endswith(end):
                 report(check, case.origin,
                        f"{where}: the guard ends with {end!r}, " + ("items follow" if case.items else "no item follows"))
+        elif not case.number:
+            continue    # a single case needs no guard
         elif case.head:
             report(check, case.origin, f"{where}: a numbered case starts with its guard")
         elif not case.items or not COMPOUND.match(case.items[0]):

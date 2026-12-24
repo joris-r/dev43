@@ -521,7 +521,8 @@ migration. It holds however it is called, and is atomic.
 `Initial state:` is the state before the first one.
 
 - `Cases:` are read in order: the first whose guard holds applies,
-  whole. `Otherwise` is the last.
+  whole. `Otherwise` always holds. Outside all the guards, the
+  operation changes nothing and returns nothing.
 - `Effect:` lists every change; what it does not name stays as it was.
   No `Effect:` means no change; no `Result:`, nothing returned.
 - An effect and a result read the state before the operation. An entity

@@ -5,13 +5,17 @@
 An operation is the only way to read or change the state, besides a
 migration. It is a set of guarded cases: in a state, for some inputs, it
 changes the state and gives a result. One that only reads has no effect,
-and its cases say who may read what. Together the cases settle every
-input in every state, however the operation is called.
+and its cases say who may read what. With the model, the operations
+define the possible safe behavior: outside all its guards, an operation
+changes nothing and returns nothing, however it is called.
 
 Look for every way a call can turn out: refused, without effect, done.
 What changes the effect, the result or the answer is a case of its own.
 Then check each case against the invariants of the model: an effect that
 could break one needs a guard, or a wider effect.
+
+A case that does nothing adds no behavior, but gives a tag: write it
+when a test or an interface has to cite that call.
 
 Sharing between operations:
 
@@ -59,9 +63,11 @@ Cases:
 
 Cases:
 
-- Numbered, read in order, the last one `Otherwise`. A single case is
-  unnumbered, without a guard: `- [<tag>] Effect: <change>.`
-- An input typed as an entity may name none: a case covers it.
+- Numbered, read in order. `Otherwise`, a guard that always holds, is
+  optional, and only the last one. A single case is unnumbered, with a
+  guard or without: `- [<tag>] Effect: <change>.`
+- An input typed as an entity may name none: a case that uses the
+  entity has a guard, or a case before it, that excludes this.
 - An input meets the invariants of its type: no case checks them again.
 - An effect changes only the state of its domain. It changes another
   domain's by running an operation of that domain, which it depends on.
@@ -99,7 +105,9 @@ which it does not find in the state before.
 ## Extensions
 
 An extension refines an operation: where an inherited case applies, it
-does at least the same. It names again every input, with its type or a
+does at least the same, and outside all the guards of the operation it
+extends, it does nothing either. To leave room for cases of extensions,
+an operation writes a `free` case. An extension names again every input, with its type or a
 wider one, and lists every inherited case, in order, with its tag, by
 the path of the operation that states it.
 

@@ -1,8 +1,9 @@
 # operations.md
 
-How the state changes, and what each call gets back. An operation
-takes inputs, and its cases settle every input in every state: each
-case is a guard, an effect on the state, a result.
+With [model.md](model.md), the possible safe behavior: how the state
+may change, and what each change gives back. An operation takes
+inputs, and its cases say what it may do: each case is a guard, an
+effect on the state, a result.
 
 An operation holds however it is called: the interfaces run it, give
 its inputs, and hold no condition on the model. Nothing reaches the
@@ -60,9 +61,12 @@ Cases:
 - A case is a guarded command: a guard, an effect, a result. The
   result varies from case to case.
 - Cases are numbered, read in order: each guard includes "and none
-  above holds". The last one is `Otherwise:`, so that every call has a
-  case.
-- An operation with one case writes it unnumbered, without a guard.
+  above holds".
+- `Otherwise:` is a guard that always holds, for the last case only.
+- Outside all its guards, an operation changes nothing and returns
+  nothing. What the caller is told is a matter of the interfaces.
+- An operation with one case writes it unnumbered, with a guard or
+  without.
 - A guard of one condition is on the case's line:
   `When <condition>:` when items follow, `When <condition>.`
   otherwise.
@@ -131,6 +135,43 @@ Cases:
 
 `zone`, `price` and `delivery-days` are definitions of its `model.md`.
 
+## Semantics
+
+An operation is a guarded command of the refinement calculus. With the
+guards G1 to Gn and the bodies S1 to Sn, it is the choice between:
+
+```
+G1                      → S1
+not G1 and G2           → S2
+...
+not (G1 or ... or Gn)   → skip
+```
+
+`skip` changes nothing and returns nothing. These two are the same
+operation; the second one gives a tag to the call outside the guard:
+
+```
+Cases:
+- [divided] When `b` is not 0:
+  - Result: `quotient: integer`, `a` / `b`, rounded down.
+```
+
+```
+Cases:
+1. [by-zero] When `b` is 0.
+2. [divided] Otherwise:
+   - Result: `quotient: integer`, `a` / `b`, rounded down.
+```
+
+The guards, the effects and the results are free choices, under two
+obligations:
+
+- Invariants: when the invariants hold and the guard of a case holds,
+  they hold after its effect, whichever value it chooses. `skip` keeps
+  them.
+- Refinement: an extension refines the operation it extends, as
+  [Extension](#extension) says.
+
 ## Definitions
 
 - The rules of every definition are in
@@ -179,7 +220,12 @@ which keeps the invariants alone. An `Effect:` line runs it:
 
 An extension is declared by `Extends:`, the path of the operation
 it extends. It is a refinement
-of the operation it extends. Every operation can be extended, and
+of the operation it extends: what is true after every possible run of
+that operation is true after every run of the extension, the
+state and the results the extension adds left aside. So it may narrow
+a choice, e.g. a `free` case, and where the operation it extends does
+nothing, it does nothing to that operation's state.
+Every operation can be extended, and
 each one is a specification: tests cite its cases, run through any
 operation extending it.
 

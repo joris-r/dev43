@@ -76,8 +76,9 @@ Cases:
 ## Cases
 
 - The cases follow the rules of `operations.md`: numbered, read in
-  order, the last one `Otherwise:`; one case unnumbered, without a
-  guard; a case without `Effect:` changes nothing. No `Result:`.
+  order, `Otherwise:` only as the last one; one case unnumbered. A case
+  without `Effect:`, or data outside all the guards, changes nothing.
+  No `Result:`.
 - The effects read the stored data before the migration. A step that
   reads what another leaves is a migration of its own, `After:` it.
 - A case reads `now`, the time the migration runs, when it needs it.

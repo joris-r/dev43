@@ -66,8 +66,8 @@ A change of `docs/` also fixes the patches of the features it breaks, as
 Tests and code are derived from the specification by agents who cannot
 ask: what it does not say is lost, and what it says binds them.
 
-- **Closed**: the model declares all the data, the operations settle
-  every input in every state, the interfaces give every outcome an
+- **Closed**: the model declares all the data, the operations say
+  all that may change it, the interfaces give every outcome an
   answer.
 - **Minimal**: a line stays only if the specification would be open
   without it, or if the human would care about another choice (silver
@@ -218,8 +218,8 @@ In this order, fixing what fails before the next:
    runs: confirm each is intended.
 2. Your own review of the change:
    - [placement] Every statement is in its document.
-   - [closed] Every value used is declared; every input in every state
-     has its case.
+   - [closed] Every value used is declared; every behavior the change
+     asks for has its case.
    - [meaning] Every type, field and variant states its meaning, unless
      its name makes it obvious.
    - [duplicate] Nothing is stated twice or derivable from another line.

@@ -32,10 +32,11 @@ script.
   The script also lists, for each changed operation, its dependent
   domains and its extensions: they are the input of [soundness].
 - [operations] In `operations.md`, each operation has `Cases:`:
-  one unnumbered case without a guard, or numbered cases, the last
-  `Otherwise`; a guard on the case's line ends with `:` when items
-  follow, `.` otherwise; a case without one starts with
-  `- When all of:` or `- When any of:`. An extension names every
+  one unnumbered case, or numbered cases; `Otherwise` is only the last
+  of numbered cases; a guard on the case's line ends with `:` when items
+  follow, `.` otherwise; a numbered case without one starts with
+  `- When all of:` or `- When any of:`; an effect or a result is never
+  on the line of a guard. An extension names every
   inherited input and lists every inherited case in order, with its
   tag, but a free one its own cases replace; its own cases have new
   tags; `applies, and:` only in another domain than the operation it

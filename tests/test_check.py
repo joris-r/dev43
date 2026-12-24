@@ -609,12 +609,25 @@ class Operations(Project):
         self.assertIn("/boards/operations/count has no Cases:",
                       self.boards("Cases:\n- [count]", "- [count]"))
 
-    def test_the_last_numbered_case_is_otherwise(self):
-        self.assertIn("/boards/operations/rename/renamed: the last case is Otherwise",
-                      self.boards("4. [renamed] Otherwise:", "4. [renamed] When `title` is new:"))
+    def test_otherwise_is_optional_and_only_last(self):
+        self.assertIn("All checks pass.",
+                      self.boards("4. [renamed] Otherwise:", "4. [renamed] When `title` is new:", code=0))
+        self.assertIn("/boards/operations/item-request/unknown: Otherwise is the last case",
+                      self.boards("2. [unknown] When no item has `id`.", "2. [unknown] Otherwise."))
 
-    def test_a_single_case_is_unnumbered_without_a_guard(self):
-        self.assertIn("a single case is unnumbered, without a guard",
+    def test_a_single_case_is_unnumbered_with_or_without_a_guard(self):
+        count = "- [count] Result: `count: integer`, the number of items.\n"
+        result = "  - Result: `count: integer`, the number of items.\n"
+        self.assertIn("All checks pass.",
+                      self.boards(count, "- [count] When there are items:\n" + result, code=0))
+        self.assertIn("All checks pass.",
+                      self.boards(count, "- [count]\n  - When any of:\n    - an item is new;\n"
+                                  "    - an item is old.\n" + result, code=0))
+        self.assertIn("/boards/operations/count/count: the guard ends with ':'",
+                      self.boards(count, "- [count] When there are items.\n" + result))
+        self.assertIn("/boards/operations/count: Otherwise follows other cases",
+                      self.boards(count, "- [count] Otherwise:\n" + result))
+        self.assertIn("/boards/operations/count/count: Effect: and Result: are items under the guard",
                       self.boards("- [count] Result:", "- [count] When there are items. Result:"))
         self.assertIn("several cases are numbered",
                       self.boards("- [count] Result: `count: integer`, the number of items.\n",
@@ -1969,7 +1982,7 @@ class Migrations(Project):
         out = self.check("spec", code=1)
         self.assertIn("/users/migrations/name-trim: a migration has no Inputs:", out)
         self.assertIn("/users/migrations/name-trim/trimmed: a migration has no Result:", out)
-        self.assertIn("/users/migrations/name-lines/lines: the last case is Otherwise", out)
+        self.assertIn("/users/migrations/name-lines/lines: its first item is - When all of:", out)
 
     def test_after_cites_migrations_with_no_cycle(self):
         self.write("docs/users/migrations.md", MIGRATIONS.replace(

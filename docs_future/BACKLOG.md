@@ -57,6 +57,10 @@ See also https://github.com/joris-r/dev43/issues
   - `security.md`, `scenarios.md`, `performance.md`, `technical.md`;
   - `contents.md`, `design.md`;
   - `README.md`: what every document shares, tags, paths, clauses.
+- v5: interfaces: say what `api.md` and `ui.md` answer when the values
+  are outside all the guards of an operation. Such a call has no tag,
+  and the interfaces have one line per case. In `ui.md`, `No answer:`
+  could cover it, but would mix it with a network failure.
 - Soundness bench, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a

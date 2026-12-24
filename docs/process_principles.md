@@ -70,7 +70,7 @@ error in an earlier one, the work returns to it.
 The specification is the only artifact the human reviews, and agents
 derive tests and code from it without asking. So it is closed: the
 model declares all the data, with its meaning, types and invariants;
-the operations settle every input in every state; the UI gives every
+the operations say all that may change it; the UI gives every
 operation a trigger and every outcome a display.
 
 Each document has one role. The model says what holds in every state,
@@ -164,8 +164,7 @@ without need.
 
 An agent in a fresh context then checks its soundness, after the
 proof obligations of the B method: the initial state meets the
-invariants, the cases of an operation settle each state and input,
-every operation keeps the invariants, including those of
+invariants, every operation keeps the invariants, including those of
 dependent domains, every extension keeps the operation it extends,
 and a migration brings existing data to a changed invariant. It also
 checks that the documents agree: the operations use only declared
