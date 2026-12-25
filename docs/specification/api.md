@@ -36,6 +36,10 @@ Runs:
 With:
 - `<input>`: <source>
 
+Invalid:
+- [<tag>] When <condition on the inputs>: <status and body, or output
+  and exit code>.
+
 Answers:
 - [<case>] <Status and body, or output and exit code.>
 
@@ -60,7 +64,7 @@ Answers:
 - Two calls running the same operation, e.g. by HTTP and by a
   command line, are two sections, each tested on its own.
 - A call's clauses are in this order: `Call:` or `Trigger:`, `Runs:`,
-  `With:` when needed, `Answers:`.
+  `With:` and `Invalid:` when needed, `Answers:`.
 - `Call:` is its binding: what the caller sends.
 - A call by the system has `Trigger:` in place of `Call:`, its one
   item tagged. A trigger may be an answer of `outbound.md`, by its
@@ -76,6 +80,12 @@ Answers:
   `` 201 with `{"login": "<login>"}` ``.
 - A call that reaches no operation is answered under `Statements:`
   of the anonymous section, also a call whose fetch fails.
+- The values that no guard of the operation accepts are answered under
+  `Invalid:` of the call, one item per condition, as
+  [the interfaces](README.md#interfaces) say, under a tag that is no case:
+  `` - [by-zero] When `b` is 0: 422, error `by-zero`. `` They are read in
+  order, once the types are checked; the first that holds gives the
+  answer, and the operation does not run.
 
 ## Running an operation
 

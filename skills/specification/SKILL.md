@@ -193,6 +193,11 @@ state, a change of it or a computed input belongs to an operation.
   `visitor`, and `now`.
 - It checks what it receives by type alone, and says what it answers to
   a value not of its type or to a failed fetch: no operation runs then.
+- It answers under `Invalid:` the values that no guard of the operation
+  accepts, each by a condition on the values of the inputs alone: no
+  state, no field of an entity, no input a fetch gives. Together they
+  cover every call outside the guards; a refusal that depends on anything
+  else is a case of the operation.
 - It answers each case of the operation, tagged with the case's tag;
   cases with the same answer share its line, `- [member], [other]`;
   an `unspecified` case by `Unspecified.` A case

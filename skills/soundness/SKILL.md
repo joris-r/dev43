@@ -48,9 +48,10 @@ Each section checks one document against those its heading names.
 
 The state after a case is what its `Effect:` states, the rest
 unchanged; a case without it changes nothing. Outside all its guards,
-an operation changes nothing and returns nothing: this keeps the
-invariants, and is no finding. An `unspecified` case
-has no obligation: it keeps the existing behavior, unchecked.
+an operation has no transition: this breaks no invariant, and the
+interfaces that run it answer (see [refused]). An
+`unspecified` case has no obligation: it keeps the existing behavior,
+unchecked.
 
 ### Operations against the model
 
@@ -70,13 +71,19 @@ has no obligation: it keeps the existing behavior, unchecked.
 - [determined] A case fixes the state after it and its result, but
   for the choices it leaves open.
 - [well-defined] A definition reads only its arguments and the fields
-  reached from them, and has one value for all of them.
-- [feasible] Where an effect or a result takes any value such that a
-  condition holds, some value meets it in every state where the case
-  applies.
+  reached from them, and has one value for all of them. Each part of a
+  guard, an effect or a result has a value where it is read, given that no
+  case above applies, that the conditions above it in its `all of:` hold,
+  or in its `any of:` do not, and, in an effect or a result, that the
+  guard holds:
+  a divisor is not 0, an `optional` has a value, an entity exists, the
+  first of a list is of one not empty. The same for a migration.
+- [feasible] In every state where a case applies, some state after and
+  some result meet its effect and its result, whatever the words that
+  leave a choice.
 - [parallel] The effects of a case, the operations it runs included,
   change different data; each operation it runs keeps the invariants
-  alone.
+  alone, and one of its cases applies whenever the case does.
 - [refinement] After `applies, and:`, a refinement only changes the
   state of its own domain, or narrows a choice the case leaves open:
   what it says of the rest is allowed by the case, and some value
@@ -95,11 +102,13 @@ changed by its `Earlier:`:
   invariants of its domain and of every domain that depends on it. A
   change of the state, a type or an invariant within it, that a
   released state may break has its migration.
+  Data outside all its guards already meets the model.
+- [migration-order] Two migrations that `After:` leaves unordered: neither
+  reads or changes what the other changes.
 - [migration-determined] A case fixes the state after it, but for
   the choices it leaves open.
-- [migration-feasible] Where an effect takes any value such that a
-  condition holds, some value meets it in every state where the case
-  applies.
+- [migration-feasible] In every state where a case applies, some state
+  after meets its effect.
 - [migration-state] Every value a migration reads is declared in the
   model or in its `Earlier:`, and every value it changes is of its
   domain.
@@ -119,6 +128,11 @@ changed by its `Earlier:`:
   that one names is in the run's section. It has an
   outcome under `Invalid:` for each input whose source can hold a
   value outside its type.
+- [refused] For each run of `ui.md` and each call of `api.md`, every call
+  outside all the guards of the operation meets a condition under
+  `Invalid:`, and none that a guard accepts does. The condition reads
+  only the values of the inputs: no state, no field of an entity, no
+  input a fetch gives. A refusal that depends on these lacks its case.
 - [double-run] A control whose run changes the state, as the
   `Effect:` of its operation says, is `disabled while a run of` its
   event `waits`, unless a second run leaves the state as one run does:

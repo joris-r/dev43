@@ -6,7 +6,7 @@ inputs, and its cases say what it may do: each case is a guard, an
 effect on the state, a result.
 
 An operation holds however it is called: the interfaces run it, give
-its inputs, and hold no condition on the model. Nothing reaches the
+its inputs, and hold no condition on the state. Nothing reaches the
 state but through an operation, or a migration of stored data
 ([migrations.md](migrations.md)).
 
@@ -63,19 +63,25 @@ Cases:
 - Cases are numbered, read in order: each guard includes "and none
   above holds".
 - `Otherwise:` is a guard that always holds, for the last case only.
-- Outside all its guards, an operation changes nothing and returns
-  nothing. What the caller is told is a matter of the interfaces.
+- Outside all its guards, an operation has nothing to say: there is no
+  transition. What the caller is told is a matter of
+  [the interfaces](README.md#interfaces).
+- A case without effect nor result only gives a tag to a call, for an
+  interface to answer or a test to cite. An interface needs it when what
+  it answers depends on the state, e.g. `[taken]`. When it depends only
+  on the inputs, the writer chooses: such a case, or `Invalid:` in the
+  interface.
 - An operation with one case writes it unnumbered, with a guard or
-  without.
+  without. Without one, an effect and a result together are its items.
 - A guard of one condition is on the case's line:
   `When <condition>:` when items follow, `When <condition>.`
   otherwise.
   A guard of several is the case's first item, `- When all of:` or
   `- When any of:`, its conditions under it.
 - A case has one tag: its conditions share it. Each condition that
-  changes the effect, the result or the interfaces' answer makes a
-  case of its own. Within a case, the effect and the result apply
-  whole, whenever its guard holds.
+  changes the effect or the result makes a case of its own, and each
+  condition on the state that changes the interfaces' answer. Within a
+  case, the effect and the result apply whole, whenever its guard holds.
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
   It changes only the state of its domain; what it does not name
@@ -87,7 +93,9 @@ Cases:
   So all that can change the state of a domain is in that domain, its
   refinements of other domains' operations included.
 - `Result:` gives values back, each typed like an input, one line
-  each when several. A case without it returns nothing.
+  each when several. A case without it returns nothing. A deleted entity
+  has no field left to read: the result gives the values themselves, read
+  in the state before, e.g. the text of a removed task.
 - An effect or a result may be any value such that a condition holds,
   e.g. `an id no card has`, or any `<slug>` such that
   `free-slug(<slug>, name, state.slugs)`: which one does not
@@ -135,44 +143,6 @@ Cases:
 ```
 
 `zone`, `price` and `delivery-days` are definitions of its `model.md`.
-
-## Semantics
-
-An operation is a guarded command of the refinement calculus. With the
-guards G1 to Gn and the bodies S1 to Sn, it is the choice between:
-
-```
-G1                      → S1
-not G1 and G2           → S2
-...
-not (G1 or ... or Gn)   → skip
-```
-
-`skip` changes nothing and returns nothing. These two are the same
-operation; the second one gives a tag to the call outside the guard:
-
-```
-Cases:
-- [divided] When `b` is not 0:
-  - Result: `quotient: integer`, `a` / `b`, rounded down.
-```
-
-```
-Cases:
-1. [by-zero] When `b` is 0.
-2. [divided] Otherwise:
-   - Result: `quotient: integer`, `a` / `b`, rounded down.
-```
-
-The guards, the effects and the results are free choices, under two
-obligations:
-
-- Invariants: when the invariants hold and the guard of a case holds,
-  they hold after its effect, whichever value it chooses. `skip` keeps
-  them.
-- Refinement: what is true after every possible run of an operation is
-  true after every run of its [refinement](#refinement), the state the
-  refinement adds left aside.
 
 ## Definitions
 
@@ -315,3 +285,178 @@ Cases:
      - no association has `<slug>`;
      - a new association, whose one manager is `<user>`.
 ```
+
+## Grammar
+
+The notation is the one of [model.md](model.md#grammar), as are `type`,
+`tag`, `definitions` and `statements`. In `_operations/`, each section
+is a file, its title in place of the heading.
+
+```
+document    ::= [ initial ] [ statements ] { section }
+initial     ::= "Initial state:" { "- [" tag "] " <state> }
+section     ::= operation | refinement
+operation   ::= "## " <name>
+                [ purpose ] [ inputs ] [ definitions ] cases
+refinement  ::= "## " <name>
+                [ purpose ] refines [ inputs ] [ definitions ]
+                listed-cases
+
+purpose     ::= "Purpose:"     { "- " <purpose> }
+refines     ::= "Refines:"     "- " operation-path
+inputs      ::= "Inputs:"      { "- `" <input> ": " type "`" }
+
+cases       ::= "Cases:"       ( "- " only | numbered { numbered } )
+numbered    ::= number ". " case
+only        ::= case | "[" tag "] " effect-or-result
+              | "[" tag "]" body
+case        ::= "[" tag "] " guard "."
+              | "[" tag "] " guard ":" body
+              | "[" tag "] " guard ": unspecified."
+              | "[" tag "]" compound [ body ]
+guard       ::= "When " <condition> | "Otherwise"
+compound    ::= "- When " conditions
+conditions  ::= ( "all of:" | "any of:" ) { "- " condition }
+condition   ::= <condition> | conditions
+
+body        ::= "- " effect | "- " result
+              | "- " effect "- " result
+              | "- Unspecified."
+effect-or-result
+            ::= effect | result
+effect      ::= "Effect: " change | "Effect:" { "- " change }
+change      ::= <change of the state> | run
+run         ::= "runs " operation-path
+                [ " with " <value> { ", " <value> } ]
+result      ::= "Result: " returned | "Result:" { "- " returned }
+returned    ::= "`" <name> ": " type "`, " <value>
+
+listed-cases
+            ::= "Cases:"       ( "- " listed | numbered-listed
+                                 { numbered-listed } )
+numbered-listed
+            ::= number ". " listed
+listed      ::= "[" tag "] " case-path " applies."
+              | "[" tag "] " case-path " applies, and:" body
+
+operation-path
+            ::= [ "/" <domain> ] "/operations/" <section>
+case-path   ::= operation-path "/" tag
+```
+
+- `Otherwise` is only in the last of several cases.
+- The items of a list end with `;`, the last one with `.`.
+- `- Unspecified.` ends only a case with a compound guard. A listed
+  case has none.
+
+## Semantics
+
+### Transitions
+
+An operation is a set of transitions between valid
+[states](model.md#state), the safe ones. A transition has:
+
+- a label: the operation, the case, and a value of its type for each
+  input;
+- the state before and the state after;
+- the result, a value for each name the case returns.
+
+The cases give the transitions, by predicates written in prose:
+
+- a guard, on the state before and the inputs;
+- an effect, on these and the state after;
+- a result, on all of these and the values returned.
+
+From a valid state, with given inputs, the first case whose guard holds
+applies. Its transitions are all those that meet its effect and its
+result. When several do, whatever the words that leave the choice, each is
+allowed, and the specification does not say which one happens.
+
+A predicate is precise even when it leaves a choice: for any state after
+and any result, a reader can tell whether it allows them.
+
+A case without effect is a transition like another, whose state after is
+the state before.
+
+When no guard holds, there is no transition: the operation has nothing to
+say. An input not of its type has none either. In both, what the caller
+is told belongs to [the interfaces](README.md#interfaces).
+
+As a guarded command of the refinement calculus, with the guards G1 to Gn
+and the bodies S1 to Sn, an operation is the choice between:
+
+```
+G1                                   → S1
+not G1 and G2                        → S2
+...
+not (G1 or ... or Gn-1) and Gn       → Sn
+```
+
+These two change the state in the same way. The second has one more
+label, `by-zero`, which an interface answers and a test cites:
+
+```
+Cases:
+- [divided] When `b` is not 0:
+  - Result: `quotient: integer`, `a` / `b`, rounded down.
+```
+
+```
+Cases:
+1. [by-zero] When `b` is 0.
+2. [divided] Otherwise:
+   - Result: `quotient: integer`, `a` / `b`, rounded down.
+```
+
+The transitions of an `unspecified` case are those of the existing code.
+
+### Effects
+
+- An effect says which values the data it names may have in the state
+  after. All other data of its domain has the same value as in the state
+  before. E.g. "the item has `title`" changes neither its owner nor the
+  other items.
+- The items of an effect hold together, as one conjunction: each reads the
+  state before, and no two change the same data.
+- A local name, e.g. `<session>`, stands for one value, the same in the
+  effect and the result.
+- A new entity has an identity that no entity had before. A deleted one
+  is no longer in the state.
+- `runs <operation>` stands for the effect of the case that the given
+  inputs select, in the state before. The guard of the running case
+  ensures that one applies.
+
+### Refinements
+
+- An operation and its refinements are one transition. Its label is the
+  one of the operation; each domain says what its own data may be in
+  the state after.
+- `applies, and:` is a conjunction: the refinement meets the effect and
+  the result of the case, and what it adds. So it can narrow a choice,
+  never widen it.
+- What is true after every possible transition of an operation is true
+  after every transition of its refinement, the state the refinement
+  adds left aside.
+
+### Obligations
+
+The guards, the effects and the results are free choices, provided that:
+
+- **Initial state:** it is valid.
+- **Invariants:** from a valid state, every transition of an operation,
+  with all its refinements, leads to a valid state.
+- **Well-definedness:** each part of a guard, an effect or a result has a
+  value where it is read, as for a [definition](README.md#definitions).
+  What gives it one may be:
+  - for a guard, that no case above applies, e.g. a guard reads
+    `item.user` after a case "When `item` names no item"; within `all of:`,
+    that the conditions above it hold; within `any of:`, that they do not;
+  - for an effect or a result, the guard of its case, and that no case
+    above applies.
+- **Feasibility:** when a case applies, some state after and some result
+  meet its effect and its result, those of every refinement included.
+- **Runs:** an operation run by another keeps the invariants alone, and one
+  of its cases applies.
+
+`dev43:soundness` checks them by reasoning, as
+[process_principles.md](../process_principles.md#checks) says.

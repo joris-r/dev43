@@ -57,8 +57,9 @@ Cases:
 ## Earlier
 
 - Every migration has its `Earlier:`.
-- `Earlier:` states, one difference per item, only how the stored data differs from the model
-  the migration was written for; all it does not name is that model.
+- `Earlier:` states, one difference per item, only how the stored data
+  differs from the model the migration was written for; all it does not
+  name is that model.
 - A field, a type or a value that model no longer has is declared
   there with its type:
 
@@ -76,9 +77,14 @@ Cases:
 ## Cases
 
 - The cases follow the rules of `operations.md`: numbered, read in
-  order, `Otherwise:` only as the last one; one case unnumbered. A case
-  without `Effect:`, or data outside all the guards, changes nothing.
-  No `Result:`.
+  order, `Otherwise:` only as the last one; one case unnumbered. No
+  `Result:`.
+- A guard reads the stored data as a whole, so that one case applies to
+  all of it. What differs from one thing to another is in the effect,
+  e.g. "each tool with a borrower is due in 14 days; each other tool has
+  no due date".
+- A case without `Effect:`, or stored data outside all the guards, changes
+  nothing: such data already is of the model.
 - The effects read the stored data before the migration. A step that
   reads what another leaves is a migration of its own, `After:` it.
 - A case reads `now`, the time the migration runs, when it needs it.
@@ -140,14 +146,67 @@ Cases:
   after it.
 - The tests of a released migration are frozen with it.
 
-## Soundness
+## Grammar
+
+The notation is the one of [model.md](model.md#grammar), as is `tag`;
+`cases` and `effect` are those of
+[operations.md](operations.md#grammar). In `_migrations/`, each section
+is a file, its title in place of the heading.
+
+```
+document    ::= [ statements ] { section }
+section     ::= "## " <change> [ after ] earlier cases
+after       ::= "After:"       { "- " migration-path }
+earlier     ::= "Earlier:"     { "- " <difference> }
+
+migration-path
+            ::= [ "/" <domain> ] "/migrations/" <section>
+```
+
+- `cases` has no `result`, no `run` and no `unspecified`.
+- `after` is left out only in the first migration of a domain.
+
+## Semantics
+
+### Forms
+
+- **Model:** the one a migration is written for, i.e. the model of the
+  change that adds it.
+- **Earlier form:** that model, changed by `Earlier:`. It has its own
+  states and its own invariants.
+
+### Transitions
+
+- A migration is a set of transitions from the states of the earlier form
+  to the states of the model. Its label is the migration and the case.
+- The cases give them as those of an [operation](operations.md#semantics)
+  do, with one difference: outside all the guards, the data stays as it
+  is. No caller is there to be answered, and all stored data must reach
+  the model.
+- The effects follow the rules of an operation's: they read the data
+  before, apply together, and leave what they do not name.
+- `now` is one value for the whole migration.
+
+### Order
+
+- Stored data goes once through each migration it has not been through,
+  in an order that `After:` allows, before any operation runs.
+- Two migrations that `After:` leaves unordered give the same data in
+  either order: neither reads or changes what the other changes.
+- A new state, from `Initial state:`, is of the model: it needs no
+  migration.
+
+### Obligations
 
 In the change that adds it:
 
-- every state meeting the invariants of the earlier form, the model
-  changed by `Earlier:`, becomes one meeting the invariants of the
-  model;
-- every value it reads is declared in `model.md` or in `Earlier:`.
+- **Invariants:** from every state of the earlier form, the state after is
+  valid in the model, whichever case applies, and when none does.
+- **Well-definedness:** as for an
+  [operation](operations.md#obligations), on the data before.
+- **Feasibility:** when a case applies, some state after is possible.
+- **Declaration:** every value it reads is declared in `model.md` or in
+  `Earlier:`.
 
-A change of the state, a type or an invariant within it, that a
-released state may break has its migration.
+A change of the state, a type or an invariant within it, that a released
+state may break has its migration.

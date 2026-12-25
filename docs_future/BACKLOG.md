@@ -8,10 +8,9 @@ Real-world feedback: see the
 ### Form of the specification
 
 - **Grammar and semantics of each document** of `docs/specification/`,
-  as `ui.md` and `model.md` have them, one at a time.
+  as `ui.md`, `model.md`, `operations.md` and `migrations.md` have them,
+  one at a time.
   [Order](#order-of-the-grammars)
-- **Values outside all the guards** of an operation: say what `api.md`
-  and `ui.md` answer. [Difficulty](#values-outside-all-the-guards)
 - **Deletion in `operations.md`**: review it as `model.md` was. The
   model says what becomes of each field designating a deletable entity,
   the operation chooses within that.
@@ -75,17 +74,10 @@ Real-world feedback: see the
 
 ### Order of the grammars
 
-1. `operations.md`, then `migrations.md`, on the model's semantics.
-2. `api.md`, then `outbound.md`, on the semantics of `ui.md`.
-3. `security.md`, `scenarios.md`, `performance.md`, `technical.md`.
-4. `contents.md`, `design.md`.
-5. `README.md`: what every document shares, tags, paths, clauses.
-
-### Values outside all the guards
-
-Such a call has no tag, and the interfaces have one line per case. In
-`ui.md`, `No answer:` could cover it, but would mix it with a network
-failure.
+1. `api.md`, then `outbound.md`, on the semantics of `ui.md`.
+2. `security.md`, `scenarios.md`, `performance.md`, `technical.md`.
+3. `contents.md`, `design.md`.
+4. `README.md`: what every document shares, tags, paths, clauses.
 
 ### Deletion in operations.md
 

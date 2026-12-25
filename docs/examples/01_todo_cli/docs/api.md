@@ -58,4 +58,4 @@ Runs:
 
 Answers:
 - [missing] On stderr: `No task <number>.`
-- [removed] `Removed <number>: <text>`, `<text>` the text of `task`.
+- [removed] `Removed <number>: <text>`, `<text>` being `text`.

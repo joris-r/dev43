@@ -61,6 +61,8 @@ Events:
   Invalid:
   - [<input>]
     - <change>
+  - [<tag>] When <condition on the inputs>:
+    - <change>
 
   Outcomes:
   - [<case>]
@@ -194,7 +196,7 @@ something and is always up to date.
 - Arriving on a page or opening a dialog starts its elements from
   their initial values. Typing in a field changes only that field.
 - An event changes only what is on display. A condition on the
-  model, a change of it, or a computed input belongs to an operation.
+  state, a change of it, or a computed input belongs to an operation.
   An input read from what an element shows is not computed, e.g. the
   language a button is for.
 
@@ -211,6 +213,13 @@ something and is always up to date.
   tagged with the input's name: the operation does not run. The
   inputs are checked in the order of `Inputs:`, and the first that
   fails gives the outcome.
+- Then `Invalid:` holds the outcomes of the values that no guard of the
+  operation accepts, each with its condition, as
+  [the interfaces](README.md#interfaces) say, under a tag that is
+  neither an input nor a case:
+  `` - [by-zero] When `b` is 0: ``. They are read in order, once the types
+  are checked; the first that holds gives the outcome, and the operation
+  does not run.
 - `Outcomes:` holds one outcome per case of the operation, tagged
   with the case's tag, unless `Outcomes:` of the anonymous section
   answers it.
@@ -374,6 +383,8 @@ go          ::= "goes to Page " <name>
 
 run-clauses ::= [ invalid ] [ outcomes ] [ no-answer ]
 invalid     ::= "Invalid:"     { "- " tags outcome-items }
+                               { "- [" tag "] When " <condition> ":"
+                                 outcome-items }
 outcomes    ::= "Outcomes:"    { "- " tags outcome-items }
 no-answer   ::= "No answer:"   "- [" tag "]" outcome-items
 tags        ::= "[" tag "]" { ", [" tag "]" }
@@ -425,7 +436,8 @@ elements are computed again.
 
 - **Change:** sets the named elements, and only those.
 - **Run:** checks the inputs in the order of the operation's
-  `Inputs:`. The first not of its type gives its `Invalid:` outcome,
+  `Inputs:`, then the conditions of `Invalid:`. The first input not of
+  its type, or else the first condition that holds, gives its outcome,
   in this step, and nothing is sent. Otherwise the run is sent, joins
   pending, and the step goes on: nothing waits for the answer.
 - **Raise:** `<event> from <element>` occurs in the holder, with the

@@ -71,8 +71,9 @@ script.
     value of the route, a value its event raises, `Inputs:` of the
     anonymous section or `with`; an outcome runs no operation;
     outcomes follow `Invalid:`, `Outcomes:` or `No answer:`, in this
-    order, under an event that runs an operation; `Invalid:` is
-    tagged with inputs of the operation, `No answer:` holds one
+    order, under an event that runs an operation; an outcome
+    of `Invalid:` is tagged with an input of the operation, or says
+    `When <condition>:`; `No answer:` holds one
     outcome; an event runs at most one operation; `nothing:` is the
     one item of an outcome tagged `[!<case>]`; `closes` alone is in a
     dialog, `closes ./<tag>` names a dialog of its section; a value a
@@ -80,13 +81,14 @@ script.
     anonymous section may hold `No answer:`; a dialog or a component
     cites no element of a section holding it.
   - In `api.md`: a call has `Call:`, or `Trigger:`, its one item
-    tagged, then `Runs:`.
+    tagged, then `Runs:`; an item of `Invalid:` is tagged and says
+    `When <condition>: <answer>`.
   - In `outbound.md`: no line runs an operation; `After:` cites cases
     of operations; a call has `Request:`, its one item, and
     `Failure:`, its one item; a call to a callee with its own
     specification, its request starting with the path of a call of
     `api.md`, has its answers tagged with exactly the tags of that
-    call's answers.
+    call's `Invalid:` and `Answers:`.
   - The answers of a run are tagged with exactly the cases of its
     operation, cases with the same answer sharing its line, each tag
     its own path; a case the anonymous section answers has no line.

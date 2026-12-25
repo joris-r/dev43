@@ -177,7 +177,9 @@ The items of a clause or of a statement are a list:
   in order; the keys of a sort; the elements of a page, in display
   order;
 - bulleted otherwise: fields, inputs, invariants, definitions, the
-  conditions of "any of:" or "all of:".
+  conditions of "any of:" or "all of:". These are still read in the order
+  of the text: one may rely on those above it, which hold in "all of:"
+  and do not in "any of:".
 
 The lines that continue an item are indented. A nested list stays
 nested: the outcomes of an event, the ruling of a threat.
@@ -208,6 +210,14 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `language`. A condition on the state is a guard of the operation.
 - A value not of its input's type reaches no operation: the interface
   says what it answers.
+- A call that no guard of its operation accepts has no transition either:
+  the interface says what it answers, under `Invalid:`, by a condition
+  that reads only the values of the inputs, e.g. "When `b` is 0".
+  - It reads no state, no field of an entity, and no input a fetch
+    gives: a refusal that depends on these is a case of the operation.
+  - Together, the types and these conditions cover every such call.
+  - The guard still protects the state: the condition only gives the
+    answer. A definition of `model.md` that both call keeps them alike.
 - An input may come from a fetch of `outbound.md`, made once the
   types of the other inputs are checked. A failed fetch reaches no
   operation: the interface says what it answers.

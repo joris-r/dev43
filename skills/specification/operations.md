@@ -6,16 +6,19 @@ An operation is the only way to read or change the state, besides a
 migration. It is a set of guarded cases: in a state, for some inputs, it
 changes the state and gives a result. One that only reads has no effect,
 and its cases say who may read what. With the model, the operations
-define the possible safe behavior: outside all its guards, an operation
-changes nothing and returns nothing, however it is called.
+define the possible safe behavior. Each case is a set of transitions,
+labelled by the operation, the case and the inputs. Outside all its
+guards, an operation has no transition: the interfaces answer.
 
 Look for every way a call can turn out: refused, without effect, done.
-What changes the effect, the result or the answer is a case of its own.
+What changes the effect, the result or, by the state, the answer is a case
+of its own.
 Then check each case against the invariants of the model: an effect that
 could break one needs a guard, or a wider effect.
 
-A case that does nothing adds no behavior, but gives a tag: write it
-when a test or an interface has to cite that call.
+A case that does nothing adds no behavior, but gives a tag to a call. An
+interface needs it to answer a refusal that depends on the state, e.g.
+`[taken]`: it reads no state itself.
 
 Sharing between operations:
 
@@ -68,6 +71,12 @@ Cases:
   guard or without: `- [<tag>] Effect: <change>.`
 - An input typed as an entity may name none: a case that uses the
   entity has a guard, or a case before it, that excludes this.
+- What may have no value is read only where a guard gives it one, that of
+  the case or of one above: `visitor.session.user` after a case for a
+  visitor with no session. In `all of:`, a condition may rely on those
+  above it; in `any of:`, on their being false.
+- A deleted entity has no field left to read: a result gives the values
+  themselves, e.g. the text of the removed task.
 - An input meets the invariants of its type: no case checks them again.
 - An effect changes only the state of its domain. It changes another
   domain's by running an operation of that domain, which it depends on.
@@ -100,7 +109,8 @@ Calls:
 Running an operation in an `Effect:` applies the effect of its matching
 case; its result is not used. The operation run keeps the invariants
 alone. Its inputs may name a new thing of the case, e.g. `<account>`,
-which it does not find in the state before.
+which it does not find in the state before. The guard of the case ensures
+that one case of the operation run applies.
 
 ## Refinements
 
@@ -138,3 +148,14 @@ Cases:
      - no association has `<slug>`;
      - a new association, whose one manager is `<user>`.
 ```
+
+## Advice
+
+- A refusal that depends only on the inputs, e.g. a divisor of 0, may be a
+  case here, or a condition under `Invalid:` of the interfaces:
+  - a case, when several interfaces give the same reason, or when a
+    threat cites it;
+  - `Invalid:`, when the reason only serves one interface, e.g. the
+    message of a form.
+- Better still, a narrower type of `model.md` leaves nothing to refuse,
+  e.g. a /model/weight, over 0.

@@ -1103,6 +1103,32 @@ class Interfaces(Project):
                       "of /boards/operations/rename",
                       self.ui("  Invalid:\n  - [title]", "  Invalid:\n  - [name]"))
 
+    def test_an_invalid_outcome_may_have_a_condition(self):
+        old = "    - ./message shows \"A title is not empty.\"\n"
+        new = lambda head: old + f"  - {head}\n    - ./message shows \"Too long.\"\n"
+        self.ui(old, new("[long] When `title` is over\n    80 characters:"), code=0)
+        self.write("tests/test_ui.py", "# /ui/dialog-rename/save-click/title\n")
+        self.assertIn("/ui/dialog-rename/save-click/long has no test", self.check("tests", code=1))
+        self.assertIn("/ui/dialog-rename/save-click/long: an outcome of Invalid: is tagged with an input "
+                      "of /boards/operations/rename, or says When <condition>:",
+                      self.ui(old, new("[long]")))
+        self.assertIn("/ui/dialog-rename/save-click/id: the tag of an input stands for a value not of its type",
+                      self.ui(old, new("[id] When `id` is 0:")))
+        self.assertIn("tag [owner] already used in this section", self.ui(old, new("[owner] When `id` is 0:")))
+
+    def test_an_invalid_answer_of_a_call_has_a_condition(self):
+        old = "Answers:\n- [unknown]"
+        new = lambda item: f"Invalid:\n- {item}\n\n{old}"
+        long = new("[long] When `title` is over 80 characters: 422, error `long`.")
+        self.assertIn("/outbound/mirror/long is missing: each answer of /api/rename has its line",
+                      self.api(old, long))
+        self.write("docs/outbound.md", OUTBOUND.replace("- [renamed] Sent.", "- [renamed] Sent.\n- [long] Dropped."))
+        self.api(old, long, code=0)
+        for item in ("[long] 422, error `long`.", "[long] When `title` is long.", "When `title` is long: 422."):
+            self.assertIn("/api/rename: an item of Invalid: is tagged, and says When <condition>: <answer>",
+                          self.api(old, new(item)))
+        self.assertIn("tag [owner] already used in this section", self.api(old, new("[owner] When `id` is 0: 422.")))
+
     def test_no_answer_holds_one_outcome(self):
         self.assertIn("/ui/dialog-rename/save-click: No answer: holds one outcome",
                       self.ui("  - [offline]\n    - ./message shows \"Not saved, try again.\"\n",

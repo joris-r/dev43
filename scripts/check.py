@@ -87,7 +87,7 @@ CLAUSES = {
     "operations": ([["Initial state"]], [["Purpose"], ["Refines"], ["Inputs"], ["Definitions"], ["Cases"]]),
     "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
     "ui": ([["Inputs"], ["Outcomes"], ["No answer"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
-    "api": ([["Inputs"], ["Answers"]], [["Call", "Trigger"], ["Runs"], ["With"], ["Answers"]]),
+    "api": ([["Inputs"], ["Answers"]], [["Call", "Trigger"], ["Runs"], ["With"], ["Invalid"], ["Answers"]]),
     "outbound": ([], [["After", "For"], ["Request"], ["Answers"], ["Failure"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
     "design": ([], None),
@@ -1459,6 +1459,10 @@ def interface_sections(tree, kinds=INTERFACES):
 
 
 OUTCOME_CLAUSES = ("Invalid:", "Outcomes:", "No answer:")
+# The line of an outcome of Invalid: with a condition: `When \`b\` is 0:`.
+CONDITION = re.compile(r"^When\s+\S.*:$")
+# The same in api.md, its answer after it: `When \`b\` is 0: 422.`
+CONDITION_ANSWER = re.compile(r"^When\s+\S.*?:\s+\S")
 UI_LABELS = {"Does:", *OUTCOME_CLAUSES}
 
 
@@ -1639,6 +1643,7 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
             listed |= {slug(x) for x in BOUND.findall(b.text)}
         check_closes(name, sec, b, dialogs)
     present = {}       # clause -> {tag: origin}
+    conditions = {}    # tag of Invalid: -> what follows it on its line
     for c, outs in clauses.items():
         level, present[c], groups = None, {}, []
         for b in outs:
@@ -1646,6 +1651,8 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
             if b.indent == level and b.raw:
                 for r, _ in b.tags:
                     present[c][tag_slug(r)] = b.origin
+                    if c == "Invalid:":
+                        conditions[tag_slug(r)] = b.text
                 groups.append((b, []))
             elif b.indent > level:
                 if RUN.search(b.text):
@@ -1667,9 +1674,13 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
         return
     op = ops[run]
     for tag, at in present.get("Invalid:", {}).items():
-        if tag not in {slug(n) for n in op.inputs}:
+        if tag in {slug(n) for n in op.inputs}:
+            if conditions[tag]:
+                report("interfaces", at, f"{name}/{tag}: the tag of an input stands for a value not of "
+                       "its type; a condition has a tag of its own")
+        elif not CONDITION.match(conditions[tag]):
             report("interfaces", at, f"{name}/{tag}: an outcome of Invalid: is tagged with an input "
-                   f"of {run}")
+                   f"of {run}, or says When <condition>:")
     answers(lambda tag: f"{name}/{tag}", it.origin, present.get("Outcomes:", {}), [op], general_tags)
     for n in op.inputs:
         if slug(n) not in sources | listed:
@@ -1704,6 +1715,10 @@ def check_api_section(sec, ops, general_tags):
     if not (sec.has("Call") or sec.has("Trigger")):
         report("interfaces", sec.origin, f"{sec.path}: a call starts with Call:, or Trigger: for a call "
                "by the system")
+    for it in items(sec.clause("Invalid")):
+        if it.indent == 0 and not (it.raw and CONDITION_ANSWER.match(it.text)):
+            report("interfaces", it.origin, f"{sec.path}: an item of Invalid: is tagged, and says "
+                   "When <condition>: <answer>")
     runs = [p for t, _ in sec.clause("Runs") for p in PATH.findall(t)]
     if not runs:
         report("interfaces", sec.origin, f"{sec.path}: a call has Runs:, the operation it runs")
@@ -1717,14 +1732,15 @@ def check_api_section(sec, ops, general_tags):
 
 
 def api_answers(all_secs):
-    """The path of each call of api.md -> the tags of its answers."""
+    """The path of each call of api.md -> the tags of its answers, those
+    of Invalid: included."""
     out = {}
     for (domain, kind), secs in all_secs.items():
         if kind != "api":
             continue
         for sec in secs:
             if not sec.general:
-                out[sec.path] = tagged(sec.clause("Answers"))
+                out[sec.path] = {**tagged(sec.clause("Invalid")), **tagged(sec.clause("Answers"))}
     return out
 
 

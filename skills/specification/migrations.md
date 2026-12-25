@@ -37,12 +37,17 @@ Cases:
   as in the model.
 - The cases follow the form of `operations.md`, with no input and no
   result. They may read `now`.
+- A guard reads the stored data as a whole: one case applies to all of it.
+  What differs from one thing to another is in the effect, "each tool with
+  a borrower ...; each other tool ...". Data outside all the guards stays
+  as it is, and must already be of the model.
 - The effects read the data before the migration. A step that reads what
   another leaves is a migration of its own, `After:` it.
 - `After:` cites migrations of the domain or of one it depends on,
   with no cycle. In a domain, only the first migration cites none of
   its own domain: a new one cites those whose result it reads, or else
-  the last one. The order of the sections means nothing.
+  the last one. The order of the sections means nothing. Two migrations
+  left unordered change and read different data.
 - The result meets every invariant of the model, whatever the earlier
   data.
 - A released migration is never edited, nor are its tests, even when the

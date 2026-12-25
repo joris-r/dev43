@@ -441,7 +441,8 @@ In documents:
 - In sections:
   - lists of statements introduced by `<clause>:`
   - numbered lists when order matters
-  - bullet list when order is unspecified
+  - bullet list when order is unspecified; the conditions of `all of:`
+    and `any of:` are still read from the top, one relying on those above
 
 When documents are a folder `_<document>/`, the anonymous section is
 the file `_<document>/general.md`.
@@ -529,8 +530,8 @@ migration. It holds however it is called, and is atomic.
 `Initial state:` is the state before the first one.
 
 - `Cases:` are read in order: the first whose guard holds applies,
-  whole. `Otherwise` always holds. Outside all the guards, the
-  operation changes nothing and returns nothing.
+  whole. `Otherwise` always holds. Outside all the guards, there is no
+  transition: the interface answers the call.
 - `Effect:` lists every change; what it does not name stays as it was.
   No `Effect:` means no change; no `Result:`, nothing returned.
 - An effect and a result read the state before the operation. An entity
@@ -553,7 +554,8 @@ each case, and hold no condition on the state.
   the route, from `Inputs:` of the anonymous section, or from the source
   the run or the call gives.
 - A value not of its input's type reaches no operation: the interface
-  answers it.
+  answers it. `Invalid:` also answers the values no guard accepts, by a
+  condition on the inputs, once the types are checked.
 - Each outcome or answer has the tag of the case it answers. The
   anonymous section answers the cases it lists for every run or call,
   by their tag.
@@ -580,7 +582,8 @@ several sections.
   changes the section that sent it, if still on display, and its
   follow-ups fire in any case.
 - The outcomes of a run follow three clauses: `Invalid:`, one per
-  input whose value is not of its type, nothing runs; `Outcomes:`, one
+  input whose value is not of its type, then one per condition on the
+  inputs, the first that applies, nothing runs; `Outcomes:`, one
   per case; `No answer:`, no answer came, e.g. a network failure.
 - A trigger may be an outcome, by its path: that event follows it.
 
@@ -589,7 +592,8 @@ several sections.
 Each section is a call into the software: `Call:`, what the caller
 sends, or `Trigger:`, when the system calls itself, at a time or on an
 event. `Runs:` gives its operation, `With:` the sources of its inputs,
-`Answers:` the answer to each case.
+`Invalid:` the answer to the values no guard accepts, `Answers:` the
+answer to each case.
 
 A call that reaches no operation is answered under `Statements:` of the
 anonymous section.
@@ -616,7 +620,8 @@ written for, once, before any operation.
 - `After:` cites the migrations that run before it; in a domain, only
   the first cites none of its own domain. The order of the sections
   means nothing.
-- `Cases:` read as in `operations.md`.
+- `Cases:` read as in `operations.md`, each guard on the stored data as
+  a whole. Data outside all the guards stays as it is.
 - A released migration and its tests are never edited.
 
 ### security.md

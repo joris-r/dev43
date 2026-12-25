@@ -35,6 +35,10 @@ Runs:
 With:
 - `<input>`: <source>
 
+Invalid:
+- [<tag>] When <condition on the inputs>: <status and body, or output
+  and exit code>.
+
 Answers:
 - [<case>] <Status and body, or output and exit code.>
 
@@ -66,6 +70,9 @@ Answers:
 - What reaches no operation is answered under `Statements:` of the
   anonymous section: a malformed call, a failed fetch, a static file
   something outside relies on.
+- `Invalid:` answers the values no guard accepts, in order, once the types
+  are checked: `` - [by-zero] When `b` is 0: 422, error `by-zero`. `` Its
+  tags are no cases.
 
 Place: one `api.md` per domain, or one at the top level, as the project
 chooses.

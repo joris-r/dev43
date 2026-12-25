@@ -88,6 +88,8 @@ Events:
   Invalid:
   - [<input>]
     - <change>
+  - [<tag>] When <condition on the inputs>:
+    - <change>
 
   Outcomes:
   - [<case>]
@@ -153,7 +155,9 @@ Runs:
   - `Invalid:`, one per input whose source can hold a value not of its
     type, e.g. a text field, tagged with the input's name. They are
     checked in the order of the operation's inputs; the first that
-    fails answers, and nothing runs.
+    fails answers, and nothing runs. Then one per condition on the
+    inputs that no guard accepts, e.g. `` [by-zero] When `b` is 0: ``, its
+    tag neither an input nor a case; the first that holds answers.
   - `Outcomes:`, exactly the cases, tagged with the case's tag. Cases
     with the same outcome share its line, in any order:
     `- [member], [other]`. A

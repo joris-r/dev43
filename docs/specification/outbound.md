@@ -109,8 +109,8 @@ Failure:
   `Trigger:`: `[paid] On /outbound/payment/accepted.`
 - A callee with its own specification, e.g. a part released apart, is
   cited by the path of its call in `api.md`, in place of a channel
-  and a format. `Answers:` holds one item per answer of that call,
-  tagged with the answer's tag, and no other.
+  and a format. `Answers:` holds one item per answer of that call, those
+  of its `Invalid:` included, tagged with the answer's tag, and no other.
 - A callee without one, e.g. a third-party API, is described by its
   channel, its format and its answers.
 

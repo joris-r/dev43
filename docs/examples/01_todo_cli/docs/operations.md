@@ -49,4 +49,4 @@ Cases:
 2. [removed] Otherwise:
    - Effect: the task `<task>` such that `number-of(<task>, state.tasks)`
      is `number` is removed from the list.
-   - Result: `task: /model/task`, `<task>`.
+   - Result: `text: string`, the text of `<task>`.
