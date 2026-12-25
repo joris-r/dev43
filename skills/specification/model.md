@@ -2,13 +2,9 @@
 
 ## Logic
 
-The model is all the data, and what is true of it in every state.
-Everything else is judged against it, so a rule placed here protects
-every operation at once, and a mistake here costs the most.
-
-Prefer a type that makes a wrong state impossible to write, when it
-stays as easy to read; otherwise, an invariant. What is true of one call
-only belongs to the cases of its operation.
+The model is the types of all the data, stored or flowing, and their
+invariants. An invariant of a type is true of all its values; one of the
+state type, of the state at all times.
 
 ## Form
 
@@ -25,8 +21,10 @@ Invariants:
 - [<tag>] <What holds of every value.>
 
 Definitions:
-- [<name>] `<name>(<argument>: <type>): <type>`: <rule>.
+- [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
+
+The clauses keep this order, each only when needed.
 
 In place of `Fields:`, one of:
 
@@ -37,13 +35,24 @@ In place of `Fields:`, one of:
 - `Subset of:`, for the values of one type that meet the invariants:
   `` - `<type>` ``.
 
-A type is the path of a section of a `model.md`; `integer`, `decimal`,
-`string`, `boolean`, `date`, `time` (a point in time);
-`one of a, b, c`; `optional T`, `set of T`, `list of T`,
-`map from T to U`.
+A type is one of:
 
-`one of a, b, c` in the field is enough for variants with no data and no
-meaning to state; otherwise, a section with `One of:`.
+- named: the path of a section of a `model.md`;
+- anonymous, written where it is used: `one of a, b, c`, `optional T`,
+  `set of T`, `list of T`, `map from T to U`;
+- a base type: `integer`, `decimal`, `string`, `boolean`, `date`, `time`
+  (a point in time).
+
+An anonymous type that needs a meaning, an invariant or a definition
+becomes a named one, e.g. `one of a, b, c` whose variants have data or a
+meaning to state becomes a section with `One of:`.
+
+A value is built and read in prose, or in a notation when it reads
+better: `{weight: 2.5, length: 40}`, `letter`, `box: {weight: 2.5}`,
+`none`, `[a, b]` for a list, `{a, b}` for a set, `{eu: 5, world: 12}` for
+a map; `box.weight`, `prices[zone]`, and "`parcel` is `box: b`", where
+`b` names the data of the variant. A definition by variant has an item
+for each.
 
 ## Constraints
 
@@ -51,21 +60,29 @@ meaning to state; otherwise, a section with `One of:`.
   named after the domain, `State` at the top level: one type holding
   everything the domain stores. A type outside it, e.g. a result, is
   declared too.
-- Each entity is held in the state of its domain. A field typed as an
-  entity designates one, in its domain or one it depends on, and does not
-  copy it; `optional` when there may be none.
-- When the state has several fields of one entity type, e.g. `active` and
-  `archived`, their meanings say what each holds.
-- What becomes of a field when the entity it designates is deleted is in
-  its meaning when it holds for every deletion, else in the operation.
+- A value of an entity type is an identity, not a copy. The entity exists
+  while the state of its domain contains it; any other field of that
+  type, in this domain or one depending on it, designates it: `optional`
+  when there may be none.
+- When an entity can be deleted, the model says what becomes of each
+  field that designates it, by an invariant, an `optional` or its meaning,
+  e.g. "may be deleted". The operation chooses within that.
 - An invariant reads one state alone, never a change from one state to
   the next.
 - A type, a field or a variant states its meaning, unless its name makes
   it obvious.
 - A variant has no tag.
+- The data of a variant is read only where the value is known to be that
+  variant; the value of an `optional`, only where there is one; the
+  fields of an entity, only where it exists.
 
 ## Advice
 
+- The other documents are judged against the model: a rule placed here
+  protects every operation at once, and a mistake here costs the most.
+- Prefer a type that makes a wrong state impossible to write, when it
+  stays as easy to read; otherwise, an invariant.
+- What is true of one call only belongs to the cases of its operation.
 - `Entity:` when other data must designate it and see its changes, or
   when two with the same fields are still two; otherwise `Fields:`: each
   place holds its own copy.

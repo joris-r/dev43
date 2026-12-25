@@ -172,8 +172,12 @@ or that a reader must check by itself.
 
 - A signature longer than its line takes one argument per line.
 - The tag is the name, unique among the domain and those it depends on.
-- It has one value for all its arguments (`optional` when there may be
-  none) and reads nothing else: no state, no clock.
+- It is total: one value for all its arguments, `optional` when there may
+  be none. It reads nothing else: no state, no clock.
+- It is well-defined: what may have no value is read only under the
+  condition that gives it one, e.g. a division, the value of a map for a
+  key, the first or the greatest item, the data of a variant, the value
+  of an `optional`, the fields of an entity.
 - A use is a call alone in its backticks, with each argument:
   ``When not `expired(visitor.session, now)`.``
 - A value left open within limits is not a definition: define whether a

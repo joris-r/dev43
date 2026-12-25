@@ -65,7 +65,7 @@ Each document, what it holds, and what its tags mark:
   - tags for threats.
 - `performance.md`, optional: sizes and response times
   - tags for response times.
-- `model.md`: all the data, types, invariants
+- `model.md`: the data model, types, invariants
   - tags for invariants and definitions.
 - `operations.md`: guards, effects, results
   - tags for cases and definitions.
@@ -245,8 +245,27 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   reached from one, e.g. the `created_at` of a `session`. Its rule
   names no other input, nor the state. So a reader sees at each use
   all that it depends on.
-- It has a value for all its arguments: its type is `optional` when
-  there may be none.
+- It is total: it has one value for all values of its arguments, i.e.
+  those that meet the invariants of their types. When there may be none,
+  its type is `optional`, or an argument takes a narrower type, e.g. a
+  `/model/weight`, over 0, for a divisor.
+- It is well-defined: each part of its rule has a value where it is
+  read. What may have none is read only under the condition that gives
+  it one:
+  - a division: the divisor is not 0;
+  - `prices[zone]`: the map holds `zone`;
+  - the first, the last, the greatest of a list or a set: it is not
+    empty;
+  - the data of a variant, the value of an `optional`, the fields of an
+    entity: as
+    [Building and reading values](model.md#building-and-reading-values)
+    says.
+
+  ```
+  - [average] `average(notes: list of integer): optional decimal`:
+    1. `none` when `notes` is empty;
+    2. otherwise, the sum of `notes` / the number of `notes`.
+  ```
 - It is a tag, then its signature, under the same name:
 
   ```

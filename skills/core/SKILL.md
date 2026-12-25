@@ -490,29 +490,37 @@ written in.
   statement, which says what it stands for: a new thing, e.g.
   `<session>`, or a value a displayed text shows.
 - A definition, under `Definitions:`, is a pure function: a tag, its
-  signature, its rule. It reads only its arguments. A use is a call in
-  backticks, `expired(visitor.session, now)`.
+  signature, its rule. It reads only its arguments, and has one value
+  whatever they are, `none` included when its type is `optional`. A use
+  is a call in backticks, `expired(visitor.session, now)`.
 - A dot reaches a field: `visitor.session.user`. A field of the state
   is reached from the name of the domain, `accounts.users`, or `state`
   at the top level.
 
 ### model.md
 
-All the data. Its first section, named after the domain, or `State` at
-the top level, is the state: everything the domain stores.
+The data model: the types of all the data, stored or flowing. Its first
+section, named after the domain, or `State` at the top level, is the
+type of the state: everything the domain stores.
 
-- A section is a type, by its clause: `Fields:`, a product; `Entity:`,
-  a product with an identity of its own; `One of:`, a sum, one of its
-  variants; `Subset of:`, the values of a type that meet the
-  invariants.
+- A section is a named type, by its clause: `Fields:`, a product;
+  `Entity:`, a product with an identity of its own; `One of:`, a sum,
+  one of its variants, each a name, alone or with a type for its data;
+  `Subset of:`, the values of a type that meet the invariants.
 - A type is written as the path of its section, a base type, e.g.
-  `integer`, `one of a, b, c`, or `optional T`, `set of T`, `list of T`,
-  `map from T to U`.
-- `Invariants:` hold in every state: a value that breaks one is not of
-  the type.
-- The state holds the entities. A field typed as an entity designates
-  one, it does not copy it. What becomes of it when that entity is
-  deleted is said by the operation or the model.
+  `integer`, or in place: `one of a, b, c`, `optional T`, `set of T`,
+  `list of T`, `map from T to U`. A `time` is a point in time.
+- An invariant is part of its type: a value that breaks one is not of
+  the type. One of the state, or of an entity, is true at all times.
+- A value of an entity type is an identity, not a copy: the entity stays
+  the same one while its fields change. It exists while the state of its
+  domain contains it. Once it is deleted, its fields cannot be read; the
+  model says what becomes of the fields that designate it.
+- A value is written in prose or in a notation: `{weight: 2.5}`, a
+  product; `letter` or `box: {weight: 2.5}`, a sum; `none`; `[a, b]`, a
+  list; `{a, b}`, a set; `{eu: 5, world: 12}`, a map, read by
+  `prices[zone]`. In "`parcel` is `box: b`", `b` names the data of the
+  variant.
 
 ### operations.md
 

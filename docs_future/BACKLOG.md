@@ -61,6 +61,11 @@ See also https://github.com/joris-r/dev43/issues
   are outside all the guards of an operation. Such a call has no tag,
   and the interfaces have one line per case. In `ui.md`, `No answer:`
   could cover it, but would mix it with a network failure.
+- v5: review `operations.md` as `model.md` was: the model says what
+  becomes of each field designating a deletable entity, and the
+  operation chooses within that. Three places still let the operation
+  alone say it: the doc and the skill of `operations.md`, and
+  `[references]` of the soundness skill.
 - Soundness bench, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a
