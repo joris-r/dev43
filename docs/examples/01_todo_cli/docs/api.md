@@ -1,10 +1,12 @@
 # Todo: api
 
-Statements:
+Format:
 - One command, `todo`, with a subcommand per call.
 - [exit] A line on stderr: exit code 1; otherwise exit code 0.
-- [usage] No subcommand, an unknown one, or an argument missing or not
-  of its input's type: prints the usage on stderr; no operation runs.
+
+Invalid:
+- [usage] When the subcommand is missing or unknown, or an argument is
+  missing or not of its input's type: prints the usage on stderr.
 
 ## Add task
 

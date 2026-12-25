@@ -5,7 +5,7 @@ Inputs:
   token its cookie `session` holds.
 - `now`: the server's clock when the call arrives.
 
-Statements:
+Format:
 - The pages call the server: JSON in answer. The admin runs commands
   on the server as `booking <command>`: messages to standard output,
   errors to standard error.
@@ -15,13 +15,15 @@ Statements:
 - [normal] An input goes through the definition `normal-<type>` of its
   type, `<type>` the name of the type, when it has one, before its
   type is checked.
-- [malformed] A call with an input missing or not of its type: 422,
-  error `invalid-<input>`, the first such input in the order of the
-  operation's inputs; no operation runs.
-- [usage] A command with an argument missing or not of its type
-  prints its usage, exit code 2; no operation runs.
 - [error] An answer naming an error reads `{"error": "<error>"}`.
 - [instant] An instant reads `YYYY-MM-DDTHH:MM`, in Europe/Paris.
+
+Invalid:
+1. [malformed] When a request has an input missing or not of its type:
+   422, error `invalid-<input>`, the first such input in the order of
+   the operation's inputs.
+2. [usage] When a command has an argument missing or not of its type:
+   prints its usage, exit code 2.
 
 Answers:
 - [unauthenticated] 401, error `signed-out`.

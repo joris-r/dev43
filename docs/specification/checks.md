@@ -81,8 +81,11 @@ script.
     anonymous section may hold `No answer:`; a dialog or a component
     cites no element of a section holding it.
   - In `api.md`: a call has `Call:`, or `Trigger:`, its one item
-    tagged, then `Runs:`; an item of `Invalid:` is tagged and says
-    `When <condition>: <answer>`.
+    tagged, then `Runs:`; without `Runs:`, it has only `Call:` and
+    `Answers:`, with one answer; an item of `Invalid:`, also in the
+    anonymous section, is tagged and says `When <condition>: <answer>`;
+    `Failure:` holds one tagged item, in the anonymous section or in the
+    calls, and a call with a fetch under `With:` has it.
   - In `outbound.md`: no line runs an operation; `After:` cites cases
     of operations; a call has `Request:`, its one item, and
     `Failure:`, its one item; a call to a callee with its own

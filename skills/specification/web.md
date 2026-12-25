@@ -233,17 +233,18 @@ Cases:
 ````markdown
 # Kanban: api
 
-Statements:
+Format:
 - JSON in and out; a card reads `{"id": 1, "title": "write tests",
   "column": "todo", "position": 1}`, with an id no other card has; an
   input typed as a card is its id.
-- [origin] A call whose `Host` is not `127.0.0.1:8000` or
-  `localhost:8000`, or whose `Origin`, when present, is not
-  `http://<its Host>`: 403, `Forbidden.`; no operation runs.
-- [malformed] Any other call whose body is not JSON, or with an
-  input missing or not of its type: 400, `Malformed request.`; no
-  operation runs.
 - [error] An answer with a message reads `{"error": "<message>"}`.
+
+Invalid:
+1. [origin] When the `Host` is not `127.0.0.1:8000` or
+   `localhost:8000`, or the `Origin`, when present, is not
+   `http://<its Host>`: 403, `Forbidden.`
+2. [malformed] When the body is not JSON, or an input is missing or not
+   of its type: 400, `Malformed request.`
 
 ## Show board
 

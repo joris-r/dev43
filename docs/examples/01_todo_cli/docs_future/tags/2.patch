@@ -1,8 +1,8 @@
 diff --git a/docs/api.md b/docs/api.md
-index c77de75e77c10e05357dc529d83f06b95064caaf..11049f2087c0de54c9cf3a9f22aa7cb479842cb1 100644
+index 30844c76a593a16911b488b1c92d445b10ee7015..2537cc7f085b4e1125273b68669541fe06e3ed37 100644
 --- a/docs/api.md
 +++ b/docs/api.md
-@@ -30,17 +30,19 @@ Answers:
+@@ -31,17 +31,19 @@ Answers:
  ## List tasks
  
  Call:
@@ -26,7 +26,7 @@ index c77de75e77c10e05357dc529d83f06b95064caaf..11049f2087c0de54c9cf3a9f22aa7cb4
  ## Tag task
  
 diff --git a/docs/operations.md b/docs/operations.md
-index 70419d7b052958815beec33be74318c2e0f8baca..1922ddb29a5fea7872ef2715e43f67d7e93673ec 100644
+index 69779869421596e324001e0186494234f5eca440..d3d95f3f3692041a8ff2dbbeb326ac81e6eab58b 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
 @@ -18,10 +18,15 @@ Cases:

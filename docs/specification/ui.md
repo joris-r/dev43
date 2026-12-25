@@ -59,10 +59,10 @@ Events:
   - runs <operation> with `<input>` from <source>
 
   Invalid:
-  - [<input>]
-    - <change>
-  - [<tag>] When <condition on the inputs>:
-    - <change>
+  1. [<input>]
+     - <change>
+  2. [<tag>] When <condition on the inputs>:
+     - <change>
 
   Outcomes:
   - [<case>]
@@ -208,7 +208,9 @@ something and is always up to date.
   `runs <operation> with `<input>` from <source>`, the inputs
   separated by commas, in place of `Inputs:`. A source may be a fetch
   of `outbound.md`.
-- `Invalid:` holds one outcome per input whose source can hold a
+- The outcomes of `Invalid:` are numbered when there are several, since
+  they are read in order.
+- `Invalid:` holds first one outcome per input whose source can hold a
   value not of its type, e.g. a text field for a `/model/login`,
   tagged with the input's name: the operation does not run. The
   inputs are checked in the order of `Inputs:`, and the first that
@@ -382,9 +384,10 @@ close       ::= "closes" [ " the dialog" | " " element-ref ]
 go          ::= "goes to Page " <name>
 
 run-clauses ::= [ invalid ] [ outcomes ] [ no-answer ]
-invalid     ::= "Invalid:"     { "- " tags outcome-items }
-                               { "- [" tag "] When " <condition> ":"
-                                 outcome-items }
+invalid     ::= "Invalid:"     ( "- " refusal
+                               | number ". " refusal { number ". " refusal } )
+refusal     ::= tags outcome-items
+              | "[" tag "] When " <condition> ":" outcome-items
 outcomes    ::= "Outcomes:"    { "- " tags outcome-items }
 no-answer   ::= "No answer:"   "- [" tag "]" outcome-items
 tags        ::= "[" tag "]" { ", [" tag "]" }
@@ -400,6 +403,8 @@ section-path
 ```
 
 - `route` is in a page; `given` in a dialog or a component.
+- In `invalid`, the inputs come first, in the order of the operation's
+  `Inputs:`, then the conditions.
 - `run-clauses` follow a `run`. `nothing:` is under a `[!<case>]`,
   alone.
 - `closes` alone, or `closes the dialog`, is in a dialog;

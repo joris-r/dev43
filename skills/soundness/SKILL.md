@@ -130,7 +130,7 @@ changed by its `Earlier:`:
   value outside its type.
 - [refused] For each run of `ui.md` and each call of `api.md`, every call
   outside all the guards of the operation meets a condition under
-  `Invalid:`, and none that a guard accepts does. The condition reads
+  its own `Invalid:`, and none that a guard accepts does. The condition reads
   only the values of the inputs: no state, no field of an entity, no
   input a fetch gives. A refusal that depends on these lacks its case.
 - [double-run] A control whose run changes the state, as the
@@ -141,9 +141,12 @@ changed by its `Earlier:`:
   refreshes on the outcome of that run, a follow-up, not on `close of`
   the dialog: the dialog may close before the answer.
 - [answers] Every value an answer of `api.md` gives is of the result
-  of its case or of the state after it; a call that reaches no
-  operation, or whose fetch fails, is answered under `Statements:` of
-  the anonymous section.
+  of its case or of the state after it, or is an input. Once the
+  conditions of `Invalid:` of the anonymous section are checked, every
+  input no fetch gives has a value of its type.
+- [repeated] When `outbound.md` delivers a send at least once and one of
+  its answers triggers a call of `api.md`, a second call with the same
+  values meets a case meant for it, or leaves the state as one does.
 - [outbound] A send of `outbound.md` reads only the inputs and the
   result of its case and the state after it; the answers of a fetch
   yield a value of the type of the input it is the source of; an

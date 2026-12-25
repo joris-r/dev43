@@ -87,7 +87,8 @@ CLAUSES = {
     "operations": ([["Initial state"]], [["Purpose"], ["Refines"], ["Inputs"], ["Definitions"], ["Cases"]]),
     "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
     "ui": ([["Inputs"], ["Outcomes"], ["No answer"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
-    "api": ([["Inputs"], ["Answers"]], [["Call", "Trigger"], ["Runs"], ["With"], ["Invalid"], ["Answers"]]),
+    "api": ([["Inputs"], ["Format"], ["Invalid"], ["Failure"], ["Answers"]],
+            [["Call", "Trigger"], ["Runs"], ["With"], ["Invalid"], ["Failure"], ["Answers"]]),
     "outbound": ([], [["After", "For"], ["Request"], ["Answers"], ["Failure"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
     "design": ([], None),
@@ -1711,17 +1712,35 @@ def tagged(lines):
     return {tag_slug(r): it.origin for it in items(lines) if it.indent == 0 for r, _ in it.tags}
 
 
-def check_api_section(sec, ops, general_tags):
-    if not (sec.has("Call") or sec.has("Trigger")):
-        report("interfaces", sec.origin, f"{sec.path}: a call starts with Call:, or Trigger: for a call "
-               "by the system")
+def check_refusals(sec):
+    """The items of Invalid: and of Failure: of a section of api.md, the
+    anonymous one included."""
     for it in items(sec.clause("Invalid")):
         if it.indent == 0 and not (it.raw and CONDITION_ANSWER.match(it.text)):
             report("interfaces", it.origin, f"{sec.path}: an item of Invalid: is tagged, and says "
                    "When <condition>: <answer>")
+    if sec.has("Failure") and len(tagged(sec.clause("Failure"))) != 1:
+        report("interfaces", sec.origin, f"{sec.path}: Failure: holds one tagged item")
+
+
+def check_api_section(sec, ops, general_tags, general_failure):
+    """general_failure: the anonymous section has Failure:."""
+    if not (sec.has("Call") or sec.has("Trigger")):
+        report("interfaces", sec.origin, f"{sec.path}: a call starts with Call:, or Trigger: for a call "
+               "by the system")
+    if sec.has("Failure") and general_failure:
+        report("interfaces", sec.origin, f"{sec.path}: the anonymous section has Failure: for every call")
+    if not (sec.has("Failure") or general_failure) and any(
+            "outbound" in p.split("/") for t, _ in sec.clause("With") for p in PATH.findall(t)):
+        report("interfaces", sec.origin, f"{sec.path}: a call that fetches has Failure:, its own or "
+               "the anonymous section's")
     runs = [p for t, _ in sec.clause("Runs") for p in PATH.findall(t)]
     if not runs:
-        report("interfaces", sec.origin, f"{sec.path}: a call has Runs:, the operation it runs")
+        # a static file: nothing chooses between several answers
+        if (any(sec.has(c) for c in ("Trigger", "Runs", "With", "Invalid", "Failure"))
+                or len(tagged(sec.clause("Answers"))) != 1):
+            report("interfaces", sec.origin, f"{sec.path}: a call has Runs:, the operation it runs, or "
+                   "is a static file, with only Call: and one answer")
         return
     if sec.has("Trigger") and not tagged(sec.clause("Trigger")):
         report("interfaces", sec.origin, f"{sec.path}: the trigger of a call by the system is tagged")
@@ -1787,13 +1806,16 @@ def check_interfaces(index):
     for (domain, kind), secs in all_secs.items():
         general_tags, general_inputs = general_of(secs)
         raises = raised(secs) if kind == "ui" else {}
+        general_failure = kind == "api" and any(s.general and s.has("Failure") for s in secs)
         for sec in secs:
+            if kind == "api":
+                check_refusals(sec)
             if sec.general:
                 continue
             if kind == "ui":
                 check_ui_section(sec, ops, general_tags, general_inputs, raises)
             elif kind == "api":
-                check_api_section(sec, ops, general_tags)
+                check_api_section(sec, ops, general_tags, general_failure)
             else:
                 check_outbound_section(sec, ops, calls)
     check_holders([s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs if not s.general])

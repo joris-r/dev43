@@ -812,8 +812,11 @@ API = """# App: api
 Inputs:
 - `visitor`: the visitor of the browser, by its session cookie.
 
-Statements:
-- [malformed] A call with an input missing or not of its type: 422.
+Format:
+- JSON in the bodies.
+
+Invalid:
+- [malformed] When an input is missing or not of its type: 422.
 
 Answers:
 - [unauthenticated] 401, error `signed-out`.
@@ -1116,6 +1119,13 @@ class Interfaces(Project):
                       self.ui(old, new("[id] When `id` is 0:")))
         self.assertIn("tag [owner] already used in this section", self.ui(old, new("[owner] When `id` is 0:")))
 
+    def test_the_outcomes_of_invalid_may_be_numbered(self):
+        old = "  - [title]\n    - ./message shows \"A title is not empty.\"\n"
+        new = ("  1. [title]\n     - ./message shows \"A title is not empty.\"\n"
+               "  2. [{}] When `title` is over\n     80 characters:\n     - ./message shows \"Too long.\"\n")
+        self.ui(old, new.format("long"), code=0)
+        self.assertIn("tag [owner] already used in this section", self.ui(old, new.format("owner")))
+
     def test_an_invalid_answer_of_a_call_has_a_condition(self):
         old = "Answers:\n- [unknown]"
         new = lambda item: f"Invalid:\n- {item}\n\n{old}"
@@ -1373,6 +1383,35 @@ Events:
                       self.api("Runs:\n- /boards/operations/rename\n\n", ""))
         self.assertIn("/api/clean-up-sessions: the trigger of a call by the system is tagged",
                       self.api("- [nightly] Every day", "- Every day"))
+
+    def test_a_static_file_has_no_run_and_one_answer(self):
+        old = "## Clean up sessions\n"
+        robots = "## Robots\n\nCall:\n- `GET /robots.txt`\n\nAnswers:\n- [robots] 200, plain text.\n"
+        self.api(old, robots + "\n" + old, code=0)
+        message = "/api/robots: a call has Runs:, the operation it runs, or is a static file"
+        for bad in (robots + "- [gone] 410.\n",
+                    robots.replace("Answers:", "Invalid:\n- [big] When it is big: 413.\n\nAnswers:")):
+            self.assertIn(message, self.api(old, bad + "\n" + old))
+
+    def test_the_anonymous_section_refuses_by_conditions(self):
+        self.assertIn("/api/general: an item of Invalid: is tagged, and says When <condition>: <answer>",
+                      self.api("[malformed] When an input", "[malformed] An input"))
+
+    def test_a_call_that_fetches_has_its_failure(self):
+        runs = "- /boards/operations/rename\n\nAnswers:"
+        fetch = "- /boards/operations/rename\n\nWith:\n- `title`: from /outbound/rate with `id`\n\n"
+        own = "Failure:\n- [unfetched] 503.\n\n"
+        self.assertIn("/api/rename: a call that fetches has Failure:, its own or the anonymous section's",
+                      self.api(runs, fetch + "Answers:"))
+        # /outbound/mirror answers each answer of the call, its failure apart
+        self.api(runs, fetch + own + "Answers:", code=0)
+        general = API.replace("Answers:\n- [unauthenticated]", own + "Answers:\n- [unauthenticated]")
+        self.write("docs/api.md", general.replace(runs, fetch + "Answers:"))
+        self.check("spec")
+        self.write("docs/api.md", general.replace(runs, fetch + own + "Answers:"))
+        self.assertIn("/api/rename: the anonymous section has Failure: for every call", self.check("spec", code=1))
+        self.assertIn("/api/rename: Failure: holds one tagged item",
+                      self.api(runs, fetch + own.replace("503.", "503.\n- [late] 504.") + "Answers:"))
 
     def test_an_api_folder(self):
         (self.root / "docs/api.md").unlink()

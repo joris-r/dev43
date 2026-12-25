@@ -219,11 +219,12 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   - The guard still protects the state: the condition only gives the
     answer. A definition of `model.md` that both call keeps them alike.
 - An input may come from a fetch of `outbound.md`, made once the
-  types of the other inputs are checked. A failed fetch reaches no
-  operation: the interface says what it answers.
+  other inputs are checked, their types and the conditions of
+  `Invalid:`. A failed fetch reaches no operation: the interface says
+  what it answers, under `Failure:` in `api.md`, `No answer:` in `ui.md`.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
-  outside relies on is a tagged line.
+  outside relies on is a call without `Runs:`.
 - The part that runs an operation holds only its binding and one tag
   per case of the operation, the tag naming the case: its tags name
   exactly the cases. Cases with the same answer share its line,

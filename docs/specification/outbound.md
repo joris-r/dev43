@@ -84,7 +84,7 @@ Failure:
 
 ## Fetches
 
-- An interface fetches after checking the types of its inputs, then
+- An interface fetches after checking its other inputs, then
   runs its operation with the answer.
 - It binds the fetch as the source of an input, by its path, with the
   values of its `For:`:
@@ -95,7 +95,7 @@ Failure:
 - Every fetch has a failure, under `Failure:`: any answer it cannot
   read as a value, or none within a delay.
 - A failed fetch reaches no operation; the calling interface answers
-  it as it answers a call that reaches no operation.
+  it, under `Failure:` in `api.md`, `No answer:` in `ui.md`.
 - An answer may end with `cached <duration>`: for that long, a fetch
   with the same values of its `For:` yields the same value and sends
   no request.

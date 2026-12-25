@@ -19,27 +19,28 @@ index db1295d3e2791f123ff97e5d4d5bc491987b6e41..a97f075406dcb652bca847a511e1b71c
  - [api.md](api.md): the commands and their output.
  - [scenarios.md](scenarios.md): typical use.
 diff --git a/docs/api.md b/docs/api.md
-index de0f7b7f85316ad08ca10a3dae94345803bc907b..c77de75e77c10e05357dc529d83f06b95064caaf 100644
+index 6429868432e3a3462ab91123cb969bde9ba65cb5..30844c76a593a16911b488b1c92d445b10ee7015 100644
 --- a/docs/api.md
 +++ b/docs/api.md
-@@ -3,8 +3,14 @@
- Statements:
+@@ -3,10 +3,15 @@
+ Format:
  - One command, `todo`, with a subcommand per call.
  - [exit] A line on stderr: exit code 1; otherwise exit code 0.
--- [usage] No subcommand, an unknown one, or an argument missing or not
--  of its input's type: prints the usage on stderr; no operation runs.
-+- [usage] No subcommand, an unknown one, an argument missing, or a
-+  number not an integer: prints the usage on stderr; no operation
-+  runs.
-+- [tag] A tag that is not a /model/tag: on stderr `Not a tag: <tag>.`,
-+  `<tag>` as given; no operation runs.
 +- [normal] An argument goes through the definition `normal-<type>` of
 +  its type, `<type>` the name of the type, when it has one, before its
 +  type is checked.
  
+ Invalid:
+-- [usage] When the subcommand is missing or unknown, or an argument is
+-  missing or not of its input's type: prints the usage on stderr.
++1. [usage] When the subcommand is missing or unknown, an argument is
++   missing, or a number is not an integer: prints the usage on stderr.
++2. [tag] When a tag is not a /model/tag: on stderr `Not a tag: <tag>.`,
++   `<tag>` as given.
+ 
  ## Add task
  
-@@ -17,6 +23,7 @@ Runs:
+@@ -19,6 +24,7 @@ Runs:
  
  Answers:
  - [empty] On stderr: `Text is empty.`
@@ -47,7 +48,7 @@ index de0f7b7f85316ad08ca10a3dae94345803bc907b..c77de75e77c10e05357dc529d83f06b9
  - [stored] `Added <number>: <text>`, `<number>` being
    `number-of(task, state.tasks)`.
  
-@@ -35,6 +42,30 @@ Answers:
+@@ -37,6 +43,30 @@ Answers:
    `number-of(<task>, state.tasks)`, `<mark>` `x` when done, a space
    otherwise.
  
@@ -126,7 +127,7 @@ index 110d096e87d5243ede207c9831877f4c09f07d7b..adaf4e25ad6cc54357f93f5aca920357
 +- [normal-tag] `normal-tag(text: string): string`: `text` in
 +  lowercase.
 diff --git a/docs/operations.md b/docs/operations.md
-index 91d7234eca076e56da269bb8e23d28b0c58216b5..70419d7b052958815beec33be74318c2e0f8baca 100644
+index a6b475d15bd7ab958ee2898999788861e35ac1d2..69779869421596e324001e0186494234f5eca440 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
 @@ -10,9 +10,10 @@ Inputs:

@@ -592,11 +592,17 @@ several sections.
 Each section is a call into the software: `Call:`, what the caller
 sends, or `Trigger:`, when the system calls itself, at a time or on an
 event. `Runs:` gives its operation, `With:` the sources of its inputs,
-`Invalid:` the answer to the values no guard accepts, `Answers:` the
-answer to each case.
+`Answers:` the answer to each case. A call without `Runs:` is a static
+file.
 
-A call that reaches no operation is answered under `Statements:` of the
-anonymous section.
+- `Format:` says how the values are read from the calls and written in the
+  answers.
+- `Invalid:` refuses a call before any fetch or operation: the first
+  condition that holds gives the answer, those of the anonymous section,
+  e.g. an input not of its type, then those of the call.
+- `Failure:` answers a call whose fetch fails.
+- The answer reads the state right after the transition of its operation.
+- Each occurrence of a trigger makes one call.
 
 ### outbound.md
 

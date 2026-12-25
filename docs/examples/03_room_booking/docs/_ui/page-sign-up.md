@@ -16,15 +16,15 @@ Events:
   - runs /accounts/operations/sign-up
 
   Invalid:
-  - [email]
-    - ./message shows the rule of /accounts/model/email/form
-    - ./login hidden
-  - [name]
-    - ./message shows the rule of /accounts/model/name/form
-    - ./login hidden
-  - [password]
-    - ./message shows the rule of /accounts/model/password/length
-    - ./login hidden
+  1. [email]
+     - ./message shows the rule of /accounts/model/email/form
+     - ./login hidden
+  2. [name]
+     - ./message shows the rule of /accounts/model/name/form
+     - ./login hidden
+  3. [password]
+     - ./message shows the rule of /accounts/model/password/length
+     - ./login hidden
 
   Outcomes:
   - [outside]

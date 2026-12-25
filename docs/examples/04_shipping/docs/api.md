@@ -1,21 +1,23 @@
 # Shipping quote: api
 
-Statements:
+Format:
 - [http] JSON bodies, UTF-8; no authentication.
-- [size] A body over 4 KiB: 413, with no body.
 - [normal] A value goes through the definition `normal-<type>` of its
   type, `<type>` the name of the type, when it has one, before its
   type is checked.
-- [invalid] A body not of the input types: 400,
-  `{"error": "invalid", "field": "<field>"}`, `<field>` being the
-  first such field, in the order of the inputs; no operation runs.
 - [parcel] A parcel is an object whose `kind` is `letter`, `box` or
   `tube`, with the fields of its variant beside it:
   `{"kind": "box", "weight": 2.5, "length": 40, "width": 30, "height": 20}`.
 - [cli] Counter staff run `ship <command>`; messages go to standard
   output, errors to standard error.
-- [usage] A command with an argument missing or not of its type prints
-  its usage, exit code 2; no operation runs.
+
+Invalid:
+1. [size] When a body is over 4 KiB: 413, with no body.
+2. [invalid] When a body is not of the input types: 400,
+   `{"error": "invalid", "field": "<field>"}`, `<field>` being the
+   first such field, in the order of the inputs.
+3. [usage] When a command has an argument missing or not of its type:
+   prints its usage, exit code 2.
 
 ## Quote
 

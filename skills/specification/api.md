@@ -16,10 +16,15 @@ Inputs:
 - `<input>`: <what every call gives it, e.g. the visitor of the
   browser, by its session cookie>.
 
-Statements:
-- [<tag>] <What holds for every answer.>
-- [<tag>] <A call that reaches no operation, and its answer, e.g. an
-  input missing or not of its type: 422.>
+Format:
+- [<tag>] <How a value is written in the calls and the answers.>
+
+Invalid:
+1. [<tag>] When <condition on the call, e.g. an input is missing or not
+   of its type>: <answer>.
+
+Failure:
+- [<tag>] <Answer to a call whose fetch fails.>
 
 Answers:
 - [<case>] <Answer to a case several operations share, for every call.>
@@ -39,6 +44,9 @@ Invalid:
 - [<tag>] When <condition on the inputs>: <status and body, or output
   and exit code>.
 
+Failure:
+- [<tag>] <Answer when its fetch fails, if not the same for every call.>
+
 Answers:
 - [<case>] <Status and body, or output and exit code.>
 
@@ -52,6 +60,14 @@ Runs:
 
 Answers:
 - [<case>] <What the system gets back, e.g. an exit code.>
+
+## <Static file something outside relies on>
+
+Call:
+- `<method> <route>`
+
+Answers:
+- [<tag>] <The file.>
 ```
 
 ## Constraints
@@ -67,12 +83,29 @@ Answers:
 - An answer cites the result by its names:
   `` 201 with `{"login": "<login>"}` ``. It reads the state after the
   operation.
-- What reaches no operation is answered under `Statements:` of the
-  anonymous section: a malformed call, a failed fetch, a static file
-  something outside relies on.
-- `Invalid:` answers the values no guard accepts, in order, once the types
-  are checked: `` - [by-zero] When `b` is 0: 422, error `by-zero`. `` Its
+- `Format:` holds all that links the text exchanged to the values, both
+  ways: the format of a body, how a type is written, what an input goes
+  through before its type is checked, a cookie, the form of an error.
+- `Invalid:` answers the calls refused before any fetch or operation. Its
+  items are read in order, numbered when there are several, and their
   tags are no cases.
+  - In the anonymous section, on the call as received: its origin, its
+    size, an input missing or not of its type. After them, every input
+    has a value of its type.
+  - Then in the call, for the values no guard accepts:
+    `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
+- `Failure:` answers a failed fetch, in the anonymous section or in each
+  call that fetches, never in both.
+- A call without `Runs:` is a static file: `Call:` and one answer.
+- An answer of `outbound.md` received twice makes two calls: when the
+  second must do something else, the operation has a case for it, e.g.
+  `already-paid`.
 
 Place: one `api.md` per domain, or one at the top level, as the project
 chooses.
+
+## Advice
+
+- A trigger that must not be missed says what happens when the software is
+  stopped at that time, e.g. "Every day at 03:00, or at the next start if
+  missed." Ask the human when a missed one would do harm.
