@@ -22,7 +22,7 @@ Statements:
   input missing or not of its type: 422.>
 
 Answers:
-- [<case>] <Answer to an inherited case, for every call.>
+- [<case>] <Answer to a case several operations share, for every call.>
 
 ## <Call>
 

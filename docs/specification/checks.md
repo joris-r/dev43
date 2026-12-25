@@ -27,23 +27,21 @@ script.
   and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
   never the top level, which cites any domain; dependencies have no
-  cycle; each `Extends` path is an operation of a declared domain;
+  cycle; each `Refines` path is an operation of a declared domain;
   an operation cites no interface.
   The script also lists, for each changed operation, its dependent
-  domains and its extensions: they are the input of [soundness].
+  domains and its refinements: they are the input of [soundness].
 - [operations] In `operations.md`, each operation has `Cases:`:
   one unnumbered case, or numbered cases; `Otherwise` is only the last
   of numbered cases; a guard on the case's line ends with `:` when items
   follow, `.` otherwise; a numbered case without one starts with
   `- When all of:` or `- When any of:`; an effect or a result is never
-  on the line of a guard. An extension names every
-  inherited input and lists every inherited case in order, with its
-  tag, but a free one its own cases replace; its own cases have new
-  tags; `applies, and:` only in another domain than the operation it
-  extends, and never on an `unspecified` case. An `unspecified` case
+  on the line of a guard. A refinement has the name of the operation it
+  refines, names its inputs and lists its cases in order, with their
+  tags; it adds no case, input or result; `applies, and:` is never on
+  an `unspecified` case. An `unspecified` case
   has no `Effect:` or `Result:`, and only in partial mode: the last
-  `Dev43-Specification` trailer is `partial`. A same-name extension is in another domain and adds no
-  case, input or result.
+  `Dev43-Specification` trailer is `partial`.
 - [model] In `model.md`, a tag is in an `Invariants:`,
   `Definitions:` or `Statements:` clause; each invariant has a tag; a
   section has its shape, one of `Fields:`, `Entity:`, `One of:` or
@@ -61,8 +59,8 @@ script.
 - [local-names] A local name, `<word>`, stands in backticks or inside
   the quotes of a displayed text.
 - [interfaces] In `ui.md`, `api.md` and `outbound.md`, file or
-  folder, an interface runs a same-name extension by the path of the
-  operation it extends.
+  folder, an interface runs a refinement by the path of the
+  operation it refines.
   - In `ui.md`: a section is `Page <name>`, `Dialog <name>` or
     `Component <name>`; a page has `Route:`; an event of `Events:`
     says `On <trigger>:` or `On any of:`, and `Does:` follows the
@@ -116,7 +114,7 @@ script.
 - [migrations] `migrations.md` is next to a `model.md`; each
   migration has `After:`, then `Earlier:`, then `Cases:`
   in the form of `operations.md`, with no `Inputs:`, `Definitions:`,
-  `Extends:` or `Result:`; `After:` cites only migrations, with no
+  `Refines:` or `Result:`; `After:` cites only migrations, with no
   cycle; in a domain, exactly one migration cites none of its own
   domain.
 - [outline] Every patch of a feature is an increment of its outline,
@@ -126,7 +124,7 @@ script.
 - [not-testable] No statement keeps `(not testable)`: a `!` tag marks it.
 
 As a notice, not a finding: [reach] lists the operations no `ui.md`
-or `api.md` runs, no `Effect:` line runs and no operation extends.
+or `api.md` runs, no `Effect:` line runs and no operation refines.
 
 ## Tests
 

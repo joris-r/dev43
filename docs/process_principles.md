@@ -165,7 +165,7 @@ without need.
 An agent in a fresh context then checks its soundness, after the
 proof obligations of the B method: the initial state meets the
 invariants, every operation keeps the invariants, including those of
-dependent domains, every extension keeps the operation it extends,
+dependent domains, every refinement keeps the operation it refines,
 and a migration brings existing data to a changed invariant. It also
 checks that the documents agree: the operations use only declared
 data, the UI displays every outcome, the mockups show what the UI

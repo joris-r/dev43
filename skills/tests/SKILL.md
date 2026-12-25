@@ -38,8 +38,8 @@ Work without interrupting.
     test also looks at the others;
   - a case without an effect: the state unchanged, and its result if
     any;
-  - a case an extension lists: run through that extension, under its
-    path;
+  - a case a refinement lists: its own path, with what the refinement
+    adds or narrows; this also covers the case it cites;
   - the initial state: what the software gives before any operation;
   - an invariant: one check of it, citing its path, run on the state
     after each operation test;
@@ -54,7 +54,7 @@ Work without interrupting.
 - A statement is tested once, at the cheapest level of `Test levels:`
   that can observe it. A higher-level test of a tag checks only what the
   lower level cannot observe. The scenarios are the end-to-end tests.
-- A test checks nothing the specification leaves free, unstated or
+- A test checks nothing the specification leaves open, unstated or
   `unspecified`: of `an id no card has`, only that no other card has
   it.
 - A test reaches its starting state through operations, from the

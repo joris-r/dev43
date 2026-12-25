@@ -37,7 +37,7 @@ Inputs:
   browser>.
 
 Outcomes:
-- [<case>] <Outcome of an inherited case, for every section.>
+- [<case>] <Outcome of a case several operations share, for every section.>
 
 No answer:
 - [<tag>]

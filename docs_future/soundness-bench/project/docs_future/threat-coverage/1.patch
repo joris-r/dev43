@@ -1,11 +1,11 @@
 diff --git a/docs/security.md b/docs/security.md
-index 251b4b1..4c8c7d2 100644
+index 1d509bc..fcb8a9b 100644
 --- a/docs/security.md
 +++ b/docs/security.md
-@@ -25,12 +25,6 @@ Threats:
- - [!anonymous] An attacker without a token borrows or returns a tool.
+@@ -26,12 +26,6 @@ Threats:
    - Mitigated: every call of a member refuses a call without one.
-     - /operations/member-request/anonymous
+     - /operations/borrow/anonymous
+     - /operations/return/anonymous
 -- [!other-loan] A member borrows or returns a tool another member
 -  borrows.
 -  - Mitigated: a lent tool is not borrowed again, and only its

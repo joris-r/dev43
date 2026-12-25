@@ -52,6 +52,8 @@ With nothing to defend: `Assets:`, then `- None: <why>.`
 - A nested path is a statement or a section, never a threat. The text of
   a ruling may refer to another: `as /security/own-browser/stolen-session
   says`.
+- A definition mitigates nothing: when operations share a guard, cite the
+  case of each one that reaches the asset.
 - For each actor at a boundary, and each asset an operation reachable
   there reads or changes for that actor: a threat covers the pair, or
   `Trust:` does. Within that, only the threats where the human could

@@ -472,56 +472,20 @@ class Model(Project):
 
 ACCOUNTS_OPS = """# Accounts: operations
 
-## Signed-in request
+## Delete account
 
 Inputs:
 - `session: optional string`
 
 Cases:
 1. [unauthenticated] When `session` is no session.
-2. [signed-in] Otherwise:
-   - Effect: free.
-   - Result: free.
-
-## Delete account
-
-Extends:
-- /accounts/operations/signed-in-request
-
-Inputs:
-- `session: optional string`
-
-Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [deleted] Otherwise:
    - Effect: the user is deleted.
+   - Result: `farewell: string`, any text.
 """
 BOARDS_OPS = """# Boards: operations
 
-## Item request
-
-Extends:
-- /accounts/operations/signed-in-request
-
-Inputs:
-- `session: optional string`
-- `id: string`
-
-Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
-2. [unknown] When no item has `id`.
-3. [owner]
-   - When any of:
-     - the item is not the user's;
-     - the item is archived.
-4. [other] Otherwise:
-   - Effect: free.
-   - Result: free.
-
 ## Rename
-
-Extends:
-- /boards/operations/item-request
 
 Inputs:
 - `session: optional string`
@@ -529,23 +493,26 @@ Inputs:
 - `title: string`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
-2. [unknown] /boards/operations/item-request/unknown applies.
-3. [owner] /boards/operations/item-request/owner applies.
+1. [unauthenticated] When `session` is no session.
+2. [unknown] When no item has `id`.
+3. [owner]
+   - When any of:
+     - the item is not the user's;
+     - the item is archived.
 4. [renamed] Otherwise:
    - Effect: the item has `title`.
    - Result: `title: string`, `title`.
 
 ## Delete account
 
-Extends:
+Refines:
 - /accounts/operations/delete-account
 
 Inputs:
 - `session: optional string`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
    - Effect: the user's items are deleted.
 
@@ -588,7 +555,7 @@ Answers:
 
 
 class Operations(Project):
-    """The cases of operations.md, the extensions and [reach]."""
+    """The cases of operations.md, the refinements and [reach]."""
 
     def setUp(self):
         super().setUp()
@@ -612,7 +579,7 @@ class Operations(Project):
     def test_otherwise_is_optional_and_only_last(self):
         self.assertIn("All checks pass.",
                       self.boards("4. [renamed] Otherwise:", "4. [renamed] When `title` is new:", code=0))
-        self.assertIn("/boards/operations/item-request/unknown: Otherwise is the last case",
+        self.assertIn("/boards/operations/rename/unknown: Otherwise is the last case",
                       self.boards("2. [unknown] When no item has `id`.", "2. [unknown] Otherwise."))
 
     def test_a_single_case_is_unnumbered_with_or_without_a_guard(self):
@@ -634,92 +601,75 @@ class Operations(Project):
                                   "- [count] When there are items.\n- [none] Otherwise.\n"))
 
     def test_a_guard_ends_with_a_colon_when_items_follow(self):
-        self.assertIn("/boards/operations/item-request/unknown: the guard ends with '.'",
+        self.assertIn("/boards/operations/rename/unknown: the guard ends with '.'",
                       self.boards("When no item has `id`.", "When no item has `id`:"))
         self.assertIn("/boards/operations/rename/renamed: the guard ends with ':'",
                       self.boards("4. [renamed] Otherwise:", "4. [renamed] Otherwise."))
 
     def test_a_compound_guard_is_the_first_item(self):
-        self.assertIn("/boards/operations/item-request/owner: its first item is - When all of:",
+        self.assertIn("/boards/operations/rename/owner: its first item is - When all of:",
                       self.boards("   - When any of:", "   - When some of:"))
 
-    def test_an_extension_lists_every_inherited_case_in_order(self):
-        self.assertIn("/boards/operations/rename does not list /boards/operations/item-request/owner, in order",
-                      self.boards("3. [owner] /boards/operations/item-request/owner applies.\n", ""))
-        out = self.boards("2. [unknown] /boards/operations/item-request/unknown applies.\n"
-                          "3. [owner] /boards/operations/item-request/owner applies.\n",
-                          "2. [owner] /boards/operations/item-request/owner applies.\n"
-                          "3. [unknown] /boards/operations/item-request/unknown applies.\n")
-        self.assertIn("does not list /boards/operations/item-request/unknown, in order", out)
-
-    def test_a_free_case_is_replaced_but_others_are_listed(self):
-        out = self.boards("1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.\n"
-                          "2. [unknown] When", "1. [unknown] When")
-        self.assertIn("/boards/operations/item-request does not list "
-                      "/accounts/operations/signed-in-request/unauthenticated", out)
-        self.assertNotIn("signed-in-request/signed-in", out)
+    def test_a_refinement_lists_every_case_in_order(self):
+        one = "1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.\n"
+        two = ("2. [deleted] /accounts/operations/delete-account/deleted applies, and:\n"
+               "   - Effect: the user's items are deleted.\n")
+        self.assertIn("/boards/operations/delete-account does not list "
+                      "/accounts/operations/delete-account/unauthenticated, in order", self.boards(one, ""))
+        self.assertIn("/boards/operations/delete-account does not list "
+                      "/accounts/operations/delete-account/deleted, in order", self.boards(two, ""))
+        self.assertIn("in order", self.boards(one + two, two.replace("2.", "1.") + one.replace("1.", "2.")))
 
     def test_a_listed_case_keeps_its_tag(self):
-        self.assertIn("/boards/operations/item-request/owner keeps its tag [owner]",
-                      self.boards("3. [owner] /boards/", "3. [mine] /boards/"))
+        self.assertIn("/accounts/operations/delete-account/deleted keeps its tag [deleted]",
+                      self.boards("2. [deleted] /accounts/", "2. [gone] /accounts/"))
 
-    def test_a_new_case_has_a_new_tag(self):
-        self.assertIn("a new case has a new tag, not [other]",
-                      self.boards("4. [renamed] Otherwise:", "4. [other] Otherwise:"))
+    def test_a_refinement_has_the_name_of_the_operation_it_refines(self):
+        self.assertIn("/boards/operations/leave: a refinement has the name of the operation it refines, "
+                      "Delete account", self.boards("## Delete account", "## Leave"))
 
-    def test_an_extension_names_every_inherited_input(self):
-        self.assertIn("/boards/operations/rename does not name the inherited input id",
-                      self.boards("- `id: string`\n- `title: string`", "- `title: string`"))
-
-    def test_applies_and_only_in_another_domain(self):
-        out = self.boards("3. [owner] /boards/operations/item-request/owner applies.",
-                          "3. [owner] /boards/operations/item-request/owner applies, and:\n"
-                          "   - Effect: the item is touched.")
-        self.assertIn("/boards/operations/rename: applies, and: changes only another domain", out)
-
-    def test_an_extension_in_its_own_domain_passes(self):
-        self.write("docs/operations.md", OPERATIONS + "\n## Add again\n\nExtends:\n- /operations/add\n\n"
-                   "Cases:\n1. [adds] /operations/add/adds applies.\n")
-        self.assertIn("All checks pass.", self.check("spec"))
-
-    def test_a_same_name_extension_is_in_a_dependent_domain(self):
+    def test_a_refinement_is_in_a_dependent_domain(self):
+        message = "Refines: {} is not an operation of a domain it depends on"
+        self.assertIn(message.format("/boards/operations/count"),
+                      self.boards("- /accounts/operations/delete-account", "- /boards/operations/count"))
+        self.write("docs/boards/operations.md", BOARDS_OPS)
         self.write("docs/boards/README.md", readme("boards"))
-        out = self.check("spec", code=1)
-        self.assertIn("Extends: /accounts/operations/delete-account is not an operation of its domain "
-                      "or of a declared one", out)
+        self.assertIn(message.format("/accounts/operations/delete-account"), self.check("spec", code=1))
 
-    def test_a_same_name_extension_adds_no_case(self):
-        self.assertIn("/boards/operations/delete-account: a same-name extension adds no case",
+    def test_a_refinement_adds_no_case(self):
+        self.assertIn("/boards/operations/delete-account: a refinement adds no case, not [kept]",
                       self.boards("   - Effect: the user's items are deleted.\n",
                                   "   - Effect: the user's items are deleted.\n3. [kept] Otherwise.\n"))
 
-    def test_a_same_name_extension_adds_no_input(self):
-        out = self.boards("- `session: optional string`\n\nCases:\n1. [unauthenticated] /accounts/operations/"
-                          "signed-in-request/unauthenticated applies.\n2. [deleted]",
-                          "- `session: optional string`\n- `force: boolean`\n\nCases:\n1. [unauthenticated] "
-                          "/accounts/operations/signed-in-request/unauthenticated applies.\n2. [deleted]")
-        self.assertIn("a same-name extension adds no input, not force", out)
+    def test_a_refinement_names_the_same_inputs(self):
+        inputs = "- /accounts/operations/delete-account\n\nInputs:\n- `session: optional string`\n"
+        self.assertIn("a refinement adds no input, not force",
+                      self.boards(inputs, inputs + "- `force: boolean`\n"))
+        self.assertIn("/boards/operations/delete-account does not name the input session of "
+                      "/accounts/operations/delete-account",
+                      self.boards(inputs, "- /accounts/operations/delete-account\n"))
 
-    def test_a_same_name_extension_adds_no_result(self):
-        self.assertIn("/boards/operations/delete-account: a same-name extension adds no result",
-                      self.boards("   - Effect: the user's items are deleted.\n",
-                                  "   - Effect: the user's items are deleted.\n"
-                                  "   - Result: `count: integer`, the items deleted.\n"))
+    def test_a_refinement_narrows_a_result_and_adds_none(self):
+        effect = "   - Effect: the user's items are deleted.\n"
+        self.assertIn("All checks pass.",
+                      self.boards(effect, effect + "   - Result: `farewell: string`, naming the items.\n", code=0))
+        self.assertIn("/boards/operations/delete-account: a refinement adds no result, not count",
+                      self.boards(effect, effect + "   - Result: `count: integer`, the items deleted.\n"))
 
-    def test_an_interface_runs_a_same_name_operation_by_the_path_it_extends(self):
+    def test_an_interface_runs_a_refinement_by_the_path_it_refines(self):
         delete = "\n## Delete account\n\nCall:\n- `DELETE /account`\n\nRuns:\n- {}\n\nAnswers:\n- [deleted] 204.\n"
         self.write("docs/api.md", REACH_API + delete.format("/accounts/operations/delete-account"))
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/api.md", REACH_API + delete.format("/boards/operations/delete-account"))
-        self.assertIn("/boards/operations/delete-account: a same-name extension runs by the path "
-                      "it extends, /accounts/operations/delete-account", self.check("spec", code=1))
+        self.assertIn("/boards/operations/delete-account: a refinement runs by the path "
+                      "it refines, /accounts/operations/delete-account", self.check("spec", code=1))
 
     def test_reach_is_a_notice(self):
         self.write("docs/api.md", REACH_API)
         out = self.check("spec")
         self.assertIn("Notice [reach]", out)
         self.assertIn("/boards/operations/count is run by no ui.md or api.md", out)
-        for reached in ("rename", "item-request", "delete-account"):
+        for reached in ("rename", "delete-account"):
             self.assertNotIn(f"/boards/operations/{reached} is run by", out)
         self.assertNotIn("/accounts/operations/delete-account is run by", out)
         self.assertIn("All checks pass.", out)
@@ -743,17 +693,6 @@ class Operations(Project):
 
 IF_ACCOUNTS = """# Accounts: operations
 
-## Signed-in request
-
-Inputs:
-- `visitor: string`
-
-Cases:
-1. [unauthenticated] When `visitor` is signed out.
-2. [signed-in] Otherwise:
-   - Effect: free.
-   - Result: free.
-
 ## Clean up
 
 Cases:
@@ -763,23 +702,17 @@ IF_BOARDS = """# Boards: operations
 
 ## Show board
 
-Extends:
-- /accounts/operations/signed-in-request
-
 Inputs:
 - `visitor: string`
 - `id: string`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When `visitor` is signed out.
 2. [unknown] When no board has `id`.
 3. [shown] Otherwise:
    - Result: `board: string`, the board.
 
 ## Rename
-
-Extends:
-- /accounts/operations/signed-in-request
 
 Inputs:
 - `visitor: string`
@@ -787,7 +720,7 @@ Inputs:
 - `title: string`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When `visitor` is signed out.
 2. [unknown] When no item has `id`.
 3. [owner] When the item is not the user's.
 4. [renamed] Otherwise:
@@ -1042,20 +975,25 @@ class Unspecified(Project):
         self.write("tests/test_big.py", "def test_big():  # /api/add/too-big\n    pass\n")
         self.assertIn("/api/add/too-big is unspecified: no test cites it", self.check("tests", code=1))
 
-    def test_an_extension_lists_it_and_adds_nothing(self):
-        ext = ("\n## Add twice\n\nExtends:\n- /operations/add\n\nInputs:\n- `number: integer`\n\n"
-               "Cases:\n1. [too-big] /operations/add/too-big applies{}\n"
-               "2. [adds] /operations/add/adds applies.\n")
-        self.write("docs/operations.md", UNSPECIFIED_OPS + ext.format("."))
-        self.write("tests/test_twice.py", "def test_twice():  # /operations/add-twice/adds\n    pass\n")
+    def test_a_refinement_lists_it_and_adds_nothing(self):
+        for domain, deps in (("base", ()), ("more", ("base",))):
+            self.write(f"docs/{domain}/README.md", readme(domain, *deps))
+        self.write("docs/base/operations.md", "# Base: operations\n\n## Grow\n\nCases:\n"
+                   "1. [too-big] When it is above 999: unspecified.\n2. [grown] Otherwise:\n   - Effect: it grows.\n")
+        more = ("# More: operations\n\n## Grow\n\nRefines:\n- /base/operations/grow\n\n"
+                "Cases:\n1. [too-big] /base/operations/grow/too-big applies{}\n"
+                "2. [grown] /base/operations/grow/grown applies.\n")
+        self.ops("above 999", "above 999")
+        self.write("docs/more/operations.md", more.format("."))
+        self.write("tests/test_grow.py", "def test_grow():  # /more/operations/grow/grown\n    pass\n")
         self.assertIn("All checks pass.", self.check("spec"))
         self.assertIn("All checks pass.", self.check("tests"))
-        self.write("docs/operations.md", UNSPECIFIED_OPS + ext.format(", and:\n   - Effect: a log line."))
-        self.assertIn("/operations/add-twice: /operations/add/too-big is unspecified: applies. alone",
+        self.write("docs/more/operations.md", more.format(", and:\n   - Effect: a log line."))
+        self.assertIn("/more/operations/grow: /base/operations/grow/too-big is unspecified: applies. alone",
                       self.check("spec", code=1))
-        self.write("docs/operations.md", UNSPECIFIED_OPS + ext.format(".").replace(
-            "1. [too-big] /operations/add/too-big applies.\n", ""))
-        self.assertIn("/operations/add-twice does not list /operations/add/too-big", self.check("spec", code=1))
+        self.write("docs/more/operations.md", more.format(".").replace(
+            "1. [too-big] /base/operations/grow/too-big applies.\n", ""))
+        self.assertIn("/more/operations/grow does not list /base/operations/grow/too-big", self.check("spec", code=1))
 
 
 class Interfaces(Project):
@@ -1393,6 +1331,15 @@ Events:
         self.assertIn("/api/rename/unauthenticated: the anonymous section answers this case",
                       self.api("- [renamed] 200.", "- [renamed] 200.\n- [unauthenticated] 401."))
 
+    def test_only_an_answer_of_the_anonymous_section_answers_a_case(self):
+        self.write("docs/api.md", API.replace("- [owner] 403, error `not-yours`.\n", "").replace(
+            "- [malformed]", "- [owner] The owner is by the session.\n- [malformed]"))
+        self.assertIn("/api/rename/owner is missing", self.check("spec", code=1))
+        self.write("docs/api.md", API.replace("- [owner] 403, error `not-yours`.\n", "").replace(
+            "error `signed-out`.\n", "error `signed-out`.\n- [owner] 403, error `not-yours`.\n"))
+        self.write("docs/outbound.md", OUTBOUND.replace("- [owner] Dropped.\n", ""))
+        self.assertIn("All checks pass.", self.check("spec"))
+
     def test_a_call_has_its_binding_and_its_run(self):
         self.assertIn("/api/rename: a call starts with Call:, or Trigger: for a call by the system",
                       self.api("Call:\n- `PATCH /api/items/<id>` with `{\"title\": \"Groceries\"}`\n\n", ""))
@@ -1446,7 +1393,7 @@ Events:
 
     @unittest.expectedFailure
     def test_a_callee_answer_from_its_general_has_a_line(self):
-        # /api/rename answers its inherited case unauthenticated in its anonymous section:
+        # /api/rename answers its case unauthenticated in its anonymous section:
         # the caller handles that answer too, but check.py reads only the call's answers.
         self.assertIn("/outbound/mirror/unauthenticated is missing: each answer of /api/rename has its line",
                       self.check("spec", code=1))

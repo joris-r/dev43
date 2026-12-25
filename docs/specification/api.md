@@ -23,7 +23,7 @@ Statements:
   `/robots.txt`.>
 
 Answers:
-- [<case>] <Answer to an inherited case, for every call.>
+- [<case>] <Answer to a case several operations share, for every call.>
 
 ## <Call>
 

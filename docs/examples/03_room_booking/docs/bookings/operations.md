@@ -17,9 +17,6 @@ Cases:
 
 ## Show day
 
-Extends:
-- /accounts/operations/signed-in-request
-
 Inputs:
 - `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
@@ -31,7 +28,7 @@ Definitions:
   is `date`.
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [day] Otherwise:
    - Result:
      - `rooms: list of /bookings/model/room`, every room, by name;
@@ -43,9 +40,6 @@ Cases:
 
 ## Book
 
-Extends:
-- /accounts/operations/signed-in-request
-
 Inputs:
 - `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
@@ -55,7 +49,7 @@ Inputs:
 - `title: /bookings/model/title`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [unknown-room] When `room` names no room.
 3. [invalid] When not `valid-slot(start, end)`.
 4. [past] When `start` is before `now`.
@@ -68,16 +62,13 @@ Cases:
 
 ## Cancel
 
-Extends:
-- /accounts/operations/signed-in-request
-
 Inputs:
 - `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 - `booking: /bookings/model/booking`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [unknown] When `booking` names no booking.
 3. [not-owner] When `booking.user` is not `visitor.session.user`.
 4. [started] When the booking starts before `now`.
@@ -86,7 +77,7 @@ Cases:
 
 ## Delete account
 
-Extends:
+Refines:
 - /accounts/operations/delete-account
 
 Inputs:
@@ -94,14 +85,14 @@ Inputs:
 - `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
    - Effect: the bookings of `visitor.session.user` are
      deleted.
 
 ## Clean up
 
-Extends:
+Refines:
 - /accounts/operations/clean-up
 
 Inputs:

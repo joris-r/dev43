@@ -1,8 +1,8 @@
 diff --git a/docs/operations.md b/docs/operations.md
-index c08ec1b..377a017 100644
+index 04a47a9..548bffe 100644
 --- a/docs/operations.md
 +++ b/docs/operations.md
-@@ -85,6 +85,4 @@ Inputs:
+@@ -65,6 +65,4 @@ Inputs:
  
  Cases:
  1. [unknown] /members/operations/remove-member/unknown applies.

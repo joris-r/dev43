@@ -185,7 +185,7 @@ nested: the outcomes of an event, the ruling of a threat.
 ## Keywords
 
 - The keywords of the form are in English: the clause words, e.g.
-  `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`, `free`,
+  `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`,
   `unspecified`, `applies`. The content is in the project's language.
 
 ## Interfaces
@@ -219,8 +219,9 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   exactly the cases. Cases with the same answer share its line,
   `- [member], [other]`, each keeping its own path. What is not a
   case, e.g. no answer in `ui.md`, has a clause of its own. In the
-  anonymous section, the answer to an inherited case holds for every
-  operation inheriting it, in place of its line.
+  anonymous section, the answer to a case holds for every operation
+  with a case of that tag, in place of its line: it suits a guard
+  several operations share, e.g. `[unauthenticated]`.
 - The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations
   say, e.g. that a chosen value stays until changed.

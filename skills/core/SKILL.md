@@ -535,13 +535,13 @@ migration. It holds however it is called, and is atomic.
   No `Effect:` means no change; no `Result:`, nothing returned.
 - An effect and a result read the state before the operation. An entity
   given in a result is as the effect leaves it.
-- "any value such that", `free`: the human does not care which; tests
+- "any value such that": the human does not care which; tests
   accept every fitting value, and the invariants still hold.
 - `runs <operation>`: applies the effect of that operation's matching
   case, at the same time as the other effects.
-- `Extends:`: `<path> applies` takes over the cited case; `and:` adds
-  effects to it. An extension with the same name, in another domain,
-  always runs with the operation it extends.
+- `Refines:`: the share of another domain in the same operation, which
+  always runs with it. `<path> applies` takes over the cited case; `and:`
+  adds effects to it, or narrows a choice it leaves open.
 
 ### Interfaces: ui.md, api.md, outbound.md
 
@@ -555,8 +555,8 @@ each case, and hold no condition on the state.
 - A value not of its input's type reaches no operation: the interface
   answers it.
 - Each outcome or answer has the tag of the case it answers. The
-  anonymous section answers the inherited cases it lists for every run
-  or call.
+  anonymous section answers the cases it lists for every run or call,
+  by their tag.
 
 ### ui.md
 

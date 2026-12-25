@@ -21,8 +21,8 @@ that the specification is proved.
   section of the checks.
   - Operations: the operations the change adds or changes, those
     whose effects touch an invariant it adds or changes, and their
-    extensions. `check.py spec` lists the changed operations with
-    their dependent domains and extensions.
+    refinements. `check.py spec` lists the changed operations with
+    their dependent domains and refinements.
   - Migrations: the migrations it adds, and the changes of the model
     a released state may break.
   - Interfaces: the pages, runs and calls the change touches, those
@@ -59,15 +59,16 @@ has no obligation: it keeps the existing behavior, unchecked.
 - [initial] The initial state meets every invariant.
 - [invariants] Under the invariants and the case's condition, the
   state after a case meets every invariant of its domain.
-- [dependents] It also meets the invariants of every domain that
-  depends on its domain.
+- [dependents] After the operation and all its refinements together,
+  the state also meets the invariants of every domain that depends on
+  its domain.
 - [references] For each entity a case deletes, what becomes of every
   field that may designate it, in its domain and in those that depend on
-  it, is said: by the case, a same-name extension or the model, unless a
+  it, is said: by the case, a refinement or the model, unless a
   guard excludes that there is one. Whatever is said is right; only a
   silence is a finding.
 - [determined] A case fixes the state after it and its result, but
-  for the values it leaves free.
+  for the choices it leaves open.
 - [well-defined] A definition reads only its arguments and the fields
   reached from them, and has one value for all of them.
 - [feasible] Where an effect or a result takes any value such that a
@@ -76,12 +77,10 @@ has no obligation: it keeps the existing behavior, unchecked.
 - [parallel] The effects of a case, the operations it runs included,
   change different data; each operation it runs keeps the invariants
   alone.
-- [extension] An extension refines the operation it extends: where
-  an inherited case applies, it keeps that case's effect and result,
-  adding with `applies, and:` only effects outside its frame; its own
-  cases replace only an inherited free case, and refine it; outside
-  all the guards of that operation, it does nothing; the two
-  together keep the invariants linking their domains.
+- [refinement] After `applies, and:`, a refinement only changes the
+  state of its own domain, or narrows a choice the case leaves open:
+  what it says of the rest is allowed by the case, and some value
+  remains, for all the refinements of the operation together.
 - [state] Every value an operation reads or changes is declared in
   the model, every value it changes is of its domain, and every field
   gets its value from the initial state or an operation.
@@ -97,7 +96,7 @@ changed by its `Earlier:`:
   change of the state, a type or an invariant within it, that a
   released state may break has its migration.
 - [migration-determined] A case fixes the state after it, but for
-  the values it leaves free.
+  the choices it leaves open.
 - [migration-feasible] Where an effect takes any value such that a
   condition holds, some value meets it in every state where the case
   applies.
@@ -177,7 +176,9 @@ changed by its `Earlier:`:
   actor, asset or reachable operation, or a changed effect of one. A
   missing threat is a finding: the threat to propose.
 - [access] Every operation reachable across a boundary states who may
-  run it, in its cases, its own or inherited by an extension.
+  run it, in its cases. When a threat cites the case of several
+  operations, no operation reaching its asset is missing: neither the
+  guard, nor its case in the list.
 
 ### Performance against the model and the interfaces
 

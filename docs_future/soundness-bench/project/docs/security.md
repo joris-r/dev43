@@ -24,7 +24,8 @@ Threats:
     - /technical/general/token
 - [!anonymous] An attacker without a token borrows or returns a tool.
   - Mitigated: every call of a member refuses a call without one.
-    - /operations/member-request/anonymous
+    - /operations/borrow/anonymous
+    - /operations/return/anonymous
 - [!other-loan] A member borrows or returns a tool another member
   borrows.
   - Mitigated: a lent tool is not borrowed again, and only its

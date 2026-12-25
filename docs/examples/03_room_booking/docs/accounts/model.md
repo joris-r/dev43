@@ -91,3 +91,7 @@ Meaning:
 Entity:
 - `session: optional /accounts/model/session`, the session its
   browser keeps; absent while signed out, and once it is deleted.
+
+Definitions:
+- [signed-in] `signed-in(visitor: /accounts/model/visitor, t: /time/model/instant): boolean`:
+  `visitor` has a `session`, and not `expired(visitor.session, t)`.

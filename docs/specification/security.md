@@ -75,6 +75,12 @@ Threats:
   `operations.md`, an answer of `api.md`, a `!` rule of
   `technical.md`, and tested like any other statement. One that
   depends on something running, e.g. a cron job, cites `api.md`.
+- An operation an actor reaches across a boundary has a case saying
+  who may run it:
+  ``[owner] When `item.user` is not `visitor.session.user`.``
+- A definition mitigates nothing: the guards that call it do. A threat
+  cites the case of each operation that refuses, among those that
+  reach its asset.
 
 ## What it holds
 
@@ -143,10 +149,13 @@ Threats:
   association.
   - Mitigated: every operation of an association refuses
     non-members.
-    - /accounts/operations/member-request/not-member
+    - /planning/operations/show-schedule/not-member
+    - /planning/operations/take-shift/not-member
+    - /planning/operations/add-shift/not-member
 - [!volunteer] A volunteer runs an operation of the managers.
   - Mitigated: the managers' operations refuse volunteers.
-    - /accounts/operations/manager-request/volunteer
+    - /planning/operations/add-shift/volunteer
+    - /accounts/operations/remove-member/volunteer
 - [!former-member] A removed member keeps reaching the association
   with their session.
   - Mitigated: removal ends the membership, which the mitigation of

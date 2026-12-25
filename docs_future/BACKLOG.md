@@ -22,6 +22,12 @@ See also https://github.com/joris-r/dev43/issues
   - an operation run once on stored data, e.g. Gilda's `## Migrate
     <x>` with `Trigger: once`, becomes a migration of `migrations.md`:
     its `Trigger:` becomes `Earlier:`, chained by `After:`;
+  - `Extends:` becomes `Refines:` for the operation of another domain
+    with the same name. Otherwise it goes: its cases become the
+    operation's own guards, a condition several share a definition of
+    `model.md`; an operation run by nothing, there only to be extended,
+    is deleted, and the threats citing its cases cite the case of each
+    operation;
   - in partial mode, a v4 line `- <case>: unspecified.` becomes a
     tagged numbered case, `When <case>: unspecified.`, with its line
     `Unspecified.` in each interface running the operation;
@@ -70,6 +76,9 @@ See also https://github.com/joris-r/dev43/issues
   `skills/specification/`, as `model.md` has: the advice now mixed in
   its `Logic` or its `Constraints` moves there. Then
   `docs/specification/README.md` no longer says "when useful".
+- v5: `docs/specification/`: a general point of view, in place of the
+  agent's, e.g. "the human cares", but where it says who does what.
+  Done in `operations.md`.
 - Soundness bench, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a

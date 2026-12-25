@@ -71,7 +71,7 @@ ask: what it does not say is lost, and what it says binds them.
   answer.
 - **Minimal**: a line stays only if the specification would be open
   without it, or if the human would care about another choice (silver
-  rule). A value the human does not care about is left free, and said
+  rule). A value the human does not care about is left open, and said
   so.
 - **Observable**: state behavior as an outcome a test can observe, and
   an absence only when a test can observe it. State the steps of a computation only when the human
@@ -143,7 +143,7 @@ depends on every domain.
   list under "any of:" or "all of:", whose items carry no tag.
 - Lists are numbered when their order matters, else bulleted.
 - The clause words and the keywords (`When`, `Otherwise`, `Effect:`,
-  `Result:`, `free`, `unspecified`, `applies`) are in English; the rest,
+  `Result:`, `unspecified`, `applies`) are in English; the rest,
   tags included, is in the project's language.
 - Every statement of behavior has a tag, unique in its section, or under
   its item when nested. What is bound or declared (a route, a command,
@@ -195,9 +195,10 @@ state, a change of it or a computed input belongs to an operation.
   a value not of its type or to a failed fetch: no operation runs then.
 - It answers each case of the operation, tagged with the case's tag;
   cases with the same answer share its line, `- [member], [other]`;
-  an `unspecified` case by `Unspecified.` An inherited case may be answered once, in the
+  an `unspecified` case by `Unspecified.` A case
+  several operations share, under one tag, may be answered once, in the
   anonymous section, in place of its line in each section.
-- It runs a same-name extension by the path of the operation it extends.
+- It runs a refinement by the path of the operation it refines.
 - An operation never cites an interface. One that no interface runs is
   allowed.
 
@@ -237,7 +238,7 @@ In this order, fixing what fails before the next:
    `dev43:core`, Agent checks), gate or not, unless the change touches
    only `README.md` or `technical.md`, and does not move where an
    operation runs. Give it the changed operations the script lists, with
-   their dependent domains and extensions.
+   their dependent domains and refinements.
 4. At a gate, the human's review. Hand over the check results and the
    marks. The human reads `git diff`, stages each file or hunk once
    read, and rules on the marks. A patch reads as a change of `docs/`

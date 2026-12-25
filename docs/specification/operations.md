@@ -1,7 +1,7 @@
 # operations.md
 
 With [model.md](model.md), the possible safe behavior: how the state
-may change, and what each change gives back. An operation takes
+may change, and what may be returned from it. An operation takes
 inputs, and its cases say what it may do: each case is a guard, an
 effect on the state, a result.
 
@@ -21,7 +21,7 @@ Initial state:
 Purpose:
 - <Purpose, only if unclear.>
 
-Extends:
+Refines:
 - <operation>
 
 Inputs:
@@ -52,7 +52,7 @@ Cases:
 - `Initial state:` is in the anonymous section, when the domain
   stores anything; `Statements:` may follow it. Its tags have the
   segment `general`: `/operations/general/<tag>`.
-- An operation's clauses are in this order: `Purpose:`, `Extends:`,
+- An operation's clauses are in this order: `Purpose:`, `Refines:`,
   `Inputs:`, `Definitions:`, `Cases:`; each but `Cases:` only when
   needed.
 
@@ -83,28 +83,29 @@ Cases:
   what refers to it, unless the model does.
   Another domain's state changes by an operation of that domain: the
   case runs it, from a domain depending on that one; a domain
-  depending on the case's one extends the case's operation.
+  depending on the case's one refines the case's operation.
   So all that can change the state of a domain is in that domain, its
-  extensions of other domains' operations included.
+  refinements of other domains' operations included.
 - `Result:` gives values back, each typed like an input, one line
   each when several. A case without it returns nothing.
 - An effect or a result may be any value such that a condition holds,
   e.g. `an id no card has`, or any `<slug>` such that
-  `free-slug(<slug>, name, state.slugs)`: the human does not care
-  which. Some value meets the condition whenever the case applies.
+  `free-slug(<slug>, name, state.slugs)`: which one does not
+  matter. Some value meets the condition whenever the case applies.
   Its test accepts every such value.
-- `Effect: free.` and `Result: free.` are the widest: any change
-  keeping the invariants, any result.
-- In partial mode, a case the human leaves open says `unspecified`
-  in place of its effect and its result, whole: no test cites it,
-  and the code keeps its existing behavior there. A guard on the
+  A wider choice is said in general words, e.g. "some of the oldest
+  sessions may be deleted". A [refinement](#refinement) may narrow a
+  choice.
+- In partial mode, a case left open says `unspecified` in place
+  of its effect and its result, whole: no test cites it, and the code
+  keeps its existing behavior there. A guard on the
   case's line ends with `: unspecified.`, e.g.
   ``2. [above-999] When `number` is above 999: unspecified.``, or
   `Otherwise: unspecified.`; after a compound guard, the last item
   is `- Unspecified.`
-- `unspecified` is no decision: `free` allows any change keeping the
+- `unspecified` is no decision: a choice left open keeps the
   invariants, `unspecified` keeps the existing behavior, unchecked
-  against the invariants. To change it, specify it first.
+  against them. To change it, specify it first.
 - The effect and the result read the state before; a new thing may
   take a local name, e.g. `<session>`. An entity given in a result is
   as the effect leaves it.
@@ -169,32 +170,46 @@ obligations:
 - Invariants: when the invariants hold and the guard of a case holds,
   they hold after its effect, whichever value it chooses. `skip` keeps
   them.
-- Refinement: an extension refines the operation it extends, as
-  [Extension](#extension) says.
+- Refinement: what is true after every possible run of an operation is
+  true after every run of its [refinement](#refinement), the state the
+  refinement adds left aside.
 
 ## Definitions
 
 - The rules of every definition are in
   [the shared rules](README.md#definitions).
 - A condition shared by several operations is a definition of
-  `model.md`, which their guards name.
+  `model.md`, which their guards call. Each operation states its own
+  case, under the same tag.
+
+`signed-in` is a definition of the model of `accounts`:
+
+```
+## Rename
+
+Inputs:
+- `visitor: /accounts/model/visitor`
+- `now: /time/model/instant`
+- `item: /boards/model/item`
+- `title: /boards/model/title`
+
+Cases:
+1. [unauthenticated] When not `signed-in(visitor, now)`.
+2. [unknown] When `item` names no item.
+3. [owner] When `item.user` is not `visitor.session.user`.
+4. [renamed] Otherwise:
+   - Effect: the item has `title`.
+   - Result: `item: /boards/model/item`, that item.
+```
 
 ## Concurrency
 
 - An operation is atomic: calls at the same time act as if one after
   the other, in some order. `technical.md` says how the code ensures
   it; review checks it, unless a test level covers it.
-- The last write wins, unless the human cares: then the operation
+- The last write wins. When that is not acceptable, the operation
   takes the version seen as an input, and a case of its own covers
   an item changed since.
-
-## Security
-
-- An operation an actor of `security.md` reaches across a boundary
-  has a case saying who may run it, its own or inherited by an
-  extension: ``[owner] When the item is not the user's.``
-- A mitigation shared by several operations is an operation they
-  extend; the threat cites its case.
 
 ## Running an operation
 
@@ -216,105 +231,87 @@ which keeps the invariants alone. An `Effect:` line runs it:
   - runs /accounts/operations/start-session with `<account>`, `now`.
 ```
 
-## Extension
+## Refinement
 
-An extension is declared by `Extends:`, the path of the operation
-it extends. It is a refinement
-of the operation it extends: what is true after every possible run of
-that operation is true after every run of the extension, the
-state and the results the extension adds left aside. So it may narrow
-a choice, e.g. a `free` case, and where the operation it extends does
-nothing, it does nothing to that operation's state.
-Every operation can be extended, and
-each one is a specification: tests cite its cases, run through any
-operation extending it.
+A refinement, declared by `Refines:`, is the share of another domain
+in the same operation: a shared event, as in Event-B composition, each
+domain acting on its own state. It refines the operation, as
+[Semantics](#semantics) says: it does what the operation allows, and
+where the operation does nothing, it does nothing to that operation's
+state.
 
-- An extension is explicit: it names its inputs again, each with its
-  inherited type or a wider one, and lists every inherited case, in
+- It has the name of the operation it refines, in a domain depending
+  on that operation's.
+- It is explicit: it names the same inputs, and lists every case, in
   order. A listed case cites the one stating it:
-  `[<tag>] <path> applies.`
-- To add to a case: `[<tag>] <path> applies, and:`, then the
-  `Effect:` it adds. It changes only the state of its own domain,
-  outside the frame of that case.
-- An inherited `unspecified` case is listed with `applies.`: no
-  extension adds to it or replaces it.
-
-## Same-name extension
-
-The same operation, completed by another domain: a shared event, as
-in Event-B composition, each domain acting on its own state.
-
-- It is in a domain depending on the one of the operation it extends.
-- It adds to the effects of the inherited cases, on its own domain's
-  state alone, and never a case, e.g. deleting a user also deletes
-  their tasks. A new case goes in a new-name extension.
-- It keeps the invariants linking the two domains.
-- An interface runs the operation by the path of the operation it
-  extends; its same-name extensions run with it.
+  `[<tag>] <path> applies.` It adds no case, no input and no result.
+- `[<tag>] <path> applies, and:`, then an `Effect:` or a `Result:`,
+  may:
+  - add an effect, on the state of its own domain;
+  - narrow a choice the case leaves open, in its effect or its
+    result. It chooses among what the case allows, and some
+    value remains; when several domains narrow the same choice, some
+    value suits them all.
+- It may use the local names of the case, e.g. `<user>`.
+- It keeps the invariants of its domain that read the state of the
+  other: they hold after the operation and all its refinements
+  together. E.g. "the user of a booking exists" holds after
+  `Delete account` because `bookings` also deletes the bookings.
+- An `unspecified` case is listed with `applies.`: no refinement adds
+  to it.
+- It always runs with the operation it refines: an interface runs
+  that operation, by its path.
+- Every operation can be refined, and is a specification on its own:
+  tests cite its cases.
 
 ```
 ## Delete account
 
-Extends:
+Refines:
 - /accounts/operations/delete-account
 
 Inputs:
 - `visitor: /accounts/model/visitor`
+- `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
    - Effect: the bookings of `visitor.session.user` are
      deleted.
 ```
 
-## New-name extension
-
-A new operation, derived from the one it extends: a split event, as
-in Event-B, refining its free case.
-
-- It starts with the inherited cases; its own cases follow them and
-  take the place of an inherited free case. Its cases read in order
-  for every value, the inherited ones first.
-- It restricts an input by a case with no effect.
-- It may add an input or a result: for every value of a new input, it
-  refines the operation it extends. Only its own cases read a new
-  input.
-- A new case has a tag different from every inherited one.
+Users and associations share the addresses `/<slug>`. In `accounts`,
+the slug of a new user is any one no user has:
 
 ```
-## Item request
-
-Extends:
-- /accounts/operations/signed-in-request
+## Sign up
 
 Inputs:
-- `visitor: /accounts/model/visitor`
-- `id: /boards/model/item`
+- `email: /accounts/model/email`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
-2. [unknown] When no item has `id`.
-3. [owner] When the item is not the user's.
-4. [other] Otherwise:
-   - Effect: free.
-   - Result: free.
+1. [taken] When a user has `email`.
+2. [created] Otherwise:
+   - Effect: a new user `<user>`, with `email` and any `<slug>` such
+     that no user has it.
+```
 
-## Rename
+`associations` narrows that choice, and adds an effect:
 
-Extends:
-- /boards/operations/item-request
+```
+## Sign up
+
+Refines:
+- /accounts/operations/sign-up
 
 Inputs:
-- `visitor: /accounts/model/visitor`
-- `id: /boards/model/item`
-- `title: /boards/model/title`
+- `email: /accounts/model/email`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
-2. [unknown] /boards/operations/item-request/unknown applies.
-3. [owner] /boards/operations/item-request/owner applies.
-4. [renamed] Otherwise:
-   - Effect: the item has `title`.
-   - Result: `item: /boards/model/item`, that item, with `title`.
+1. [taken] /accounts/operations/sign-up/taken applies.
+2. [created] /accounts/operations/sign-up/created applies, and:
+   - Effect:
+     - no association has `<slug>`;
+     - a new association, whose one manager is `<user>`.
 ```

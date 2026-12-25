@@ -84,7 +84,7 @@ CLAUSES = {
     "readme": ([["Purpose"], ["Non-goals"], ["Depends on"], ["Documents"]], None),
     "model": ([], [["Meaning"], ["Fields", "Entity", "One of", "Subset of"], ["Invariants"],
                    ["Definitions"]]),
-    "operations": ([["Initial state"]], [["Purpose"], ["Extends"], ["Inputs"], ["Definitions"], ["Cases"]]),
+    "operations": ([["Initial state"]], [["Purpose"], ["Refines"], ["Inputs"], ["Definitions"], ["Cases"]]),
     "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
     "ui": ([["Inputs"], ["Outcomes"], ["No answer"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
     "api": ([["Inputs"], ["Answers"]], [["Call", "Trigger"], ["Runs"], ["With"], ["Answers"]]),
@@ -111,14 +111,13 @@ CITE = re.compile(r"(?<![\w/.:~<>%-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?
 # a path relative to the section its line is under: ./view/title
 RELATIVE = re.compile(r"(?<![\w/.:~<>%-])\./[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
 TEST_CITE = re.compile(r"(?<![\w/.:~<>%'\"`-])/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?(?:/[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)*")
-# A case an extension lists: `[unknown] /boards/operations/item-request/unknown applies.`
+# A case a refinement lists: `[taken] /accounts/operations/sign-up/taken applies.`
 APPLIES = re.compile(r"^\s*(?:[-*]\s+|\d+(?:\.\d+)*\.?\s+)?\[[^\]]+\]\s+(/\S+?)\s+applies\.?\s*$")
 # A case of an operation: `2. [owner] When the item is not the user's.`
 CASE = re.compile(r"^(?:(\d+)\.|[-*])\s+\[(!?[^\W_][\w-]*)\]\s*(.*)$")
 # The head of a listed case: `<path> applies.` or `<path> applies, and:`.
 LISTED = re.compile(r"^(/\S+?)\s+applies(\.|,\s*and:)\s*$")
 COMPOUND = re.compile(r"^\s*[-*]\s+When\s+(?:all|any)\s+of:\s*$")
-FREE = re.compile(r"\b(?:Effect|Result):\s*free\.")
 # A case left open, in partial mode: `When <condition>: unspecified.`,
 # `Otherwise: unspecified.`, or its last item `- Unspecified.`; the line
 # of an interface answering it: `[above-999] Unspecified.`
@@ -799,7 +798,7 @@ class Index:
         self.tags = []       # (path, origin, statement, document kind, no test)
         self.cites = []      # (path, origin, file rel)
         self.depends = {}    # domain -> [(path, origin)]
-        self.extends = []    # (domain, extended path, own path, origin)
+        self.refines = []    # (domain, refined path, own path, origin)
         self.types = []      # (path, origin): a path used as a type
         self.plays = []      # (scenario path, threat path, origin)
         self.run_events = {}  # ui base -> the paths of its events that run an operation
@@ -868,9 +867,9 @@ class Index:
                     (c, origin) for c in CITE.findall(INLINE_CODE.sub("", text))[:1])
             if item and clause == "Plays" and stem == "scenarios":
                 self.plays += [(sec_path, c, origin) for c in CITE.findall(INLINE_CODE.sub("", text))]
-            if item and clause == "Extends" and stem == "operations" and section:
+            if item and clause == "Refines" and stem == "operations" and section:
                 for c in CITE.findall(text)[:1]:
-                    self.extends.append((domain, c, sec_path, origin))
+                    self.refines.append((domain, c, sec_path, origin))
             for c in CITE.findall(plain):
                 self.cites.append((c, origin, rel))
             anonymous = part == "general" or (part is None and section is None)
@@ -1145,19 +1144,19 @@ def check_depends(index):
     for d in sorted(index.domains):
         if not state.get(d):
             visit(d, [d])
-    for domain, path, own, origin in index.extends:
+    for domain, path, own, origin in index.refines:
         target = index.domain_of(path)
         ok = (path in index.targets
               and path.startswith(f"/{target}/operations/" if target else "/operations/")
-              and (target == domain or target and (not domain or target in index.deps(domain))))
+              and target and target != domain and (not domain or target in index.deps(domain)))
         if not ok:
-            report("depends", origin, f"Extends: {path} is not an operation of its domain or of a declared one")
+            report("depends", origin, f"Refines: {path} is not an operation of a domain it depends on")
 
 
 def check_reach(index):
     """A notice: the operations no interface runs, no `Effect:` line runs
-    and no operation extends. A same-name extension runs with the
-    operation it extends."""
+    and no operation refines. A refinement runs with the operation it
+    refines."""
     interfaces = ("ui", "api")
     if not any(doc_parts(rel)[1] in interfaces for rel in index.tree):
         return
@@ -1170,11 +1169,9 @@ def check_reach(index):
         if doc_parts(rel)[1] == "operations":
             run |= {m.group(1).rstrip(".,") for text, _ in lines for m in RUNS.finditer(text)}
     reached = {p for p in ops if any(c == p or c.startswith(p + "/") for c in run)}
-    reached |= {path for _, path, _, _ in index.extends}
-    same = {own: path for _, path, own, _ in index.extends
-            if own.rsplit("/", 1)[-1] == path.rsplit("/", 1)[-1]}
+    reached |= {path for _, path, _, _ in index.refines}
     while True:
-        more = {own for own, path in same.items() if path in reached} - reached
+        more = {own for _, path, own, _ in index.refines if path in reached} - reached
         if not more:
             break
         reached |= more
@@ -1182,13 +1179,13 @@ def check_reach(index):
         if path not in reached:
             notices.append(("reach", origin[0], origin[1],
                             f"{path} is run by no ui.md or api.md, by no Effect: line, "
-                            "and extended by no operation"))
+                            "and refined by no operation"))
 
 
 class Operation:
     def __init__(self, domain, name, path, origin):
         self.domain, self.name, self.path, self.origin = domain, name, path, origin
-        self.extends = None     # (path, origin)
+        self.refines = None     # (path, origin)
         self.inputs = []        # names
         self.has_cases = False
         self.cases = []         # Case
@@ -1234,9 +1231,9 @@ def parse_operations(tree, document="operations"):
                     op.earlier = origin
                 elif word == "After":
                     op.after = [(c, o) for t, o in body if ITEM.match(t) for c in CITE.findall(t)]
-                elif word == "Extends":
+                elif word == "Refines":
                     first = next(((c, o) for t, o in body if ITEM.match(t) for c in CITE.findall(t)), None)
-                    op.extends = first or op.extends
+                    op.refines = first or op.refines
                 elif word == "Inputs":
                     for t, _ in body:
                         m = re.match(r"^[-*]\s+`([\w-]+):", t)
@@ -1305,14 +1302,20 @@ def check_case_form(op, check="operations"):
             report(check, case.origin, f"{where}: its first item is - When all of: or - When any of:")
 
 
-def unspecified_at(ops, path):
-    """Whether the case at path, of an operation of ops, is unspecified."""
+def case_at(ops, path):
+    """The case at path, of an operation of ops, or None."""
     op, _, tag = path.rpartition("/")
-    return op in ops and any(slug(c.tag) == tag and c.unspecified for c in ops[op].cases)
+    return next((c for c in ops[op].cases if slug(c.tag) == tag), None) if op in ops else None
+
+
+def result_names(case):
+    """The names of the values a case returns."""
+    _, _, result = case.body.partition("Result:")
+    return re.findall(r"`([\w-]+):\s", result)
 
 
 def check_operations(index):
-    """The form of the cases of operations.md, and of the extensions."""
+    """The form of the cases of operations.md, and of the refinements."""
     ops = parse_operations(index.tree)
     partial = None
     for op in ops.values():
@@ -1324,59 +1327,46 @@ def check_operations(index):
                     report("operations", case.origin, f"{op.path}/{slug(case.tag)}: unspecified only in "
                            "partial mode, the last Dev43-Specification trailer partial")
     for op in ops.values():
-        if not op.extends or op.extends[0] not in ops:
+        if not op.refines or op.refines[0] not in ops:
             continue
-        base = ops[op.extends[0]]
-        same = op.path.rsplit("/", 1)[-1] == base.path.rsplit("/", 1)[-1]
+        base = ops[op.refines[0]]
+        if op.path.rsplit("/", 1)[-1] != base.path.rsplit("/", 1)[-1]:
+            report("operations", op.refines[1], f"{op.path}: a refinement has the name of the operation "
+                   f"it refines, {base.name}")
+            continue
         for name in base.inputs:
             if name not in op.inputs:
-                report("operations", op.extends[1], f"{op.path} does not name the inherited input {name}")
+                report("operations", op.refines[1], f"{op.path} does not name the input {name} of {base.path}")
+        for name in op.inputs:
+            if name not in base.inputs:
+                report("operations", op.refines[1], f"{op.path}: a refinement adds no input, not {name}")
+        for case in op.cases:
+            if not case.cited:
+                report("operations", case.origin, f"{op.path}: a refinement adds no case, not [{case.tag}]")
         listed = [c for c in op.cases if c.cited]
-        own = [c for c in op.cases if not c.cited]
-        if listed and own and op.cases.index(listed[-1]) > op.cases.index(own[0]):
-            report("operations", own[0].origin, f"{op.path}: the inherited cases come first")
         k = 0
-        for inherited in base.cases:
-            stating = inherited.cited or f"{base.path}/{slug(inherited.tag)}"
-            if k < len(listed) and listed[k].cited == stating:
-                if slug(listed[k].tag) != slug(inherited.tag):
-                    report("operations", listed[k].origin,
-                           f"{op.path}: {stating} keeps its tag [{inherited.tag}]")
-                if listed[k].adds and (inherited.unspecified or unspecified_at(ops, stating)):
-                    report("operations", listed[k].origin,
-                           f"{op.path}: {stating} is unspecified: applies. alone")
-                k += 1
-            elif FREE.search(inherited.body) and not same:
+        for refined in base.cases:
+            stating = refined.cited or f"{base.path}/{slug(refined.tag)}"
+            if k == len(listed) or listed[k].cited != stating:
+                report("operations", op.refines[1], f"{op.path} does not list {stating}, in order")
                 continue
-            else:
-                report("operations", op.extends[1], f"{op.path} does not list {stating}, in order")
+            case, stated = listed[k], case_at(ops, stating) or refined
+            k += 1
+            if slug(case.tag) != slug(refined.tag):
+                report("operations", case.origin, f"{op.path}: {stating} keeps its tag [{refined.tag}]")
+            if case.adds and stated.unspecified:
+                report("operations", case.origin, f"{op.path}: {stating} is unspecified: applies. alone")
+            for name in result_names(case):
+                if name not in result_names(stated):
+                    report("operations", case.origin, f"{op.path}: a refinement adds no result, not {name}")
         for case in listed[k:]:
-            report("operations", case.origin, f"{op.path}: {case.cited} is not the next inherited case")
-        tags = {slug(c.tag) for c in base.cases}
-        for case in own:
-            if slug(case.tag) in tags:
-                report("operations", case.origin, f"{op.path}: a new case has a new tag, not [{case.tag}]")
-        if op.domain == base.domain:
-            for case in listed:
-                if case.adds:
-                    report("operations", case.origin, f"{op.path}: applies, and: changes only another "
-                           f"domain than {base.path} reaches")
-        if same:
-            for case in own:
-                report("operations", case.origin, f"{op.path}: a same-name extension adds no case")
-            for name in op.inputs:
-                if name not in base.inputs:
-                    report("operations", op.extends[1], f"{op.path}: a same-name extension adds no input, "
-                           f"not {name}")
-            for case in listed:
-                if any(re.search(r"\bResult:", t) for t in case.items):
-                    report("operations", case.origin, f"{op.path}: a same-name extension adds no result")
+            report("operations", case.origin, f"{op.path}: {case.cited} is not the next case of {base.path}")
 
 
 def check_migrations(index):
     """The form of migrations.md: next to a model.md; each migration
     After:, then Earlier:, then Cases: in the form of operations.md,
-    with no input, no result and no extension; After: cites only
+    with no input, no result and no refinement; After: cites only
     migrations, with no cycle; in a domain, exactly one migration cites
     none of its own domain, the first."""
     for rel in index.tree:
@@ -1395,8 +1385,8 @@ def check_migrations(index):
         known = [n for n in order if n in ("After", "Earlier", "Cases")]
         if known != [n for n in ("After", "Earlier", "Cases") if n in known]:
             report("migrations", mig.origin, f"{mig.path}: After:, Earlier:, then Cases:, in this order")
-        if mig.extends:
-            report("migrations", mig.extends[1], f"{mig.path}: a migration extends nothing")
+        if mig.refines:
+            report("migrations", mig.refines[1], f"{mig.path}: a migration refines nothing")
         for case in mig.cases:
             if any(re.search(r"\bResult:", t) for t in [case.head] + case.items):
                 report("migrations", case.origin, f"{mig.path}/{slug(case.tag)}: a migration has no Result:")
@@ -1500,9 +1490,11 @@ def items(lines):
 
 
 def general_of(secs):
-    """The tags of the anonymous sections, and the inputs their Inputs: give."""
+    """The cases the anonymous sections answer, by their tags, and the
+    inputs their Inputs: give."""
     gen = [s for s in secs if s.general]
-    tags = {tag_slug(r) for s in gen for it in items(s.lines) for r, _ in it.tags}
+    tags = {tag_slug(r) for s in gen for clause in ("Outcomes", "Answers")
+            for it in items(s.clause(clause)) if it.indent == 0 for r, _ in it.tags}
     inputs = {slug(m.group(1)) for s in gen for it in items(s.clause("Inputs"))
               if it.indent == 0 and (m := NAMED_INPUT.match(it.text))}
     return tags, inputs
@@ -1510,14 +1502,14 @@ def general_of(secs):
 
 def answers(name, origin, present, ran, general_tags):
     """The lines of runs: one per case of each operation, unless the
-    anonymous section answers the inherited case; no other tag. present
+    anonymous section answers its tag; no other tag. present
     maps a tag to its origin; name(tag) names it in a message."""
     allowed = set()
     for op in ran:
         allowed |= {slug(c.tag) for c in op.cases}
         for case in op.cases:
             tag = slug(case.tag)
-            if case.cited and tag in general_tags:
+            if tag in general_tags:
                 if tag in present:
                     report("interfaces", present[tag], f"{name(tag)}: the anonymous section answers "
                            f"this case of {op.path}")
@@ -1789,15 +1781,14 @@ def check_interfaces(index):
             else:
                 check_outbound_section(sec, ops, calls)
     check_holders([s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs if not s.general])
-    same = {own: path for _, path, own, _ in index.extends
-            if own.rsplit("/", 1)[-1] == path.rsplit("/", 1)[-1]}
+    refined = {own: path for _, path, own, _ in index.refines}
     for c, origin, rel in index.cites:
         if doc_parts(rel)[1] not in INTERFACES:
             continue
-        for own, path in same.items():
+        for own, path in refined.items():
             if c == own or c.startswith(own + "/"):
-                report("interfaces", origin, f"{c}: a same-name extension runs by the path "
-                       f"it extends, {path}{c[len(own):]}")
+                report("interfaces", origin, f"{c}: a refinement runs by the path "
+                       f"it refines, {path}{c[len(own):]}")
 
 
 def check_holders(secs):
@@ -2328,9 +2319,9 @@ def list_changes(label, index, before, after):
         if before.get(path, (None, None))[1] == body:
             continue
         deps = dependents(index, domain) if domain else ["every domain"]
-        ext = sorted(own for _, p, own, _ in index.extends if p == path)
+        ext = sorted(own for _, p, own, _ in index.refines if p == path)
         lines.append(f"  {path}: dependents {', '.join(deps) or 'none'}; "
-                     f"extensions {', '.join(ext) or 'none'}")
+                     f"refinements {', '.join(ext) or 'none'}")
     if lines:
         print(f"Changed operations, {label}:")
         print("\n".join(lines))
@@ -2514,10 +2505,10 @@ def cmd_tests(args):
                     report("coverage", (f.as_posix(), n), f"{c} does not resolve")
     # a threat a scenario plays is covered by the test of that scenario
     cited |= {path for scenario, path, _ in index.plays if scenario in cited}
-    # a case an extension lists is covered by the tests of the extension
+    # a case a refinement lists is covered by the tests of the refinement
     applied = {m.group(1) for _, _, stmt, _, _ in index.tags if (m := APPLIES.match(stmt))}
     # an unspecified case, and the line of an interface answering it, have no test
-    # and so does a case of an extension listing one
+    # and so does a case of a refinement listing one
     cases = [(f"{op.path}/{slug(c.tag)}", c) for op in parse_operations(index.tree).values() for c in op.cases]
     open_cases = {p for p, c in cases if c.unspecified and not c.cited}
     while more := {p for p, c in cases if c.cited in open_cases and p not in open_cases}:

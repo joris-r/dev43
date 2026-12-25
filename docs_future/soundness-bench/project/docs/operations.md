@@ -15,24 +15,7 @@ Cases:
      date, is in the shed.
    - Result: `tool: /model/tool`, `<tool>`.
 
-## Member request
-
-Purpose:
-- What every call of a member runs first.
-
-Inputs:
-- `caller: optional /members/model/member`
-
-Cases:
-1. [anonymous] When `caller` is none.
-2. [member] Otherwise:
-   - Effect: free.
-   - Result: free.
-
 ## Borrow
-
-Extends:
-- /operations/member-request
 
 Inputs:
 - `caller: optional /members/model/member`
@@ -40,7 +23,7 @@ Inputs:
 - `today: date`
 
 Cases:
-1. [anonymous] /operations/member-request/anonymous applies.
+1. [anonymous] When `caller` is none.
 2. [unknown] When `tool` names no tool.
 3. [lent] When `tool` has a borrower.
 4. [limit] When `borrowed(caller, state.tools)` is 3.
@@ -51,15 +34,12 @@ Cases:
 
 ## Return
 
-Extends:
-- /operations/member-request
-
 Inputs:
 - `caller: optional /members/model/member`
 - `tool: /model/tool`
 
 Cases:
-1. [anonymous] /operations/member-request/anonymous applies.
+1. [anonymous] When `caller` is none.
 2. [unknown] When `tool` names no tool.
 3. [not-borrower] When the borrower of `tool` is not `caller`.
 4. [returned] Otherwise:
@@ -77,7 +57,7 @@ Cases:
 
 ## Remove member
 
-Extends:
+Refines:
 - /members/operations/remove-member
 
 Inputs:

@@ -56,33 +56,14 @@ Cases:
    - Effect: runs /accounts/operations/start-session with `visitor`,
      the user with `email`, `now`.
 
-## Signed-in request
+## Show account
 
 Inputs:
 - `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
-
-Definitions:
-- [signed-in] `signed-in(visitor: /accounts/model/visitor, t: /time/model/instant): boolean`:
-  `visitor` has a `session`, and not `expired(visitor.session, t)`.
 
 Cases:
 1. [unauthenticated] When not `signed-in(visitor, now)`.
-2. [other] Otherwise:
-   - Effect: free.
-   - Result: free.
-
-## Show account
-
-Extends:
-- /accounts/operations/signed-in-request
-
-Inputs:
-- `visitor: /accounts/model/visitor`
-- `now: /time/model/instant`
-
-Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
 2. [shown] Otherwise:
    - Result:
      - `name: /accounts/model/name`, `visitor.session.user.name`;
@@ -90,29 +71,23 @@ Cases:
 
 ## Log out
 
-Extends:
-- /accounts/operations/signed-in-request
-
 Inputs:
 - `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [ended] Otherwise:
    - Effect: `visitor`'s `session` is deleted.
 
 ## Delete account
 
-Extends:
-- /accounts/operations/signed-in-request
-
 Inputs:
 - `visitor: /accounts/model/visitor`
 - `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] /accounts/operations/signed-in-request/unauthenticated applies.
+1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [deleted] Otherwise:
    - Effect: `visitor.session.user` and all their sessions are
      deleted.

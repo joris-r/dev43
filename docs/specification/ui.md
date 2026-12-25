@@ -24,7 +24,7 @@ Statements:
   that is not of its type is read as.>
 
 Outcomes:
-- [<case>] <Outcome of an inherited case, for every page.>
+- [<case>] <Outcome of a case several operations share, for every page.>
 
 No answer:
 - [<tag>]
