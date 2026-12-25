@@ -609,12 +609,17 @@ file.
 Each section is a call the software makes:
 
 - a send, `After:` a case of an operation, leaves once the change is
-  stored. Its failure leaves the change in place.
+  stored, with the values read right after it. `For each:` makes one send
+  per item. Its failure leaves the change in place.
 - a fetch, `For:` the values it is given, is made by an interface before
   an operation, as the source of an input. If it fails, the operation
   does not run and the interface answers.
 - `cached <duration>`: for that long, the same values give the same
   answer without a request.
+- `Format:` says how the requests are written; `Failure:` what follows any
+  other answer, or none; `Delivery:` what becomes of a send when the
+  software stops. In the anonymous section, the last two are for every
+  send.
 - An answer that changes the state is the trigger of a call of `api.md`.
 
 ### migrations.md

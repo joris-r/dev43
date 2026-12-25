@@ -144,14 +144,18 @@ changed by its `Earlier:`:
   of its case or of the state after it, or is an input. Once the
   conditions of `Invalid:` of the anonymous section are checked, every
   input no fetch gives has a value of its type.
-- [repeated] When `outbound.md` delivers a send at least once and one of
-  its answers triggers a call of `api.md`, a second call with the same
-  values meets a case meant for it, or leaves the state as one does.
+- [repeated] When a send of `outbound.md` may arrive twice, retried after
+  no answer or sent again after a stop, and one of its answers triggers a
+  call of `api.md`, a second call with the same values meets a case meant
+  for it, or leaves the state as one does.
 - [outbound] A send of `outbound.md` reads only the inputs and the
-  result of its case and the state after it; the answers of a fetch
-  yield a value of the type of the input it is the source of; an
-  answer that changes the state is the trigger of a call of
-  `api.md`.
+  result of its case and the state after it, no field of a deleted
+  entity; `For each:` holds no rule; an answer matches at most one item of
+  `Answers:`. An operation run by an effect has no send of its own: when
+  one follows its case, it also follows the case that runs it, or that is
+  a mark. The answers of a fetch yield a value of the type of the input it
+  is the source of; an answer that changes the state is the trigger of a
+  call of `api.md`.
 
 ### Mockups and texts against the interfaces
 

@@ -89,7 +89,8 @@ CLAUSES = {
     "ui": ([["Inputs"], ["Outcomes"], ["No answer"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
     "api": ([["Inputs"], ["Format"], ["Invalid"], ["Failure"], ["Answers"]],
             [["Call", "Trigger"], ["Runs"], ["With"], ["Invalid"], ["Failure"], ["Answers"]]),
-    "outbound": ([], [["After", "For"], ["Request"], ["Answers"], ["Failure"]]),
+    "outbound": ([["Format"], ["Failure"], ["Delivery"]],
+                 [["After", "For"], ["For each"], ["Request"], ["Answers"], ["Failure"], ["Delivery"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
     "design": ([], None),
     "scenarios": ([], [["Plays"], ["Start"], ["Steps"]]),
@@ -1763,9 +1764,30 @@ def api_answers(all_secs):
     return out
 
 
+def check_send_clauses(sec, shared):
+    """Failure: and Delivery: hold one item; those of the anonymous
+    section, shared, are for every send, which then has none. A section
+    without After: is a fetch."""
+    for word in ("Failure", "Delivery"):
+        if sec.has(word) and len(tagged(sec.clause(word))) != 1:
+            report("interfaces", sec.origin, f"{sec.path}: {word}: holds one tagged item")
+    if sec.general:
+        return
+    if sec.has("After"):
+        for word in sorted(shared):
+            if sec.has(word):
+                report("interfaces", sec.origin, f"{sec.path}: the anonymous section has {word}: for every send")
+    else:
+        for word in ("For each", "Delivery"):
+            if sec.has(word):
+                report("interfaces", sec.origin, f"{sec.path}: {word}: is in a send, which has After:")
+    if not sec.has("Failure") and not (sec.has("After") and "Failure" in shared):
+        report("interfaces", sec.origin, f"{sec.path}: a call has Failure:, its one tagged item")
+
+
 def check_outbound_section(sec, ops, calls):
     """A send follows cases of operations; no call runs an operation; a
-    call has its request and its failure; a callee with its own
+    call has its request; a callee with its own
     specification has an answer per answer of its call."""
     for it in items(sec.lines):
         if RUN.search(it.text):
@@ -1777,8 +1799,6 @@ def check_outbound_section(sec, ops, calls):
             if op not in ops or tag not in {slug(c.tag) for c in ops[op].cases}:
                 report("interfaces", origin, f"{sec.path}: After: cites {path}, no case of an operation")
     request = tagged(sec.clause("Request"))
-    if len(tagged(sec.clause("Failure"))) != 1:
-        report("interfaces", sec.origin, f"{sec.path}: a call has Failure:, its one tagged item")
     if not request:
         report("interfaces", sec.origin, f"{sec.path}: a call has Request:, its one tagged item")
         return
@@ -1806,16 +1826,18 @@ def check_interfaces(index):
     for (domain, kind), secs in all_secs.items():
         general_tags, general_inputs = general_of(secs)
         raises = raised(secs) if kind == "ui" else {}
-        general_failure = kind == "api" and any(s.general and s.has("Failure") for s in secs)
+        shared = {w for s in secs if s.general for w in ("Failure", "Delivery") if s.has(w)}
         for sec in secs:
             if kind == "api":
                 check_refusals(sec)
+            elif kind == "outbound":
+                check_send_clauses(sec, shared)
             if sec.general:
                 continue
             if kind == "ui":
                 check_ui_section(sec, ops, general_tags, general_inputs, raises)
             elif kind == "api":
-                check_api_section(sec, ops, general_tags, general_failure)
+                check_api_section(sec, ops, general_tags, "Failure" in shared)
             else:
                 check_outbound_section(sec, ops, calls)
     check_holders([s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs if not s.general])

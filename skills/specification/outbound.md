@@ -18,14 +18,24 @@ by the system in `api.md`, which runs an operation.
 ## Form
 
 ```
-Statements:
-- [!delivery] <Delivery of the sends: at least once, surviving a stop of
-  the software, or at most once.>
+Format:
+- [<tag>] <How the requests are written, e.g. the sender of an email.>
+
+Failure:
+- [<tag>] <Any other answer to a send, or none within <delay>: retried,
+  dropped.>
+
+Delivery:
+- [!<tag>] <What becomes of a send not finished when the software stops:
+  sent again at the next start, or lost.>
 
 ## <What is sent>
 
 After:
 - <path of a case of an operation>
+
+For each:
+- `<value>`: a <type>, among <a set or a list>.
 
 Request:
 - [<tag>] <Channel, recipient, format, text /contents/<text>.>
@@ -35,6 +45,9 @@ Answers:
 
 Failure:
 - [<tag>] <Any other answer, or none within <delay>: retried, dropped.>
+
+Delivery:
+- [!<tag>] <What becomes of it when the software stops.>
 
 ## <What is fetched>
 
@@ -53,14 +66,24 @@ Failure:
 
 ## Constraints
 
-- A send reads the inputs, the result and the state after the change.
+- A send reads the inputs, the result and the state right after the
+  change, also when it leaves later or is retried. After a deletion, it
+  reads the values the operation returns.
+- A case makes one send, or one per item of `For each:`, each with its own
+  answer and failure. `For each:` only says who receives: a rule on them
+  is in the operation or in a definition.
+- `After:` cites the case of a transition. An operation run by an effect
+  makes none: cite the case that runs it.
 - Every call has its failure under `Failure:`, covering any unexpected
-  answer and a delay.
+  answer and a delay. An answer matches at most one item of `Answers:`.
+- `Failure:` and `Delivery:` for every send are in the anonymous section,
+  or else in the sends, never in both. A fetch has its own `Failure:`.
+- `Delivery:` is only about a stop of the software: `Failure:` alone
+  decides the retries. Without it, what a stop does is left open.
 - A fetch yields a value of the input's type, or fails. "No value", e.g.
   no rate for that currency, is a value when the type allows it, and the
   operation decides on it. It has no `For:` when it needs no value.
-- A delivery is tagged `!`, unless the project tests it. A send that
-  differs from the others says so under its own `Statements:`.
+- A delivery is tagged `!`, unless the project tests it.
 - An answer that triggers a call of `api.md` names the values it
   carries: ``[accepted] An answer 200 with `payment`: sent.``
 - A callee with its own specification, e.g. a part released apart: the
@@ -70,3 +93,11 @@ Failure:
 
 Place: one `outbound.md` per domain, or one at the top level, as the
 project chooses.
+
+## Advice
+
+- Ask the human what `Delivery:` says when a send lost at a stop, or one
+  received twice, would do harm, e.g. an invoice.
+- A send may arrive twice, when it is retried after no answer or sent
+  again after a stop. When this would do harm, the request carries what
+  lets the receiver recognize it, e.g. the id of the order.

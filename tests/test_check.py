@@ -847,8 +847,8 @@ Answers:
 """
 OUTBOUND = """# App: outbound
 
-Statements:
-- [!delivery] At most once.
+Delivery:
+- [!stop] A send not finished when the software stops is lost.
 
 ## Notice
 
@@ -1455,6 +1455,41 @@ Events:
     def test_a_call_has_its_failure(self):
         self.assertIn("/outbound/rate: a call has Failure:, its one tagged item",
                       self.outbound("\nFailure:\n- [failed] Any other answer, or none within 2 s: fails.\n", ""))
+
+    def test_the_anonymous_section_has_the_failure_of_every_send(self):
+        general = "Failure:\n- [failed] Any other answer: dropped.\n\nDelivery:\n- [!stop]"
+        shared = OUTBOUND.replace("Delivery:\n- [!stop]", general)
+        self.write("docs/outbound.md", shared)
+        out = self.check("spec", code=1)
+        for send in ("notice", "mirror"):
+            self.assertIn(f"/outbound/{send}: the anonymous section has Failure: for every send", out)
+        self.assertNotIn("/outbound/rate:", out)
+        for own in ("\nFailure:\n- [failed] Any other answer, or none within 10 s: dropped.\n",
+                    "\nFailure:\n- [failed] Any other answer: retried 3 times, then dropped.\n"):
+            self.assertIn(own, shared)
+            shared = shared.replace(own, "")
+        self.write("docs/outbound.md", shared)
+        self.check("spec")
+        self.write("docs/outbound.md", shared.replace(
+            "\nFailure:\n- [failed] Any other answer, or none within 2 s: fails.\n", ""))
+        self.assertIn("/outbound/rate: a call has Failure:, its one tagged item", self.check("spec", code=1))
+
+    def test_a_delivery_is_shared_or_in_the_sends(self):
+        sent = "- [failed] Any other answer, or none within 10 s: dropped.\n"
+        own = sent + "\nDelivery:\n- [!lost] Lost at a stop.\n"
+        self.assertIn("/outbound/notice: the anonymous section has Delivery: for every send", self.outbound(sent, own))
+        alone = OUTBOUND.replace(sent, own).replace(
+            "Delivery:\n- [!stop] A send not finished when the software stops is lost.\n\n", "")
+        self.write("docs/outbound.md", alone)
+        self.check("spec")
+        self.write("docs/outbound.md", alone.replace("- [!lost] Lost at a stop.", "- Lost at a stop."))
+        self.assertIn("/outbound/notice: Delivery: holds one tagged item", self.check("spec", code=1))
+
+    def test_for_each_is_in_a_send(self):
+        each = "For each:\n- `person`: a string, among `people`.\n\nRequest:\n- "
+        self.outbound("Request:\n- [message]", each + "[message]", code=0)
+        self.assertIn("/outbound/rate: For each: is in a send, which has After:",
+                      self.outbound("Request:\n- [query]", each + "[query]"))
 
     @unittest.expectedFailure
     def test_a_callee_answer_from_its_general_has_a_line(self):

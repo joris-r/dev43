@@ -1,8 +1,7 @@
 # Bookings: outbound
 
-Statements:
-- [!delivery] At most once: an email not yet sent when the software
-  stops is lost.
+Delivery:
+- [!stop] An email not yet sent when the software stops is lost.
 
 ## Booking confirmation
 

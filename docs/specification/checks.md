@@ -88,7 +88,10 @@ script.
     calls, and a call with a fetch under `With:` has it.
   - In `outbound.md`: no line runs an operation; `After:` cites cases
     of operations; a call has `Request:`, its one item, and
-    `Failure:`, its one item; a call to a callee with its own
+    `Failure:`, its one item, or for a send, that of the anonymous
+    section; `Failure:` and `Delivery:`, one item each, are in the
+    anonymous section or in the sends, never in both; `For each:` and
+    `Delivery:` are only in a send; a call to a callee with its own
     specification, its request starting with the path of a call of
     `api.md`, has its answers tagged with exactly the tags of that
     call's `Invalid:` and `Answers:`.

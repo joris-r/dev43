@@ -21,7 +21,8 @@ Real-world feedback: see the
   the triggers `arrival`, `start` and `every <duration>` of `ui.md`.
   Tags are never reserved.
 - **`Statements:`**, a loophole: no document relies on it, each use gets
-  a clause of its own, then it may go. Done in `api.md`.
+  a clause of its own, then it may go. Done in `api.md` and
+  `outbound.md`.
 
 ### Text of the docs and the skills
 
@@ -76,11 +77,9 @@ Real-world feedback: see the
 
 ### Order of the grammars
 
-1. `outbound.md`, on the semantics of `api.md`; its delivery leaves
-   `Statements:` for a clause of its own.
-2. `security.md`, `scenarios.md`, `performance.md`, `technical.md`.
-3. `contents.md`, `design.md`.
-4. `README.md`: what every document shares, tags, paths, clauses.
+1. `security.md`, `scenarios.md`, `performance.md`, `technical.md`.
+2. `contents.md`, `design.md`.
+3. `README.md`: what every document shares, tags, paths, clauses.
 
 ### Deletion in operations.md
 
