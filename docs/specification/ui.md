@@ -318,10 +318,8 @@ before the answer, which a refresh on `close of ./dialog` would miss.
 
 ## Grammar
 
-Notation: `::=` defines, `|` separates choices, `[ x ]` is optional,
-`{ x }` repeats zero or more times, `"…"` is fixed text, `<…>` is free
-text. Nesting is by indentation. In `_ui/`, each section is a file,
-its title in place of the heading.
+The notation is the one of [model.md](model.md#grammar). In `_ui/`, each
+section is a file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }

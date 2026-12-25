@@ -125,8 +125,10 @@ arguments: it stores nothing and changes nothing.
 
 ## Grammar
 
-The notation is the one of [ui.md](ui.md#grammar). In `_model/`, each
-section is a file, its title in place of the heading.
+Notation: `::=` defines, `|` separates choices, `[ x ]` is optional,
+`{ x }` repeats zero or more times, `"…"` is fixed text, `<…>` is free
+text. Nesting is by indentation. In `_model/`, each section is a file,
+its title in place of the heading.
 
 ```
 document    ::= [ statements ] [ state ] { section }

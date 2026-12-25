@@ -9,8 +9,17 @@ The operational rules live in [skills/](skills/).
 the principles. Amend it only for an important topic, such as a new or
 changed principle. Never copy skill details into it.
 
-[docs/specification/](docs/specification/README.md) documents the form
-of a project's specification.
+The form of a project's specification is described in three places, each
+for its reader:
+
+- [docs/specification/](docs/specification/README.md): the full
+  description, in a general tone, for a human. A change of the form is
+  decided here first, then carried to the two others.
+- [skills/core/](skills/core/SKILL.md), "How to read specification":
+  what an agent needs to read a specification, loaded in every session.
+- [skills/specification/](skills/specification/SKILL.md): what an agent
+  needs to write one: the logic, the form, the constraints and the
+  advice of each document.
 
 [docs_future/](docs_future/) holds the future work on the plugin: the
 backlog in [BACKLOG.md](docs_future/BACKLOG.md), and one folder per

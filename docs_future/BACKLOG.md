@@ -66,6 +66,10 @@ See also https://github.com/joris-r/dev43/issues
   operation chooses within that. Three places still let the operation
   alone say it: the doc and the skill of `operations.md`, and
   `[references]` of the soundness skill.
+- v5: an `## Advice` section in the file of each document in
+  `skills/specification/`, as `model.md` has: the advice now mixed in
+  its `Logic` or its `Constraints` moves there. Then
+  `docs/specification/README.md` no longer says "when useful".
 - Soundness bench, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 - v5: `check.py` [migrations] reports a migration that calls a
