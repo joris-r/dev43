@@ -189,6 +189,8 @@ section-path
 A value is built and read in prose or in the notation, whichever reads
 best.
 
+- A `boolean`: `true` or `false`, or a condition, e.g. "`d` is before
+  `today`".
 - A product:
   - built: "a box of 2.5 kg, 40 × 30 × 20 cm", or
     `{weight: 2.5, length: 40, width: 30, height: 20}`;
@@ -220,7 +222,7 @@ item for each:
 
 ```
 - [too-large] `too-large(parcel: /model/parcel): boolean`:
-  - `letter`: never;
+  - `letter`: `false`;
   - `box: b`: `b.length` > 120;
   - `tube: t`: `t.length` > 150 or `t.diameter` > 20.
 ```
@@ -276,7 +278,7 @@ One of:
 
 Definitions:
 - [late] `late(due: /model/due, today: date): boolean`:
-  - `someday`: never;
+  - `someday`: `false`;
   - `day: d`: `d` is before `today`;
   - `period: p`: `p.end` is before `today`.
 

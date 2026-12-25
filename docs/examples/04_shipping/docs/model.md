@@ -15,7 +15,7 @@ Definitions:
   - a box: its longest side is over 120 cm, or its length plus twice
     its width plus twice its height is over 300 cm;
   - a tube: its length is over 150 cm or its diameter over 20 cm;
-  - a letter: never.
+  - a letter: `false`.
 - [priced-weight] `priced-weight(parcel: /model/parcel): optional decimal`:
   in kilograms:
   - a box: the greater of its weight and its volume in cm³ divided by
