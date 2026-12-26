@@ -1,4 +1,7 @@
-# Room booking: api
+# Room booking: api-http
+
+Part:
+- /technical/server
 
 Inputs:
 - `visitor`: the visitor of the browser, its session the one whose
@@ -6,9 +9,7 @@ Inputs:
 - `now`: the server's clock when the call arrives.
 
 Format:
-- The pages call the server: JSON in answer. The admin runs commands
-  on the server as `booking <command>`: messages to standard output,
-  errors to standard error.
+- The pages call the server: JSON in answer.
 - [cookie] The cookie `session` holds the token of the visitor's
   session, or is cleared when it has none; `HttpOnly`, `Secure`,
   `SameSite=Lax`, for 7 days.
@@ -19,11 +20,9 @@ Format:
 - [instant] An instant reads `YYYY-MM-DDTHH:MM`, in Europe/Paris.
 
 Invalid:
-1. [malformed] When a request has an input missing or not of its type:
-   422, error `invalid-<input>`, the first such input in the order of
-   the operation's inputs.
-2. [usage] When a command has an argument missing or not of its type:
-   prints its usage, exit code 2.
+- [malformed] When a request has an input missing or not of its type:
+  422, error `invalid-<input>`, the first such input in the order of the
+  operation's inputs.
 
 Answers:
 - [unauthenticated] 401, error `signed-out`.
@@ -133,27 +132,3 @@ Answers:
 - [not-owner] 404, error `unknown`.
 - [started] 409, error `started`.
 - [cancelled] 204.
-
-## Add room
-
-Call:
-- `booking add-room <name> <capacity>`
-
-Runs:
-- /bookings/operations/add-room
-
-Answers:
-- [duplicate] Prints `A room named <name> exists.`, `<name>` being the
-  name given; exit code 1.
-- [added] Prints `Added <name>.`; exit code 0.
-
-## Clean up
-
-Trigger:
-- [nightly] Every day at 03:00 Europe/Paris, by a systemd timer.
-
-Runs:
-- /accounts/operations/clean-up
-
-Answers:
-- [cleaned] Exit code 0.

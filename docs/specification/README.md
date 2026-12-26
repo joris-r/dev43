@@ -49,8 +49,10 @@ A domain is a folder of `docs/` holding its own documents; its
 
 The top level is the whole software: it may depend on every domain,
 and no domain depends on it. It holds what spans the domains, e.g. the
-UI, the scenarios, the threat model. What several domains use, e.g.
-shared types, is a domain of its own, which they depend on.
+UI, the scenarios, the threat model. Its `technical.md` is the opposite,
+the root: it holds in every domain, which may all cite it, and it cites
+none. What several domains use, e.g. shared
+types, is a domain of its own, which they depend on.
 
 Each statement always holds, in whatever document and domain: a
 document adds to the others and never overrides one.
@@ -59,8 +61,7 @@ Each document, what it holds, and what its tags mark:
 
 - `README.md`: the purpose, the non-goals, the index of the documents
   - no tags.
-- `technical.md`: the stack, the architecture, the conventions, the
-  tests
+- `technical.md`: the stack, the parts, the conventions, the tests
   - untagged, except a rule checked in review and not by a test,
     tagged `!`, e.g. `[!atomic]`.
 - `security.md`: the threat model
@@ -236,6 +237,34 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations
   say, e.g. that a chosen value stays until changed.
+
+### Parts and interfaces
+
+- Each document of an interface is one interface: its anonymous section
+  holds for it alone, and what a rule says of `ui.md`, `api.md` or
+  `outbound.md` holds for each.
+- When the software has several [parts](technical.md#parts), an interface
+  is of one part, which its anonymous section names first: `Part:`, then
+  `- /technical/server`.
+- Several interfaces of a kind in one domain each have a name of their
+  own, after the kind: `api-public.md` and `api-worker.md`, or
+  `_ui-admin/`. The title and the paths follow: `# Board: api-worker`,
+  `/api-worker/create-task`. The name is the interface's, not the
+  part's: one part may have two.
+- Calls of different natures are different interfaces, also in software
+  in one part: HTTP and a command line are `api-http.md` and
+  `api-cli.md`, each with its own `Format:` and `Invalid:`.
+- An interface may run an operation that its own part does not run. It
+  cites only the operation: `Runs on:` of `technical.md` says where it
+  runs.
+  No answer may come then, and the interface says what it does: `No answer:` in `ui.md`,
+  `Failure:` in `api.md`. The transition may have happened or not.
+- The part called describes the call in its own `api.md`, running the
+  same operation, when something else than the parts of the software can
+  reach it, or when the human cares. Otherwise it is left to the agent.
+- `outbound.md` has no call to a part of the software.
+- Work that waits for a part, e.g. in a queue, is in the state: an
+  operation adds it, and a call by the system of that part handles it.
 
 ## Examples
 

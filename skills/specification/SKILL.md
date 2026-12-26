@@ -120,7 +120,8 @@ Where a statement goes:
   level. What several domains use, e.g. shared types: a domain of its
   own, which they depend on.
 - A domain cites only itself and the domains it declares under
-  `Depends on:`, with no cycle, and never the top level.
+  `Depends on:`, with no cycle, and the top-level `technical.md`, never
+  another document of the top level.
 
 `README.md` has `Purpose:`, `Non-goals:`, `Depends on:`, `Documents:`,
 in this order. The first two always at the top level, in a domain only
@@ -204,6 +205,14 @@ state, a change of it or a computed input belongs to an operation.
   several operations share, under one tag, may be answered once, in the
   anonymous section, in place of its line in each section.
 - It runs a refinement by the path of the operation it refines.
+- When `technical.md` has several parts, each document of an interface has
+  `Part:`, its one part; otherwise none has. Several interfaces of a kind
+  in one domain are one document each, named after the kind:
+  `api-public.md` and `api-worker.md`, titled `# <domain>: api-worker`.
+- When its operation runs on another part, no answer may come: it says so
+  under `No answer:` in `ui.md`, `Failure:` in `api.md`. The part called
+  has the call in its own `api.md` when something else than the parts of
+  the software can reach it, or when the human cares.
 - An operation never cites an interface. One that no interface runs is
   allowed.
 

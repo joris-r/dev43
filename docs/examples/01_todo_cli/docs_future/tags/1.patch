@@ -178,13 +178,13 @@ index a6b475d15bd7ab958ee2898999788861e35ac1d2..69779869421596e324001e0186494234
  
  Inputs:
 diff --git a/docs/technical.md b/docs/technical.md
-index 61f42aa7e1aee33faed4d3e9166619a70a568d5a..36f941a4a9cb76688e70dad318dda950c41c7b80 100644
+index 1e4408a4c579c85dbc095246255c90a4e75172c9..e2fc220ec7003252c573741872e0bc92590dfdc3 100644
 --- a/docs/technical.md
 +++ b/docs/technical.md
-@@ -6,6 +6,8 @@ Stack:
+@@ -5,6 +5,8 @@ Stack:
+ - Installed as a `todo` command.
  - Tasks are stored in one JSON file, `~/.todo.json`, created on first
    write.
- - The operations run in the process.
 +- The migrations run on the first read of a list stored in an
 +  earlier form.
  

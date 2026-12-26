@@ -32,6 +32,9 @@ drawn from this document, not the reverse.
 ## Form
 
 ```
+Part:
+- /technical/<part>
+
 Inputs:
 - `<input>`: <what every run gives it, e.g. the visitor of this
   browser>.
@@ -165,8 +168,9 @@ Runs:
     case that cannot happen is `[!<case>]`, its one item
     `nothing: <why>`.
   - `No answer:`, one outcome, its tag chosen by the project, for every
-    run that crosses a network, as `technical.md` says, unless the
-    anonymous section's answers it. The elements that one names, e.g.
+    run whose operation runs on another part, as `technical.md` says, or
+    of a page the server renders, unless the anonymous section's answers
+    it. The elements that one names, e.g.
     `./message`, are in every section holding such a run.
 - An outcome of the anonymous section does the same for every run, its
   text included: a run needing another keeps its own clause, which
@@ -175,6 +179,7 @@ Runs:
 - An outcome runs no operation: a follow-up does.
 
 Place: one `ui.md` per domain, or one at the top level, as the project
-chooses; a component held across domains is in the top-level one. The
+chooses; with several interfaces, one document each, e.g. `ui-admin.md`.
+A component held across domains is in the top-level one. The
 `README.md` of `_ui/` lists the pages, under each its dialogs, then the
 components.

@@ -41,7 +41,7 @@ Threats:
     - /ui/page-day/text
 - [!session-theft] A script or another site uses a session.
   - Mitigated: the cookie flags.
-    - /api/general/cookie
+    - /api-http/general/cookie
 
 ## Server to the SMTP relay
 

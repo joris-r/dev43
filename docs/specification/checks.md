@@ -26,9 +26,10 @@ script.
   on `docs/` after each patch,
   and report what the patch brings.
 - [depends] A domain cites only itself and the domains it declares,
-  never the top level, which cites any domain; dependencies have no
-  cycle; each `Refines` path is an operation of a declared domain;
-  an operation cites no interface.
+  and the top-level `technical.md`, never another document of the top
+  level; the top level cites any domain, but its `technical.md` none;
+  dependencies have no cycle; each `Refines` path is an
+  operation of a declared domain; an operation cites no interface.
   The script also lists, for each changed operation, its dependent
   domains and its refinements: they are the input of [soundness].
 - [operations] In `operations.md`, each operation has `Cases:`:
@@ -74,8 +75,9 @@ script.
     order, under an event that runs an operation; an outcome
     of `Invalid:` is tagged with an input of the operation, or says
     `When <condition>:`; `No answer:` holds one
-    outcome; an event runs at most one operation; `nothing:` is the
-    one item of an outcome tagged `[!<case>]`; `closes` alone is in a
+    outcome, and a run whose operation runs on another part has it, its
+    own or the anonymous section's; an event runs at most one
+    operation; `nothing:` is the one item of an outcome tagged `[!<case>]`; `closes` alone is in a
     dialog, `closes ./<tag>` names a dialog of its section; a value a
     dialog or a component raises is a source of its holder's run; the
     anonymous section may hold `No answer:`; a dialog or a component
@@ -85,30 +87,33 @@ script.
     `Answers:`, with one answer; an item of `Invalid:`, also in the
     anonymous section, is tagged and says `When <condition>: <answer>`;
     `Failure:` holds one tagged item, in the anonymous section or in the
-    calls, and a call with a fetch under `With:` has it.
+    calls, and a call with a fetch under `With:`, or whose operation runs
+    on another part, has it.
   - In `outbound.md`: no line runs an operation; `After:` cites cases
     of operations; a call has `Request:`, its one item, and
     `Failure:`, its one item, or for a send, that of the anonymous
     section; `Failure:` and `Delivery:`, one item each, are in the
     anonymous section or in the sends, never in both; `For each:` and
-    `Delivery:` are only in a send; a call to a callee with its own
-    specification, its request starting with the path of a call of
-    `api.md`, has its answers tagged with exactly the tags of that
-    call's `Invalid:` and `Answers:`.
+    `Delivery:` are only in a send.
   - The answers of a run are tagged with exactly the cases of its
     operation, cases with the same answer sharing its line, each tag
     its own path; a case the anonymous section answers has no line.
     An outcome of the anonymous section of `ui.md` also resolves under
     each event that runs an operation, `./<event>/<tag>`; only its own
     path needs a test.
-- [documents] The top level has `technical.md` and `security.md`.
-- [technical] In each `technical.md`, a tag starts with `!`. The
-  top-level one has `Stack:`, `Test levels:`, `Test budget:` and
-  `Checks:`, which has a `Full:` item. Each operation is under
-  exactly one item of `Stack:` or `Architecture:` saying where it
-  runs: an item `<path> runs on …` naming it, in its domain's
-  `technical.md` or the top level's; otherwise the item
-  `The operations run …` of its domain or of the top level.
+- [documents] The top level has `technical.md` and `security.md`. In a
+  domain, several interfaces of a kind each have a name of their own.
+- [technical] In each `technical.md`, a tag starts with `!`; that of a
+  domain has only `Runs on:` and `Conventions:`. The top-level one has `Stack:`, in the
+  anonymous section or in every part, `Test levels:`, `Test budget:` and
+  `Checks:`, which has a `Full:` item. With parts:
+  - there are several, each with `Role:`, and `Architecture:`;
+  - an item of `Runs on:` is a part, or an operation of its domain, then
+    its parts, each once; each operation has its item or its domain's; a
+    refinement and an operation run by an effect run on the same parts as
+    the operation they are with;
+  - each interface has `Part:`, its one part. Without parts, there is no `Part:`
+    and no `Runs on:`.
 - [security] In each `security.md`, a threat is an item of
   `Threats:` in the section of a boundary; a section with `Exposes:`
   is a boundary, one without it names a boundary of a domain its

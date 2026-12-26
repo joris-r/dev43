@@ -1,5 +1,8 @@
 # Kanban: api
 
+Part:
+- /technical/server
+
 Format:
 - JSON in and out; a card reads `{"id": 1, "title": "write tests",
   "column": "todo", "position": 1}`, with an id no other card has; an

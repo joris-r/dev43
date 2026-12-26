@@ -28,7 +28,8 @@ _design/
 
 - One mockup per section of `ui.md` with a look of its own: a page,
   a dialog or a component. It is named after its section's slug:
-  `_design/page-day.html` for Page Day.
+  `_design/page-day.html` for Page Day. With several UIs, those of each
+  are in a folder of its name: `_design/ui-admin/page-day.html`.
 - It is drawn from its section: it shows the elements of the
   section, and nothing the section lacks.
 - One titled frame per variant: each state of the section, each

@@ -1,5 +1,8 @@
 # Bookings: outbound
 
+Part:
+- /technical/server
+
 Delivery:
 - [!stop] An email not yet sent when the software stops is lost.
 

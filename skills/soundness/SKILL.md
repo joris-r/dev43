@@ -121,13 +121,13 @@ changed by its `Earlier:`:
 - [display] Every outcome of an operation the UI runs has a display;
   every value shown is a field, a definition or a result; the UI
   changes only what is on display.
-- [outcomes] A run of `ui.md` has `No answer:`, its own or the
-  anonymous section's, when it crosses a network: its operation runs
-  on another part than the page, as `technical.md` says, or one of its
-  sources is a fetch. When it is the anonymous section's, every element
-  that one names is in the run's section. It has an
-  outcome under `Invalid:` for each input whose source can hold a
-  value outside its type.
+- [outcomes] A run of `ui.md` has `No answer:`, its own or the anonymous
+  section's, when no answer may come: its operation runs on another part
+  than the page, as `technical.md` says, the server renders the page, or
+  one of its sources is a fetch. When it is the anonymous section's,
+  every element that one names is in the run's section. It has an
+  outcome under `Invalid:` for each input whose source can hold a value
+  outside its type.
 - [refused] For each run of `ui.md` and each call of `api.md`, every call
   outside all the guards of the operation meets a condition under
   its own `Invalid:`, and none that a guard accepts does. The condition reads
@@ -140,6 +140,9 @@ changed by its `Earlier:`:
 - [refresh] A section showing what a run of a dialog it holds changes
   refreshes on the outcome of that run, a follow-up, not on `close of`
   the dialog: the dialog may close before the answer.
+- [parts] No request of `outbound.md` calls a part of the software. When
+  something outside the software can reach a part, each operation it can
+  run there has its call in an `api.md` of that part.
 - [answers] Every value an answer of `api.md` gives is of the result
   of its case or of the state after it, or is an input. Once the
   conditions of `Invalid:` of the anonymous section are checked, every

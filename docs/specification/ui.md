@@ -15,6 +15,9 @@ the screen does at each step.
 ## Skeleton
 
 ```
+Part:
+- <part>
+
 Inputs:
 - `<input>`: <what every run gives it, e.g. the visitor of this
   browser>.
@@ -228,8 +231,9 @@ something and is always up to date.
 - `No answer:` holds the one outcome of a run that gets no answer
   naming a case, e.g. a network failure, a server error, a failed
   fetch, or no answer within a delay; the project names its tag. It
-  is required for every run that crosses a network, as
-  [technical.md](technical.md#where-the-operations-run) says, unless
+  is required for every run whose operation runs on another part, as
+  [technical.md](technical.md#where-the-operations-run) says, and for a
+  page the server renders, which reaches it over a network, unless
   `No answer:` of the anonymous section answers it.
 - An outcome of the anonymous section applies in the section that
   sent the run, and is cited per run: `./<event>/<tag>`. It does the
@@ -334,13 +338,14 @@ section is a file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ inputs ] [ statements ] [ general-outcomes ]
-                [ no-answer ]
+anonymous   ::= [ part ] [ inputs ] [ statements ]
+                [ general-outcomes ] [ no-answer ]
 section     ::= "## " kind " " <name>
                 [ route | given ] [ text ] [ view ] [ statements ]
                 [ events ]
 kind        ::= "Page" | "Dialog" | "Component"
 
+part        ::= "Part:"        "- /technical/" <part>
 inputs      ::= "Inputs:"      { "- `" <input> "`: " <source> }
 statements  ::= "Statements:"  { "- [" tag "] " <rule> }
 general-outcomes
@@ -399,7 +404,8 @@ element-ref ::= "./" tag | section-path "/" tag
 outcome-path
             ::= ( "./" | section-path "/" ) tag "/" tag
 section-path
-            ::= [ "/" <domain> ] "/ui/" kind-in-lowercase "-" <name>
+            ::= [ "/" <domain> ] "/ui" [ "-" <interface> ]
+                "/" kind-in-lowercase "-" <name>
 ```
 
 - `route` is in a page; `given` in a dialog or a component.
@@ -493,7 +499,9 @@ screen; an action on a control, in the display holding it.
 ## Where the UI lives
 
 - The project chooses: one `ui.md` per domain when its domains have
-  screens of their own, or one top-level `ui.md`. A component held
-  across domains goes in the top-level one.
+  screens of their own, or one top-level `ui.md`. With several
+  [interfaces](README.md#parts-and-interfaces), each has its document,
+  e.g. `ui-admin.md`. A component held across domains goes in the
+  top-level one.
 - `_ui/README.md`, the map of a large UI, lists under `Sections:`
   the pages, under each the dialogs it opens, then the components.

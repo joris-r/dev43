@@ -34,7 +34,6 @@ Stack:
 - Installed as a `todo` command.
 - Tasks are stored in one JSON file, `~/.todo.json`, created on first
   write.
-- The operations run in the process.
 
 Test levels:
 - Command: unittest, running the `todo` command on a temporary file;

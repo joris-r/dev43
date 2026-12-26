@@ -382,7 +382,8 @@ phase. Then:
 Documents live in:
 
 - `docs/` the top-level domain: the software as a whole
-  - it depends on every other domain, and none depends on it
+  - it depends on every other domain, and none depends on it, but for its
+    `technical.md`, which every domain may cite
 - `docs/<domain>/` specific domains
   - can depend on other domains
 - `docs_future/<feature>` specification of future features
@@ -559,6 +560,14 @@ each case, and hold no condition on the state.
 - Each outcome or answer has the tag of the case it answers. The
   anonymous section answers the cases it lists for every run or call,
   by their tag.
+- `Part:` names the part of `technical.md` the interface belongs to. A
+  part may have several interfaces, and so may a domain: each is then a
+  document with a name after its kind, e.g. `api-worker.md` or
+  `_ui-admin/`, cited as `/api-worker/<section>/<tag>`. It reads as any
+  document of its kind.
+- An interface may run an operation its own part does not run. No answer
+  may come then: `No answer:` in `ui.md`, `Failure:` in `api.md`. The change may
+  have happened or not.
 
 ### ui.md
 
@@ -600,7 +609,8 @@ file.
 - `Invalid:` refuses a call before any fetch or operation: the first
   condition that holds gives the answer, those of the anonymous section,
   e.g. an input not of its type, then those of the call.
-- `Failure:` answers a call whose fetch fails.
+- `Failure:` answers a call whose fetch fails, or whose operation runs on
+  another part and gives no answer.
 - The answer reads the state right after the transition of its operation.
 - Each occurrence of a trigger makes one call.
 
@@ -651,8 +661,14 @@ written for, once, before any operation.
 
 - Review checks its statements, not tests. A `!` tag there only lets a
   document cite one.
-- `The operations run on …` says where the operations run; an item
-  naming an operation wins for that one.
+- Each section is a part of the software: something that runs on its own,
+  and that the others reach only through an interface. Without sections,
+  the software is one part.
+- `Runs on:`, in the `technical.md` of each domain, gives the parts that
+  run its operations; an item naming an operation wins for that one. When
+  several parts run it, an interface runs it on its own part if that part
+  does, else on another.
+- The top-level one holds in every domain, and every domain may cite it.
 - `Test levels:`, `Test budget:` and `Test rules:` constrain the tests;
   `Checks:` gives the commands to run.
 

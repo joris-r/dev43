@@ -43,7 +43,6 @@ Response times:
 
 - Optional. When present, one `performance.md`, at the top level
   only.
-- A part with its own specification has its own.
 
 ## What it holds
 

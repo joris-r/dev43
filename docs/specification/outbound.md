@@ -1,8 +1,9 @@
 # outbound.md
 
-The calls the software makes: an email, a third-party API, a part
-with its own specification, a file. It follows the rules of
-[the interfaces](README.md#interfaces).
+The calls the software makes to the outside: an email, a third-party
+API, a file. It follows the rules of
+[the interfaces](README.md#interfaces). A call between two parts of the
+software [is not one of them](README.md#parts-and-interfaces).
 
 A call is one of:
 
@@ -23,6 +24,9 @@ steps of a send and of a fetch.
 ## Skeleton
 
 ```
+Part:
+- <part>
+
 Format:
 - [<tag>] <How the requests are written, e.g. the sender of an email.>
 
@@ -71,9 +75,11 @@ Failure:
 
 ## Sections
 
-- The anonymous section, when needed, holds `Format:`, `Failure:` and
-  `Delivery:`, in this order. Then one section per call, named after
-  what it sends or fetches.
+- The anonymous section, when needed, holds `Part:`, `Format:`,
+  `Failure:` and `Delivery:`, in this order. `Part:`, the part that makes
+  the calls, is there when the software has
+  [several parts](README.md#parts-and-interfaces). Then one section per
+  call, named after what it sends or fetches.
 - A send starts with `After:`, the paths of the cases of operations
   it follows, one per item; then `For each:`, when it is made several
   times.
@@ -92,12 +98,6 @@ Failure:
   e.g. the sender of an email, or the key a third-party API asks for.
 - A request gives the channel, the recipient and the format, and
   cites the text of `contents.md` it sends.
-- A callee with its own specification, e.g. a part released apart, is
-  cited by the path of its call in `api.md`, in place of a channel
-  and a format. `Answers:` holds one item per answer of that call, those
-  of its `Invalid:` included, tagged with the answer's tag, and no other.
-- A callee without one, e.g. a third-party API, is described by its
-  channel, its format and its answers.
 
 ## Sends
 
@@ -143,8 +143,7 @@ under `Trigger:`. It names the values it carries, e.g.
 ``[accepted] An answer 200 with `payment`: sent.``; an input of the
 operation takes one by its name.
 
-An anonymous section, two sends, a fetch, and a send to a part with
-its own specification:
+An anonymous section, two sends and a fetch:
 
 ```
 Format:
@@ -200,18 +199,6 @@ Answers:
 
 Failure:
 - [failed] Any other answer, or none within 2 s: fails.
-
-## Invoice
-
-After:
-- /orders/operations/checkout/placed
-
-Request:
-- [invoice] /billing/api/create-invoice, with `<order>`'s total.
-
-Answers:
-- [created] Sent.
-- [over-limit] Dropped.
 ```
 
 ## Grammar
@@ -223,7 +210,7 @@ file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ format ] [ failure ] [ delivery ]
+anonymous   ::= [ part ] [ format ] [ failure ] [ delivery ]
 section     ::= send | fetch
 send        ::= "## " <name>
                 after [ for-each ] request [ answers ]
@@ -231,13 +218,13 @@ send        ::= "## " <name>
 fetch       ::= "## " <name>
                 [ for ] request answers failure
 
+part        ::= "Part:"        "- /technical/" <part>
 format      ::= "Format:"      { "- " [ "[" tag "] " ] <format> }
 after       ::= "After:"       "- " case-path { "- " case-path }
 for-each    ::= "For each:"    "- `" <value> "`: a " type ", among "
                                <a set or a list> "."
 for         ::= "For:"         { "- `" <value> "`: a " type "." }
-request     ::= "Request:"     "- [" tag "] " ( <request> | callee )
-callee      ::= call-path [ ", with " <values> ]
+request     ::= "Request:"     "- [" tag "] " <request>
 answers     ::= "Answers:"     { "- [" tag "] " answer }
 answer      ::= <answer> ": " outcome [ ", cached " <duration> ] "."
               | <answer, then what the software does on it>
@@ -245,8 +232,6 @@ outcome     ::= "yields " <value> | "fails"
 failure     ::= "Failure:"     "- [" tag "] " <any other answer, or none
                                within a delay, and what is done>
 delivery    ::= "Delivery:"    "- [" tag "] " <what becomes of it>
-
-call-path   ::= [ "/" <domain> ] "/api/" <section>
 ```
 
 - `yields`, `fails` and `cached` are in a fetch.
@@ -306,6 +291,8 @@ It changes nothing. The fetches of one call are made in any order.
 ## Where the outbound calls live
 
 - The project chooses: one `outbound.md` per domain when its domains
-  have calls of their own, or one top-level `outbound.md`.
+  have calls of their own, or one top-level `outbound.md`. With several
+  [interfaces](README.md#parts-and-interfaces), each has its document,
+  e.g. `outbound-worker.md`.
 - `_outbound/README.md`, the map of a large interface, lists the
   calls under `Sections:`.

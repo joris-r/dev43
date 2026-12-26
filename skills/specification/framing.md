@@ -43,8 +43,8 @@ later increment.
 ## Production
 
 - When `docs/technical.md` is empty, the change writes it in
-  full: the stack, the architecture, where the operations run, the
-  conventions, and the tests: their levels, a budget per suite, and
+  full: the stack, the parts when there are several, where the
+  operations run, the conventions, and the tests: their levels, a budget per suite, and
   the Full check, with the dependency audit of the stack when the
   software is exposed. Decide only what is costly to change later.
   On existing code, it describes them as they are.

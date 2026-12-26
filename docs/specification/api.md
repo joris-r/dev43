@@ -14,6 +14,9 @@ Each call gets one answer. The [grammar](#grammar) gives the form, the
 ## Skeleton
 
 ```
+Part:
+- <part>
+
 Inputs:
 - `<input>`: <what every call gives it, e.g. the visitor of this
   browser>.
@@ -26,7 +29,8 @@ Invalid:
    of its type>: <answer>.
 
 Failure:
-- [<tag>] <Answer to a call whose fetch fails.>
+- [<tag>] <Answer to a call whose fetch fails, or whose operation runs
+  on another part and gives no answer.>
 
 Answers:
 - [<case>] <Answer to a case several operations share, for every call.>
@@ -47,7 +51,7 @@ Invalid:
   and exit code>.
 
 Failure:
-- [<tag>] <Answer to this call when its fetch fails.>
+- [<tag>] <Answer to this call when its fetch or its run fails.>
 
 Answers:
 - [<case>] <Status and body, or output and exit code.>
@@ -74,12 +78,15 @@ Answers:
 
 ## Sections
 
-- The anonymous section, when needed, holds `Inputs:`, `Format:`,
-  `Invalid:`, `Failure:` and `Answers:`, in this order. Then one section
-  per call, with a name of its own. A call that is the only one running
-  its operation takes the operation's name.
-- Two calls running the same operation, e.g. by HTTP and by a
-  command line, are two sections, each tested on its own.
+- The anonymous section, when needed, holds `Part:`, `Inputs:`,
+  `Format:`, `Invalid:`, `Failure:` and `Answers:`, in this order.
+  `Part:` is there when the software has
+  [several parts](README.md#parts-and-interfaces). Then one section per
+  call, with a name of its own. A call that is the only one running its
+  operation takes the operation's name.
+- Two calls running the same operation are two sections, each tested on
+  its own; by HTTP and by a command line, they are in two
+  [interfaces](README.md#parts-and-interfaces).
 - A call's clauses are in this order: `Call:` or `Trigger:`, `Runs:`,
   `With:`, `Invalid:` and `Failure:` when needed, `Answers:`.
 - `Call:` is its binding: what the caller sends.
@@ -129,9 +136,9 @@ It holds:
     [the interfaces](README.md#interfaces) say:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
   - Its tag is no case.
-- `Failure:` answers a call whose fetch fails, by one item. It is in the
-  anonymous section, for every call, or else in each call that
-  fetches.
+- `Failure:` answers, by one item, a call whose fetch fails, or whose
+  operation runs on another part and gives no answer. It is in the
+  anonymous section, for every call, or else in each call that needs it.
 - `Answers:` answers each case of the operation, under the case's tag. An
   answer cites the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``.
@@ -200,7 +207,8 @@ The notation is the one of [model.md](model.md#grammar), as is `tag`;
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ inputs ] [ format ] [ invalid ] [ failure ] [ answers ]
+anonymous   ::= [ part ] [ inputs ] [ format ] [ invalid ]
+                [ failure ] [ answers ]
 section     ::= call | system-call | static
 call        ::= "## " <name>
                 binding runs [ with ] [ invalid ] [ failure ] [ answers ]
@@ -209,6 +217,7 @@ system-call ::= "## " <name>
 static      ::= "## " <name>
                 binding "Answers:" "- [" tag "] " <answer>
 
+part        ::= "Part:"        "- /technical/" <part>
 inputs      ::= "Inputs:"      { "- `" <input> "`: " <source> }
 format      ::= "Format:"      { "- " [ "[" tag "] " ] <format> }
 binding     ::= "Call:"        "- " <what is sent> { "- " <what is sent> }
@@ -228,7 +237,8 @@ answers     ::= "Answers:"     { "- " tags " " ( <answer> | "Unspecified." ) }
 tags        ::= "[" tag "]" { ", [" tag "]" }
 
 outbound-path
-            ::= [ "/" <domain> ] "/outbound/" <section>
+            ::= [ "/" <domain> ] "/outbound" [ "-" <interface> ]
+                "/" <section>
 ```
 
 - `answers` is left out of a call only when the anonymous section
@@ -250,12 +260,14 @@ A call goes through these steps. The first that gives an answer ends it.
    one fails, `Failure:` gives the answer.
 4. **Run:** the operation makes one
    [transition](operations.md#transitions), at once: no other call sees
-   the state in the middle of it.
+   the state in the middle of it. When it runs on another part and no
+   answer comes, `Failure:` gives the answer.
 5. **Answer:** the line of the case gives the answer, written as
    `Format:` says. It reads the inputs, the result and the state after
    this transition, before any other.
 
-A call that ends before step 4 leaves the state as it was. A call without
+A call that ends before step 4 leaves the state as it was. One that
+`Failure:` answers at step 4 may have changed it or not. A call without
 `Runs:` goes from step 2 to step 5.
 
 ### Calls by the system
@@ -290,6 +302,8 @@ A call that ends before step 4 leaves the state as it was. A call without
 ## Where the API lives
 
 - The project chooses: one `api.md` per domain when its domains have
-  calls of their own, or one top-level `api.md`.
+  calls of their own, or one top-level `api.md`. With several
+  [interfaces](README.md#parts-and-interfaces), each has its document,
+  e.g. `api-worker.md`.
 - `_api/README.md`, the map of a large API, lists the calls under
   `Sections:`.

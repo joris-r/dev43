@@ -1,8 +1,11 @@
 # Room booking: general
 
+Part:
+- /technical/pages
+
 Inputs:
 - `visitor`: the visitor of this browser.
-- `now`: the server's clock, as /api/general gives it.
+- `now`: the server's clock, as /api-http/general gives it.
 
 Statements:
 - [normal] A field goes through the definition `normal-<type>` of its

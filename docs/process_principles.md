@@ -97,6 +97,14 @@ live in the history.
 It is organized by domain, each holding its data and the operations
 that change it.
 
+Complex software runs as several parts, e.g. a server, a worker and a
+mobile application, each with its own interfaces. The parts are named
+where the technical choices are, and each interface belongs to one. The
+model and the operations hold whatever the parts: a rule stays true when
+its operation moves to another part or gains a new interface. Where a
+call goes from one part to another, it may get no answer, and the
+interface says what happens then.
+
 
 ### Tests as the guarantee
 

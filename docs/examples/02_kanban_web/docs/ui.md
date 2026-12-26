@@ -1,5 +1,8 @@
 # Kanban: ui
 
+Part:
+- /technical/page
+
 ## Page Board
 
 Route:

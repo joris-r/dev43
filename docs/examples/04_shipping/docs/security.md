@@ -15,7 +15,7 @@ Threats:
 - [!flood] A visitor sends many requests to make the quote
   unavailable.
   - Mitigated: the carrier's gateway limits requests per address.
-    - /technical/general/gateway
+    - /technical/server/gateway
 - [!large-body] A request with a huge body exhausts the server.
   - Mitigated: bodies over 4 KiB refused.
-    - /api/general/size
+    - /api-http/general/size

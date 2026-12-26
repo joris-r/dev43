@@ -32,16 +32,12 @@ Documents:
 ````markdown
 # Kanban: technical
 
-Stack:
-- Server: Python 3.12, Flask, SQLite in `kanban.db` in the working
-  directory.
-- [!loopback] The server listens on `127.0.0.1:8000` alone.
-- Page: plain HTML, CSS and JavaScript, served by the same server.
-
 Architecture:
-- A local server and a single web page, which updates without a
-  reload.
-- The operations run on the server.
+- A local server and a single web page, which calls it over HTTP and
+  updates without a reload.
+
+Runs on:
+- /technical/server
 
 Test levels:
 - HTTP: pytest and Flask's test client; it observes the operations,
@@ -54,6 +50,23 @@ Test budget:
 
 Checks:
 - Full: `./check`, running the tests and Ruff.
+
+## Server
+
+Role:
+- The state, the calls of the page, and its files.
+
+Stack:
+- Python 3.12, Flask, SQLite in `kanban.db` in the working directory.
+- [!loopback] It listens on `127.0.0.1:8000` alone.
+
+## Page
+
+Role:
+- The board, in the browser.
+
+Stack:
+- Plain HTML, CSS and JavaScript.
 ````
 
 ## `security.md`
@@ -77,7 +90,7 @@ Threats:
 - [foreign-page] A foreign page reads or changes the cards.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
-    - /technical/general/loopback
+    - /technical/server/loopback
     - /api/general/origin
 - [!local-request] A local program reads or changes the cards through
   the HTTP interface.
@@ -233,6 +246,9 @@ Cases:
 ````markdown
 # Kanban: api
 
+Part:
+- /technical/server
+
 Format:
 - JSON in and out; a card reads `{"id": 1, "title": "write tests",
   "column": "todo", "position": 1}`, with an id no other card has; an
@@ -302,6 +318,9 @@ Answers:
 
 ````markdown
 # Kanban: ui
+
+Part:
+- /technical/page
 
 ## Page Board
 

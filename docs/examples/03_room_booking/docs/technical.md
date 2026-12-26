@@ -1,18 +1,15 @@
 # Room booking: technical
 
 Stack:
-- Python 3.13, Litestar, SQLAlchemy, SQLite.
-- Pages in TypeScript, served as static files, calling the JSON API
-  of the server under `/api/`.
+- Python 3.13, SQLAlchemy, SQLite.
 - Email through the office SMTP relay.
 - One Linux server, behind Caddy; the nightly job by a systemd timer.
 
 Architecture:
-- The web server serves the pages and answers the calls of `api.md`
-  under `/api/`.
-- The command `booking` runs the operations of `api.md` on the same
-  database.
-- The operations run on the server.
+- The server serves the pages as static files, and they call its JSON
+  API under `/api/`.
+- The command shares the code and the database of the server, on the same
+  machine; neither calls the other.
 
 Conventions:
 - One function per operation, in `<domain>/operations.py`.
@@ -41,3 +38,24 @@ Test budget:
 
 Checks:
 - Full: `make check`, running the tests, Ruff, mypy and pip-audit.
+
+## Server
+
+Role:
+- The calls of the pages, and their files.
+
+Stack:
+- Litestar.
+
+## Command
+
+Role:
+- `booking`, for the admin and the nightly job.
+
+## Pages
+
+Role:
+- What a visitor sees, in the browser.
+
+Stack:
+- TypeScript.

@@ -1,6 +1,6 @@
 {
   "name": "dev43",
-  "version": "5.0.0-beta.56",
+  "version": "5.0.0-beta.57",
   "description": "Dev43: a specification-driven development process for humans and LLM agents, one skill per phase.",
   "author": { "name": "Joris Rehm", "email": "joris@jirm.eu" },
   "license": "MIT"

@@ -11,6 +11,6 @@ Measured:
   on 4 cores, at the sizes above.
 
 Response times:
-- [day] /api/show-day: at most 200 ms.
-- [clean-up] /api/clean-up: at most 10 s.
+- [day] /api-http/show-day: at most 200 ms.
+- [clean-up] /api-cli/clean-up: at most 10 s.
 - [calls] Every page, and every other call: at most 300 ms.

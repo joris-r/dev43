@@ -12,6 +12,9 @@ pages use are here too, and each call must be safe alone.
 ## Form
 
 ```
+Part:
+- /technical/<part>
+
 Inputs:
 - `<input>`: <what every call gives it, e.g. the visitor of the
   browser, by its session cookie>.
@@ -24,7 +27,8 @@ Invalid:
    of its type>: <answer>.
 
 Failure:
-- [<tag>] <Answer to a call whose fetch fails.>
+- [<tag>] <Answer to a call whose fetch fails, or whose operation runs
+  on another part and gives no answer.>
 
 Answers:
 - [<case>] <Answer to a case several operations share, for every call.>
@@ -45,7 +49,7 @@ Invalid:
   and exit code>.
 
 Failure:
-- [<tag>] <Answer when its fetch fails, if not the same for every call.>
+- [<tag>] <Answer when its fetch or its run fails, if not the same for every call.>
 
 Answers:
 - [<case>] <Status and body, or output and exit code.>
@@ -94,15 +98,17 @@ Answers:
     has a value of its type.
   - Then in the call, for the values no guard accepts:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
-- `Failure:` answers a failed fetch, in the anonymous section or in each
-  call that fetches, never in both.
+- `Failure:` answers a failed fetch, and a run on another part that gives
+  no answer, in the anonymous section or in each call that needs it, never
+  in both. The change may then have happened or not.
 - A call without `Runs:` is a static file: `Call:` and one answer.
 - An answer of `outbound.md` received twice makes two calls: when the
   second must do something else, the operation has a case for it, e.g.
   `already-paid`.
 
 Place: one `api.md` per domain, or one at the top level, as the project
-chooses.
+chooses; with several interfaces, one document each. HTTP and a command
+line are two: `api-http.md` and `api-cli.md`.
 
 ## Advice
 

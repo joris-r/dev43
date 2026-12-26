@@ -22,7 +22,7 @@ Documents:
 - [security.md](security.md): threat model.
 - [performance.md](performance.md): sizes and response times.
 - [_ui/](_ui/README.md): the pages of every domain.
-- [api.md](api.md): the calls of the pages, the commands, the nightly
-  job.
+- [api-http.md](api-http.md): the calls of the pages.
+- [api-cli.md](api-cli.md): the commands of the admin, the nightly job.
 - [design.md](design.md): look rules.
 - [scenarios.md](scenarios.md): end-to-end scenarios.

@@ -10,9 +10,14 @@ If a test can observe it through an interface, it belongs to that
 interface: a refused request in `api.md`, a response time in
 `performance.md`. Here stays the tool behind it, e.g. the mail server.
 
-## Form
+A part is something that runs on its own, and that the others reach only
+through an interface: a server, a single-page application, a worker. A
+module or a library is no part. Two parts may share code and storage,
+e.g. a server and a command line on the same database.
+Between two parts, a call may get no answer and an attacker may stand:
+this is why the parts are named.
 
-It has only its anonymous section:
+## Form
 
 ```
 Stack:
@@ -20,9 +25,12 @@ Stack:
 - <Where it runs, and its configuration.>
 
 Architecture:
-- <A part, and how it talks to the others.>
-- The operations run on the <part>.
-- /accounts/operations/choose-language runs on the <other part>.
+- <How the parts talk to each other.>
+- <The repository layout.>
+
+Runs on:
+- /technical/<part>
+- <operation>: /technical/<other part>
 
 Conventions:
 - <A code rule the human cares about.>
@@ -41,24 +49,41 @@ Checks:
 - Full: `<command>`, running <tests, lint, types, dependency audit>.
 - Impacted: `<command>`, running the tests it is given.
 - Release: `<command>`, running <what runs only before a release>.
+
+## <Part>
+
+Role:
+- <What the part is for.>
+
+Stack:
+- <Language, framework, storage, main dependency.>
+
+Conventions:
+- <A code rule of this part.>
 ```
 
 ## Constraints
 
 - `Stack:`, `Test levels:`, `Test budget:` and `Checks:`, with its
-  `Full` item, always, at the top level. `Architecture:` when there are
-  several parts; with one part, its content goes in `Stack:`. The rest
-  when the human cares.
+  `Full` item, always, at the top level; `Stack:` may be in every part
+  instead. The rest when the human cares.
+- With several parts, `Architecture:`, and one section per part, with its
+  `Role:`. With one part, no section: its content goes in `Stack:` and
+  `Conventions:`.
 - A statement has a tag only when another document cites it; the tag
   starts with `!`.
-- Each operation is under exactly one item saying where it runs: the
-  item naming it, else `The operations run …` of its domain, else of the
-  top level. If the top level has that item, no domain repeats it. A run
-  that reaches another part over a network has a `No answer:` outcome
-  in `ui.md`.
+- With several parts, each domain says in its own `technical.md`, under
+  `Runs on:`, where its operations run: a part, one item each if several,
+  for all of them; `<operation>: <part>, <part>` for one, in place of
+  those. A refinement, or an operation run by an effect, runs on the same
+  parts as the operation it is with. With one part, nothing says it.
+- An interface runs an operation on its own part when that part runs it,
+  else on another; when several others do, `Architecture:` says which.
 - Every statement of the specification without `!` can be observed at
   some level. With a `performance.md`, a level observes the response
   times, on data seeded to its sizes.
 - Each suite has a budget from its first test.
 - The dependency audit is in `Full` when the software is exposed.
-- A domain may have its own `technical.md`, for what holds there alone.
+- The top-level `technical.md` holds in every domain: any may cite it, and
+  it cites none. That of a domain has only `Runs on:` and `Conventions:`,
+  those that hold there alone.

@@ -16,5 +16,6 @@ Documents:
 - [security.md](security.md): threat model.
 - [model.md](model.md): parcels, countries, prices.
 - [operations.md](operations.md): the quote.
-- [api.md](api.md): the HTTP endpoint and the command line.
+- [api-http.md](api-http.md): the HTTP endpoint, for the website.
+- [api-cli.md](api-cli.md): the command line, for the counter staff.
 - [scenarios.md](scenarios.md): end-to-end scenarios.

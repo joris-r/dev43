@@ -18,6 +18,9 @@ by the system in `api.md`, which runs an operation.
 ## Form
 
 ```
+Part:
+- /technical/<part>
+
 Format:
 - [<tag>] <How the requests are written, e.g. the sender of an email.>
 
@@ -86,13 +89,12 @@ Failure:
 - A delivery is tagged `!`, unless the project tests it.
 - An answer that triggers a call of `api.md` names the values it
   carries: ``[accepted] An answer 200 with `payment`: sent.``
-- A callee with its own specification, e.g. a part released apart: the
-  request starts with the path of its call,
-  `/billing/api/create-invoice`, and `Answers:` are tagged exactly as
-  that call's.
+- A call to another part of the software is not here: the interface runs
+  its operation, and `technical.md` says where it runs.
 
 Place: one `outbound.md` per domain, or one at the top level, as the
-project chooses.
+project chooses; with several interfaces, one document each, e.g.
+`outbound-worker.md`.
 
 ## Advice
 

@@ -1,14 +1,15 @@
 # Shipping quote: technical
 
 Stack:
-- TypeScript, Node 22, Fastify; no storage.
-- One container, behind the carrier's gateway.
-- [!gateway] The carrier's gateway limits requests per address.
+- TypeScript, Node 22; no storage.
 
 Architecture:
-- The HTTP server and the command `ship` call the same quote function.
-- The operations run in the quote function, in the server's process
-  or the command's.
+- The server and the command share the quote function; neither calls the
+  other.
+
+Runs on:
+- /technical/server
+- /technical/command
 
 Conventions:
 - Amounts in integer cents in the code, never floating point.
@@ -26,3 +27,17 @@ Test budget:
 
 Checks:
 - Full: `npm run check`, running Vitest, ESLint, tsc and npm audit.
+
+## Server
+
+Role:
+- The HTTP endpoint, for the website.
+
+Stack:
+- Fastify, in one container, behind the carrier's gateway.
+- [!gateway] The carrier's gateway limits requests per address.
+
+## Command
+
+Role:
+- `ship`, for the counter staff.

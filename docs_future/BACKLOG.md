@@ -64,10 +64,14 @@ Real-world feedback: see the
   mockups.
 - **Concurrency** in the process, including the load of concurrent
   requests in `performance.md`.
+- **Parts with a state of their own**: two servers, each with its
+  database, whose copies may lag. Today all the parts share one state.
+  With it, a send from one to the other, its answers checked against the
+  call of `api.md`, as `outbound.md` had until beta 56.
 - **Patterns**: the shapes of `docs/specification/patterns.md` as a
   plugin file the specification skill offers.
 - **Server-rendered UI**, e.g. htmx: how `api.md` answers with HTML
-  without restating `ui.md`.
+  without restating `ui.md`, and whether such a page is a part.
 - **Effect semantics**: study `Effect:` against B substitutions (frame,
   parallel effects, running an operation) on a case study.
 - **Soundness bench**, archived: a base project and one mutant per
@@ -119,5 +123,9 @@ field:
 - **`- <case>: unspecified.`**, in partial mode, becomes a tagged
   numbered case, `When <case>: unspecified.`, with its line
   `Unspecified.` in each interface running the operation.
+- **`The operations run on …`** in `technical.md` becomes `Runs on:` in
+  that of each domain, each part gets its `##`, and each interface its
+  `Part:`; with one part, the item goes. A path `/technical/general/<tag>` moves with its
+  rule.
 - **A refresh on `close of <dialog>`** in `ui.md`, after a run of the
   dialog, becomes a follow-up of its outcome.

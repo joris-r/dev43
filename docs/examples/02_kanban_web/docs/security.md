@@ -16,7 +16,7 @@ Threats:
 - [foreign-page] A foreign page reads or changes the cards.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
-    - /technical/general/loopback
+    - /technical/server/loopback
     - /api/general/origin
 - [!local-request] A local program reads or changes the cards through
   the HTTP interface.

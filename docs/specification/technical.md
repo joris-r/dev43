@@ -1,7 +1,7 @@
 # technical.md
 
-How the software is built and tested: what is checked in review, not
-by a test, and the tests themselves.
+How the software is built and tested: its parts, what is checked in
+review, not by a test, and the tests themselves.
 
 ## Skeleton
 
@@ -13,10 +13,12 @@ Stack:
 - <Where it runs, and its configuration.>
 
 Architecture:
-- <A part, and how it talks to the others.>
-- The operations run on <part>.
-- <Operation path> runs on <part>.
+- <How the parts talk to each other.>
 - <The repository layout.>
+
+Runs on:
+- <part>
+- <operation>: <part>
 
 Conventions:
 - <A code rule the human cares about.>
@@ -36,30 +38,80 @@ Checks:
 - Full: `<command>`, running <tests, lint, types, audit>.
 - Impacted: `<command>`, running the tests it is given.
 - Release: `<command>`, running <what>.
+
+## <Part>
+
+Role:
+- <What the part is for.>
+
+Stack:
+- <Language, framework, storage, main dependency.>
+
+Conventions:
+- <A code rule of this part.>
 ```
 
 ## Sections
 
-- `technical.md` has only its anonymous section: `Stack:`,
-  `Architecture:`, `Conventions:`, `Test levels:`, `Test budget:`,
-  `Test rules:`, then `Checks:`.
-- `Stack:`, `Test levels:`, `Test budget:` and `Checks:` always;
-  `Architecture:` when the software has more than one part, e.g. a
-  server and a single-page application; the others when the human
-  cares about one.
-- With one part, the item of the operations goes in `Stack:`, and
-  the repository layout in `Conventions:`.
+- The anonymous section holds what concerns the whole software:
+  `Stack:`, `Architecture:`, `Runs on:`, `Conventions:`,
+  `Test levels:`, `Test budget:`, `Test rules:`, then `Checks:`.
+- `Test levels:`, `Test budget:` and `Checks:` always; `Stack:` too,
+  unless every part has its own; `Architecture:` when the software has
+  several parts; the others when the human cares about one.
+- Then, when the software has several parts, one section per part:
+  `Role:`, always, then `Stack:` and `Conventions:`, each when needed.
+- With one part, there is no section: how it is made goes in `Stack:`,
+  and the repository layout in `Conventions:`.
 - Its statements carry no tag, except a rule another document cites,
-  tagged `!`: `[!hashed]`, its path `/technical/general/hashed`.
+  tagged `!`: `[!hashed]`, its path `/technical/general/hashed`, or
+  `/technical/server/hashed` in the part Server.
+
+## Parts
+
+- A part is something that runs on its own, and that the others reach
+  only through an interface: a server, a single-page application, a
+  worker, a mobile application, a command line. A module or
+  a library inside one is no part.
+- Two parts may share code and storage, e.g. a server and a command line
+  that runs the operations on the same database.
+- A part is named by its section, and cited by its path:
+  `/technical/server`.
+- All the parts share one state, the one of the model.
+
+## Where the operations run
+
+- With several parts, the `technical.md` of each domain that has
+  operations says where they run, under `Runs on:`; the top-level one,
+  for the operations of the top level.
+- An item is a part, for every operation of the domain:
+  `/technical/backend`. An item naming an operation gives its parts
+  instead: `/accounts/operations/choose-language: /technical/frontend`.
+- An operation may run on several parts: one item each for the domain, or
+  a list after the operation, `<part>, <part>`.
+- An interface runs an operation on its own part when that part runs it,
+  else on another. When several others do, `Architecture:` says which one
+  it calls.
+- Operations that make one transition run on the same parts: a refinement
+  with the operation it refines, an operation run by an effect with the
+  one that runs it.
+- With one part, every operation runs on it, and nothing says it.
+- Each document of an interface names the part it belongs to, under
+  `Part:`, as [the interfaces](README.md#parts-and-interfaces) say. When
+  its part does not run the operation, the call may get no answer.
 
 ## Where it lives
 
-- The top level has one `technical.md`, for the whole software.
-- A domain may have its own, holding only what holds for that domain
-  alone: where its operations run, a convention of its own. Each of
-  its clauses is optional.
+- The top level has one `technical.md`, for the whole software. It alone
+  names the parts.
+- It is the root of the specification: it holds in every domain, so
+  every domain may cite it, without declaring it, e.g. a part, or a rule
+  that mitigates a threat. It cites no domain.
+- A domain may have its own, with only `Runs on:`, for its operations,
+  and `Conventions:`, those that hold for that domain alone.
 - It adds to the top-level one and never contradicts it: a statement
   of the top level holds in every domain.
+- `_technical/`, for a large one, has one file per part.
 
 ## What it holds
 
@@ -72,25 +124,6 @@ Checks:
   the tool behind it, e.g. the mail server.
 - By the silver rule, a choice the human does not care about is left
   to the agent.
-
-## Where the operations run
-
-- One item of `Architecture:`, or of `Stack:` with one part, says
-  where operations run: `The operations run on the
-  server.` At the top level, it holds for every operation; in a
-  domain, for the operations of that domain.
-- An item naming an operation says where that operation runs:
-  `/accounts/operations/choose-language runs on the frontend.` It holds
-  for that operation, in place of the item of its level. It is in the
-  top-level `technical.md` or in that of the operation's domain.
-- The top-level `technical.md` has the item of the operations when
-  it holds for every operation not named. Otherwise, each domain has
-  it in its own `technical.md`, and the top level has none.
-- Each operation is under exactly one such item.
-- A run of `ui.md` crosses a network when its operation runs on
-  another part than the page, reached over a network: it has a
-  `No answer:` outcome. A command line running its operations in its
-  own process has none.
 
 ## Tests
 
@@ -134,24 +167,13 @@ A web application in two parts:
 # Board: technical
 
 Stack:
-- Backend: Python 3.14, FastAPI, SQLite through SQLAlchemy 2; schema
-  changes are Alembic migrations, applied at start.
-- Frontend: React, TypeScript in strict mode, built by Vite.
 - One Docker image, behind the host's reverse proxy; configuration
   by environment variables only.
 
 Architecture:
-- The frontend is a single-page application; it calls the backend's
-  JSON API under `/api/`, and the backend serves its build for every
-  other path.
-- The operations run on the backend.
-- /accounts/operations/choose-language runs on the frontend.
+- The frontend calls the backend's JSON API under `/api/`, and the
+  backend serves its build for every other path.
 - `backend/`, `frontend/`, `e2e/` for the browser tests.
-
-Conventions:
-- The code reads the current time only from one clock, given to the
-  application when it is built.
-- [!hashed] Passwords are stored only as Argon2id hashes.
 
 Test levels:
 - API: pytest and FastAPI's test client; it observes the results and
@@ -172,4 +194,36 @@ Checks:
   pip-audit and npm audit.
 - Impacted: `./check --tests`, running the tests it is given, with
   pytest-testmon.
+
+## Backend
+
+Role:
+- The JSON API, and the state.
+
+Stack:
+- Python 3.14, FastAPI, SQLite through SQLAlchemy 2; schema changes
+  are Alembic migrations, applied at start.
+
+Conventions:
+- The code reads the current time only from one clock, given to the
+  application when it is built.
+- [!hashed] Passwords are stored only as Argon2id hashes.
+
+## Frontend
+
+Role:
+- The pages, a single-page application in the browser.
+
+Stack:
+- React, TypeScript in strict mode, built by Vite.
+```
+
+The one of its domain Accounts:
+
+```
+# Accounts: technical
+
+Runs on:
+- /technical/backend
+- /accounts/operations/choose-language: /technical/frontend
 ```

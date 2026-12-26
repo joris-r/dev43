@@ -32,4 +32,6 @@ style sheet.
 - The variants of a component are in its own mockup; a page shows it
   once.
 - No tags.
+- With several UIs, the mockups of each are in a folder of its name:
+  `_design/ui-admin/page-day.html`.
 - It is next to the `ui.md` it is drawn from.
