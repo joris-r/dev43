@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance or where an operation runs; the human may also call it on the whole of docs/.
+description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance, the test levels, a tagged rule of `technical.md` or where an operation runs; the human may also call it on the whole of docs/.
 ---
 
 # Soundness
@@ -34,6 +34,8 @@ that the specification is proved.
     the operations or the interfaces above.
   - Threat model: the threats and boundaries the change touches, and
     those across which an operation above is reachable.
+  - Technical: the kinds of statement the change adds, the levels and the
+    `!` statements of `technical.md` it touches.
   - Performance: the sizes and limits the change touches, and the
     sections of `model.md`, the pages, runs and calls it adds.
 
@@ -219,6 +221,16 @@ changed by its `Earlier:`:
   run it, in its cases. When a threat cites the case of several
   operations, no operation reaching its asset is missing: neither the
   guard, nor its case in the list.
+
+### Technical against the other documents
+
+`technical.md` against all:
+
+- [observable] Each statement without `!` is observed by at least one level
+  of `Test levels:`.
+- [decidable] Each `!` rule under `Conventions:` can be answered by yes or
+  no from the repository; each `!` fact under `Stack:` names who provides
+  it, and nothing in the repository could show it.
 
 ### Performance against the model and the interfaces
 

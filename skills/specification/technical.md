@@ -23,6 +23,8 @@ this is why the parts are named.
 Stack:
 - <Language, framework, storage, main dependency.>
 - <Where it runs, and its configuration.>
+- [!<tag>] <A fact of the environment another document cites, and who
+  provides it.>
 
 Architecture:
 - <How the parts talk to each other.>
@@ -34,7 +36,7 @@ Runs on:
 
 Conventions:
 - <A code rule the human cares about.>
-- [!<tag>] <A rule another document cites.>
+- [!<tag>] <A rule of the code another document cites.>
 
 Test levels:
 - <Level>: <tool>; it observes <what>, and cannot observe <what>.
@@ -64,6 +66,10 @@ Conventions:
 
 ## Constraints
 
+- What is written binds the code everywhere. What is not is free when easy
+  to undo, e.g. a routine library; costly to undo, e.g. a new service, a new
+  storage, an outside service that receives data, it is added here once the
+  human approves it.
 - `Stack:`, `Test levels:`, `Test budget:` and `Checks:`, with its
   `Full` item, always, at the top level; `Stack:` may be in every part
   instead. The rest when the human cares.
@@ -71,7 +77,15 @@ Conventions:
   `Role:`. With one part, no section: its content goes in `Stack:` and
   `Conventions:`.
 - A statement has a tag only when another document cites it; the tag
-  starts with `!`.
+  starts with `!`:
+  - a rule of the code, under `Conventions:`, which reading the repository
+    answers by yes or no;
+  - a fact of the environment, under `Stack:`, which names who provides it,
+    e.g. `The carrier's gateway limits requests per address.` Ask the human
+    to confirm it, now and each time the hosting changes.
+
+  What a test can observe at a reasonable cost is neither: it goes in the
+  document of its interface.
 - With several parts, each domain says in its own `technical.md`, under
   `Runs on:`, where its operations run: a part, one item each if several,
   for all of them; `<operation>: <part>, <part>` for one, in place of
@@ -80,9 +94,10 @@ Conventions:
 - An interface runs an operation on its own part when that part runs it,
   else on another; when several others do, `Architecture:` says which.
 - Every statement of the specification without `!` can be observed at
-  some level. With a `performance.md`, a level observes the response
+  some level: a new kind, e.g. the first email, adds to a level in the same
+  change. The levels go from the cheapest to the most expensive. With a `performance.md`, a level observes the response
   times, on data seeded to its sizes.
-- Each suite has a budget from its first test.
+- Each suite has a budget from its first test, raised only by the human.
 - The dependency audit is in `Full` when the software is exposed.
 - The top-level `technical.md` holds in every domain: any may cite it, and
   it cites none. That of a domain has only `Runs on:` and `Conventions:`,

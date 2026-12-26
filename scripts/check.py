@@ -2023,10 +2023,14 @@ def check_technical(index):
     parts = software_parts(index)
     for (document, _), secs in interface_sections(index.tree, {"technical"}).items():
         for sec in secs:
+            citable = {o for word in ("Stack", "Conventions", "Statements") for _, o in sec.clause(word)}
             for text, origin in sec.lines:
                 m = TAG.match(text)
                 if m and not m.group(1):
                     report("technical", origin, f"[{m.group(2)}]: a tag of technical.md starts with !")
+                elif m and origin not in citable:
+                    report("technical", origin, f"[!{m.group(2)}]: a tag is under Conventions:, a rule of the "
+                           "code, or Stack:, a fact of the environment")
         if document != ROOT:
             for sec in secs:
                 if not sec.general:

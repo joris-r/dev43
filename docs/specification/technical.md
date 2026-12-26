@@ -3,6 +3,9 @@
 How the software is built and tested: its parts, what is checked in
 review, not by a test, and the tests themselves.
 
+The [grammar](#grammar) gives the form, the [semantics](#semantics) what a
+statement binds, and what is left to the agent.
+
 ## Skeleton
 
 ```
@@ -11,6 +14,8 @@ review, not by a test, and the tests themselves.
 Stack:
 - <Language, framework, storage, main dependency.>
 - <Where it runs, and its configuration.>
+- [!<tag>] <A fact of the environment another document cites, and who
+  provides it.>
 
 Architecture:
 - <How the parts talk to each other.>
@@ -22,8 +27,8 @@ Runs on:
 
 Conventions:
 - <A code rule the human cares about.>
-- [!<tag>] <A rule another document cites, e.g. a mitigation of
-  `security.md`.>
+- [!<tag>] <A rule of the code another document cites, e.g. a mitigation
+  of `security.md`.>
 
 Test levels:
 - <Level>: <tool>; it observes <what>, and cannot observe <what>.
@@ -63,9 +68,11 @@ Conventions:
   `Role:`, always, then `Stack:` and `Conventions:`, each when needed.
 - With one part, there is no section: how it is made goes in `Stack:`,
   and the repository layout in `Conventions:`.
-- Its statements carry no tag, except a rule another document cites,
+- Its statements carry no tag, except one another document cites,
   tagged `!`: `[!hashed]`, its path `/technical/general/hashed`, or
-  `/technical/server/hashed` in the part Server.
+  `/technical/server/hashed` in the part Server. It is a
+  [rule of the code](#rules-and-facts), under `Conventions:`, or a fact of
+  the environment, under `Stack:`.
 
 ## Parts
 
@@ -78,6 +85,93 @@ Conventions:
 - A part is named by its section, and cited by its path:
   `/technical/server`.
 - All the parts share one state, the one of the model.
+
+## Grammar
+
+The notation is the one of [model.md](model.md#grammar), as is `tag`;
+`operation-path` is the path of an operation. In `_technical/`, each
+section is a file, its title in place of the heading.
+
+```
+document    ::= top-level | of-a-domain
+top-level   ::= [ stack ] [ architecture ] [ runs-on ] [ conventions ]
+                levels budget [ rules ] checks { part }
+of-a-domain ::= [ runs-on ] [ conventions ]
+part        ::= "## " <name> role [ stack ] [ conventions ]
+
+stack       ::= "Stack:"        { "- " [ "[!" tag "] " ] <choice, or fact
+                                  of the environment> "." }
+architecture
+            ::= "Architecture:" { "- " <choice> "." }
+runs-on     ::= "Runs on:"      { "- " ( part-path
+                                | operation-path ": " part-path
+                                  { ", " part-path } ) }
+conventions ::= "Conventions:"  { "- " [ "[!" tag "] " ] <rule> "." }
+role        ::= "Role:"         "- " <what it is for> "."
+levels      ::= "Test levels:"  level { level }
+level       ::= "- " <level> ": " <tool> "; it observes " <what>
+                [ ", and cannot observe " <what> ] "."
+budget      ::= "Test budget:"  { "- " <suite> ": at most " <duration>
+                                  " on " <machine> "." }
+rules       ::= "Test rules:"   { "- " <rule> "." }
+checks      ::= "Checks:"       check { check }
+check       ::= "- " ( "Full" | "Impacted" | "Release" ) ": `" <command>
+                "`" [ ", " <what it runs> ] "."
+part-path   ::= "/technical/" <part>
+```
+
+- `checks` has `Full`, and each at most once.
+- `stack` is in the anonymous section or in every part.
+- There are no `part`, or two and more. With them, `architecture` is
+  there, and `runs-on` in each document whose domain has operations.
+
+## Semantics
+
+### What is written, and what is not
+
+- **Written:** it binds. The code follows it everywhere, in the part or the
+  domain of its section, or in the whole software. Changing it is a change
+  of the specification.
+- **Not written, and easy to undo:** it is free, e.g. a routine library of
+  the stack, a file name, a pattern of the code.
+- **Not written, and costly to undo:** it goes to the human, who approves
+  it as an addition, e.g. a new service, a new storage, a structuring
+  dependency, an outside service that receives data.
+
+### Rules and facts
+
+A tagged statement may carry a mitigation of `security.md` alone, so
+someone answers for it:
+
+- **A rule of the code,** under `Conventions:`: reading the repository is
+  enough to answer yes or no, e.g. `Passwords are stored only as Argon2id
+  hashes.` An agent checks it at each change that touches what it covers.
+- **A fact of the environment,** under `Stack:`: nothing in the repository
+  shows it, e.g. `The carrier's gateway limits requests per address.` It
+  names who provides it. The human guarantees it, when it is added and
+  each time the hosting changes. A wrong one makes the mitigation false,
+  without any alert.
+
+What a test can observe at a reasonable cost is neither: it goes in the
+document of its interface, with its test.
+
+### Levels and budgets
+
+- Together, the levels observe all that is tested. A new kind of statement,
+  e.g. the first email, adds to a level in the same change.
+- A budget is a limit, on its machine; on another, an overrun is a hint.
+  An overrun is a failure: the tests get faster, or move to a cheaper
+  level that observes the same. Raising the budget is a decision of the
+  human, or in a supervised run of the orchestrator, which logs it.
+
+### Obligations
+
+- **Observable:** each statement of the specification without `!` is
+  observed by at least one level.
+- **Decidable:** each tagged rule can be answered by reading the
+  repository; each tagged fact names who provides it.
+- **Agreement:** the statements of a part or of a domain hold with those of
+  the whole software.
 
 ## Where the operations run
 
@@ -127,8 +221,8 @@ Conventions:
 
 ## Tests
 
-- `Test levels:`: one item per level, its tool, what it observes and
-  what it cannot. With a `performance.md`, a level observes the
+- `Test levels:`: one item per level, from the cheapest to the most
+  expensive: its tool, what it observes and what it cannot. With a `performance.md`, a level observes the
   response times, on data seeded to its sizes.
 - `Test budget:`: one item per suite, from its first test: the longest
   its run may take, on a given machine. Each run reports its
@@ -149,8 +243,8 @@ Conventions:
 
 ## Coverage
 
-- The project chooses which level covers what. A statement is covered
-  by a test at a level that can observe it, as `Test levels:` says.
+- A statement is covered by a test at the cheapest level that can observe
+  it, as `Test levels:` says.
 - Each scenario is covered by one end-to-end test, citing its path,
   e.g. `/scenarios/first-board`.
 - A cited case is covered on each operation that lists it, under that

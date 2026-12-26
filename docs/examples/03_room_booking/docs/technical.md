@@ -21,12 +21,12 @@ Test levels:
 - Unit: pytest on an in-memory database, with `now` given; it
   observes the results and the state, and cannot observe the pages,
   the emails or the timer.
+- Schedule: a test reads the systemd timer unit; it observes when the
+  nightly job runs.
 - Black box: Playwright on Chromium, driving the pages of the running
   server and calling its API over HTTP, with a fake clock and an SMTP
   sink; the command `booking` runs as a process. It observes the
   display, the answers, the emails and the exit codes.
-- Schedule: a test reads the systemd timer unit; it observes when the
-  nightly job runs.
 - Performance: pytest against SQLite seeded to the sizes of
   `performance.md`; it observes the response times of the pages and
   the calls, and cannot observe the browser.

@@ -58,6 +58,8 @@ Role:
 
 Stack:
 - Python 3.12, Flask, SQLite in `kanban.db` in the working directory.
+
+Conventions:
 - [!loopback] It listens on `127.0.0.1:8000` alone.
 
 ## Page

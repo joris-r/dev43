@@ -1536,6 +1536,11 @@ class Technical(Project):
         self.write("docs/notes.md", "# Notes\n\nSee /technical/general/token.\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
+    def test_a_tag_is_on_a_rule_or_a_fact(self):
+        self.write("docs/technical.md", TECHNICAL.replace("Test levels:\n- ", "Test levels:\n- [!fast] ", 1))
+        self.assertIn("[!fast]: a tag is under Conventions:, a rule of the code, or Stack:, a fact of the environment",
+                      self.check("spec", code=1))
+
     def test_a_domain_has_only_its_places_and_conventions(self):
         self.write("docs/tasks/README.md", readme("tasks"))
         self.write("docs/tasks/technical.md", "# Tasks: technical\n\nConventions:\n- Short names.\n")

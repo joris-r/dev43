@@ -103,9 +103,12 @@ excepted:
    disputed tests with your reasoning, and the routine libraries added.
    - [general] The code implements each statement of the change for
      every state and input of its case, beyond the values of its tests.
-   - [technical] The code follows `docs/technical.md`.
+   - [technical] The code follows `docs/technical.md`. Each `!` rule of
+     `Conventions:` whose subject the change touches holds in the whole
+     code, not only in the changed part.
    - [choices] Every dependency, service or interface the specification
-     does not name is marked, or is a routine library of the stack.
+     does not name is marked, or is a routine library of the stack, easy
+     to undo.
    - [security] Every entry point, boundary, asset or dependency the
      code adds is covered by `security.md`, and the code has none of
      the common flaws of its stack: injection, secrets in code or logs,

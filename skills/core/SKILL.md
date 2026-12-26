@@ -664,7 +664,11 @@ written for, once, before any operation.
 ### technical.md
 
 - Review checks its statements, not tests. A `!` tag there only lets a
-  document cite one.
+  document cite one: under `Conventions:`, a rule an agent checks in the
+  code; under `Stack:`, a fact of the environment the human guarantees.
+- What it says binds the code everywhere. What it does not say is free when
+  easy to undo; costly to undo, e.g. a new service or storage, it goes to
+  the human.
 - Each section is a part of the software: something that runs on its own,
   and that the others reach only through an interface. Without sections,
   the software is one part.
@@ -673,7 +677,8 @@ written for, once, before any operation.
   several parts run it, an interface runs it on its own part if that part
   does, else on another.
 - The top-level one holds in every domain, and every domain may cite it.
-- `Test levels:`, `Test budget:` and `Test rules:` constrain the tests;
+- `Test levels:`, from the cheapest, `Test budget:` and `Test rules:`
+  constrain the tests; a suite over its budget is a failure;
   `Checks:` gives the commands to run.
 
 ### performance.md

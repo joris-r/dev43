@@ -103,7 +103,8 @@ script.
     path needs a test.
 - [documents] The top level has `technical.md` and `security.md`. In a
   domain, several interfaces of a kind each have a name of their own.
-- [technical] In each `technical.md`, a tag starts with `!`; that of a
+- [technical] In each `technical.md`, a tag starts with `!`, on an item of
+  `Stack:` or `Conventions:`; that of a
   domain has only `Runs on:` and `Conventions:`. The top-level one has `Stack:`, in the
   anonymous section or in every part, `Test levels:`, `Test budget:` and
   `Checks:`, which has a `Full:` item. With parts:
