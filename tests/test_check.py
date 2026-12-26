@@ -2022,6 +2022,18 @@ class Performance(Project):
         self.assertIn("[tasks]: only a limit of Response times: is tagged", out)
         self.assertIn("a limit of Response times: is tagged", out)
 
+    def test_a_limit_is_on_a_page_a_run_or_a_call(self):
+        self.write("docs/performance.md", PERFORMANCE.replace("The export of the tasks", "/model/task"))
+        self.assertIn("/model/task: a limit is on a page, a run or a call", self.check("spec", code=1))
+
+    def test_a_path_is_in_one_limit(self):
+        self.write("docs/ui.md", "# App: ui\n\n## Page List\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n")
+        once = PERFORMANCE.replace("The export of the tasks", "/ui/page-list")
+        self.write("docs/performance.md", once)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/performance.md", once + "- [!list] /ui/page-list: at most 1 s.\n")
+        self.assertIn("/ui/page-list is in two limits", self.check("spec", code=1))
+
     def test_a_limit_follows_the_rule_of_the_tests(self):
         self.write("docs/performance.md", PERFORMANCE.replace("[!pages]", "[pages]"))
         self.assertIn("/performance/general/pages has no test", self.check("tests", code=1))

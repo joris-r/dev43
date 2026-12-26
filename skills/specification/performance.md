@@ -10,7 +10,8 @@ size, so that a slow read fails one.
 ## With the human
 
 Ask the size of each new section of `model.md` whose values the state
-holds with no maximum number. A new page, run or call falls under the
+holds with no maximum number; for a size per owner, ask how large the
+largest is. A new page, run or call falls under the
 limit of its group, unless the human sets another.
 
 ## Form
@@ -20,7 +21,7 @@ Optional, one at the top level, with only its anonymous section:
 ```
 Sizes:
 - /core/model/association: 500, after 5 years.
-- /core/model/membership: 50 per association.
+- /core/model/membership: 50 per association, 400 in the largest.
 - <An input that can be large>: <how large>.
 
 Measured:
@@ -34,9 +35,18 @@ Response times:
 ## Constraints
 
 - Every section of `model.md` held with no maximum number has its size,
-  in all or per owner, at a horizon.
+  in all or per owner, at a horizon. All the sizes hold at once. `50 per
+  association` is 50 in each; when some are much larger, `400 in the
+  largest`, the same owner for every size.
+- A size refuses nothing: a refusal is a case of `operations.md`.
 - Every page and run of `ui.md` and every call of `api.md` is under
-  exactly one limit: a group says what it leaves out.
+  exactly one limit: a group says what it leaves out. A run that goes
+  through a call of `api.md` is under the limit of that call. A page is
+  what the server sends when it opens, without its runs, unless `Measured:`
+  is in the browser.
+- A limit holds for the heaviest request the software accepts, and on the
+  median of its times: a request that deserves more has its own limit.
+  Waiting for a third party is not counted.
 - Only the limits are tagged.
 - `technical.md` has a test level that observes the response times, on
   data seeded to the sizes.

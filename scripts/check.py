@@ -2213,7 +2213,8 @@ TOP_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s")
 
 def check_performance(index):
     """performance.md at the top level only; sizes untagged; each limit
-    of `Response times:` tagged."""
+    of `Response times:` tagged, on paths of ui.md or api.md, each in one
+    limit."""
     for rel, lines in sorted(index.tree.items()):
         domain, kind, base = doc_parts(rel)
         if kind != "performance":
@@ -2229,6 +2230,15 @@ def check_performance(index):
                 report("performance", origin, f"[{m.group(2)}]: only a limit of Response times: is tagged")
             elif not m and origin in limits and TOP_ITEM.match(text):
                 report("performance", origin, "a limit of Response times: is tagged")
+        seen = set()
+        for text, origin in clause_items(sec.clause("Response times")):
+            for path in CITE.findall(INLINE_CODE.sub("", text)):
+                file = path.strip("/")[len(index.domain_of(path)):].strip("/").split("/")[0]
+                if path in index.targets and file.split("-")[0] not in ("ui", "api"):
+                    report("performance", origin, f"{path}: a limit is on a page, a run or a call")
+                elif path in seen:
+                    report("performance", origin, f"{path} is in two limits")
+                seen.add(path)
 
 
 SHAPES = ("Fields", "Entity", "One of", "Subset of")

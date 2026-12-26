@@ -682,6 +682,14 @@ written for, once, before any operation.
 and `Response times:` the limits at those sizes. How to meet them is
 left to the agent.
 
+- All the sizes hold at once. `50 per association` is 50 in each; `400 in
+  the largest`, at least one has 400, the same owner for every size.
+- A limit is on the median time of the heaviest request the software
+  accepts, repeated alone. Fetches answer at once, and sends are not
+  counted.
+- A run that goes through a call of `api.md` is timed as that call. A page
+  is timed without its runs, unless `Measured:` is in the browser.
+
 ### design.md, contents.md
 
 No test cites them: the human checks them at review.

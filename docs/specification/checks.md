@@ -126,7 +126,8 @@ script.
   list; no tags; each path under `Plays:` is a threat with `Mitigated:`,
   tagged without `!`.
 - [performance] `performance.md` is at the top level only; only a
-  limit of `Response times:` is tagged, and each is.
+  limit of `Response times:` is tagged, and each is; a path it cites is in
+  an interface, `ui.md` or `api.md`, and in one limit only.
 - [migrations] `migrations.md` is next to a `model.md`; each
   migration has `After:`, then `Earlier:`, then `Cases:`
   in the form of `operations.md`, with no `Inputs:`, `Definitions:`,

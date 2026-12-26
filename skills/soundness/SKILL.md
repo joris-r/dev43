@@ -228,8 +228,11 @@ With a `performance.md`, against `model.md`, `ui.md`, `api.md` and
 - [performance-limits] Every section of `model.md` whose values the
   state holds with no maximum number, and every input that can be
   large, has its size; every page and run of `ui.md` and every call of
-  `api.md` is under exactly one limit; `technical.md` has a level
+  `api.md` is under exactly one limit, a run that goes through a call of
+  `api.md` under the limit of that call; `technical.md` has a level
   observing the response times, on data seeded to the sizes.
+- [performance-sizes] A state with all the sizes at once meets the
+  invariants.
 
 ## Report
 

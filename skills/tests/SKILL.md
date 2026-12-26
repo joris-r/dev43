@@ -51,6 +51,8 @@ Work without interrupting.
     cite its path;
   - a display: what is shown in that state or after that outcome;
   - a trigger: it runs its operation, each input from its source;
+  - a response time: the median of its heaviest request, repeated, on data
+    seeded to the sizes; one test per page, run and call it holds for;
   - a migration: from stored data of the earlier form, the state
     after it; one test per case of `migrations.md`, never edited once
     the migration is released.
@@ -61,7 +63,9 @@ Work without interrupting.
   `unspecified`: of `an id no card has`, only that no other card has
   it.
 - A test reaches its starting state through operations, from the
-  initial state. It writes stored data directly only for a migration.
+  initial state. It writes stored data directly only for a migration, or
+  to seed the sizes of `performance.md`, in a state that meets the
+  invariants.
 - Update or delete the existing tests that check something the change
   modifies or removes; find them by the paths they cite, by the entry
   points whose behavior changes (e.g. a command, a route), and by the
