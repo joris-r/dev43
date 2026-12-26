@@ -202,3 +202,11 @@ chooses; with several interfaces, one document each, e.g. `ui-admin.md`.
 A component held across domains is in the top-level one. The
 `README.md` of `_ui/` lists the pages, under each its dialogs, then the
 components.
+
+## Advice
+
+- A dialog that must close its holder once its run succeeds raises an
+  event, `raises done`, then `closes`; the holder closes on
+  `done from ./<dialog>`. A follow-up would also close a holder opened
+  again since. If the dialog can be dismissed before the answer, the
+  holder also reloads on a follow-up of the success.

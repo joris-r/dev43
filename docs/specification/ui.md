@@ -529,6 +529,12 @@ control is visible.
   outcome of its closed dialog.
 - A dialog opened again is a new display: a late answer of the closed
   one changes nothing in it.
+- A follow-up fires in every display on screen, also in a dialog opened
+  again since the run was sent. So it suits a refresh, which does no harm
+  there, and not closing or going to a page. To close its holder, a dialog
+  raises an event: it reaches only the display holding it. A dialog
+  dismissed before the answer raises nothing: its holder stays open, and a
+  follow-up keeps it up to date.
 
 ## Where the UI lives
 
