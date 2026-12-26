@@ -1820,7 +1820,19 @@ class Security(Project):
         self.write("tests/test_abuse.py", "# /security/page/read\n")
         self.assertIn("All checks pass.", self.check("tests"))
         self.write("docs/security.md", SECURITY)
-        self.assertIn("/security/page/read has a test; drop the ! of its tag", self.check("tests", code=1))
+        self.assertIn("tests/test_abuse.py:1: /security/page/read is tagged !, cited by no test; if this test "
+                      "checks it, drop the !, else cite its section, /security/page", self.check("tests", code=1))
+        self.write("tests/test_abuse.py", "# /security/page\n")
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_a_setup_cites_the_section_of_a_technical_rule(self):
+        self.write("docs/technical.md", TECHNICAL.replace(
+            "Test levels:", "Conventions:\n- [!hashed] Passwords are hashed.\n\nTest levels:", 1))
+        self.write("tests/conftest.py", "import os\n# Cheap hashing (/technical/general/hashed).\n")
+        self.assertIn("tests/conftest.py:2: /technical/general/hashed: no test cites a technical rule; "
+                      "to explain a setup, cite its section, /technical/general", self.check("tests", code=1))
+        self.write("tests/conftest.py", "import os\n# Cheap hashing (/technical/general).\n")
+        self.assertIn("All checks pass.", self.check("tests"))
 
     def test_a_domain_has_its_own_threat_model(self):
         self.write("docs/users/README.md", readme("users"))

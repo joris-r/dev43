@@ -30,6 +30,9 @@ Work without interrupting.
 
 - Each test cites, in a comment, the paths it checks. A scenario has
   one end-to-end test, citing its section path.
+- A comment that only explains a setup cites the section of the rule,
+  `/technical/server`, never the rule: citing it says that a test
+  checks it.
 - Never copy specification text into tests.
 - Every tag and scenario added or changed by the change has a test.
   What it establishes, by kind of statement:

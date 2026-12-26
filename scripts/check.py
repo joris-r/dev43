@@ -2636,7 +2636,7 @@ def comments(lines):
 def cmd_tests(args):
     index = Index(load_tree(DOCS))
     known = set(index.domains) | {t.strip("/").split("/")[0] for t in index.targets}
-    cited = set()
+    cites = {}  # each path cited, to the comments citing it
     for f in expand(args.files) if args.files else default_test_files():
         try:
             lines = f.read_text(encoding="utf-8").splitlines()
@@ -2647,9 +2647,10 @@ def cmd_tests(args):
                 if c.strip("/").split("/")[0] not in known:
                     continue
                 if c in index.targets:
-                    cited.add(c)
+                    cites.setdefault(c, []).append((f.as_posix(), n))
                 else:
                     report("coverage", (f.as_posix(), n), f"{c} does not resolve")
+    cited = set(cites)
     # a threat a scenario plays is covered by the test of that scenario
     cited |= {path for scenario, path, _ in index.plays if scenario in cited}
     # a case a refinement lists is covered by the tests of the refinement
@@ -2665,7 +2666,15 @@ def cmd_tests(args):
             if path in cited:
                 report("coverage", origin, f"{path} is unspecified: no test cites it")
         elif untested and path in cited:
-            report("coverage", origin, f"{path} has a test; drop the ! of its tag")
+            section = path.rpartition("/")[0]
+            if stem == "technical":
+                message = f"{path}: no test cites a technical rule; to explain a setup, cite its section, {section}"
+            else:
+                message = (f"{path} is tagged !, cited by no test; if this test checks it, drop the !, "
+                           f"else cite its section, {section}")
+            # a threat only a scenario plays has no comment to point at
+            for place in cites.get(path, [origin]):
+                report("coverage", place, message)
         elif path not in cited | applied and not untested:
             report("coverage", origin, f"{path} has no test")
     for domain, stem, name, s, origin, path in index.sections:

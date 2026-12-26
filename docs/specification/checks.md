@@ -145,7 +145,8 @@ What `check.py tests` checks on the test files: every file with
 `test` in its path, verifier included.
 
 - [coverage] Every tag without `!` and every scenario has a test, and
-  no test cites a tag with `!`; an `unspecified` case, and the line of
+  no test cites a tag with `!`, though a comment may cite its section
+  to explain a setup; an `unspecified` case, and the line of
   an interface answering it, have no test; a threat a scenario plays
   is covered by the test of that scenario; every path a test cites
   resolves.
