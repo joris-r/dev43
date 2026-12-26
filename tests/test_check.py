@@ -1065,6 +1065,10 @@ class Interfaces(Project):
     def test_a_run_replaces_an_outcome_of_the_anonymous_section(self):
         self.assertIn("All checks pass.",
                       self.ui("  - [renamed]\n", "  - [unauthenticated]\n    - closes\n  - [renamed]\n", code=0))
+        for same in ("  - [unauthenticated] Goes to the page Sign in.\n",
+                     "  - [unauthenticated]\n    - Goes to the page Sign in.\n"):
+            self.assertIn("/ui/dialog-rename/save-click/unauthenticated: the anonymous section already gives "
+                          "this answer", self.ui("  - [renamed]\n", same + "  - [renamed]\n"))
 
     def test_the_anonymous_section_answers_an_inherited_case(self):
         self.write("docs/ui.md", UI.replace("Outcomes:\n- [unauthenticated] Goes to the page Sign in.\n", ""))
@@ -1369,8 +1373,13 @@ Events:
     def test_a_call_answers_only_cases(self):
         self.assertIn("/api/rename/gone is no case of /boards/operations/rename",
                       self.api("- [renamed] 200.", "- [renamed] 200.\n- [gone] 410."))
-        self.assertIn("/api/rename/unauthenticated: the anonymous section answers this case",
-                      self.api("- [renamed] 200.", "- [renamed] 200.\n- [unauthenticated] 401."))
+
+    def test_a_call_replaces_an_answer_of_the_anonymous_section(self):
+        self.assertIn("All checks pass.",
+                      self.api("- [renamed] 200.", "- [renamed] 200.\n- [unauthenticated] 200.", code=0))
+        for same in ("- [unauthenticated] 401, error `signed-out`.", "- [unauthenticated] 401, error\n  `signed-out`."):
+            self.assertIn("/api/rename/unauthenticated: the anonymous section already gives this answer",
+                          self.api("- [renamed] 200.", "- [renamed] 200.\n" + same))
 
     def test_only_an_answer_of_the_anonymous_section_answers_a_case(self):
         self.write("docs/api.md", API.replace("- [owner] 403, error `not-yours`.\n", "").replace(

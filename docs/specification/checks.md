@@ -140,8 +140,8 @@ In `ui.md` and `api.md`, on the answers of a run:
 
 - Each case of the operation has its line, unless the anonymous section
   answers it, and no line has another tag.
-- A case that the anonymous section answers has no line in `api.md`; in
-  `ui.md`, it may have one, which replaces the shared outcome.
+- A case that the anonymous section answers may have its line, which
+  replaces the shared answer: its text is not the same.
 
 In `ui.md`, on the sections and their elements:
 

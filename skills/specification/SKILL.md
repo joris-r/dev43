@@ -209,8 +209,8 @@ state, a change of it or a computed input belongs to an operation.
   cases with the same answer share its line, `- [member], [other]`;
   an `unspecified` case by `Unspecified.` A case
   several operations share, under one tag, may be answered once, in the
-  anonymous section, in place of its line in each section; in
-  `ui.md`, a run may still have its own line, which replaces it.
+  anonymous section, in place of its line in each section; a run or
+  a call that answers it otherwise has its own line, which replaces it.
 - It runs a refinement by the path of the operation it refines.
 - When `technical.md` has several parts, each document of an interface has
   `Part:`, its one part; otherwise none has. Several interfaces of a kind

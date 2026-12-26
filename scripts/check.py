@@ -1549,31 +1549,48 @@ def items(lines):
     return out
 
 
+def contents(its):
+    """The answers in the items of a clause: tag -> the texts of its line
+    and of the items under it."""
+    out, level, texts = {}, None, []
+    for it in (it for it in its if it.indent is not None):
+        level = it.indent if level is None else level
+        if it.indent <= level:
+            texts = []
+            out.update((tag_slug(r), texts) for r, _ in it.tags)
+        if it.text.strip():
+            texts.append(it.text.strip())
+    return out
+
+
 def general_of(secs):
-    """The cases the anonymous sections answer, by their tags, and the
-    inputs their Inputs: give."""
+    """The cases the anonymous sections answer, each tag with its
+    contents, and the inputs their Inputs: give."""
     gen = [s for s in secs if s.general]
-    tags = {tag_slug(r) for s in gen for clause in ("Outcomes", "Answers")
-            for it in items(s.clause(clause)) if it.indent == 0 for r, _ in it.tags}
+    tags = {}
+    for s in gen:
+        for clause in ("Outcomes", "Answers"):
+            tags.update(contents(items(s.clause(clause))))
     inputs = {slug(m.group(1)) for s in gen for it in items(s.clause("Inputs"))
               if it.indent == 0 and (m := NAMED_INPUT.match(it.text))}
     return tags, inputs
 
 
-def answers(name, origin, present, ran, general_tags, replaces=False):
+def answers(name, origin, present, own, ran, general_tags):
     """The lines of runs: one per case of each operation, unless the
-    anonymous section answers its tag; no other tag. With replaces, a
-    line may stand in place of the anonymous section's answer. present
-    maps a tag to its origin; name(tag) names it in a message."""
+    anonymous section answers its tag; no other tag. A line may replace
+    the anonymous section's answer by another one. present maps a tag to
+    its origin, own and general_tags to its contents; name(tag) names it
+    in a message."""
     allowed = set()
     for op in ran:
         allowed |= {slug(c.tag) for c in op.cases}
         for case in op.cases:
             tag = slug(case.tag)
             if tag in general_tags:
-                if tag in present and not replaces:
-                    report("interfaces", present[tag], f"{name(tag)}: the anonymous section answers "
-                           f"this case of {op.path}")
+                if tag in present and own[tag] == general_tags[tag]:
+                    report("interfaces", present[tag], f"{name(tag)}: the anonymous section already gives "
+                           f"this answer to this case of {op.path}")
             elif tag not in present:
                 report("interfaces", origin, f"{name(tag)} is missing: each case of {op.path} has its line")
     names = ", ".join(op.path for op in ran)
@@ -1742,8 +1759,8 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
         elif not CONDITION.match(conditions[tag]):
             report("interfaces", at, f"{name}/{tag}: an outcome of Invalid: is tagged with an input "
                    f"of {run}, or says When <condition>:")
-    answers(lambda tag: f"{name}/{tag}", it.origin, present.get("Outcomes:", {}), [op], general_tags,
-            replaces=True)
+    answers(lambda tag: f"{name}/{tag}", it.origin, present.get("Outcomes:", {}),
+            contents(clauses.get("Outcomes:", [])), [op], general_tags)
     for n in op.inputs:
         if slug(n) not in sources | listed:
             report("interfaces", it.origin, f"{name}: input {n} of {run} has no source: an element, "
@@ -1812,7 +1829,7 @@ def check_api_section(sec, ops, general_tags, general_failure, remote):
     if runs[0] not in ops:
         return
     answers(lambda tag: f"{sec.path}/{tag}", sec.origin, tagged(sec.clause("Answers")),
-            [ops[runs[0]]], general_tags)
+            contents(items(sec.clause("Answers"))), [ops[runs[0]]], general_tags)
 
 
 def check_send_clauses(sec, shared):

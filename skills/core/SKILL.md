@@ -578,7 +578,7 @@ each case, and hold no condition on the state.
   condition on the inputs, once the types are checked.
 - Each outcome or answer has the tag of the case it answers. The
   anonymous section answers the cases it lists for every run or call,
-  by their tag; in `ui.md`, except a run with its own line for that tag.
+  by their tag, except one with its own line for that tag.
 - `Part:` names the part of `technical.md` the interface belongs to. A
   part may have several interfaces, and so may a domain: each is then a
   document with a name after its kind, e.g. `api-worker.md` or

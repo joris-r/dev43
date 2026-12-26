@@ -142,6 +142,9 @@ It holds:
 - `Answers:` answers each case of the operation, under the case's tag. An
   answer cites the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``.
+- An answer of the anonymous section is for every call whose operation
+  has the case. A call needing another gives its own line, and the shared
+  one does not apply to it.
 
 An anonymous section, a call, a call by the system and a static file:
 
@@ -262,9 +265,10 @@ A call goes through these steps. The first that gives an answer ends it.
    [transition](operations.md#transitions), at once: no other call sees
    the state in the middle of it. When it runs on another part and no
    answer comes, `Failure:` gives the answer.
-5. **Answer:** the line of the case gives the answer, written as
-   `Format:` says. It reads the inputs, the result and the state after
-   this transition, before any other.
+5. **Answer:** the line of the case, in the call or else in the
+   anonymous section, gives the answer, written as `Format:` says. It
+   reads the inputs, the result and the state after this transition,
+   before any other.
 
 A call that ends before step 4 leaves the state as it was. One that
 `Failure:` answers at step 4 may have changed it or not. A call without
