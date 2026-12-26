@@ -123,6 +123,11 @@ each is:
   them: they stay up to date.
 - A held section gets values only through `Given:`: it never cites
   its holder's elements. It may follow any outcome.
+- A holder may read the values it gave to a dialog it holds, while the
+  dialog is open, e.g. `` `item` from the `item` given to ./dialog, none
+  when it is closed``: it says what it takes when there are none. What
+  the person does in the dialog, e.g. a typed text, reaches the holder
+  only through `raises`.
 
 ## View
 

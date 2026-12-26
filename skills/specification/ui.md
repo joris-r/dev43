@@ -112,7 +112,9 @@ A section is a `Page`, a `Dialog` or a `Component`, a part several
 sections hold. A dialog or a component has `Given:`, the values it
 receives, in place of `Route:`, when it has some: a dialog's are taken
 when it opens, a component's stay up to date. A held section never
-cites its holder's elements.
+cites its holder's elements. A holder may read the values it gave to an
+open dialog, `the <value> given to ./<dialog>, none when it is closed`,
+but learns what the person does in it only through `raises`.
 
 ## Constraints
 

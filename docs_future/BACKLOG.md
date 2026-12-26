@@ -27,10 +27,8 @@ Real-world feedback: see the
 - **`check.py` [migrations]**: report a migration that calls a
   definition or runs an operation.
 
-### Example, trial and migration
+### Migration
 
-- **Trial of the new `ui.md` on Gilda**: is it shorter than in v4?
-  [Protocol](#trial-on-gilda)
 - **Migration to 5**, as steps of `dev43:migrate`, under its
   `### To 5.0`, in place of the guard that stops there.
   [Steps](#migration-to-5)
@@ -58,16 +56,6 @@ Real-world feedback: see the
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
 
 ## Details
-
-### Trial on Gilda
-
-- Rewrite the Occurrence menu of `docs/planning/ui.md` in v5 form, in a
-  Gilda session (`/home/joris/DEV/perso/gilda/`), without committing.
-- The first trial, at beta 43, took about 1,200 words against 900 in
-  v4.
-- Expected: shorter, the holder closing its confirmation, no event that
-  only closes a dialog, and the shared `No answer:` for its repeated
-  generic error.
 
 ### Migration to 5
 

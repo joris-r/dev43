@@ -603,7 +603,8 @@ several sections.
   an operation, raise an event, open or close a dialog, go to a page.
 - `raises <event>`, in a dialog or a component, sends an event with its
   values to the section holding it, where it is a trigger:
-  `<event> from <element>`.
+  `<event> from <element>`. The holder may also read the values it gave
+  to an open dialog.
 - `arrival` is each time a section comes on display; `start`, only the
   first arrival of a run of the UI.
 - Opening a dialog already open replaces it by a new one, at its initial
