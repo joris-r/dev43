@@ -7,8 +7,6 @@ Real-world feedback: see the
 
 ### Migration
 
-- **Trial on tool-lending** (`/home/joris/DEV/perso/tool-lending/`), in
-  one increment, by the human; fix what it shows.
 - **Trial on Gilda** (`/home/joris/DEV/perso/gilda/`), by patches, by the
   human; fix what it shows. Then 5.0.0.
 

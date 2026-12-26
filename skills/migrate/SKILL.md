@@ -26,8 +26,12 @@ form is not: propose a simpler behavior (see
   `docs/`.
 - When no step applies, tell the human what changed and record the new
   version in your next commit, without an increment.
-- Measure the gap: the findings of `check.py spec`, and the documents to
-  rewrite. Then propose, with the numbers, one of:
+- Measure the gap: the findings of `check.py spec`, the documents to
+  rewrite, and what gives no finding: a form the script accepts but the
+  steps change, or a rule whose meaning changed, so that the same words
+  now ask something else of the code. Find these by reading `docs/` against
+  the steps and "How to read specification" of `dev43:core`. Then propose,
+  with the numbers, one of:
   - [In one increment](#in-one-increment), when one session can hold it:
     a few findings, no `ui.md` to rewrite.
   - [By patches](#by-patches), otherwise.
@@ -41,8 +45,8 @@ form is not: propose a simpler behavior (see
 One increment of shape `migrate`, edited in `docs/`: phases Specification
 and Tests, and Implementation if a behavior changes. Its gates:
 Specification Exploration, if a step or a behavior raises a decision, and
-Specification Verification. Then [Tests](#tests) and
-[Implementation](#implementation), below.
+Specification Verification, which adds the check [kept](#kept). Then
+[Tests](#tests) and [Implementation](#implementation), below.
 
 ## By patches
 
@@ -94,7 +98,9 @@ Its gates: Specification Exploration and Specification Verification.
   behaviors, one at a time, starting with those that shorten the most.
 - In Production, `check.py open <feature> <n>`, write the documents,
   `check.py save`. Add the paths that move to `paths.txt`, and the changes
-  to `## Changes of behavior`.
+  to `## Changes of behavior`. A statement that moves to a document of a
+  later patch goes under `## Lessons`, whole, with the number of that
+  patch, which writes it and removes the line.
 - Verification is that of `dev43:specification`, but for this:
   - Run `check.py spec` while the patch is open. Its findings in the
     documents already rewritten are fixed, but for a path into a document
@@ -106,10 +112,7 @@ Its gates: Specification Exploration and Specification Verification.
   - [soundness] runs once, at the last patch, on the whole of
     `docs/` rendered with the feature: one agent per domain, then one on
     the top level.
-  - [kept] An agent in a fresh context compares the current documents
-    with the new ones: each statement of behavior is kept, is in
-    `## Changes of behavior`, or is said elsewhere; the new documents add
-    no behavior that is neither there nor marked.
+  - The check [kept](#kept) runs on each patch.
   - The human reads the new documents as they are, by
     `/dev43:open <feature> <n>`: the diff of a rewritten document says
     little. Hand over the changes of behavior and the marks, not the
@@ -151,6 +154,18 @@ and listed, in `## Changes of behavior` or, in one increment, in the
 commit body.
 
 A line that only gives the form (inputs, types) needs no mark.
+
+## Kept
+
+One more agent check of Specification, in a fresh context (see
+`dev43:core`, Agent checks):
+
+- [kept] The earlier documents against the new ones: each statement of
+  behavior is kept, is said elsewhere, waits under `## Lessons` for a
+  later patch, or is a change the human agreed; the new documents add no
+  behavior that is neither agreed nor marked.
+
+Give it the list of the changes agreed.
 
 ## Steps
 
@@ -259,6 +274,9 @@ to `Format:`, `Invalid:`, `Failure:` or `Delivery:`.
 
 `contents.md`, the design, `scenarios.md`:
 
+- A text given word for word in `contents.md` moves to the element of
+  `ui.md` or the send of `outbound.md` that shows it, tagged. A section
+  left with nothing else goes, and the document with its last section.
 - `Structure:` and what binds in `Example:` go to `Constraints:`. The
   values a text shows go to the interface.
 - `design.md` with mockups becomes `_design/general.md`, its rules under
