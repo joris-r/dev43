@@ -14,9 +14,9 @@ Below, docs/ and docs_future/ name these folders.
 
   check.py spec [--base <rev>]    [paths] [form] [names] [overlap] [depends]
                                   [model] [definitions] [operations]
-                                  [interfaces] [documents] [technical]
-                                  [security] [scenarios] [performance]
-                                  [migrations] [local-names]
+                                  [interfaces] [contents] [documents]
+                                  [technical] [security] [scenarios]
+                                  [performance] [migrations] [local-names]
                                   [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
