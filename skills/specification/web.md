@@ -1,6 +1,6 @@
 # Form: a web application
 
-The specification of a small kanban web application, in `docs/`. Match its form and level of detail, not its content. Its `_design/` holds one static HTML page per section of `ui.md` with a look of its own, with one frame per state and real content in every frame; the page mockup shows each component once. `_design/style.css` carries the look, its values as CSS variables at the top.
+The specification of a small kanban web application, in `docs/`. Match its form and level of detail, not its content. Its `_design/` holds one static HTML page per section of `ui.md` with a look of its own, here `page-board.html` alone, with one frame per look, several shown in one frame when they can occur together, one frame of difficult content, and real content in every frame. `_design/style.css` carries the look, its values as CSS variables at the top.
 
 ## `README.md`
 

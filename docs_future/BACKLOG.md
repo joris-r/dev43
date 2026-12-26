@@ -29,9 +29,6 @@ Real-world feedback: see the
 
 ### Example, trial and migration
 
-- **Kanban mockups**, `docs/examples/02_kanban_web/docs/_design/`: one
-  `page-board.html` with every state, in place of the v4 element
-  mockups.
 - **Trial of the new `ui.md` on Gilda**: is it shorter than in v4?
   [Protocol](#trial-on-gilda)
 - **Migration to 5**, as steps of `dev43:migrate`, under its

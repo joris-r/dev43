@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Board page mockup</title>
+<title>Page Board mockup</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<p class="mockup-note">The banner, then the three columns. Each component in one state; their states are in their own mockups.</p>
+<h2 class="mockup-title">Cards in each column</h2>
 <div class="mockup-frame">
   <div class="page">
-    <div class="banner">Title is empty.</div>
     <div class="columns">
       <section class="column">
         <h2>To do</h2>
@@ -21,6 +20,219 @@
         </div>
         <div class="card">
           <span class="title">fix login bug</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Doing</h2>
+        <div class="card">
+          <span class="title">set up the server</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Done</h2>
+        <div class="card">
+          <span class="title">choose a name</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<h2 class="mockup-title">Empty board; a title of only spaces was refused</h2>
+<div class="mockup-frame">
+  <div class="page">
+    <div class="banner">Title is empty.</div>
+    <div class="columns">
+      <section class="column">
+        <h2>To do</h2>
+        <input class="field focused" placeholder="New card" value="  ">
+      </section>
+      <section class="column">
+        <h2>Doing</h2>
+      </section>
+      <section class="column">
+        <h2>Done</h2>
+      </section>
+    </div>
+  </div>
+</div>
+
+<h2 class="mockup-title">Typing a title; Move pad open on the top card of To do</h2>
+<div class="mockup-frame">
+  <div class="page">
+    <div class="columns">
+      <section class="column">
+        <h2>To do</h2>
+        <input class="field focused" placeholder="New card" value="call the bank">
+        <div class="card selected">
+          <span class="title">write tests</span>
+          <button class="delete">×</button>
+          <div class="pad">
+            <button class="up" disabled>↑</button>
+            <button class="left" disabled>←</button>
+            <button class="right">→</button>
+            <button class="down">↓</button>
+            <button class="close">Close</button>
+          </div>
+        </div>
+        <div class="card">
+          <span class="title">fix login bug</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Doing</h2>
+        <div class="card">
+          <span class="title">set up the server</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Done</h2>
+        <div class="card">
+          <span class="title">choose a name</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<h2 class="mockup-title">Move pad open on a middle card of Doing; the server did not answer</h2>
+<div class="mockup-frame">
+  <div class="page">
+    <div class="banner">Server unreachable.</div>
+    <div class="columns">
+      <section class="column">
+        <h2>To do</h2>
+        <input class="field" placeholder="New card">
+        <div class="card">
+          <span class="title">write tests</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Doing</h2>
+        <div class="card">
+          <span class="title">set up the server</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card selected">
+          <span class="title">write the changelog</span>
+          <button class="delete">×</button>
+          <div class="pad">
+            <button class="up">↑</button>
+            <button class="left">←</button>
+            <button class="right">→</button>
+            <button class="down">↓</button>
+            <button class="close">Close</button>
+          </div>
+        </div>
+        <div class="card">
+          <span class="title">deploy</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Done</h2>
+        <div class="card">
+          <span class="title">choose a name</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<h2 class="mockup-title">Move pad open on the only card of Done: it opens on the left</h2>
+<div class="mockup-frame">
+  <div class="page">
+    <div class="columns">
+      <section class="column">
+        <h2>To do</h2>
+        <input class="field" placeholder="New card">
+        <div class="card">
+          <span class="title">write tests</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Doing</h2>
+        <div class="card">
+          <span class="title">set up the server</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">write the changelog</span>
+          <button class="delete">×</button>
+        </div>
+      </section>
+      <section class="column">
+        <h2>Done</h2>
+        <div class="card selected">
+          <span class="title">choose a name</span>
+          <button class="delete">×</button>
+          <div class="pad left-side">
+            <button class="up" disabled>↑</button>
+            <button class="left">←</button>
+            <button class="right" disabled>→</button>
+            <button class="down" disabled>↓</button>
+            <button class="close">Close</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<h2 class="mockup-title">Long titles, a word wider than its column, a full To do</h2>
+<div class="mockup-frame">
+  <div class="page">
+    <div class="columns">
+      <section class="column">
+        <h2>To do</h2>
+        <input class="field" placeholder="New card">
+        <div class="card">
+          <span class="title">review the pull request about the new export format before the release on Friday, then tell the team</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">read https://example.org/documentation/reference/configuration/environment-variables</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">write tests</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">fix login bug</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">call the bank</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">book the train</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">update the dependencies</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">sort the old invoices</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">answer the survey</span>
+          <button class="delete">×</button>
+        </div>
+        <div class="card">
+          <span class="title">clean the keyboard</span>
           <button class="delete">×</button>
         </div>
       </section>
