@@ -114,8 +114,11 @@ script.
     the operation they are with;
   - each interface has `Part:`, its one part. Without parts, there is no `Part:`
     and no `Runs on:`.
-- [security] In each `security.md`, a threat is an item of
-  `Threats:` in the section of a boundary; a section with `Exposes:`
+- [security] In each `security.md`, each asset and actor has a name,
+  once; each item of `Trust:` starts with an actor of its domain or of
+  those it depends on, any at the top level; a threat is a tagged item of
+  `Threats:` in the section of a boundary, with `Mitigated:`, which has a
+  path, `Accepted:`, or both; a section with `Exposes:`
   is a boundary, one without it names a boundary of a domain its
   domain depends on, any at the top level; a nested path of a ruling
   cites a statement or a section, never a threat.

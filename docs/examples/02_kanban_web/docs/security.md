@@ -1,16 +1,16 @@
 # Kanban: security
 
 Assets:
-- The cards, which only the user reads and changes.
+- Cards: only the user reads and changes them.
 
 Actors:
-- A foreign page: a page of another site, open in the user's browser.
-- A local program: any other program on the user's machine.
+- Foreign page: a page of another site, open in the user's browser.
+- Local program: any other program on the user's machine.
 
 ## The HTTP interface
 
 Exposes:
-- The cards, for the user's page, foreign pages and local programs.
+- Cards, for Foreign page and Local program: the calls of the API.
 
 Threats:
 - [foreign-page] A foreign page reads or changes the cards.
@@ -25,7 +25,7 @@ Threats:
 ## The database
 
 Exposes:
-- `kanban.db`, for local programs.
+- Cards, for Local program: the file `kanban.db`.
 
 Threats:
 - [!local-db] A local program reads or changes `kanban.db`.

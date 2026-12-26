@@ -647,13 +647,17 @@ written for, once, before any operation.
 
 ### security.md
 
-- `Assets:` are what is protected, `Actors:` from whom; `Trust:`, who
-  needs no protection from whom.
-- Each section is a boundary: `Exposes:`, what is reachable there and
-  by whom, then its `Threats:`.
-- `Mitigated:` cites the statements that answer the threat; `Accepted:`
-  is what the human accepts that the attacker still gets. A threat may
+- It is closed: an actor gets from an asset what the operations are meant
+  to give them, and what `Accepted:` says. Anything more is a defect.
+- `Assets:` are what is protected, `Actors:` from whom; `Trust:`, the
+  assets an actor may harm without it being a threat.
+- Each section is a boundary: `Exposes:`, the assets reachable there and
+  the actors who reach them, then its `Threats:`.
+- `Mitigated:` cites the statements that stop the threat: alone, it stops
+  it wholly. `Accepted:` is all that the actor still gets. A threat may
   have both.
+- Dependencies, platform and cryptography are assumed to do what they
+  claim, unless a threat says otherwise.
 - A threat is tested by the abuse scenario that plays it; tagged `!`,
   by the tests of the statements it cites.
 

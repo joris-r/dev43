@@ -375,8 +375,8 @@ class Model(Project):
         out = self.findings("docs/users/model.md", USERS_MODEL + "\nInvariants:\n- [named] Every user is `open(user)`.\n")
         self.assertIn("`open(...)` calls no definition of /users", out)
         self.write("docs/users/model.md", USERS_MODEL)
-        self.write("docs/security.md", "# App: security\n\nAssets:\n- The tasks.\n\n## Page\n\n"
-                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads a task `open(task)`.\n")
+        self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## Page\n\n"
+                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads a task `open(task)`.\n  - Accepted: it.\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_a_call_gives_each_argument(self):
@@ -442,8 +442,8 @@ class Model(Project):
         self.write("docs/notes/model.md", "# Notes: model\n\n## Note\n\nSubset of:\n- `string`\n\n"
                    "Definitions:\n- [open] `open(note: /notes/model/note): boolean`: not empty.\n")
         self.assertIn("All checks pass.", self.check("spec"))
-        self.write("docs/security.md", "# App: security\n\nAssets:\n- The tasks.\n\n## Page\n\n"
-                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads a task `open(task)`.\n")
+        self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## Page\n\n"
+                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [!x] Reads a task `open(task)`.\n  - Accepted: it.\n")
         self.assertIn("`open(...)` is ambiguous", self.check("spec", code=1))
 
     def test_no_name_is_in_bold(self):
@@ -461,8 +461,8 @@ class Model(Project):
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_the_boundary_is_in_the_path(self):
-        self.write("docs/security.md", "# App: security\n\nAssets:\n- The tasks.\n\n## The page\n\n"
-                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [read] Reads.\n")
+        self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## The page\n\n"
+                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [read] Reads.\n  - Accepted: it.\n")
         scenario = "# App: scenarios\n\n## One\n\nPlays:\n- {}\n\nStart:\n- Empty.\n\nSteps:\n1. Read.\n"
         self.write("docs/scenarios.md", scenario.format("/security/the-page/read"))
         self.assertIn("All checks pass.", self.check("spec"))
@@ -1766,10 +1766,10 @@ class Parts(Project):
 SECURITY = """# App: security
 
 Assets:
-- The tasks.
+- Tasks: the tasks.
 
 Actors:
-- An attacker on the internet.
+- Attacker: anyone on the internet.
 
 ## Page
 
@@ -1796,18 +1796,56 @@ class Security(Project):
         self.assertIn("All checks pass.", self.check("tests"))
 
     def test_the_clauses_keep_their_order(self):
-        self.write("docs/security.md", SECURITY.replace("Assets:\n- The tasks.\n\n", "").replace(
-            "Actors:\n- An attacker on the internet.\n", "Actors:\n- An attacker.\n\nAssets:\n- The tasks.\n"))
+        self.write("docs/security.md", SECURITY.replace("Assets:\n- Tasks: the tasks.\n\n", "").replace(
+            "Actors:\n- Attacker: anyone on the internet.\n", "Actors:\n- Attacker: anyone.\n\nAssets:\n- Tasks: the tasks.\n"))
         self.assertIn("Assets: comes before Actors:", self.check("spec", code=1))
 
     def test_a_threat_is_under_a_boundary(self):
         self.write("docs/security.md", SECURITY + "\n## Inbox\n\nThreats:\n- [!mail] Reads mail.\n")
         self.assertIn("## Inbox: a boundary has Exposes:, or is one of a domain /security depends on",
                       self.check("spec", code=1))
-        self.write("docs/security.md", SECURITY.replace("Actors:\n- An attacker on the internet.\n",
-                                                        "Actors:\n- [x] An attacker on the internet.\n"))
+        self.write("docs/security.md", SECURITY.replace("Actors:\n- Attacker: anyone on the internet.\n",
+                                                        "Actors:\n- [x] Attacker: anyone on the internet.\n"))
         self.assertIn("[x]: a threat is an item of Threats: in the section of its boundary",
                       self.check("spec", code=1))
+
+    def test_assets_and_actors_have_a_name(self):
+        self.write("docs/security.md", SECURITY.replace("- Tasks: the tasks.", "- The tasks."))
+        self.assertIn("Assets: an item is `<name>: <text>`", self.check("spec", code=1))
+        self.write("docs/security.md", SECURITY.replace(
+            "- Attacker: anyone on the internet.", "- Attacker: anyone on\n  the internet.\n- attacker: a thief."))
+        self.assertIn("Actors: attacker is named twice", self.check("spec", code=1))
+
+    def test_trust_is_in_an_actor(self):
+        trust = SECURITY.replace("\n## Page", "\nTrust:\n- {}: every asset.\n\n## Page")
+        self.write("docs/security.md", trust.format("Attacker"))
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/security.md", trust.format("Admin"))
+        self.assertIn("Trust: Admin is no actor of Actors:", self.check("spec", code=1))
+
+    def test_trust_may_be_in_an_actor_of_a_domain_depended_on(self):
+        self.write("docs/users/README.md", readme("users"))
+        self.write("docs/users/model.md", USERS_MODEL)
+        self.write("docs/tasks/README.md", readme("tasks", "users"))
+        self.write("docs/tasks/model.md", TASKS_MODEL)
+        self.write("docs/users/security.md", "# Users: security\n\nActors:\n- Admin: runs it.\n")
+        self.write("docs/tasks/security.md", "# Tasks: security\n\nTrust:\n- Admin: every asset.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/tasks/security.md", "# Tasks: security\n\nActors:\n- Guest: anyone.\n")
+        self.write("docs/users/security.md", "# Users: security\n\nTrust:\n- Guest: every asset.\n")
+        self.assertIn("Trust: Guest is no actor of Actors:", self.check("spec", code=1))
+
+    def test_a_threat_has_its_tag_and_its_ruling(self):
+        ruling = SECURITY[SECURITY.index("  - Mitigated:"):]
+        both = "[read]: a threat has Mitigated:, Accepted:, or both in this order"
+        self.write("docs/security.md", SECURITY.replace(ruling, ""))
+        self.assertIn(both, self.check("spec", code=1))
+        self.write("docs/security.md", SECURITY.replace(ruling, "  - Accepted: all.\n  - Mitigated: no.\n"))
+        self.assertIn(both, self.check("spec", code=1))
+        self.write("docs/security.md", SECURITY.replace("    - /operations/add\n", ""))
+        self.assertIn("Mitigated: cites the statements that mitigate it", self.check("spec", code=1))
+        self.write("docs/security.md", SECURITY.replace("- [!read] An", "- An"))
+        self.assertIn("Threats: a threat has a tag", self.check("spec", code=1))
 
     def test_a_ruling_cites_statements_never_a_threat(self):
         self.write("docs/security.md", SECURITY.replace("    - /operations/add", "    - /security/page/read"))
@@ -2273,7 +2311,7 @@ class Impacted(Project):
 
     def test_a_statement_citing_a_changed_tag(self):
         self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] Each page is in English.\n")
-        self.write("docs/security.md", "# App: security\n\nAssets:\n- The tasks.\n\n## Page\n\n"
+        self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## Page\n\n"
                    "Exposes:\n- The tasks.\n\nThreats:\n- [t] A threat.\n"
                    "  - Mitigated: in English.\n    - /ui/general/lang\n")
         self.write("tests/test_threat.py", "# /security/page/t\n")

@@ -188,17 +188,26 @@ changed by its `Earlier:`:
 `security.md` against `operations.md` and the interfaces:
 
 - [threats] Every threat of `security.md` comes through the boundary
-  of its section, and is ruled: the words after `Mitigated:` say what
-  its paths state, each path a statement or a section that mitigates
-  it, and `Accepted:` states what remains.
+  of its section, and its ruling holds: the words after `Mitigated:` say
+  what its paths state; these paths are enough to stop it wholly, or
+  `Accepted:` states all that remains.
   A ruling that refers to another threat's ruling holds as that one
   states it.
-- [threat-coverage] For each actor of a boundary and each asset an
-  operation reachable across it reads or changes for that actor: a
-  threat of that boundary covers the pair, unless `Trust:` does. At
+- [threat-coverage] `Exposes:` pairs each asset an operation reachable
+  across the boundary reads or changes with the actors who reach it, and
+  a threat of that boundary covers each pair, unless `Trust:` does. At
   Verification, check the pairs the change adds or alters: a new
   actor, asset or reachable operation, or a changed effect of one. A
-  missing threat is a finding: the threat to propose.
+  finding is a pair without a threat, or a concrete attack: the requests
+  an actor makes, and what they get beyond the operations and
+  `Accepted:`. "It could be safer" is none, nor is an attack that
+  needs a flaw of a dependency, the platform or the cryptography, or a
+  negligible chance.
+- [threat-minimal] No threat can be removed, or merged into another, with
+  every pair still covered and no ruling lost; two threats on a pair are
+  two only if the human could rule otherwise on one, or a scenario plays
+  one. No path of a mitigation can be removed with the mitigation still
+  holding. The finding is the merge or the removal.
 - [access] Every operation reachable across a boundary states who may
   run it, in its cases. When a threat cites the case of several
   operations, no operation reaching its asset is missing: neither the

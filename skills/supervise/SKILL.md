@@ -52,12 +52,15 @@ human.
 3. Answer its questions and pass its gates with `next` once their
    checks pass. Run each agent check in a fresh context of its own.
 4. Rule yourself on what leaves the approved decisions unchanged: a
-   mark on the specification, an Amendment, accepting a threat or
+   mark on the specification, an Amendment, a new asset, actor or
+   boundary of `security.md`, accepting a threat or
    uncovered surface, raising a Budget of the tests, a return. Log each
    ruling where the human would care in one line under
    `## For the human`: what was decided, and what it changes for them.
    For an accepted threat, write a candidate increment: what an
    attacker gains, how likely it is, and the protection to add.
+   Never add an item of `Trust:`: rule a threat for the pair, and suggest
+   the trust under `## For the human`.
 5. Only changing a decision the human approved pauses the supervised
    work: relay it to the human in a few lines, wait, and pass on the
    answer.

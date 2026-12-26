@@ -2103,13 +2103,44 @@ def check_parts(index, parts):
 PATH_ITEM = re.compile(r"^\s+[-*]\s+(/\S+?)\.?\s*$")
 
 
+# An asset, an actor or an item of trust: `- Admin: runs the server.`
+NAMED_ITEM = re.compile(r"^[-*]\s+([^:`]+?):\s+\S")
+RULING = re.compile(r"^\s+[-*]\s+(Mitigated|Accepted):")
+
+
+def check_rulings(sec):
+    """Each threat is tagged and ruled: Mitigated:, with a path, then
+    Accepted:, or one of them."""
+    threats = []   # [name, origin, its rulings, whether Mitigated: has a path]
+    for text, origin in sec.clause("Threats"):
+        if TOP_ITEM.match(text):
+            m = TAG.match(text)
+            if not m:
+                report("security", origin, "Threats: a threat has a tag")
+            threats.append([f"[{m.group(2)}]" if m else "a threat", origin, [], False])
+        elif threats:
+            m = RULING.match(text)
+            if m:
+                threats[-1][2].append(m.group(1))
+            elif PATH_ITEM.match(text) and threats[-1][2][-1:] == ["Mitigated"]:
+                threats[-1][3] = True
+    for name, origin, rulings, path in threats:
+        if rulings not in (["Mitigated"], ["Accepted"], ["Mitigated", "Accepted"]):
+            report("security", origin, f"{name}: a threat has Mitigated:, Accepted:, or both in this order")
+        elif rulings[0] == "Mitigated" and not path:
+            report("security", origin, f"{name}: Mitigated: cites the statements that mitigate it")
+
+
 def check_security(index):
     """Each security.md: a section with Exposes: is a boundary; a section
     without it holds threats under a boundary of a domain it depends on,
-    any at the top level; a threat is a tagged item of Threats:; the
-    nested paths of a ruling cite statements, never a threat."""
+    any at the top level; assets and actors have a name, which Trust:
+    uses; a threat is a tagged item of Threats:, with its ruling, whose
+    nested paths cite statements, never a threat."""
     boundaries = {}   # domain -> slugs of its boundaries
     borrowed = []     # (domain, slug, name, origin, base)
+    actors = {}       # domain -> names of its actors, in lower case
+    trusted = []      # (domain, name, origin)
     for rel, lines in sorted(index.tree.items()):
         domain, kind, base = doc_parts(rel)
         if kind != "security" or section_file(rel) == "map":
@@ -2121,6 +2152,22 @@ def check_security(index):
                     own.add(slug(sec.name))
                 else:
                     borrowed.append((domain, slug(sec.name), sec.name, sec.origin, base))
+            for word in ("Assets", "Actors", "Trust"):
+                seen = set()
+                for text, origin in clause_items(sec.clause(word)):
+                    m = NAMED_ITEM.match(text)
+                    if not m:
+                        report("security", origin, f"{word}: an item is `<name>: <text>`")
+                        continue
+                    name = m.group(1).lower()
+                    if word == "Trust":
+                        trusted.append((domain, m.group(1), origin))
+                    elif name in seen:
+                        report("security", origin, f"{word}: {m.group(1)} is named twice")
+                    seen.add(name)
+                if word == "Actors":
+                    actors.setdefault(domain, set()).update(seen)
+            check_rulings(sec)
             threats = {o for _, o in sec.clause("Threats")}
             for text, origin in sec.lines:
                 m = TAG.match(text)
@@ -2132,6 +2179,10 @@ def check_security(index):
                     d = index.domain_of(m.group(1))
                     if m.group(1).strip("/")[len(d):].strip("/").split("/")[0] == "security":
                         report("security", origin, f"{m.group(1)}: a ruling cites statements, never a threat")
+    for domain, name, origin in trusted:
+        near = {domain, *index.deps(domain)} if domain else set(actors)
+        if not any(name.lower() in actors.get(d, ()) for d in near):
+            report("security", origin, f"Trust: {name} is no actor of Actors:")
     for domain, s_, name, origin, base in borrowed:
         if domain:
             known = set().union(*(boundaries.get(d, set()) for d in index.deps(domain)))
