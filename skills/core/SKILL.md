@@ -535,7 +535,8 @@ type of the state: everything the domain stores.
 - A value of an entity type is an identity, not a copy: the entity stays
   the same one while its fields change. It exists while the state of its
   domain contains it. Once it is deleted, its fields cannot be read; the
-  model says what becomes of the fields that designate it.
+  model says what may become of the fields that designate it, and the
+  effect that deletes it names their change.
 - A value is written in prose or in a notation: `{weight: 2.5}`, a
   product; `letter` or `box: {weight: 2.5}`, a sum; `none`; `[a, b]`, a
   list; `{a, b}`, a set; `{eu: 5, world: 12}`, a map, read by

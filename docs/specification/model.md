@@ -101,6 +101,9 @@ field that designates it. For example, for the `owner` of a task:
   its fields are read only where it exists;
 - the user is archived, never deleted: `owner` always exists.
 
+The model only says what may be. The operation that deletes names each
+change, as [operations.md](operations.md#cases) says.
+
 ## Invariants
 
 - An invariant of a type is part of it: a value that breaks one is not

@@ -85,8 +85,12 @@ Cases:
 - `Effect:` changes the state, one line each when several, as its
   items. A case without it changes nothing.
   It changes only the state of its domain; what it does not name
-  stays as it was. When it deletes an entity, it says what becomes of
-  what refers to it, unless the model does.
+  stays as it was.
+  When it deletes an entity, it also names the change of each field that
+  designates it, within what the model says of that field: e.g. `owner`
+  becomes `none`, or the tasks are deleted too. It says nothing of a field
+  that keeps the identity, since that one does not change. In another
+  domain, a refinement names the change.
   Another domain's state changes by an operation of that domain: the
   case runs it, from a domain depending on that one; a domain
   depending on the case's one refines the case's operation.
@@ -421,7 +425,8 @@ The transitions of an `unspecified` case are those of the existing code.
 - A local name, e.g. `<session>`, stands for one value, the same in the
   effect and the result.
 - A new entity has an identity that no entity had before. A deleted one
-  is no longer in the state.
+  is no longer in the state; a field that designated it changes only if
+  the effect says so.
 - `runs <operation>` stands for the effect of the case that the given
   inputs select, in the state before. The guard of the running case
   ensures that one applies.

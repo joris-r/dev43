@@ -7,10 +7,6 @@ Real-world feedback: see the
 
 ### Form of the specification
 
-- **Deletion in `operations.md`**: review it as `model.md` was. The
-  model says what becomes of each field designating a deletable entity,
-  the operation chooses within that.
-  [Places to fix](#deletion-in-operationsmd)
 - **Making an element visible**: `ui.md` has no word for it. "./content
   shows ./message" may place it or reveal it. Seen in tool-lending.
 
@@ -71,15 +67,6 @@ Real-world feedback: see the
 
 ## Details
 
-### Deletion in operations.md
-
-Three places still let the operation alone say what becomes of the
-field:
-
-- `operations.md` in `docs/specification/`;
-- `operations.md` in `skills/specification/`;
-- `[references]` of the soundness skill.
-
 ### Trial on Gilda
 
 - Rewrite the Occurrence menu of `docs/planning/ui.md` in v5 form, in a
@@ -98,6 +85,8 @@ field:
   `Rules:`, each tagged; elsewhere each statement moves to the clause
   that fits it, e.g. what a domain is for to `Purpose:`, what holds for
   every call to `Format:` or `Invalid:`, a look rule to `Look:`.
+- **An effect that deletes an entity** also names the change of each field
+  that designates it, or a refinement does in another domain.
 - **A domain named after a document**, e.g. `model`, takes another name.
 - **Shape `direct`** of an outline increment becomes `code-only`.
 - **An operation run once on stored data**, e.g. Gilda's

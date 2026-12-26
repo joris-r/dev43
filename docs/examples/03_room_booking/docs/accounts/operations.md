@@ -78,7 +78,9 @@ Inputs:
 Cases:
 1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [ended] Otherwise:
-   - Effect: `visitor`'s `session` is deleted.
+   - Effect:
+     - `visitor.session` is deleted;
+     - the `session` of every visitor that keeps it becomes `none`.
 
 ## Delete account
 
@@ -89,8 +91,10 @@ Inputs:
 Cases:
 1. [unauthenticated] When not `signed-in(visitor, now)`.
 2. [deleted] Otherwise:
-   - Effect: `visitor.session.user` and all their sessions are
-     deleted.
+   - Effect:
+     - `visitor.session.user` and all their sessions are deleted;
+     - the `session` of every visitor that keeps one of them becomes
+       `none`.
 
 ## Clean up
 
@@ -98,5 +102,7 @@ Inputs:
 - `now: /time/model/instant`
 
 Cases:
-- [cleaned] Effect: every session `<session>` such that
-  `expired(<session>, now)` is deleted.
+- [cleaned] Effect:
+  - every session `<session>` such that `expired(<session>, now)` is
+    deleted;
+  - the `session` of every visitor that keeps one of them becomes `none`.

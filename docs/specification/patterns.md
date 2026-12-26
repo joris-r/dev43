@@ -104,7 +104,8 @@ Definitions:
 
 The guards read it at `now`: "not `expired(visitor.session, now)`";
 Clean up deletes "every session `<session>` such that
-`expired(<session>, now)`".
+`expired(<session>, now)`", and "the `session` of every visitor that
+keeps one of them becomes `none`".
 
 ## View for others
 

@@ -66,7 +66,7 @@ for each.
   when there may be none.
 - When an entity can be deleted, the model says what becomes of each
   field that designates it, by an invariant, an `optional` or its meaning,
-  e.g. "may be deleted". The operation chooses within that.
+  e.g. "may be deleted". The operation names the change, within that.
 - An invariant reads one state alone, never a change from one state to
   the next.
 - A type, a field or a variant states its meaning, unless its name makes

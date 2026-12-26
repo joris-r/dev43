@@ -84,9 +84,11 @@ Cases:
 - Effects and results read the state before the operation. The effects
   of a case apply together, on different data.
 - An entity given in a result is as the effect leaves it.
-- An effect that deletes an entity says what becomes of what refers to
-  it, unless the model does: cleared, deleted too, kept, or a case
-  refuses. In another domain, a refinement says it.
+- An effect that deletes an entity also names the change of each field that
+  designates it, within what the model says of that field: `none`, another
+  value, or its holder deleted too. It names nothing for a field that keeps
+  the identity. In another domain, a refinement names the change. A case
+  may instead refuse the deletion.
 - What the human does not care about is left open: "any `<slug>` such
   that <condition>", which some value must always meet; or, wider, in
   general words, e.g. "some of the oldest sessions may be deleted".
