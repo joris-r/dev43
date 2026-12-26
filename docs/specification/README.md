@@ -279,7 +279,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `Failure:` in `api.md`. The transition may have happened or not.
 - The part called describes the call in its own `api.md`, running the
   same operation, when something else than the parts of the software can
-  reach it, or when the human cares. Otherwise it is left to the agent.
+  reach it, or when it matters. Otherwise it is left open.
 - `outbound.md` has no call to a part of the software.
 - Work that waits for a part, e.g. in a queue, is in the state: an
   operation adds it, and a call by the system of that part handles it.
@@ -351,7 +351,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - Its name is unique among its domain and the domains it depends on.
   A document calls the definitions of these; at the top level, of any
   domain.
-- A value the human leaves open within limits is no definition, since
+- A value left open within limits is no definition, since
   it is not one value: a definition says whether a value fits, and the
   effect takes any such value.
 
@@ -362,8 +362,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
     - `slug` is not in `taken`;
     - `slug` starts with the first ASCII letter of `name`, if any.
   ```
-- State the steps of a computation only when the human would look at
-  a result and object to it; otherwise state the properties of the
+- State the steps of a computation only when they matter: someone would
+  look at a result and object to it. Otherwise state the properties of the
   result.
 
 ## Grammar
@@ -430,6 +430,12 @@ documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
 
 ### What silence means
 
+By the silver rule of the
+[principles](../process_principles.md#context-and-goal), a choice is
+written when it matters: a competent author could have chosen otherwise,
+and the human would care. What does not matter is left open, unless the
+specification would not be closed without it.
+
 What the specification does not say is one of three things:
 
 - **A behavior nobody wrote**: the software does not have it. A change of
@@ -439,7 +445,7 @@ What the specification does not say is one of three things:
   added to the specification first.
 - **A detail of a behavior that is written**, e.g. the order of a list
   that gives none: it is free, and no test checks it. An agent that thinks
-  the human would care marks it.
+  it matters marks it.
 - **How the software is built**: it is free when easy to undo; costly to
   undo, it goes to the human, as
   [technical.md](technical.md#what-is-written-and-what-is-not) says.
@@ -447,7 +453,7 @@ What the specification does not say is one of three things:
 Two things are no added behavior:
 
 - what the platform does by itself, e.g. a 404 on an unknown address. An
-  agent that thinks the human would care marks it, e.g. an error page in
+  agent that thinks it matters marks it, e.g. an error page in
   English in a French application;
 - a protection against a common flaw of the stack, e.g. escaping what a
   page shows, as long as no one using the software as specified sees

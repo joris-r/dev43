@@ -4,7 +4,7 @@ How the software is built and tested: its parts, what is checked in
 review, not by a test, and the tests themselves.
 
 The [grammar](#grammar) gives the form, the [semantics](#semantics) what a
-statement binds, and what is left to the agent.
+statement binds, and what is left open.
 
 ## Skeleton
 
@@ -26,7 +26,7 @@ Runs on:
 - <operation>: <part>
 
 Conventions:
-- <A code rule the human cares about.>
+- <A code rule that matters.>
 - [!<tag>] <A rule of the code another document cites, e.g. a mitigation
   of `security.md`.>
 
@@ -37,7 +37,7 @@ Test budget:
 - <Suite>: at most <duration> on <machine>.
 
 Test rules:
-- <A test rule the human cares about.>
+- <A test rule that matters.>
 
 Checks:
 - Full: `<command>`, running <tests, lint, types, audit>.
@@ -63,7 +63,7 @@ Conventions:
   `Test levels:`, `Test budget:`, `Test rules:`, then `Checks:`.
 - `Test levels:`, `Test budget:` and `Checks:` always; `Stack:` too,
   unless every part has its own; `Architecture:` when the software has
-  several parts; the others when the human cares about one.
+  several parts; the others when one matters.
 - Then, when the software has several parts, one section per part:
   `Role:`, always, then `Stack:` and `Conventions:`, each when needed.
 - With one part, there is no section: how it is made goes in `Stack:`,
@@ -216,8 +216,7 @@ document of its interface, with its test.
   `ui.md`, what a send answers in `outbound.md`; and a response time
   in `performance.md`, a logo in the design. `technical.md` keeps
   the tool behind it, e.g. the mail server.
-- By the silver rule, a choice the human does not care about is left
-  to the agent.
+- By the silver rule, a choice that does not matter is left open.
 
 ## Tests
 
@@ -227,7 +226,7 @@ document of its interface, with its test.
 - `Test budget:`: one item per suite, from its first test: the longest
   its run may take, on a given machine. Each run reports its
   duration and its slowest tests.
-- `Test rules:`: the test rules the human cares about, e.g. a real
+- `Test rules:`: the test rules that matter, e.g. a real
   database, waiting on a condition, moving time only through the
   clock.
 - `Checks:`:

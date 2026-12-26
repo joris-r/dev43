@@ -142,7 +142,7 @@ something and is always up to date.
   also when nested.
 - Every value shown is a given value, a value of the route, a result
   of an operation, or a definition of those.
-- A page's document title, when the human cares, is its first
+- A page's document title, when it matters, is its first
   element.
 - An element states one of:
   - its initial value, e.g. `initially empty`, `initially hidden`;

@@ -5,12 +5,6 @@ Real-world feedback: see the
 
 ## Before 5.0
 
-### Text of the docs and the skills
-
-- **General point of view** in `docs/specification/`, in place of the
-  agent's, e.g. "the human cares", except where it says who does what.
-  Done in `operations.md`.
-
 ### Checks
 
 - **Soundness**: check that functions are total and well-defined.

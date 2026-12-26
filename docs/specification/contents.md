@@ -51,8 +51,8 @@ Constraints:
 - A text that appears exactly, e.g. a label or the subject of an
   email, is a tagged statement of `ui.md` or `outbound.md`, and
   tested.
-- By the silver rule, only the texts whose goal the human cares
-  about: a message `ui.md` gives in full needs no section.
+- By the silver rule, only the texts whose goal matters: a
+  message `ui.md` gives in full needs no section.
 
 ## Citations
 

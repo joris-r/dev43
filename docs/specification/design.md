@@ -106,7 +106,7 @@ The form of `mockup` is the one of its format.
 - **Not the behavior:** `ui.md` decides it. A mockup that disagrees with it
   is a defect, which goes to the human.
 
-What no frame shows follows from the others, and is left to the agent.
+What no frame shows follows from the others, and is left open.
 
 ### Who compares
 

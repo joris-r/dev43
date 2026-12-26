@@ -147,10 +147,9 @@ the outside: its time counts.
 
 ## What it holds
 
-- By the silver rule, only the sizes and the limits the human cares
-  about.
+- By the silver rule, only the sizes and the limits that matter.
 - Sizes and times, never how they are met, e.g. an index: that is
-  left to the agent, and the tests check it.
+  left open, and the tests check the times.
 
 ## Coverage
 
