@@ -453,6 +453,9 @@ The guards, the effects and the results are free choices, provided that:
 - **Well-definedness:** each part of a guard, an effect or a result has a
   value where it is read, as for a [definition](README.md#definitions).
   What gives it one may be:
+  - for all of them, the types of the inputs and the invariants, as the
+    state before is valid, e.g. a guard reads the `due_at` of a tool with a
+    borrower, when an invariant says that it has one;
   - for a guard, that no case above applies, e.g. a guard reads
     `item.user` after a case "When `item` names no item"; within `all of:`,
     that the conditions above it hold; within `any of:`, that they do not;

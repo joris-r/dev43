@@ -54,7 +54,9 @@ Cases:
   model changes: a mistake is fixed by a new migration.
 - It calls no definition and runs no operation: write out their rule in
   full. They can change later, and the meaning of a released migration
-  would drift with them.
+  would drift with them. No `name(...)` in backticks, even of a language:
+  "the name in lower case".
+- No case is `unspecified`.
 - `technical.md` says how migrations run.
 
 ## Advice

@@ -324,9 +324,17 @@ def read_lines(path, label=None):
     return [(t, (label or path.as_posix(), n)) for n, t in enumerate(text.splitlines(), 1)]
 
 
+def is_read(rel):
+    """Whether the script reads a file, its path relative to docs/: every
+    .md, but in `_design/` only its general.md, the look rules."""
+    folders, name = rel.parts[:-1], rel.name
+    return name.endswith(".md") and ("_design" not in folders or
+                                     (folders.index("_design") == len(folders) - 1 and name == GENERAL + ".md"))
+
+
 def md_files(root):
     for p in sorted(root.rglob("*.md")):
-        if "_design" not in p.relative_to(root).parts[:-1]:
+        if is_read(p.relative_to(root)):
             yield p
 
 
@@ -457,7 +465,7 @@ def tree_from_git(rev):
         return tree
     for name in out.stdout.splitlines():
         rel = Path(name).relative_to(DOCS)
-        if not name.endswith(".md") or "_design" in rel.parts[:-1]:
+        if not is_read(rel):
             continue
         show = subprocess.run(["git", "show", f"{rev}:./{name}"], capture_output=True, text=True)
         if show.returncode == 0:
@@ -754,7 +762,7 @@ def apply_feature(base, feature_dir):
     tree = {k: list(v) for k, v in base.items()}
     for path in md_files(feature_dir):
         rel = path.relative_to(feature_dir).as_posix()
-        if rel == "BACKLOG.md":
+        if rel == "BACKLOG.md" or "_design" in path.relative_to(feature_dir).parts:   # copied whole
             continue
         cur = tree.setdefault(rel, [])
         pos, fence = -1, False   # fence: inside a code block the patch adds
@@ -1399,13 +1407,23 @@ def check_operations(index):
 def check_migrations(index):
     """The form of migrations.md: next to a model.md; each migration
     After:, then Earlier:, then Cases: in the form of operations.md,
-    with no input, no result and no refinement; After: cites only
-    migrations, with no cycle; in a domain, exactly one migration cites
-    none of its own domain, the first."""
-    for rel in index.tree:
+    with no input, no result, no unspecified case and no refinement; it
+    calls nothing and runs nothing; After: cites only migrations, with no
+    cycle; in a domain, exactly one migration cites none of its own
+    domain, the first."""
+    for rel, lines in index.tree.items():
         domain, kind, base = doc_parts(rel)
         if kind == "migrations" and (domain + "/model.md").lstrip("/") not in index.tree:
             report("migrations", (rel, 1), f"{base}: migrations.md is next to a model.md")
+        if kind != "migrations":
+            continue
+        for sec in doc_sections(rel, lines):
+            for code, origin in code_spans(sec.lines):
+                # any call, defined or not: a released migration is frozen,
+                # and its findings do not depend on a later model
+                for name, _ in calls(code)[:1]:
+                    report("migrations", origin, f"{sec.path}: a migration calls no definition, not `{name}(...)`; "
+                           "write out the rule")
     migs = parse_operations(index.tree, "migrations")
     for mig in migs.values():
         check_case_form(mig, "migrations")
@@ -1423,6 +1441,11 @@ def check_migrations(index):
         for case in mig.cases:
             if any(re.search(r"\bResult:", t) for t in [case.head] + case.items):
                 report("migrations", case.origin, f"{mig.path}/{slug(case.tag)}: a migration has no Result:")
+            if case.unspecified:
+                report("migrations", case.origin, f"{mig.path}/{slug(case.tag)}: a migration has no unspecified case")
+            for path in RUN.findall(case.body):
+                report("migrations", case.origin, f"{mig.path}/{slug(case.tag)}: a migration runs no operation, "
+                       f"not {path}; write out the effect")
         for path, origin in mig.after:
             if path in index.targets and path not in migs:
                 report("migrations", origin, f"{path}: After: cites only migrations")

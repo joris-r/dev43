@@ -2149,6 +2149,18 @@ class FileOrFolder(Project):
         self.write("docs/_design/general.md", "# App: general\n\nLook:\n- The system font.\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
+    def test_the_general_file_of_design_has_the_form_of_design_md(self):
+        self.write("docs/_design/general.md", "# App: design\n\nStatements:\n- As /model/nothing.\n")
+        out = self.check("spec", code=1)
+        self.assertIn("the title is not `# <software>: general`", out)
+        self.assertIn("Statements: is no clause of the anonymous section of design; its clauses: Look", out)
+        self.assertIn("/model/nothing", out)
+
+    def test_the_rest_of_design_is_not_read(self):
+        for name in ("notes.md", "ui-admin/general.md"):
+            self.write(f"docs/_design/{name}", "Free, as /model/nothing.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
     def test_the_look_rules_are_under_look(self):
         self.write("docs/design.md", "# App: design\n\nStatements:\n- The system font.\n")
         self.assertIn("Statements: is no clause of the anonymous section of design; its clauses: Look",
@@ -2298,6 +2310,30 @@ class Migrations(Project):
         self.assertIn("/users/migrations/name-trim: a migration has no Inputs:", out)
         self.assertIn("/users/migrations/name-trim/trimmed: a migration has no Result:", out)
         self.assertIn("/users/migrations/name-lines/lines: its first item is - When all of:", out)
+
+    def test_a_migration_calls_nothing(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "its trimmed form.", "`trimmed(lower(name))`.").replace(
+            "names may hold line breaks.", "names were `cut(name,\n  60)`."))
+        out = self.check("spec", code=1)
+        self.assertIn("/users/migrations/name-trim: a migration calls no definition, not `trimmed(...)`", out)
+        self.assertIn("/users/migrations/name-lines: a migration calls no definition, not `cut(...)`", out)
+        self.assertEqual(out.count("[migrations]"), 2)
+
+    def test_a_migration_runs_no_operation(self):
+        self.write("docs/users/operations.md", "# Users: operations\n\n## Trim\n\nCases:\n- [!trims] Effect: trimmed.\n")
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "Effect: each user's name becomes its trimmed form.", "Effect: runs\n  /users/operations/trim.").replace(
+            "Effect: it becomes `Jane Doe`.", "Effect:\n     - runs /users/operations/trim"))
+        out = self.check("spec", code=1)
+        for case in ("name-trim/trimmed", "name-lines/blank"):
+            self.assertIn(f"/users/migrations/{case}: a migration runs no operation, not /users/operations/trim;", out)
+
+    def test_a_migration_has_no_unspecified_case(self):
+        self.write("docs/users/migrations.md", MIGRATIONS.replace(
+            "holds only line breaks:\n   - Effect: it becomes `Jane Doe`.", "holds only line breaks: unspecified."))
+        self.assertIn("/users/migrations/name-lines/blank: a migration has no unspecified case",
+                      self.check("spec", code=1))
 
     def test_after_cites_migrations_with_no_cycle(self):
         self.write("docs/users/migrations.md", MIGRATIONS.replace(

@@ -521,6 +521,14 @@ display then on screen; `every <duration>`, while its display is on
 screen; an action on a control, in the display holding it, when the
 control is visible.
 
+### Obligations
+
+- **Well-definedness:** each part of a value shown, given or sent, and of a
+  condition, has a value where it is read, as for a
+  [definition](README.md#definitions). E.g. a page showing the name of the
+  borrower of a tool says what it shows when there is none. A hidden
+  element needs no value.
+
 ### What follows
 
 - After a run is sent, its display keeps what it shows, and the person

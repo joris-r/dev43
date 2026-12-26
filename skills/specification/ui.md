@@ -130,7 +130,9 @@ Elements:
 - The title of the document, when the human cares, is the first element
   of its page.
 - Each value shown is a given value, a value of the route, a result of
-  an operation, or a definition of those.
+  an operation, or a definition of those. It has a value whenever its
+  element is shown: say what is shown when there is none, e.g. for the
+  borrower of a tool nobody has.
 
 Events:
 

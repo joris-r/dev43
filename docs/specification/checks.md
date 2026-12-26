@@ -34,7 +34,7 @@ left to the agents.
   file of a folder of one kind, which is one section.
 - Every operation has `Cases:`.
 - No domain has the name of a document, e.g. `model` or `api-worker`.
-- `_design/` is not read.
+- In `_design/`, only `general.md` is read: it has the form of `design.md`.
 
 ### [names]
 
@@ -120,7 +120,11 @@ A refinement:
 - `migrations.md` is next to a `model.md`.
 - A migration has `After:`, when needed, then `Earlier:`, then `Cases:`, in
   the form of `operations.md`.
-- It has no `Inputs:`, `Definitions:`, `Refines:` or `Result:`.
+- It has no `Inputs:`, `Definitions:`, `Refines:` or `Result:`, and no
+  `unspecified` case.
+- It calls nothing, i.e. has no `name(...)` alone in its backticks, whether
+  or not a definition has this name: a released migration is frozen, and a
+  later definition must not make it fail. It runs no operation.
 - `After:` cites only migrations, with no cycle.
 - In a domain, only one migration, the first, cites none of its own domain.
 

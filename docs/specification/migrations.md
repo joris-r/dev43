@@ -78,7 +78,7 @@ Cases:
 
 - The cases follow the rules of `operations.md`: numbered, read in
   order, `Otherwise:` only as the last one; one case unnumbered. No
-  `Result:`.
+  `Result:`, and no `unspecified` case.
 - A guard reads the stored data as a whole, so that one case applies to
   all of it. What differs from one thing to another is in the effect,
   e.g. "each tool with a borrower is due in 14 days; each other tool has
@@ -136,7 +136,8 @@ Cases:
   later change of the model leaves it as written.
 - It calls no definition and runs no operation: it writes out the rule
   in full. These can change in a later increment, and the meaning of a
-  released migration would change with them.
+  released migration would change with them. A function of a language is
+  also in prose: "the name in lower case", not `lower(name)`.
 
 ## Coverage
 

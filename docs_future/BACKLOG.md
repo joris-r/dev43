@@ -5,14 +5,6 @@ Real-world feedback: see the
 
 ## Before 5.0
 
-### Checks
-
-- **Soundness**: check that functions are total and well-defined.
-- **`check.py` and `_design/general.md`**: check its form, as that of
-  `design.md`. Today the script reads nothing in `_design/`.
-- **`check.py` [migrations]**: report a migration that calls a
-  definition or runs an operation.
-
 ### Migration
 
 - **Migration to 5**, as steps of `dev43:migrate`, under its

@@ -75,13 +75,18 @@ unchecked.
 - [determined] A case fixes the state after it and its result, but
   for the choices it leaves open.
 - [well-defined] A definition reads only its arguments and the fields
-  reached from them, and has one value for all of them. Each part of a
-  guard, an effect or a result has a value where it is read, given that no
-  case above applies, that the conditions above it in its `all of:` hold,
-  or in its `any of:` do not, and, in an effect or a result, that the
-  guard holds:
-  a divisor is not 0, an `optional` has a value, an entity exists, the
-  first of a list is of one not empty. The same for a migration.
+  reached from them, and has one value for all of them. Each part of its
+  rule, an invariant, a guard, an effect or a result has a value where it
+  is read: a divisor is not 0, an `optional` has a value, an entity exists,
+  the first of a list is of one not empty. It may owe it to the condition it
+  is read under; in a definition, to the types of its arguments; in an
+  operation, to the types of its inputs, to the invariants, to no case above
+  applying, to the conditions above it in its `all of:` holding, or in its
+  `any of:` not, and, in an effect or a result, to the guard.
+  The same for a migration, with the invariants of its earlier form, and
+  for each value and condition of `ui.md`, `api.md` and `outbound.md`: an
+  answer or a send reads the state after its operation, where a deleted
+  entity has no field, and a hidden element needs no value.
 - [feasible] In every state where a case applies, some state after and
   some result meet its effect and its result, whatever the words that
   leave a choice.
