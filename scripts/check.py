@@ -1906,7 +1906,7 @@ def check_contents(index):
 def check_scenarios(index):
     """Each scenario: `Plays:` in an abuse scenario only, `Start:`, then
     `Steps:`, a numbered list; no tags. Each path under `Plays:` is a
-    threat, tagged without `!`."""
+    threat with `Mitigated:`, tagged without `!`."""
     for rel, lines in sorted(index.tree.items()):
         if doc_parts(rel)[1] != "scenarios" or section_file(rel) == "map":
             continue
@@ -1924,13 +1924,20 @@ def check_scenarios(index):
                     report("scenarios", origin, f"{sec.name}: the steps are a numbered list")
                     break
     threats = {path: untested for path, _, _, stem, untested in index.tags if stem == "security"}
+    accepted = {f"{sec.path}/{name}" for rel, lines in index.tree.items()
+                if doc_parts(rel)[1] == "security" and section_file(rel) != "map"
+                for sec in doc_sections(rel, lines)
+                for name, _, rulings, _ in threat_rulings(sec) if rulings == ["Accepted"]}
     for scenario, path, origin in index.plays:
         if path not in index.targets:
             continue
         if path not in threats:
             report("scenarios", origin, f"{path}: Plays: cites a threat")
-        elif threats[path]:
+            continue
+        if threats[path]:
             report("scenarios", origin, f"{path}: a threat a scenario plays has a test; drop the ! of its tag")
+        if path in accepted:
+            report("scenarios", origin, f"{path}: a threat a scenario plays has Mitigated:; nothing stops this one")
 
 
 def check_file_or_folder(root):
@@ -2108,23 +2115,30 @@ NAMED_ITEM = re.compile(r"^[-*]\s+([^:`]+?):\s+\S")
 RULING = re.compile(r"^\s+[-*]\s+(Mitigated|Accepted):")
 
 
-def check_rulings(sec):
-    """Each threat is tagged and ruled: Mitigated:, with a path, then
-    Accepted:, or one of them."""
-    threats = []   # [name, origin, its rulings, whether Mitigated: has a path]
+def threat_rulings(sec):
+    """The threats of a boundary: [tag or None, origin, its rulings,
+    whether Mitigated: has a path]."""
+    threats = []
     for text, origin in sec.clause("Threats"):
         if TOP_ITEM.match(text):
             m = TAG.match(text)
-            if not m:
-                report("security", origin, "Threats: a threat has a tag")
-            threats.append([f"[{m.group(2)}]" if m else "a threat", origin, [], False])
+            threats.append([m and m.group(2), origin, [], False])
         elif threats:
             m = RULING.match(text)
             if m:
                 threats[-1][2].append(m.group(1))
             elif PATH_ITEM.match(text) and threats[-1][2][-1:] == ["Mitigated"]:
                 threats[-1][3] = True
-    for name, origin, rulings, path in threats:
+    return threats
+
+
+def check_rulings(sec):
+    """Each threat is tagged and ruled: Mitigated:, with a path, then
+    Accepted:, or one of them."""
+    for tag, origin, rulings, path in threat_rulings(sec):
+        name = f"[{tag}]" if tag else "a threat"
+        if not tag:
+            report("security", origin, "Threats: a threat has a tag")
         if rulings not in (["Mitigated"], ["Accepted"], ["Mitigated", "Accepted"]):
             report("security", origin, f"{name}: a threat has Mitigated:, Accepted:, or both in this order")
         elif rulings[0] == "Mitigated" and not path:

@@ -697,6 +697,13 @@ Each section is one end-to-end test, cited by its section path: `Start:`,
 then `Steps:`. With `Plays:`, it is an attack, and cites the threats it
 plays. A scenario adds no rule.
 
+- It is one possible run: from `Start:`, these actions in this order, and
+  nothing else. A step is over once all it causes is done; time moves only
+  as much as a step says.
+- `Start:` is one moment: the state, and the pages open, none by default.
+  What it leaves out is free.
+- A step says at least what comes back: what it leaves out is not checked.
+
 ## Backlog, future specification and agentic supervision
 
 The file `docs_future/BACKLOG.md` is the project backlog: candidate

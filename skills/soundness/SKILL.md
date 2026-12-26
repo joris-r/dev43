@@ -176,12 +176,19 @@ changed by its `Earlier:`:
 `scenarios.md` against `ui.md`, `api.md`, `operations.md` and
 `security.md`:
 
-- [scenario-walk] Walk each scenario from its starting state: each
+- [scenario-start] Operations can reach the state of `Start:` from the
+  initial state, and nothing it leaves out changes a step. What depends on
+  an order is in `Steps:`.
+- [scenario-walk] Walk each scenario from its start, each step over once
+  all it causes is done, and time moving only as much as a step says: each
   action is a trigger of `ui.md` or a call of `api.md`, available at
   that step, or for an attacker a request across a boundary of
   `security.md`, and each thing got back is what the operations and
   the interfaces give. A thing shown that no statement gives is a
   missing statement.
+- [scenario-attack] In an abuse scenario, the attacker is an actor of each
+  threat it plays, at the boundary of that threat, and what stops the
+  attack is a statement its `Mitigated:` cites.
 
 ### Threat model against the operations
 

@@ -2,9 +2,6 @@
 
 ## Box to Germany
 
-Start:
-- The server is running.
-
 Steps:
 1. The website asks for a box of 2.5 kg, 40 × 30 × 20 cm, to `de`,
    standard.
@@ -12,9 +9,6 @@ Steps:
    extra kilograms at 2.50 on a base of 12.00.
 
 ## Express letter refused
-
-Start:
-- The command `ship` is installed on the counter's workstation.
 
 Steps:
 1. A counter clerk runs `ship quote letter FR --express`.

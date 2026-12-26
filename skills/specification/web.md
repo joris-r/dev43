@@ -448,7 +448,7 @@ Events:
 ## First card
 
 Start:
-- The board is empty.
+- The board is empty, open in the user's browser.
 
 Steps:
 1. The user types "write tests" and presses Enter.
@@ -459,7 +459,7 @@ Steps:
 ## Clearing done work
 
 Start:
-- The board holds "write tests" in Done.
+- The board, open in the user's browser, holds "write tests" in Done.
 
 Steps:
 1. The user clicks "×" on it.
@@ -469,6 +469,7 @@ Steps:
 ## Prioritizing
 
 Start:
+- The board is open in the user's browser.
 - To do holds "write tests", then "fix bug".
 
 Steps:
@@ -482,10 +483,11 @@ Plays:
 - /security/the-http-interface/foreign-page
 
 Start:
-- The board holds "write tests" in To do.
+- The board, open in the user's browser, holds only "write tests".
+- A Foreign page is open in the same browser.
 
 Steps:
-1. A foreign page sends `POST /cards` with `{"title": "spam"}` as
+1. The foreign page sends `POST /cards` with `{"title": "spam"}` as
    plain text.
 2. It is refused, 403.
 3. The user reloads the page: the board holds only "write tests".

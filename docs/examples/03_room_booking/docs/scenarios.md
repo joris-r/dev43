@@ -3,9 +3,9 @@
 ## First booking
 
 Start:
-- The admin has added the rooms Atlas, 4 seats, and Borealis, 8
-  seats.
+- The rooms are Atlas, 4 seats, and Borealis, 8 seats.
 - No user.
+- Ana is on Sign up.
 
 Steps:
 1. Ana signs up with `ana@example.org`.
@@ -19,19 +19,22 @@ Steps:
 ## Slot taken
 
 Start:
-- Ana holds Atlas tomorrow from 10:00 to 11:00, "Team sync".
-- Ben is signed in, his grid of tomorrow opened before Ana booked.
+- Ana and Ben are signed in, each on the grid of tomorrow.
+- Atlas is free tomorrow.
 
 Steps:
-1. Ben selects Atlas at 09:30, sets the end to 10:30, and books.
-2. He is told the slot was just booked.
-3. He closes the form: Atlas shows "Booked" from 10:00 to 11:00,
+1. Ana books Atlas from 10:00 to 11:00, "Team sync".
+2. Ben, whose grid still shows Atlas free, selects it at 09:30, sets
+   the end to 10:30 and the title "Review", and books.
+3. He is told the slot was just booked.
+4. He closes the form: Atlas shows "Booked" from 10:00 to 11:00,
    without its title.
 
 ## Cancel
 
 Start:
-- Ana holds Atlas tomorrow from 10:00 to 11:00.
+- Ana holds Atlas tomorrow from 10:00 to 11:00, its only booking.
+- She is on the grid of tomorrow.
 
 Steps:
 1. Ana presses "Cancel" on her booking, then "Cancel booking".
@@ -41,12 +44,13 @@ Steps:
 
 Start:
 - Ana holds Atlas tomorrow from 10:00 to 11:00.
-- Ben is signed in.
+- She is on her Account page.
+- Ben is on the grid of tomorrow.
 
 Steps:
-1. Ana deletes her account from the Account page.
+1. Ana deletes her account.
 2. She lands on Sign up.
-3. Ben's grid of tomorrow shows Atlas free from 10:00 to 11:00.
+3. Within a minute, Ben's grid shows Atlas free from 10:00 to 11:00.
 
 ## Foreign cancel
 
@@ -55,9 +59,9 @@ Plays:
 
 Start:
 - Ana holds Atlas tomorrow from 10:00 to 11:00.
-- Mallory, staff, is signed in.
+- Mallory, Staff, is signed in.
 
 Steps:
 1. Mallory calls the cancel of Ana's booking, outside the page.
 2. Mallory gets the answer of an unknown booking.
-3. The booking stays: Mallory's and Ana's grids show it.
+3. Ana opens the grid of tomorrow: her booking is still there.

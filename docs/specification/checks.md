@@ -123,8 +123,8 @@ script.
   domain depends on, any at the top level; a nested path of a ruling
   cites a statement or a section, never a threat.
 - [scenarios] In `scenarios.md`, a scenario has `Steps:`, a numbered
-  list; no tags; each path under `Plays:` is a threat, tagged without
-  `!`.
+  list; no tags; each path under `Plays:` is a threat with `Mitigated:`,
+  tagged without `!`.
 - [performance] `performance.md` is at the top level only; only a
   limit of `Response times:` is tagged, and each is.
 - [migrations] `migrations.md` is next to a `model.md`; each

@@ -9,7 +9,8 @@ Real-world feedback: see the
 
 - **Grammar and semantics of each document** of `docs/specification/`,
   as `ui.md`, `model.md`, `operations.md`, `migrations.md`, `api.md`,
-  `outbound.md` and `security.md` have them, one at a time.
+  `outbound.md`, `security.md` and `scenarios.md` have them, one at a
+  time.
   [Order](#order-of-the-grammars)
 - **Deletion in `operations.md`**: review it as `model.md` was. The
   model says what becomes of each field designating a deletable entity,
@@ -81,7 +82,7 @@ Real-world feedback: see the
 
 ### Order of the grammars
 
-1. `scenarios.md`, `performance.md`, `technical.md`.
+1. `performance.md`, `technical.md`.
 2. `contents.md`, `design.md`.
 3. `README.md`: what every document shares, tags, paths, clauses.
 

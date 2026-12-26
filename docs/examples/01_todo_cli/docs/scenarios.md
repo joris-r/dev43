@@ -3,10 +3,10 @@
 ## First day
 
 Start:
-- The user has never used the tool.
+- The list is empty.
 
 Steps:
-1. They add "buy milk", then "call Ann".
+1. The user adds "buy milk", then "call Ann".
 2. They list: both appear, as 1 and 2, not done.
 3. They call Ann and run `todo done 2`.
 4. They list again: "call Ann" is marked done.

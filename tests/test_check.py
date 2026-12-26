@@ -462,7 +462,7 @@ class Model(Project):
 
     def test_the_boundary_is_in_the_path(self):
         self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## The page\n\n"
-                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [read] Reads.\n  - Accepted: it.\n")
+                   "Exposes:\n- The tasks, for anyone.\n\nThreats:\n- [read] Reads.\n  - Mitigated: no.\n    - /operations/add\n")
         scenario = "# App: scenarios\n\n## One\n\nPlays:\n- {}\n\nStart:\n- Empty.\n\nSteps:\n1. Read.\n"
         self.write("docs/scenarios.md", scenario.format("/security/the-page/read"))
         self.assertIn("All checks pass.", self.check("spec"))
@@ -1956,6 +1956,12 @@ class Scenarios(Project):
         self.write("docs/scenarios.md", SCENARIOS)
         self.write("docs/security.md", SECURITY)
         self.assertIn("/security/page/read: a threat a scenario plays has a test; drop the ! of its tag",
+                      self.check("spec", code=1))
+
+    def test_a_played_threat_is_mitigated(self):
+        self.write("docs/security.md", SECURITY.replace("[!read]", "[read]").replace(
+            "  - Mitigated: tasks are private.\n    - /operations/add\n", ""))
+        self.assertIn("/security/page/read: a threat a scenario plays has Mitigated:; nothing stops this one",
                       self.check("spec", code=1))
 
     def test_a_played_threat_is_covered_by_the_scenario_test(self):
