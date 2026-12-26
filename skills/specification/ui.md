@@ -64,7 +64,7 @@ View:
 4. [<tag>] Dialog <name>, closed.
 5. [message] Message; initially hidden.
 
-Statements:
+Rules:
 - [<tag>] <Rule on those elements.>
 
 Events:

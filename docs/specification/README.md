@@ -54,8 +54,13 @@ the root: it holds in every domain, which may all cite it, and it cites
 none. What several domains use, e.g. shared
 types, is a domain of its own, which they depend on.
 
+A domain does not take the name of a document, e.g. `model` or
+`api-worker`: `/model/task` would have two readings.
+
 Each statement always holds, in whatever document and domain: a
-document adds to the others and never overrides one.
+document adds to the others and never overrides one. The
+[semantics](#semantics) say what a statement binds, and what silence
+means.
 
 Each document, what it holds, and what its tags mark:
 
@@ -93,7 +98,8 @@ Each document, what it holds, and what its tags mark:
 `Non-goals:` always at the top level, in a domain only when needed:
 
 - `Purpose:`: what the software, or the domain, is for.
-- `Non-goals:`: what it is not for, a capability it lacks included.
+- `Non-goals:`: the needs the human ruled out, each one a reader would
+  expect otherwise.
 - `Depends on:`: one domain per item, its path linked to its
   `README.md`, then its role: `- [/time](../time/README.md): instants
   and dates.` The top level depends on every domain: the list is the
@@ -124,9 +130,9 @@ Every document has one form:
 
   A clause of one value is still a list. The words of each document
   are in its file, in their order, each at most once per section.
-- `Statements:` is the generic clause, in any section of any
-  document but `design.md`, at any place in it: what no other clause fits,
-  tagged or not.
+- What fits no clause is written in plain words in the nearest one, and
+  marked for the human. A form may be missing: the final review of the
+  increment reports it as a point on the plugin.
 - There are no `###` headings and no tables.
 
 ## Folders of one kind
@@ -185,11 +191,22 @@ The items of a clause or of a statement are a list:
 The lines that continue an item are indented. A nested list stays
 nested: the outcomes of an event, the ruling of a threat.
 
-## Keywords
+## Reserved words
 
-- The keywords of the form are in English: the clause words, e.g.
-  `Cases:`, and `When`, `Otherwise`, `Effect:`, `Result:`,
-  `unspecified`, `applies`. The content is in the project's language.
+The words of the form are in English; the content, tags included, is in
+the project's language. Each word is reserved only where it is read:
+
+- a line of its own: the clause words, e.g. `Cases:`, those of each
+  document in its file;
+- in a statement: `When`, `Otherwise`, `any of:`, `all of:`;
+- in a case: `Effect:`, `Result:`, `runs`, `applies`, `unspecified`;
+- as the trigger of an event of `ui.md`: `arrival`, `start`,
+  `every <duration>`, `close of`;
+- as the name of a section: `General`, and in `ui.md`, `Page`, `Dialog`
+  and `Component` before the name;
+- as the name of a domain: the names of the documents.
+
+A tag is never reserved: `[start]` and `[arrival]` are free.
 
 ## Interfaces
 
@@ -269,7 +286,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 ## Examples
 
 - An example only where a statement is ambiguous without it, after
-  the rules it illustrates.
+  the rules it illustrates. It binds as they do.
 
 ## Local names
 
@@ -347,3 +364,114 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - State the steps of a computation only when the human would look at
   a result and object to it; otherwise state the properties of the
   result.
+
+## Grammar
+
+What every document shares. Each document gives its own grammar, in the
+same notation: `::=` defines, `|` separates choices, `[ x ]` is optional,
+`{ x }` repeats zero or more times, `"…"` is fixed text, `<…>` is free
+text. Nesting is by indentation.
+
+```
+document    ::= title { clause } { section }
+title       ::= "# " <domain, or software at the top level> ": " <role>
+section     ::= "## " <name> clause { clause }
+clause      ::= <word> ":" item { item }
+item        ::= ( "- " | number ". " ) [ tags ] <statement> { item }
+tags        ::= "[" tag "]" { ", [" tag "]" }
+tag         ::= [ "!" ] <letters, digits, - or :>
+
+path        ::= section-path { "/" tag }
+              | "./" tag { "/" tag }
+section-path
+            ::= [ "/" <domain> ] "/" document-name "/" <section>
+document-name
+            ::= <kind> [ "-" <interface> ]
+
+local-name  ::= "<" <word> ">"
+call        ::= <definition> "(" [ value { ", " value } ] ")"
+                { "." <field> }
+value       ::= <input> | local-name | <literal> | call
+              | value "." <field>
+```
+
+- The clauses before the first `section` are the anonymous section; in a
+  path, `<section>` is then `general`.
+- In a path, each name is its slug: lowercase, without accents, spaces
+  to hyphens, other characters dropped, and a tag without its `!`.
+- Several tags share a line only in an interface.
+- A `call` stands alone in its backticks.
+
+The `README.md` of a domain or of the top level:
+
+```
+index       ::= title [ purpose ] [ non-goals ] [ depends-on ]
+                [ documents ]
+purpose     ::= "Purpose:"     { "- " <purpose> "." }
+non-goals   ::= "Non-goals:"   { "- " <need ruled out> "." }
+depends-on  ::= "Depends on:"  { "- [/" <domain> "](" <link> "): "
+                                 <role> "." }
+documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
+                                 <role> "." }
+```
+
+## Semantics
+
+### What a statement binds
+
+- **It always holds**, for the software as a whole: no statement is the
+  exception of another. An exception is in the statement itself.
+- **Two statements that cannot both hold** are a defect of the
+  specification, an example against its rule included. Neither wins: the
+  human decides which one changes.
+- **A path adds nothing**: it stands for the statement it cites, as
+  written there.
+
+### What silence means
+
+What the specification does not say is one of three things:
+
+- **A behavior nobody wrote**: the software does not have it. A change of
+  the state, an answer, a display, a refusal or a call that no statement
+  gives is a defect, even a useful one, e.g. an account locked after 5
+  failed logins. If it is needed, it is a missing statement, and it is
+  added to the specification first.
+- **A detail of a behavior that is written**, e.g. the order of a list
+  that gives none: it is free, and no test checks it. An agent that thinks
+  the human would care marks it.
+- **How the software is built**: it is free when easy to undo; costly to
+  undo, it goes to the human, as
+  [technical.md](technical.md#what-is-written-and-what-is-not) says.
+
+Two things are no added behavior:
+
+- what the platform does by itself, e.g. a 404 on an unknown address. An
+  agent that thinks the human would care marks it, e.g. an error page in
+  English in a French application;
+- a protection against a common flaw of the stack, e.g. escaping what a
+  page shows, as long as no one using the software as specified sees
+  it.
+
+In partial mode, silence on a zone not yet specified means nothing of
+this: the existing behavior stays, and the zone is specified before it
+changes.
+
+### What the index binds
+
+- **`Purpose:`** says who the software is for and which need it meets. It
+  gives no behavior: a rule found only there is a missing statement, and
+  one it sums up agrees with its document. The agents judge by it what the
+  human would care about, and a change that goes beyond it goes to the
+  human.
+- **`Non-goals:`** binds the agents, not the software, which already lacks
+  what nobody wrote. An agent does not propose a non-goal, mark it as
+  missing, or prepare the code for it. Only the human lifts one, under
+  supervision too.
+- The non-goals of the top level hold in every domain.
+- **`Depends on:`** lets the domain cite these domains.
+
+### Obligations
+
+- No two statements contradict each other.
+- Every behavior the human asked for is in a statement.
+- No statement gives a non-goal.

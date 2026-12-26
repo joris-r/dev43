@@ -78,15 +78,15 @@ TITLE = re.compile(r"^#\s+(.+?):\s+(.+?)\s*$")
 GENERAL = "general"   # the segment of the anonymous section in a path
 # The clause words of each document, in their order: those of the
 # anonymous section, then those of a `##`, None when it has none. Each
-# slot lists its words, one of them at most. `Statements:` goes
-# anywhere.
+# slot lists its words, one of them at most.
 CLAUSES = {
     "readme": ([["Purpose"], ["Non-goals"], ["Depends on"], ["Documents"]], None),
     "model": ([], [["Meaning"], ["Fields", "Entity", "One of", "Subset of"], ["Invariants"],
                    ["Definitions"]]),
     "operations": ([["Initial state"]], [["Purpose"], ["Refines"], ["Inputs"], ["Definitions"], ["Cases"]]),
     "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
-    "ui": ([["Part"], ["Inputs"], ["Outcomes"], ["No answer"]], [["Route", "Given"], ["Text"], ["View"], ["Events"]]),
+    "ui": ([["Part"], ["Inputs"], ["Rules"], ["Outcomes"], ["No answer"]],
+           [["Route", "Given"], ["Text"], ["View"], ["Rules"], ["Events"]]),
     "api": ([["Part"], ["Inputs"], ["Format"], ["Invalid"], ["Failure"], ["Answers"]],
             [["Call", "Trigger"], ["Runs"], ["With"], ["Invalid"], ["Failure"], ["Answers"]]),
     "outbound": ([["Part"], ["Format"], ["Failure"], ["Delivery"]],
@@ -100,8 +100,6 @@ CLAUSES = {
     "security": ([["Assets"], ["Actors"], ["Trust"]], [["Exposes"], ["Threats"]]),
     "performance": ([["Sizes"], ["Measured"], ["Response times"]], None),
 }
-# The documents without the generic clause `Statements:`.
-NO_STATEMENTS = {"design"}
 # The README.md of a folder of one kind, the map of its sections.
 MAP_CLAUSES = ([["Sections"]], None)
 # letters of any script; ! = no test; an indented line without a list
@@ -1002,7 +1000,11 @@ def check_form(index):
     """Every document: its title from its path, then sections holding only
     clauses of its words, in order, each once, each followed by a list;
     no ### heading, no table, no ## named General; a file of a folder of
-    one kind is one section."""
+    one kind is one section. No domain has the name of a document."""
+    for d in sorted(index.domains):
+        if kind_of(d.split("/")[-1].lower()) in CLAUSES:
+            origin = next((rel, 1) for rel in sorted(index.tree) if rel.startswith(d + "/"))
+            report("form", origin, f"the domain /{d} has the name of a document: its paths would have two readings")
     software = {}   # the software's name in the titles of the top level -> origin
     for rel, lines in sorted(index.tree.items()):
         domain, kind, _ = doc_parts(rel)
@@ -1109,11 +1111,11 @@ def form_sections(kind, words, part, lines):
         rank = next((k for k, slot in enumerate(slots) if word in slot), None)
         if word in used:
             report("form", o, f"{word}: twice in this section")
-        elif rank is None and (word != "Statements" or kind in NO_STATEMENTS):
+        elif rank is None:
             where = "the anonymous section" if section is None else "a section"
-            allowed = [w for slot in slots for w in slot] + ([] if kind in NO_STATEMENTS else ["Statements"])
+            allowed = [w for slot in slots for w in slot]
             report("form", o, f"{word}: is no clause of {where} of {kind}; its clauses: {', '.join(allowed)}")
-        elif word != "Statements":
+        else:
             ranks = {w: next((k for k, slot in enumerate(slots) if w in slot), None) for w in used}
             same = [w for w in used if ranks[w] == rank]
             later = [w for w in used if ranks[w] is not None and ranks[w] > rank]
@@ -1845,6 +1847,10 @@ def check_interfaces(index):
                 check_refusals(sec)
             elif kind == "outbound":
                 check_send_clauses(sec, shared)
+            else:
+                for it in items(sec.clause("Rules")):
+                    if it.indent == 0 and not it.raw:
+                        report("interfaces", it.origin, f"{sec.path}: a rule of Rules: is tagged")
             if sec.general:
                 continue
             if kind == "ui":
@@ -2025,7 +2031,7 @@ def check_technical(index):
     parts = software_parts(index)
     for (document, _), secs in interface_sections(index.tree, {"technical"}).items():
         for sec in secs:
-            citable = {o for word in ("Stack", "Conventions", "Statements") for _, o in sec.clause(word)}
+            citable = {o for word in ("Stack", "Conventions") for _, o in sec.clause(word)}
             for text, origin in sec.lines:
                 m = TAG.match(text)
                 if m and not m.group(1):
@@ -2039,7 +2045,7 @@ def check_technical(index):
                     report("technical", sec.origin, f"{sec.path}: a part is in the top-level technical.md")
                     continue
                 for word, origin, _ in sec.clauses:
-                    if word not in ("Runs on", "Conventions", "Statements"):
+                    if word not in ("Runs on", "Conventions"):
                         report("technical", origin, f"{document}: {word}: is in the top-level technical.md; "
                                "that of a domain has only Runs on: and Conventions:")
             continue
@@ -2334,7 +2340,7 @@ def check_model(index):
             continue
         sections = [sec for sec in doc_sections(rel, lines) if not sec.general]
         for sec in sections:
-            allowed = {o for w in ("Invariants", "Definitions", "Statements") for _, o in sec.clause(w)}
+            allowed = {o for w in ("Invariants", "Definitions") for _, o in sec.clause(w)}
             for text, origin in sec.lines:
                 t = TAG.match(text)
                 if t and origin not in allowed:

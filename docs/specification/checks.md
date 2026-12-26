@@ -11,12 +11,12 @@ script.
 - [form] Every document follows the form: its title
   `# <domain>: <role>`, from its path, the top level under one name;
   in each section, only clauses of its document's words, in their
-  order, each once and followed by a list, `Statements:` anywhere but in
-  `design.md`; `_design/` is not read;
+  order, each once and followed by a list; `_design/` is not read;
   no `###`, no table, no `##` named `General`; a document with only
   its anonymous section has no `##`; every operation has `Cases:`; a
   file of a folder of one kind is one section, with no `##`; a kind
-  is a file or a folder, never both.
+  is a file or a folder, never both; no domain has the name of a
+  document, e.g. `model` or `api-worker`.
 - [names] A type or operation has the same section name in every
   document.
 - [overlap] Every patch of a feature applies to `docs/` with the
@@ -44,8 +44,8 @@ script.
   an `unspecified` case. An `unspecified` case
   has no `Effect:` or `Result:`, and only in partial mode: the last
   `Dev43-Specification` trailer is `partial`.
-- [model] In `model.md`, a tag is in an `Invariants:`,
-  `Definitions:` or `Statements:` clause; each invariant has a tag; a
+- [model] In `model.md`, a tag is in an `Invariants:` or
+  `Definitions:` clause; each invariant has a tag; a
   section has its shape, one of `Fields:`, `Entity:`, `One of:` or
   `Subset of:`; each field, variant and `Subset of:` type is written as
   the grammar of [model.md](model.md#grammar) says; an entity is held
@@ -64,7 +64,8 @@ script.
   folder, an interface runs a refinement by the path of the
   operation it refines.
   - In `ui.md`: a section is `Page <name>`, `Dialog <name>` or
-    `Component <name>`; a page has `Route:`; an event of `Events:`
+    `Component <name>`; a page has `Route:`; each item of `Rules:` is
+    tagged; an event of `Events:`
     says `On <trigger>:` or `On any of:`, and `Does:` follows the
     items of `On any of:`; a trigger ends with an element, `close of`
     a dialog, or is an outcome, `arrival` or `every <duration>`; a

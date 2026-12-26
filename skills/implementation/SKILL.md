@@ -103,6 +103,9 @@ excepted:
    disputed tests with your reasoning, and the routine libraries added.
    - [general] The code implements each statement of the change for
      every state and input of its case, beyond the values of its tests.
+   - [added] The code has no behavior that no statement gives, as
+     `dev43:core` says (How to read specification, Every document): it is
+     removed, or becomes an Amendment.
    - [technical] The code follows `docs/technical.md`. Each `!` rule of
      `Conventions:` whose subject the change touches holds in the whole
      code, not only in the changed part.

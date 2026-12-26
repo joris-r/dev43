@@ -201,7 +201,7 @@ Answers:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar), as is `tag`;
+The notation is the one of [README.md](README.md#grammar), as is `tag`;
 `operation-path` is the one of [operations.md](operations.md#grammar). In
 `_api/`, each section is a file, its title in place of the heading.
 

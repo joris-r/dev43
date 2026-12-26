@@ -22,7 +22,7 @@ Inputs:
 - `<input>`: <what every run gives it, e.g. the visitor of this
   browser>.
 
-Statements:
+Rules:
 - [<tag>] <A mapping by type, e.g. what a value kept by the browser
   that is not of its type is read as.>
 
@@ -51,7 +51,7 @@ View:
 5. [<tag>] <Element>: text /contents/<text>, showing <values>.
 6. [message] Message; initially hidden.
 
-Statements:
+Rules:
 - [<tag>] <Rule on those elements.>
 
 Events:
@@ -94,16 +94,16 @@ Events:
 
 ## Sections
 
-- The anonymous section, when needed, holds `Inputs:`, `Statements:`,
+- The anonymous section, when needed, holds `Part:`, `Inputs:`, `Rules:`,
   `Outcomes:` and `No answer:`, in this order. Then one section per
   page, dialog or component, named after its kind, then its name:
   `Page <name>`, `Dialog <name>` or `Component <name>`.
 - A page starts with `Route:`; a dialog or a component with `Given:`,
   its values, when it has some.
 - Its clauses are in this order, each only when needed: `Route:` or
-  `Given:`, `Text:`, `View:`, `Statements:`, `Events:`.
-- `View:` holds its elements, `Statements:` the rules on them,
-  `Events:` its events. Elements and events share the tags of their
+  `Given:`, `Text:`, `View:`, `Rules:`, `Events:`.
+- `View:` holds its elements, `Rules:` the rules on what they show and
+  how they react, each tagged, `Events:` its events. Elements and events share the tags of their
   section: a path is `./<tag>` for an element or an event,
   `./<event>/<outcome>` for an outcome.
 
@@ -131,7 +131,7 @@ something and is always up to date.
 
 - The elements are a numbered tree in display order: top to bottom,
   then left to right; nesting follows the screen. The rules on them
-  are under `Statements:`, a bulleted list.
+  are under `Rules:`, a bulleted list.
 - An element is tagged when a test, a rule or an event points at
   it. Its tag is unique in its section, and its path is `./<tag>`,
   also when nested.
@@ -333,21 +333,21 @@ before the answer, which a refresh on `close of ./dialog` would miss.
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar). In `_ui/`, each
+The notation is the one of [README.md](README.md#grammar). In `_ui/`, each
 section is a file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ part ] [ inputs ] [ statements ]
+anonymous   ::= [ part ] [ inputs ] [ rules ]
                 [ general-outcomes ] [ no-answer ]
 section     ::= "## " kind " " <name>
-                [ route | given ] [ text ] [ view ] [ statements ]
+                [ route | given ] [ text ] [ view ] [ rules ]
                 [ events ]
 kind        ::= "Page" | "Dialog" | "Component"
 
 part        ::= "Part:"        "- /technical/" <part>
 inputs      ::= "Inputs:"      { "- `" <input> "`: " <source> }
-statements  ::= "Statements:"  { "- [" tag "] " <rule> }
+rules       ::= "Rules:"       { "- [" tag "] " <rule> }
 general-outcomes
             ::= "Outcomes:"    { "- [" case "] " <outcome> }
 route       ::= "Route:"       "- `" <route> "`"

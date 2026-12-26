@@ -50,7 +50,7 @@ Cases:
 ```
 
 - `Initial state:` is in the anonymous section, when the domain
-  stores anything; `Statements:` may follow it. Its tags have the
+  stores anything. Its tags have the
   segment `general`: `/operations/general/<tag>`.
 - An operation's clauses are in this order: `Purpose:`, `Refines:`,
   `Inputs:`, `Definitions:`, `Cases:`; each but `Cases:` only when
@@ -288,12 +288,12 @@ Cases:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar), as are `type`,
-`tag`, `definitions` and `statements`. In `_operations/`, each section
-is a file, its title in place of the heading.
+The notation is the one of [README.md](README.md#grammar), as is `tag`;
+`type` and `definitions` are those of [model.md](model.md#grammar). In
+`_operations/`, each section is a file, its title in place of the heading.
 
 ```
-document    ::= [ initial ] [ statements ] { section }
+document    ::= [ initial ] { section }
 initial     ::= "Initial state:" { "- [" tag "] " <state> }
 section     ::= operation | refinement
 operation   ::= "## " <name>

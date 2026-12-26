@@ -67,8 +67,8 @@ Response times:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar), as are `tag` and
-`section-path`.
+The notation is the one of [README.md](README.md#grammar), as is `tag`;
+`section-path` is the one of [model.md](model.md#grammar).
 
 ```
 document    ::= sizes measured times

@@ -7,7 +7,7 @@ Inputs:
 - `visitor`: the visitor of this browser.
 - `now`: the server's clock, as /api-http/general gives it.
 
-Statements:
+Rules:
 - [normal] A field goes through the definition `normal-<type>` of its
   type, `<type>` the name of the type, when it has one, before its
   type is checked.

@@ -206,8 +206,8 @@ Failure:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar), as are `type`
-and `tag`; `case-path` is the one of
+The notation is the one of [README.md](README.md#grammar), as is `tag`;
+`type` is the one of [model.md](model.md#grammar), `case-path` the one of
 [operations.md](operations.md#grammar). In `_outbound/`, each section is a
 file, its title in place of the heading.
 

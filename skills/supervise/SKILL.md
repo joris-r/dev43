@@ -60,7 +60,8 @@ human.
    For an accepted threat, write a candidate increment: what an
    attacker gains, how likely it is, and the protection to add.
    Never add an item of `Trust:`: rule a threat for the pair, and suggest
-   the trust under `## For the human`.
+   the trust under `## For the human`. Never lift an item of `Non-goals:`:
+   it is a decision the human approved.
 5. Only changing a decision the human approved pauses the supervised
    work: relay it to the human in a few lines, wait, and pass on the
    answer.

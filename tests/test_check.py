@@ -1334,11 +1334,17 @@ Events:
         self.assertIn("/ui/general/offline has no test", out)
 
     def test_a_held_section_cites_no_element_of_its_holder(self):
-        cite = "- [cancel-click] On click on ./cancel:\n  - closes\n"
-        self.ui(cite, cite + "\nStatements:\n- [after] It opens after /ui/page-board/show/shown.\n", code=0)
+        title = "1. [title] Text field for a title; initially the item's title.\n"
+        self.ui(title, title + "2. [note] Note; follows /ui/page-board/show/shown.\n", code=0)
         self.assertIn("/ui/dialog-rename: /ui/page-board/title is an element of /ui/page-board, which holds it",
                       self.ui("1. [title] Text field for a title; initially the item's title.",
                               "1. [title] Text field for a title; initially /ui/page-board/title."))
+
+    def test_a_rule_of_the_ui_is_tagged(self):
+        view = "\nEvents:\n- [save-click]"
+        self.ui(view, "\nRules:\n- [lang] In English.\n" + view, code=0)
+        self.assertIn("/ui/dialog-rename: a rule of Rules: is tagged",
+                      self.ui(view, "\nRules:\n- In English.\n" + view))
 
     def test_tests_cite_in_comments(self):
         self.write("tests/test_ui.py", 'route = "/ui/nowhere"\n'
@@ -1356,7 +1362,7 @@ Events:
         self.assertIn("/api/rename/owner is missing: each case of /boards/operations/rename has its line",
                       self.api("- [owner] 403, error `not-yours`.\n", ""))
         self.assertIn("/api/clean-up-sessions/cleaned is missing",
-                      self.api("Answers:\n- [cleaned] Exit code 0.\n", "Statements:\n- Nothing.\n"))
+                      self.api("Answers:\n- [cleaned] Exit code 0.\n", ""))
 
     def test_a_call_answers_only_cases(self):
         self.assertIn("/api/rename/gone is no case of /boards/operations/rename",
@@ -2148,9 +2154,9 @@ class FileOrFolder(Project):
 
     def test_any_kind_may_be_a_folder(self):
         (self.root / "docs/operations.md").unlink()
-        self.write("docs/_operations/general.md", "# App: general\n\nStatements:\n- [!atomic] Atomic.\n")
+        self.write("docs/_operations/general.md", "# App: general\n\nInitial state:\n- [!empty] No task.\n")
         self.write("docs/_operations/add.md", OPERATIONS.replace("# App: operations\n\n## Add", "# App: Add"))
-        self.write("docs/notes.md", "# Notes\n\nSee /operations/general/atomic.\n")
+        self.write("docs/notes.md", "# Notes\n\nSee /operations/general/empty.\n")
         self.assertIn("All checks pass.", self.check("spec"))
         self.assertIn("All checks pass.", self.check("tests"))
         self.write("docs/operations.md", OPERATIONS)
@@ -2184,15 +2190,29 @@ class Form(Project):
         self.write("docs/operations.md", OPERATIONS.replace("Cases:\n", "Inputs:\n\nCases:\n"))
         self.assertIn("Inputs: has no list", self.check("spec", code=1))
 
-    def test_statements_go_anywhere_once(self):
-        self.write("docs/operations.md", OPERATIONS.replace("Cases:\n", "Statements:\n- [!x] X.\n\nCases:\n")
-                   .replace("# App: operations\n", "# App: operations\n\nStatements:\n- Y.\n"))
+    def test_a_clause_is_once_in_a_section(self):
+        self.write("docs/operations.md", OPERATIONS + "\nCases:\n- [other] Effect: a new task.\n")
+        self.assertIn("Cases: twice in this section", self.check("spec", code=1))
+
+    def test_no_document_has_statements(self):
+        self.write("docs/operations.md", OPERATIONS + "\nStatements:\n- Y.\n")
+        self.assertIn("Statements: is no clause of a section of operations; its clauses: Purpose",
+                      self.check("spec", code=1))
+        self.write("docs/operations.md", OPERATIONS)
+        self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] In English.\n")
+        self.assertIn("Statements: is no clause of the anonymous section of ui; its clauses: Part, Inputs, Rules",
+                      self.check("spec", code=1))
+
+    def test_a_domain_has_not_the_name_of_a_document(self):
+        for name in ("model", "api-worker"):
+            self.write(f"docs/{name}/README.md", f"# {name}: index\n")
+            self.assertIn(f"the domain /{name} has the name of a document", self.check("spec", code=1))
+            (self.root / f"docs/{name}/README.md").unlink()
+        self.write("docs/models/README.md", "# Models: index\n")
         self.assertIn("All checks pass.", self.check("spec"))
-        self.write("docs/operations.md", OPERATIONS + "\nStatements:\n- Y.\n\nStatements:\n- Z.\n")
-        self.assertIn("Statements: twice in this section", self.check("spec", code=1))
 
     def test_no_table_and_no_heading_three(self):
-        self.write("docs/operations.md", OPERATIONS + "\nStatements:\n- Rates:\n\n| a | b |\n|---|---|\n"
+        self.write("docs/operations.md", OPERATIONS + "\n| a | b |\n|---|---|\n"
                    "\n### Group\n")
         out = self.check("spec", code=1)
         self.assertIn("a table; write a list", out)
@@ -2338,13 +2358,13 @@ class Impacted(Project):
         self.assertEqual("tests/test_def.py\ntests/test_late.py\n", self.check("impacted"))
 
     def test_a_statement_citing_a_changed_tag(self):
-        self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] Each page is in English.\n")
+        self.write("docs/ui.md", "# App: ui\n\nRules:\n- [!lang] Each page is in English.\n")
         self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## Page\n\n"
                    "Exposes:\n- The tasks.\n\nThreats:\n- [t] A threat.\n"
                    "  - Mitigated: in English.\n    - /ui/general/lang\n")
         self.write("tests/test_threat.py", "# /security/page/t\n")
         self.commit()
-        self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] Each page is in French.\n")
+        self.write("docs/ui.md", "# App: ui\n\nRules:\n- [!lang] Each page is in French.\n")
         self.assertEqual("tests/test_threat.py\n", self.check("impacted"))
 
     def test_since_a_given_base(self):

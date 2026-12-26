@@ -112,7 +112,7 @@ Steps:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar). In
+The notation is the one of [README.md](README.md#grammar). In
 `_scenarios/`, each section is a file, its title in place of the heading.
 
 ```

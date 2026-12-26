@@ -7,23 +7,12 @@ Real-world feedback: see the
 
 ### Form of the specification
 
-- **Grammar and semantics of each document** of `docs/specification/`,
-  as `ui.md`, `model.md`, `operations.md`, `migrations.md`, `api.md`,
-  `outbound.md`, `security.md`, `scenarios.md`, `performance.md`,
-  `technical.md`, `contents.md` and `design.md` have them, one at a time.
-  [Order](#order-of-the-grammars)
 - **Deletion in `operations.md`**: review it as `model.md` was. The
   model says what becomes of each field designating a deletable entity,
   the operation chooses within that.
   [Places to fix](#deletion-in-operationsmd)
 - **Making an element visible**: `ui.md` has no word for it. "./content
   shows ./message" may place it or reveal it. Seen in tool-lending.
-- **Reserved words**: one list, in `docs/specification/README.md`, with
-  the triggers `arrival`, `start` and `every <duration>` of `ui.md`.
-  Tags are never reserved.
-- **`Statements:`**, a loophole: no document relies on it, each use gets
-  a clause of its own, then it may go. Done in `api.md`,
-  `outbound.md` and `design.md`.
 
 ### Text of the docs and the skills
 
@@ -82,10 +71,6 @@ Real-world feedback: see the
 
 ## Details
 
-### Order of the grammars
-
-1. `README.md`: what every document shares, tags, paths, clauses.
-
 ### Deletion in operations.md
 
 Three places still let the operation alone say what becomes of the
@@ -109,6 +94,11 @@ field:
 
 - **Paths that move**, e.g. a threat under a `###` group: rewrite their
   citations. `check.py` reports each one left.
+- **`Statements:`** goes: the rules on the elements of `ui.md` become
+  `Rules:`, each tagged; elsewhere each statement moves to the clause
+  that fits it, e.g. what a domain is for to `Purpose:`, what holds for
+  every call to `Format:` or `Invalid:`, a look rule to `Look:`.
+- **A domain named after a document**, e.g. `model`, takes another name.
 - **Shape `direct`** of an outline increment becomes `code-only`.
 - **An operation run once on stored data**, e.g. Gilda's
   `## Migrate <x>` with `Trigger: once`, becomes a migration of

@@ -22,7 +22,7 @@ View:
 5. [message] Initially hidden.
 6. [dialog] Dialog Cancel, closed.
 
-Statements:
+Rules:
 - [text] Titles are shown as plain text.
 - [fit] ./grid fits a screen 1280 px wide without scrolling sideways, up to
   8 rooms.

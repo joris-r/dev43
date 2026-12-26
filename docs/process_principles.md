@@ -83,7 +83,8 @@ adds to the others.
 
 Within that, by the silver rule, it records only the decisions where
 the human matters: what they do not care about is left free, and said
-so. Agents derive the rest, in the tests and the code. The
+so. Agents derive the rest, in the tests and the code: they choose how a
+behavior is made, and add none that is not written. The
 specification stays shorter and more abstract than them, and easy for
 a human to read.
 

@@ -83,8 +83,9 @@ ask: what it does not say is lost, and what it says binds them.
 The forms below and in the files of the documents carry the meaning
 `dev43:core` gives them, and the script checks them. Within them, you
 are free: choose what suits the subject. When the subject does not fit
-a form, do not bend it: state it in plain words under `Statements:`,
-and mark it.
+a form, do not bend it: state it in plain words in the nearest clause,
+and mark it. It is also a plugin point for the retrospective (see
+`dev43:core`, Final review): a form may be missing.
 
 ### Documents
 
@@ -129,6 +130,12 @@ when needed. A domain or a document is one item, linked, then its role:
 `- [/time](../time/README.md): instants and dates.` The top level
 depends on every domain.
 
+- `Purpose:` says who the software is for and which need it meets. A rule it
+  sums up is stated in its document.
+- `Non-goals:` lists only the needs the human ruled out that a reader would
+  expect. Add or remove one only on the human's word.
+- A domain does not take the name of a document, e.g. `model`.
+
 ### Form
 
 - The title is `# <domain>: <role>`: the domain's name, or the
@@ -138,8 +145,7 @@ depends on every domain.
   every document. No `##` is named `General`; no `###`, no table.
 - A section holds only clauses: a word alone on its line, `Inputs:`,
   then a list, even for one value. The words of a document are in its
-  file, in their order, each at most once per section. `Statements:`
-  may go anywhere but in `design.md`.
+  file, in their order, each at most once per section.
 - One condition, then its outcome, per line. Several conditions are a
   list under "any of:" or "all of:", whose items carry no tag.
 - Lists are numbered when their order matters, else bulleted.
@@ -241,6 +247,8 @@ In this order, fixing what fails before the next:
      asks for has its case.
    - [meaning] Every type, field and variant states its meaning, unless
      its name makes it obvious.
+   - [index] No statement gives a non-goal, and `Purpose:` says nothing
+     that a statement contradicts.
    - [duplicate] Nothing is stated twice or derivable from another line.
    - [examples] Every example illustrates a statement ambiguous without
      it.

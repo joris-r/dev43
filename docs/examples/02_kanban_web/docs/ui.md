@@ -25,7 +25,7 @@ View:
       the left, "→" for `right` on the right.
    2. [close] Button "Close".
 
-Statements:
+Rules:
 - [edge] An arrow is disabled when its move would be the case
   /operations/move-card/edge.
 

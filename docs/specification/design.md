@@ -81,7 +81,7 @@ Look:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar). `design.md` and
+The notation is the one of [README.md](README.md#grammar). `design.md` and
 `_design/general.md` have the same form, but for their title.
 
 ```

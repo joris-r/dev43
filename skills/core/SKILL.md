@@ -486,7 +486,25 @@ written in.
 - The change of an increment is its diff of the specification:
   `git diff <base> -- docs docs_future`, where `<base>` is the last
   commit before the increment.
-- `Statements:` holds what no other clause fits.
+- Two statements that cannot both hold, an example and its rule included,
+  are a defect of the specification: neither wins, the human decides.
+- What no statement gives is one of three things:
+  - a behavior (a change of the state, an answer, a display, a refusal, a
+    call): the software does not have it. Adding it is a defect, even
+    useful; if it is needed, it is a missing statement (see Late points).
+    What the platform does by itself is no added behavior: mark it when the
+    human would care, e.g. its error page in another language. Nor is a
+    protection against a common flaw that normal use never shows;
+  - a detail of a written behavior, e.g. the order of a list: free. Mark it
+    when the human would care;
+  - how the software is built: free when easy to undo, else it goes to the
+    human.
+
+  In partial mode, a zone not specified keeps its existing behavior.
+- `Purpose:` gives no behavior: judge by it what the human would care
+  about; a change beyond it goes to the human. `Non-goals:` are needs the
+  human ruled out, for every domain at the top level: do not propose one,
+  mark it as missing, or prepare the code for it. Only the human lifts one.
 - The anonymous section holds for the whole document.
 - A local name, `<word>`, names a value within one case or one
   statement, which says what it stands for: a new thing, e.g.
@@ -579,6 +597,7 @@ several sections.
   follows.
 - `View:` is the tree of elements, in display order. An element states
   its initial value, or what it follows, always up to date.
+- `Rules:` are the rules on what the elements show and how they react.
 - `Events:` each give a trigger, then what it does: change elements, run
   an operation, raise an event, open or close a dialog, go to a page.
 - `raises <event>`, in a dialog or a component, sends an event with its

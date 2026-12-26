@@ -148,13 +148,13 @@ Cases:
 
 ## Grammar
 
-The notation is the one of [model.md](model.md#grammar), as is `tag`;
+The notation is the one of [README.md](README.md#grammar), as is `tag`;
 `cases` and `effect` are those of
 [operations.md](operations.md#grammar). In `_migrations/`, each section
 is a file, its title in place of the heading.
 
 ```
-document    ::= [ statements ] { section }
+document    ::= { section }
 section     ::= "## " <change> [ after ] earlier cases
 after       ::= "After:"       { "- " migration-path }
 earlier     ::= "Earlier:"     { "- " <difference> }

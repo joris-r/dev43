@@ -57,7 +57,7 @@ Rules of the form:
   own.
 - A variant has no tag: a test of the values of a sum cites its
   section, e.g. `/model/language`.
-- The anonymous section holds only `Statements:`, when needed.
+- The anonymous section is empty.
 
 ## Types
 
@@ -125,13 +125,11 @@ arguments: it stores nothing and changes nothing.
 
 ## Grammar
 
-Notation: `::=` defines, `|` separates choices, `[ x ]` is optional,
-`{ x }` repeats zero or more times, `"…"` is fixed text, `<…>` is free
-text. Nesting is by indentation. In `_model/`, each section is a file,
-its title in place of the heading.
+The notation is the one of [README.md](README.md#grammar), as is `tag`.
+In `_model/`, each section is a file, its title in place of the heading.
 
 ```
-document    ::= [ statements ] [ state ] { section }
+document    ::= [ state ] { section }
 state       ::= "## " <domain, or State at the top level>
                 [ meaning ] fields [ invariants ] [ definitions ]
 section     ::= "## " <type name>
@@ -147,7 +145,6 @@ variant     ::= "- `" <variant> [ ": " type ] "`" [ ", " <meaning> ] "."
 subset      ::= "Subset of:"   "- `" type "`"
 invariants  ::= "Invariants:"  { "- [" tag "] " <invariant> }
 definitions ::= "Definitions:" { "- [" tag "] `" signature "`: " <rule> }
-statements  ::= "Statements:"  { "- " [ "[" tag "] " ] <statement> }
 
 signature   ::= <name> "(" [ argument { ", " argument } ] "): " type
 argument    ::= <argument> ": " type
@@ -163,7 +160,6 @@ section-path
 ```
 
 - `state` is there when the domain stores anything.
-- `statements` may also be in a section, at any place in it.
 - The `.` that ends a field or a variant is left out when it has no
   meaning.
 - The tag of a definition is the name of its signature.
