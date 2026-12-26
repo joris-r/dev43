@@ -391,7 +391,7 @@ Events:
   - ./title empty
 
 - [card-click] On click on a ./card:
-  - ./pad is open on the card, also when open on another
+  - ./pad shown, open on the card, also when open on another
 
 - [delete-click] On click on a ./delete:
   - runs /operations/delete-card with `card` from the card of

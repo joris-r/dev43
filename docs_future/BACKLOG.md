@@ -5,11 +5,6 @@ Real-world feedback: see the
 
 ## Before 5.0
 
-### Form of the specification
-
-- **Making an element visible**: `ui.md` has no word for it. "./content
-  shows ./message" may place it or reveal it. Seen in tool-lending.
-
 ### Text of the docs and the skills
 
 - **`## Advice` for each document**, in its file of
@@ -107,5 +102,8 @@ Real-world feedback: see the
   that of each domain, each part gets its `##`, and each interface its
   `Part:`; with one part, the item goes. A path `/technical/general/<tag>` moves with its
   rule.
+- **`<area> shows ./<element>`** in `ui.md` becomes `shows only`, naming
+  the children shown, without those that wait for a value, e.g. an error
+  message.
 - **A refresh on `close of <dialog>`** in `ui.md`, after a run of the
   dialog, becomes a follow-up of its outcome.

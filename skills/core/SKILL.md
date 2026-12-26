@@ -606,6 +606,11 @@ several sections.
   `<event> from <element>`.
 - `arrival` is each time a section comes on display; `start`, only the
   first arrival of a run of the UI.
+- `./message shows <value>` gives a value and makes the element
+  visible; `shown` and `hidden` keep its value; `./content shows only
+  ./list, ./name` shows these children and hides its others. An element
+  is visible when it and every element holding it are shown. A component
+  in a hidden element lives on.
 - An event changes only the elements it names, at once: a run is sent
   and nothing waits. Its answer is a step of its own: its outcome
   changes the section that sent it, if still on display, and its

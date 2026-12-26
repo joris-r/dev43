@@ -123,6 +123,11 @@ Elements:
   tags of their section.
 - Each states its initial value, or what it follows, `across pages` when
   it does. The element holding a component names it, with its values.
+- An element is shown at first, or `initially hidden`. It is visible when
+  it and every element holding it are shown. `View:` alone gives its
+  place.
+- An area whose content changes holds each content as a child,
+  `initially empty` when they all start hidden.
 - The title of the document, when the human cares, is the first element
   of its page.
 - Each value shown is a given value, a value of the route, a result of
@@ -143,8 +148,21 @@ Events:
   These items have no final punctuation.
 - Opening a dialog or arriving on a page starts its elements from
   their initial values.
-- It changes only what is on display, and only the elements it names.
-  Undoing a change takes an event of its own.
+- A change is one of:
+  - `./message shows <value>`: gives the value, and shows the element;
+  - `./login shown`, `./login hidden`: the value stays;
+  - `./content shows only ./list if it holds an item, ./none otherwise,
+    ./name`: shows these children, directly under `./content`, and hides
+    its others; their values stay. Never `shows ./<element>` without
+    `only`;
+  - another state, e.g. `./title empty`, `./save disabled`. An area
+    `empty` has its children hidden, their values kept.
+- It changes only what is on display, and only the elements it names, or
+  that its `shows only` hides. Undoing a change takes an event of its own.
+- A component in a hidden element lives on: it keeps its values, and its
+  timers and follow-ups fire. Its `arrival` is the one of its holder, not
+  the moment it is shown: to load data only then, follow the outcome that
+  shows it.
 - An event of a control is tagged by the control then the action,
   `[save-click]`; another by what it does, `[show]`.
 

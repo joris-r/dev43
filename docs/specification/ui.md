@@ -147,6 +147,13 @@ something and is always up to date.
     of the last ./show/day`, `disabled while a run of ./save-click
     waits`; across pages when it says so, e.g. `the track of the
     last /ui/page-album/play-click/playing, across pages`.
+- Beside its value, an element is shown or hidden. It is shown at first,
+  unless it says `initially hidden`. It is visible when it is shown and
+  every element holding it is too.
+- An area whose content changes, e.g. a list, or a text saying there is
+  none, holds each of them as a child. `initially empty`, it starts with
+  its children hidden.
+- `View:` alone gives the place of an element: no event moves it.
 - A component is a part held by several sections, e.g. a header. The
   element holding it names it, with its values.
 
@@ -161,7 +168,8 @@ something and is always up to date.
 - A trigger is one of:
   - `arrival`: each time its section comes on display: a page on its
     route or from another page, a dialog when it opens, a component
-    with the section holding it;
+    with the section holding it, hidden or not, and not again when it
+    is shown;
   - `start`: the first arrival of a run of the UI, e.g. opening it
     in a browser tab or reloading it; it fires once per run, in every
     section then on display, e.g. for a component held on every page
@@ -194,8 +202,19 @@ something and is always up to date.
   item each. An outcome's tag is unique under its event, and its path
   follows it: `./<event>/<outcome>`.
 - An outcome runs no operation: a follow-up does.
-- An event changes only the elements it names; undoing a change takes
-  an event of its own.
+- A change of an element is one of:
+  - `./message shows <value>`: gives it the value, and shows it;
+  - `./login shown`, `./login hidden`: its value stays, e.g. the text
+    typed in a field;
+  - `./content shows only ./list, ./name`: shows these children of
+    `./content`, and hides its others. The values of all stay, and the
+    order is the one of `View:`. A child may have a condition:
+    `./list if it holds an item, ./none otherwise`;
+  - another state, e.g. `./title empty`, `./save disabled`: it stays
+    shown or hidden. An area `empty` has its children hidden, and their
+    values stay: a field in it is not cleared.
+- An event changes only the elements it names, and the children a
+  `shows only` hides; undoing a change takes an event of its own.
 - Arriving on a page or opening a dialog starts its elements from
   their initial values. Typing in a field changes only that field.
 - An event changes only what is on display. A condition on the
@@ -378,7 +397,13 @@ trigger     ::= "arrival" | "start" | "every " <duration>
               | "close of " element-ref
               | outcome-path
 action      ::= change | run | raise | open | close | go
-change      ::= element-ref { ", " element-ref } " " <what it shows>
+change      ::= element-ref { ", " element-ref } " " new-state
+              | element-ref " shows only " child { ", " child }
+new-state   ::= ( "shows " | "show " ) <value>
+              | "shown" [ ", " <value> ]
+              | "hidden" [ ", " <condition> ]
+              | <another state, e.g. "empty", "disabled">
+child       ::= element-ref [ " if " <condition> | " otherwise" ]
 run         ::= "runs " operation-path
                 [ " with " binding { ", " binding } ]
 binding     ::= "`" <input> "` from " <source>
@@ -413,6 +438,7 @@ section-path
   `Inputs:`, then the conditions.
 - `run-clauses` follow a `run`. `nothing:` is under a `[!<case>]`,
   alone.
+- In `shows only`, each `child` is directly under the element in `View:`.
 - `closes` alone, or `closes the dialog`, is in a dialog;
   `closes ./<dialog>` is in its holder.
 
@@ -422,11 +448,15 @@ section-path
 
 - **Display:** one showing of a section on screen. It holds its
   section, its given values, the display holding it, and the value of
-  each element that keeps a value. An element that follows something
-  has none stored: it is computed from what it follows.
+  each element that keeps a value, and whether it is shown or hidden. An
+  element that follows something has none stored: it is computed from
+  what it follows.
 - **Screen:** a tree of displays. Its root is the one page display.
   Under a display are the components it holds and the dialogs it has
-  opened.
+  opened. A component in a hidden element is still in the tree, "on
+  screen" below: it keeps its values, its timers run and its follow-ups
+  fire. An open dialog stays visible when the element holding it is
+  hidden: only closing removes it.
 - **Pending:** the runs sent and not answered, each with its event and
   the display that sent it.
 - **Record:** for each outcome path, its last occurrence and its
@@ -445,7 +475,9 @@ elements are computed again.
 
 **Event step.** The actions apply to the display, in order:
 
-- **Change:** sets the named elements, and only those.
+- **Change:** sets the named elements, and only those. `shows <value>`
+  also shows the element; `shows only` sets which children of the element
+  are shown, and no value.
 - **Run:** checks the inputs in the order of the operation's
   `Inputs:`, then the conditions of `Invalid:`. The first input not of
   its type, or else the first condition that holds, gives its outcome,
@@ -478,7 +510,8 @@ and its follow-ups fire.
 **Other triggers.** `arrival` occurs when a display is created;
 `start`, at the first page display of a run of the UI, in every
 display then on screen; `every <duration>`, while its display is on
-screen; an action on a control, in the display holding it.
+screen; an action on a control, in the display holding it, when the
+control is visible.
 
 ### What follows
 
