@@ -10,8 +10,6 @@ Real-world feedback: see the
 - **General point of view** in `docs/specification/`, in place of the
   agent's, e.g. "the human cares", except where it says who does what.
   Done in `operations.md`.
-- **`docs/specification/checks.md`**: re-balance and structure it, the
-  `spec` and `tests` checks under one intro, in sections.
 
 ### Checks
 

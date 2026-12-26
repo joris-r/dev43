@@ -1,160 +1,293 @@
 # Script checks
 
-What `check.py spec` checks on `docs/`, and on it with the patches of
-each feature. The agent does not read this list: the script says what is
-wrong when it runs. It is here for whoever changes the form or the
-script.
+What `check.py` checks, for whoever changes the form or the script. The
+agents do not read this list: each finding says what is wrong, and where.
 
-- [paths] Every path a document cites resolves, and none is defined
-  twice; `docs/` cites nothing in `docs_future/`; several tags share
-  a line only in an interface.
-- [form] Every document follows the form: its title
-  `# <domain>: <role>`, from its path, the top level under one name;
-  in each section, only clauses of its document's words, in their
-  order, each once and followed by a list; `_design/` is not read;
-  no `###`, no table, no `##` named `General`; a document with only
-  its anonymous section has no `##`; every operation has `Cases:`; a
-  file of a folder of one kind is one section, with no `##`; a kind
-  is a file or a folder, never both; no domain has the name of a
-  document, e.g. `model` or `api-worker`.
-- [names] A type or operation has the same section name in every
+- `check.py spec` reads `docs/`, then `docs/` with the patches of each
+  feature applied one after the other. All the sections below but the last
+  are its checks. After a patch, it reports only what the patch brings.
+- `check.py tests` reads the comments of the test files: [Tests](#tests).
+
+A finding starts with the name of its check, e.g. `[paths]`, and makes the
+script fail; a notice does not. A rule of the form that has no line here is
+left to the agents.
+
+## Every document
+
+### [paths]
+
+- Every path cited resolves, in `docs/` and in the `BACKLOG.md` of a
+  feature.
+- A tag is defined once in its section, or under its event in `ui.md`.
+- Several tags share a line only in an interface.
+- `docs/` cites nothing in `docs_future/`.
+
+### [form]
+
+- The title is `# <domain>: <role>`, as the path of the file gives it; the
+  top level has one name in all its titles.
+- A section holds only clauses, each a word of its document, in their
+  order, once, and followed by a list.
+- There is no `###`, no table, no code block outside a list, and no `##`
+  named `General`.
+- A document with only its anonymous section has no `##`; neither has a
+  file of a folder of one kind, which is one section.
+- Every operation has `Cases:`.
+- No domain has the name of a document, e.g. `model` or `api-worker`.
+- `_design/` is not read.
+
+### [names]
+
+- A type or an operation has its name written the same way in every
   document.
-- [overlap] Every patch of a feature applies to `docs/` with the
-  patches before it. [paths], [form], [names], [depends], [model],
-  [definitions], [operations], [interfaces], [documents],
-  [technical], [security], [scenarios], [performance],
-  [migrations] and [local-names] also run
-  on `docs/` after each patch,
-  and report what the patch brings.
-- [depends] A domain cites only itself and the domains it declares,
-  and the top-level `technical.md`, never another document of the top
-  level; the top level cites any domain, but its `technical.md` none;
-  dependencies have no cycle; each `Refines` path is an
-  operation of a declared domain; an operation cites no interface.
-  The script also lists, for each changed operation, its dependent
-  domains and its refinements: they are the input of [soundness].
-- [operations] In `operations.md`, each operation has `Cases:`:
-  one unnumbered case, or numbered cases; `Otherwise` is only the last
-  of numbered cases; a guard on the case's line ends with `:` when items
-  follow, `.` otherwise; a numbered case without one starts with
-  `- When all of:` or `- When any of:`; an effect or a result is never
-  on the line of a guard. A refinement has the name of the operation it
-  refines, names its inputs and lists its cases in order, with their
-  tags; it adds no case, input or result; `applies, and:` is never on
-  an `unspecified` case. An `unspecified` case
-  has no `Effect:` or `Result:`, and only in partial mode: the last
-  `Dev43-Specification` trailer is `partial`.
-- [model] In `model.md`, a tag is in an `Invariants:` or
-  `Definitions:` clause; each invariant has a tag; a
-  section has its shape, one of `Fields:`, `Entity:`, `One of:` or
-  `Subset of:`; each field, variant and `Subset of:` type is written as
-  the grammar of [model.md](model.md#grammar) says; an entity is held
-  in a field of the `Fields:` of the state, other than as the key of a
-  map; the state is the first section, named after its domain, or
-  `State` at the top level; a path used as a type is a section of a
-  `model.md`, and cites like any other.
-- [definitions] A definition is a tag, then its signature, under the
-  same name, unique among its domain and the domains it depends on. A
-  call, alone in its backticks, names a definition of these, at the
-  top level of any domain, and gives each argument. No name is in
-  bold.
-- [local-names] A local name, `<word>`, stands in backticks or inside
-  the quotes of a displayed text.
-- [interfaces] In `ui.md`, `api.md` and `outbound.md`, file or
-  folder, an interface runs a refinement by the path of the
-  operation it refines.
-  - In `ui.md`: a section is `Page <name>`, `Dialog <name>` or
-    `Component <name>`; a page has `Route:`; each item of `Rules:` is
-    tagged; an event of `Events:`
-    says `On <trigger>:` or `On any of:`, and `Does:` follows the
-    items of `On any of:`; a trigger ends with an element, `close of`
-    a dialog, or is an outcome, `arrival` or `every <duration>`; a
-    cited `./<tag>` is an element, `./<event>/<outcome>` an outcome;
-    each input of a run has a source: an element, a given value, a
-    value of the route, a value its event raises, `Inputs:` of the
-    anonymous section or `with`; an outcome runs no operation;
-    outcomes follow `Invalid:`, `Outcomes:` or `No answer:`, in this
-    order, under an event that runs an operation; an outcome
-    of `Invalid:` is tagged with an input of the operation, or says
-    `When <condition>:`; `No answer:` holds one
-    outcome, and a run whose operation runs on another part has it, its
-    own or the anonymous section's; an event runs at most one
-    operation; `nothing:` is the one item of an outcome tagged `[!<case>]`; `closes` alone is in a
-    dialog, `closes ./<tag>` names a dialog of its section; a value a
-    dialog or a component raises is a source of its holder's run; the
-    anonymous section may hold `No answer:`; a dialog or a component
-    cites no element of a section holding it.
-  - In `api.md`: a call has `Call:`, or `Trigger:`, its one item
-    tagged, then `Runs:`; without `Runs:`, it has only `Call:` and
-    `Answers:`, with one answer; an item of `Invalid:`, also in the
-    anonymous section, is tagged and says `When <condition>: <answer>`;
-    `Failure:` holds one tagged item, in the anonymous section or in the
-    calls, and a call with a fetch under `With:`, or whose operation runs
-    on another part, has it.
-  - In `outbound.md`: no line runs an operation; `After:` cites cases
-    of operations; a call has `Request:`, its one item, and
-    `Failure:`, its one item, or for a send, that of the anonymous
-    section; `Failure:` and `Delivery:`, one item each, are in the
-    anonymous section or in the sends, never in both; `For each:` and
-    `Delivery:` are only in a send.
-  - The answers of a run are tagged with exactly the cases of its
-    operation, cases with the same answer sharing its line, each tag
-    its own path; a case the anonymous section answers has no line,
-    except in `ui.md`, where a line of its own replaces that answer.
-    An outcome of the anonymous section of `ui.md` also resolves under
-    each event that runs an operation, `./<event>/<tag>`; only its own
-    path needs a test.
-- [documents] The top level has `technical.md` and `security.md`. In a
-  domain, several interfaces of a kind each have a name of their own.
-- [technical] In each `technical.md`, a tag starts with `!`, on an item of
-  `Stack:` or `Conventions:`; that of a
-  domain has only `Runs on:` and `Conventions:`. The top-level one has `Stack:`, in the
-  anonymous section or in every part, `Test levels:`, `Test budget:` and
-  `Checks:`, which has a `Full:` item. With parts:
-  - there are several, each with `Role:`, and `Architecture:`;
-  - an item of `Runs on:` is a part, or an operation of its domain, then
-    its parts, each once; each operation has its item or its domain's; a
-    refinement and an operation run by an effect run on the same parts as
-    the operation they are with;
-  - each interface has `Part:`, its one part. Without parts, there is no `Part:`
-    and no `Runs on:`.
-- [security] In each `security.md`, each asset and actor has a name,
-  once; each item of `Trust:` starts with an actor of its domain or of
-  those it depends on, any at the top level; a threat is a tagged item of
-  `Threats:` in the section of a boundary, with `Mitigated:`, which has a
-  path, `Accepted:`, or both; a section with `Exposes:`
-  is a boundary, one without it names a boundary of a domain its
-  domain depends on, any at the top level; a nested path of a ruling
-  cites a statement or a section, never a threat.
-- [scenarios] In `scenarios.md`, a scenario has `Steps:`, a numbered
-  list; no tags; each path under `Plays:` is a threat with `Mitigated:`,
-  tagged without `!`.
-- [performance] `performance.md` is at the top level only; only a
-  limit of `Response times:` is tagged, and each is; a path it cites is in
-  an interface, `ui.md` or `api.md`, and in one limit only.
-- [migrations] `migrations.md` is next to a `model.md`; each
-  migration has `After:`, then `Earlier:`, then `Cases:`
-  in the form of `operations.md`, with no `Inputs:`, `Definitions:`,
-  `Refines:` or `Result:`; `After:` cites only migrations, with no
-  cycle; in a domain, exactly one migration cites none of its own
-  domain.
-- [outline] Every patch of a feature is an increment of its outline,
-  not done; an increment without a patch names its shape,
-  `code-only`, `tests-only` or `fix`, or reads `<Name> done`.
-- [open] No feature is open.
-- [not-testable] No statement keeps `(not testable)`: a `!` tag marks it.
 
-As a notice, not a finding: [reach] lists the operations no `ui.md`
-or `api.md` runs, no `Effect:` line runs and no operation refines.
+### [local-names]
+
+- A local name, `<word>`, stands in backticks or inside the quotes of a
+  displayed text.
+
+### [not-testable]
+
+- No statement keeps `(not testable)`, the mark of Dev43 4.11: a `!` tag
+  replaces it.
+
+## Domains
+
+### [documents]
+
+- The top level has `technical.md` and `security.md`.
+- A document is a file or a folder of its kind, never both.
+- In a domain, several interfaces of a kind each have a name of their own.
+
+### [depends]
+
+- A domain cites only itself, the domains it declares, and the top-level
+  `technical.md`, never another document of the top level.
+- The top level cites any domain, but its `technical.md` cites none.
+- Each domain declared exists, and the dependencies have no cycle.
+- Each path under `Refines:` is an operation of a declared domain.
+- An operation cites no interface.
+
+The script also lists each changed operation, with its dependent domains
+and its refinements: they are the input of the soundness check.
+
+## Model and operations
+
+### [model]
+
+- Each type has its shape: `Fields:`, `Entity:`, `One of:` or
+  `Subset of:`, the last with one type.
+- Each field, variant and type is written as the
+  [grammar](model.md#grammar) says.
+- Each invariant has a tag, and a tag is only in `Invariants:` or
+  `Definitions:`.
+- A path used as a type is a section of a `model.md`.
+- When there are entities, the first section is the state, named after its
+  domain, or `State` at the top level. Each entity is held in one of its
+  fields, other than as the key of a map.
+
+### [definitions]
+
+- A definition is a tag, then its signature, under the same name.
+- Its name is unique among its domain and those it depends on.
+- A call, alone in its backticks, names one of these definitions, at the
+  top level one of any domain, and gives each argument.
+- No name is in bold.
+
+### [operations]
+
+The cases:
+
+- An operation has one unnumbered case, or numbered cases.
+- `Otherwise` is only the last of several cases.
+- A numbered case starts with its guard: on its line, or as its first
+  item, `- When all of:` or `- When any of:`.
+- A guard on the line of its case ends with `:` when items follow, `.`
+  otherwise. No effect or result is on that line.
+- An `unspecified` case has no `Effect:` or `Result:`. There is one only in
+  partial mode: the last `Dev43-Specification` trailer is `partial`.
+
+A refinement:
+
+- has the name of the operation it refines;
+- names its inputs, and no other;
+- lists its cases, all, in order, with their tags, and no other;
+- adds no result;
+- has items after `applies, and:`, which is never on an `unspecified` case.
+
+### [migrations]
+
+- `migrations.md` is next to a `model.md`.
+- A migration has `After:`, when needed, then `Earlier:`, then `Cases:`, in
+  the form of `operations.md`.
+- It has no `Inputs:`, `Definitions:`, `Refines:` or `Result:`.
+- `After:` cites only migrations, with no cycle.
+- In a domain, only one migration, the first, cites none of its own domain.
+
+## Interfaces
+
+### [interfaces]
+
+In `ui.md`, `api.md` and `outbound.md`:
+
+- A refinement is cited by the path of the operation it refines.
+
+In `ui.md` and `api.md`, on the answers of a run:
+
+- Each case of the operation has its line, unless the anonymous section
+  answers it, and no line has another tag.
+- A case that the anonymous section answers has no line in `api.md`; in
+  `ui.md`, it may have one, which replaces the shared outcome.
+
+In `ui.md`, on the sections and their elements:
+
+- A section is `Page <name>`, `Dialog <name>` or `Component <name>`; a page
+  has `Route:`.
+- Each item of `Rules:` has a tag.
+- A dialog or a component cites no element of a section holding it.
+- Brackets only define a tag: a citation is a path.
+
+In `ui.md`, on the events:
+
+- An event has a tag, and says `On <trigger>:`, or `On any of:` then
+  `Does:`.
+- A trigger is `arrival`, `start`, `every <duration>`, an outcome, or ends
+  with an element of the section, a dialog for `close of`.
+- An event runs at most one operation, and an outcome runs none.
+- `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
+  section.
+
+In `ui.md`, on the runs:
+
+- Each input has a source: an element, a given value, a value of the route,
+  a value raised by the trigger, `Inputs:` of the anonymous section, or
+  `with`.
+- `Invalid:`, `Outcomes:` and `No answer:` are in this order, under an event
+  that runs an operation.
+- An outcome of `Invalid:` has the tag of an input, with no condition, or
+  another tag and `When <condition>:`.
+- `No answer:` holds one outcome. A run whose operation runs on another
+  part has it, its own or that of the anonymous section.
+- `nothing:` is the one item of an outcome tagged `[!<case>]`.
+
+In `api.md`:
+
+- A call has `Call:` or `Trigger:`, then `Runs:`. The item of `Trigger:` has
+  a tag.
+- Without `Runs:`, it is a static file: only `Call:` and `Answers:`, with
+  one answer.
+- An item of `Invalid:` has a tag, and says `When <condition>: <answer>`.
+- `Failure:` holds one tagged item, in the anonymous section or in the
+  calls, never in both. A call has it when it has a fetch under `With:`, or
+  when its operation runs on another part.
+
+In `outbound.md`:
+
+- No line runs an operation.
+- `After:` cites cases of operations.
+- A call has a tagged item under `Request:`.
+- A call has `Failure:`; for a send, it may be that of the anonymous
+  section.
+- `Failure:` and `Delivery:` hold one tagged item each, in the anonymous
+  section or in the sends, never in both.
+- `For each:` and `Delivery:` are only in a send.
+
+### [reach], a notice
+
+- It lists the operations that no `ui.md` or `api.md` runs, no `Effect:`
+  runs and no operation refines. A refinement is not listed: it runs with
+  the operation it refines.
+- It lists nothing in a project with no `ui.md` and no `api.md`.
+
+## Other documents
+
+### [contents]
+
+- There are no tags.
+- Each text has `Goal:`, and another document cites it.
+
+### [technical]
+
+In each `technical.md`:
+
+- A tag starts with `!`, and is on an item of `Stack:` or `Conventions:`.
+- That of a domain has only `Runs on:` and `Conventions:`.
+- The top-level one has `Test levels:`, `Test budget:` and `Checks:`, with
+  a `Full:` item, and `Stack:`, in its anonymous section or in every part.
+
+With one part, there is no section for it, no `Part:` and no `Runs on:`.
+With several:
+
+- The top-level `technical.md` has `Architecture:`, and each part has
+  `Role:`.
+- An item of `Runs on:` is a part, or an operation of its domain, then its
+  parts. None is there twice.
+- Each operation has its item, or that of its domain.
+- A refinement, or an operation run by an effect, runs on the same parts as
+  the operation it is with.
+- Each interface has `Part:`, its one part.
+
+### [security]
+
+- Each asset and each actor is `<name>: <text>`, its name given once.
+- An item of `Trust:` starts with an actor of its domain or of those it
+  depends on, any at the top level.
+- A threat is a tagged item of `Threats:`, in the section of a boundary.
+- A section with `Exposes:` is a boundary. One without it names a boundary
+  of a domain its own depends on, any at the top level.
+- A threat has `Mitigated:`, with a path, `Accepted:`, or both in this
+  order.
+- A nested path cites a statement or a section, never a threat.
+
+### [performance]
+
+- `performance.md` is only at the top level.
+- Each limit of `Response times:` has a tag, and nothing else has one.
+- A path in a limit is of `ui.md` or `api.md`, and in one limit only.
+
+### [scenarios]
+
+- There are no tags.
+- A scenario has `Steps:`, a numbered list.
+- A path under `Plays:` is a threat with `Mitigated:`, its tag without `!`.
+
+## Features
+
+### [overlap]
+
+- Each patch of a feature applies to `docs/` with the patches before it.
+
+The checks of the sections above also run after each patch, but for three
+that read only `docs/` as it is: the citation of `docs_future/`, a document
+both a file and a folder, and [reach].
+
+### [outline]
+
+- A feature has a `BACKLOG.md`.
+- Each patch is an increment of its outline, not done.
+- An increment without a patch names its shape, `code-only`, `tests-only`
+  or `fix`, or reads `<Name> done`.
+
+### [open]
+
+- No increment is open in `docs/`.
 
 ## Tests
 
-What `check.py tests` checks on the test files: every file with
-`test` in its path, verifier included.
+`check.py tests` reads the files it is given, or by default each file with
+`test` in its path, outside `docs/` and `docs_future/`.
 
-- [coverage] Every tag without `!` and every scenario has a test, and
-  no test cites a tag with `!`, though a comment may cite its section
-  to explain a setup; an `unspecified` case, and the line of
-  an interface answering it, have no test; a threat a scenario plays
-  is covered by the test of that scenario; every path a test cites
-  resolves.
+### [coverage]
+
+- Every path a test cites resolves.
+- Every tag without `!`, and every scenario, has a test.
+- No test cites a tag with `!`. To explain a setup, a comment may cite its
+  section.
+- An `unspecified` case, and the line of an interface answering it, have no
+  test.
+
+Some tests cover more than the path they cite:
+
+- the test of a scenario covers the threats it plays;
+- the test of a case that a refinement takes as it is, by `applies.`,
+  covers the case of the operation refined.
