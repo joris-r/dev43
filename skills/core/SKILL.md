@@ -227,9 +227,13 @@ checks (see its skill) at Verification, before the human's review if
 any. A phase agent asks the agent that started it to run them (see
 Phase agents).
 
-- Give it the checks to run, the paths of the specification to check
-  against, the diff, your marks and the disputed tests. Leave out the
-  rest of your reasoning.
+- Give it the checks to make, the paths of the specification to check
+  against, the diff, the results of the checks you ran, your marks and
+  the disputed tests. Leave out the rest of your reasoning.
+- It judges by reading. It runs only what a check asks for, e.g. the
+  screenshots of [look], and writes no code: no prototype, no altered
+  copy of the source. That the tests can pass is for Implementation to
+  show.
 - It reports each finding with its file and line. Fix it or dispute it;
   a disputed finding goes to the human.
 - It rules on the marks in tests and code. A mark on the specification,
