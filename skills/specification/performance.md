@@ -45,10 +45,14 @@ Response times:
   what the server sends when it opens, without its runs, unless `Measured:`
   is in the browser.
 - A limit holds for the heaviest request the software accepts, and on the
-  median of its times: a request that deserves more has its own limit.
-  Waiting for a third party is not counted.
+  median of its times. Waiting for a third party is not counted.
 - Only the limits are tagged.
 - `technical.md` has a test level that observes the response times, on
   data seeded to the sizes.
 - The times are for one request at a time: the load of concurrent
   requests is not covered.
+
+## Advice
+
+- Give a request that deserves more time than its group its own limit,
+  rather than raise that of the group.

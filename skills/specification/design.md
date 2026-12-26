@@ -32,10 +32,8 @@ style sheet.
 - One mockup per section of `ui.md` with a look of its own, named by the
   section's slug.
 - It shows the elements of its section and nothing more, in titled frames
-  with real content: one per look an element can take, not per combination,
-  each a state that can occur; one per width where the layout changes, in
-  the most common state; one with difficult content, e.g. a very long title,
-  where the layout could suffer.
+  with real content, each a state that can occur. Every look an element can
+  take is in a frame, and every width where the layout changes.
 - It binds what an eye sees side by side: the layout, the order, the
   relative sizes, the colours, the fonts. Not the exact measurements, nor
   the sample content. On behavior, `ui.md` decides.
@@ -48,3 +46,11 @@ style sheet.
 - With several UIs, the mockups of each are in a folder of its name:
   `_design/ui-admin/page-day.html`.
 - It is next to the `ui.md` it is drawn from.
+
+## Advice
+
+- One frame per look, not per combination: a frame may show several looks
+  that can occur together.
+- Draw another width in the most common state.
+- Add a frame with difficult content, e.g. a very long title, where the
+  layout could suffer.

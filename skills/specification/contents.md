@@ -35,9 +35,12 @@ Constraints:
 - The values a text shows are in the interface, `text /contents/<text>,
   showing <values>`, where a test checks them; never here. It shows no
   other. A link that depends on a value is one.
-- Only the texts whose goal the human cares about. A message `ui.md`
-  gives in full has no section.
+- A message `ui.md` gives in full has no section.
 - Every section is cited where its text appears: by the clause `Text:`
   of a page, a dialog or a component, for a text without values; in the
   item of an element or a send otherwise.
 - A section is in the domain of the interface that cites it.
+
+## Advice
+
+- Write a section only for a text whose goal the human cares about.

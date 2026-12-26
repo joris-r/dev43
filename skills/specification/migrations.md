@@ -56,3 +56,8 @@ Cases:
   full. They can change later, and the meaning of a released migration
   would drift with them.
 - `technical.md` says how migrations run.
+
+## Advice
+
+- Prefer a change of the model that the stored data already meets, e.g. a
+  new field that is `optional`: it needs no migration.

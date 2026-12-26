@@ -95,10 +95,14 @@ Conventions:
   else on another; when several others do, `Architecture:` says which.
 - Every statement of the specification without `!` can be observed at
   some level: a new kind, e.g. the first email, adds to a level in the same
-  change. The levels go from the cheapest to the most expensive. With a `performance.md`, a level observes the response
-  times, on data seeded to its sizes.
+  change. The levels go from the cheapest to the most expensive. With a
+  `performance.md`, a level observes the response times, on data seeded to
+  its sizes.
 - Each suite has a budget from its first test, raised only by the human.
-- The dependency audit is in `Full` when the software is exposed.
 - The top-level `technical.md` holds in every domain: any may cite it, and
   it cites none. That of a domain has only `Runs on:` and `Conventions:`,
   those that hold there alone.
+
+## Advice
+
+- Put the dependency audit in `Full` when the software is exposed.

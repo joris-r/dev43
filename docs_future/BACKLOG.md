@@ -7,10 +7,6 @@ Real-world feedback: see the
 
 ### Text of the docs and the skills
 
-- **`## Advice` for each document**, in its file of
-  `skills/specification/`, as `model.md` has: move there the advice now
-  mixed in `Logic` or `Constraints`. Then
-  `docs/specification/README.md` no longer says "when useful".
 - **General point of view** in `docs/specification/`, in place of the
   agent's, e.g. "the human cares", except where it says who does what.
   Done in `operations.md`.

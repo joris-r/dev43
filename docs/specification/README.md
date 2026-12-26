@@ -8,7 +8,7 @@ To read a specification, the agents have a summary in the
 [core skill](../../skills/core/SKILL.md). To write one, they work from a
 shorter version, in
 [skills/specification/](../../skills/specification/): the logic of each
-document, its constraints and, when useful, some advice. A rule is a
+document, its constraints and some advice. A rule is a
 constraint there only if breaking it fails a script check, misleads a
 reader, or leaves the specification open or contradictory; the rest is
 advice or left to the agent, so that it can handle a subject the form

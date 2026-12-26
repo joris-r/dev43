@@ -7,10 +7,6 @@ and the way the human tries the software. It adds no rule: what it shows
 follows from the other documents. If a step shows something none of them
 states, a statement is missing there.
 
-Choose the main paths of a user, and an attack for each threat the human
-wants played. Each statement already has its own test: a scenario per
-operation brings nothing.
-
 ## Form
 
 ```
@@ -29,8 +25,7 @@ Steps:
 ## Constraints
 
 - An action is a trigger of `ui.md` or a call of `api.md`, available at
-  that step. What comes back is a display, an answer or a send. Plain
-  words; an exact value only when it is the point of the step.
+  that step. What comes back is a display, an answer or a send.
 - `Start:` is one moment: facts of a state that operations can reach, the
   time when it matters, and the pages open, as just shown. What depends on
   an order goes in `Steps:`, e.g. a page opened before a change it does not
@@ -50,3 +45,11 @@ Steps:
 - No tags.
 - It is at the top level, or in a domain when it uses only the
   interfaces of that domain and of those it depends on.
+
+## Advice
+
+- Choose the main paths of a user, and an attack for each threat the human
+  wants played. Each statement already has its own test: a scenario per
+  operation brings nothing.
+- Write the steps in plain words, with an exact value only when it is the
+  point of the step.

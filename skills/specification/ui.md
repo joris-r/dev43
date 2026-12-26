@@ -14,11 +14,8 @@ The UI is event-driven:
   nothing waits for the answer.
 - The answer is a step of its own: its outcome changes the section
   that sent the run, if still on display, and its follow-ups fire in
-  any case. A page that must refresh after a run of its dialog follows
-  the outcome, not the dialog's closing.
+  any case.
 - Answers arrive in any order, and a second click sends a second run.
-  A control that must run once says so: `disabled while a run of
-  ./save-click waits`.
 - `the last ./show/result` is the last answer to arrive. Where another
   order matters, the section says how, with its own elements and
   events.
@@ -164,8 +161,7 @@ Events:
   that its `shows only` hides. Undoing a change takes an event of its own.
 - A component in a hidden element lives on: it keeps its values, and its
   timers and follow-ups fire. Its `arrival` is the one of its holder, not
-  the moment it is shown: to load data only then, follow the outcome that
-  shows it.
+  the moment it is shown.
 - An event of a control is tagged by the control then the action,
   `[save-click]`; another by what it does, `[show]`.
 
@@ -213,3 +209,9 @@ components.
   `done from ./<dialog>`. A follow-up would also close a holder opened
   again since. If the dialog can be dismissed before the answer, the
   holder also reloads on a follow-up of the success.
+- A control that must run once says so: `disabled while a run of
+  ./save-click waits`.
+- A page that must refresh after a run of its dialog follows the outcome,
+  not the dialog's closing.
+- A component that must load its data only once shown follows the outcome
+  that shows it, not `arrival`.

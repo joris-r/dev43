@@ -74,12 +74,16 @@ With nothing to defend: `Assets:`, then `- None: <why>.`
 - `Exposes:` pairs each asset an operation reachable there reads or
   changes with the actors who reach it, by right or by an attack. A threat
   of the boundary covers each pair, or `Trust:` does.
-- A pair has one threat, whatever the ways to attack, and a threat may
-  cover several pairs. Split one only when the human could rule otherwise
-  on a part, or when an abuse scenario plays a part.
+- A threat covers a pair whatever the ways to attack, and may cover
+  several pairs.
 - A threat on several boundaries is one threat on each.
 - A threat is tagged `!`, unless an abuse scenario plays it.
 - The top level always has a `security.md`. A domain may have its own,
   for the threats on its assets; a threat there sits under a boundary of
   its own file, or under a section named as a boundary of a domain it
   depends on, whose `Exposes:` gives the assets it adds there.
+
+## Advice
+
+- Write one threat per pair or group of pairs. Split it only when the human
+  could rule otherwise on a part, or when an abuse scenario plays a part.
