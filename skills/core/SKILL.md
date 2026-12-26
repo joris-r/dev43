@@ -606,6 +606,8 @@ several sections.
   `<event> from <element>`.
 - `arrival` is each time a section comes on display; `start`, only the
   first arrival of a run of the UI.
+- Opening a dialog already open replaces it by a new one, at its initial
+  values, without a `close of`.
 - `./message shows <value>` gives a value and makes the element
   visible; `shown` and `hidden` keep its value; `./content shows only
   ./list, ./name` shows these children and hides its others. An element

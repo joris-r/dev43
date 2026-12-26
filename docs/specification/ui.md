@@ -488,7 +488,9 @@ elements are computed again.
   values as they are now, also when this display closes in the same
   step.
 - **Open:** creates the dialog's display under this one, its elements
-  at their initial values, its given values taken now.
+  at their initial values, its given values taken now. If a display is
+  already open in that element, the new one replaces it: the old one is
+  removed, with the displays under it, and no `close of` occurs.
 - **Close:** `closes` removes this display; `closes ./<dialog>`, the
   display open in that element, whichever it is. The displays under
   it go too. Then `close of <element>` occurs in the holder. Closing

@@ -147,7 +147,8 @@ Events:
   (`closes`) or one it holds (`closes ./<dialog>`), goes to a page.
   These items have no final punctuation.
 - Opening a dialog or arriving on a page starts its elements from
-  their initial values.
+  their initial values. Opening a dialog already open replaces it, without
+  a `close of`.
 - A change is one of:
   - `./message shows <value>`: gives the value, and shows the element;
   - `./login shown`, `./login hidden`: the value stays;
