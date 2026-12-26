@@ -22,15 +22,22 @@ Goal:
 - <What its reader learns or does, one item per kind of reader.>
 
 Constraints:
-- <On this text, e.g. a part it gives, a length.>
+- <On this text, e.g. an order, a length, a fixed fact it gives.>
 ```
 
 ## Constraints
 
 - No tags.
+- A text claims nothing on the software that the specification does not say:
+  a goal that needs such a claim lacks a statement, in its document. A fact
+  from outside, e.g. a contact address, is a constraint, as the human gave
+  it, or names its source.
+- The values a text shows are in the interface, `text /contents/<text>,
+  showing <values>`, where a test checks them; never here. It shows no
+  other. A link that depends on a value is one.
 - Only the texts whose goal the human cares about. A message `ui.md`
   gives in full has no section.
 - Every section is cited where its text appears: by the clause `Text:`
-  of a page, a dialog or a component; in the item of an element or a
-  send, `text /contents/<text>`.
+  of a page, a dialog or a component, for a text without values; in the
+  item of an element or a send otherwise.
 - A section is in the domain of the interface that cites it.

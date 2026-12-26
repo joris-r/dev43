@@ -16,7 +16,9 @@ Request:
   `rooms@example.org`, through the office SMTP relay, with the
   subject "Booked: <room>, <date>", `<room>` the room's name and
   `<date>` being `date-of(booking.start)`, text
-  /bookings/contents/booking-confirmation.
+  /bookings/contents/booking-confirmation, showing the room's name,
+  `<date>`, `booking`'s start time, end time and title, and a link to the
+  Day page of `<date>`.
 
 Answers:
 - [sent] The relay accepts it.

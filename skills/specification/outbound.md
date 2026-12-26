@@ -41,7 +41,8 @@ For each:
 - `<value>`: a <type>, among <a set or a list>.
 
 Request:
-- [<tag>] <Channel, recipient, format, text /contents/<text>.>
+- [<tag>] <Channel, recipient, format, text /contents/<text>, showing
+  <values>.>
 
 Answers:
 - [<tag>] <An answer, and what the software does on it.>

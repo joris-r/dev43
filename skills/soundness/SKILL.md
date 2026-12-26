@@ -171,7 +171,9 @@ changed by its `Earlier:`:
   section, and nothing the section lacks; the variants of a component
   with its own mockup are shown there, once.
 - [contents] Every text an interface shows or sends, beyond what it
-  states exactly, cites a section of `contents.md`.
+  states exactly, cites a section of `contents.md`. No goal or constraint
+  there needs a claim that no statement makes, nor names a value of the
+  state: the interface gives it after `showing`.
 
 ### Scenarios against the interfaces and the operations
 

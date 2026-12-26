@@ -109,6 +109,12 @@ excepted:
    - [choices] Every dependency, service or interface the specification
      does not name is marked, or is a routine library of the stack, easy
      to undo.
+   - [texts] Each text of `contents.md` the increment writes or changes,
+     or that explains a rule it changes, claims nothing on the software or
+     the outside that the specification does not say, shows no value beyond
+     `showing`, and meets the constraints that can be decided. Its
+     languages claim the same. A text the human wrote is reported, never
+     changed.
    - [security] Every entry point, boundary, asset or dependency the
      code adds is covered by `security.md`, and the code has none of
      the common flaws of its stack: injection, secrets in code or logs,

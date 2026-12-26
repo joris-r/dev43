@@ -697,12 +697,14 @@ left to the agent.
 
 ### design.md, contents.md
 
-No test cites them: the human checks them at review.
+No test cites them: they are checked at review.
 
 - `_design/` holds one mockup per section of `ui.md` with a look of its
   own, and in `general.md` the rules the mockups cannot show.
 - `contents.md` gives each text its `Goal:` and `Constraints:`; the
-  wording is free within them.
+  wording is free within them. The text claims nothing else than what the
+  specification says, and shows only the values the interface gives after
+  `showing`, which are tested there.
 
 ### scenarios.md
 
@@ -749,7 +751,9 @@ Hand over, each point in a line or two:
    (`git diff <base> -- docs docs_future`, where `<base>` is the last
    commit before the increment); otherwise those written after it
    (see Late points).
-2. What changed for a user, and how to try it.
+2. What changed for a user, and how to try it. The texts of `contents.md`
+   added or changed, where to see each, to judge their goal and tone, and
+   the languages only an agent has checked.
 3. The retrospective, from this phase and the commit bodies of the
    earlier ones, or "none":
    - Project: technical debt, architecture, what was learned, what

@@ -48,7 +48,7 @@ View:
 3. [<tag>] <Control> "<label>"; disabled while a run of
    ./<control>-<action> waits.
 4. [<tag>] Dialog <name> or Component <name>, closed.
-5. [<tag>] <Element>: text /contents/<text>.
+5. [<tag>] <Element>: text /contents/<text>, showing <values>.
 6. [message] Message; initially hidden.
 
 Statements:

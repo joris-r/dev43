@@ -47,7 +47,8 @@ For each:
 - `<value>`: a <type>, among <a set or a list>.
 
 Request:
-- [<tag>] <Channel, recipient, format, text of `contents.md`.>
+- [<tag>] <Channel, recipient, format, text /contents/<text>, showing
+  <values>.>
 
 Answers:
 - [<tag>] <An answer, and what the software does on it.>
@@ -97,7 +98,9 @@ Failure:
 - `Format:` says how the requests are written and what they all carry,
   e.g. the sender of an email, or the key a third-party API asks for.
 - A request gives the channel, the recipient and the format, and
-  cites the text of `contents.md` it sends.
+  cites the text of `contents.md` it sends, then the values it shows:
+  `text /contents/welcome, showing <values>`. The text
+  [shows no other](contents.md#what-a-text-may-say).
 
 ## Sends
 
