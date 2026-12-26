@@ -92,7 +92,7 @@ CLAUSES = {
     "outbound": ([["Part"], ["Format"], ["Failure"], ["Delivery"]],
                  [["After", "For"], ["For each"], ["Request"], ["Answers"], ["Failure"], ["Delivery"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
-    "design": ([], None),
+    "design": ([["Look"]], None),
     "scenarios": ([], [["Plays"], ["Start"], ["Steps"]]),
     "technical": ([["Stack"], ["Architecture"], ["Runs on"], ["Conventions"], ["Test levels"], ["Test budget"],
                    ["Test rules"], ["Checks"]],
@@ -100,6 +100,8 @@ CLAUSES = {
     "security": ([["Assets"], ["Actors"], ["Trust"]], [["Exposes"], ["Threats"]]),
     "performance": ([["Sizes"], ["Measured"], ["Response times"]], None),
 }
+# The documents without the generic clause `Statements:`.
+NO_STATEMENTS = {"design"}
 # The README.md of a folder of one kind, the map of its sections.
 MAP_CLAUSES = ([["Sections"]], None)
 # letters of any script; ! = no test; an indented line without a list
@@ -1107,9 +1109,9 @@ def form_sections(kind, words, part, lines):
         rank = next((k for k, slot in enumerate(slots) if word in slot), None)
         if word in used:
             report("form", o, f"{word}: twice in this section")
-        elif word != "Statements" and rank is None:
+        elif rank is None and (word != "Statements" or kind in NO_STATEMENTS):
             where = "the anonymous section" if section is None else "a section"
-            allowed = [w for slot in slots for w in slot] + ["Statements"]
+            allowed = [w for slot in slots for w in slot] + ([] if kind in NO_STATEMENTS else ["Statements"])
             report("form", o, f"{word}: is no clause of {where} of {kind}; its clauses: {', '.join(allowed)}")
         elif word != "Statements":
             ranks = {w: next((k for k, slot in enumerate(slots) if w in slot), None) for w in used}

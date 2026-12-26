@@ -11,7 +11,8 @@ script.
 - [form] Every document follows the form: its title
   `# <domain>: <role>`, from its path, the top level under one name;
   in each section, only clauses of its document's words, in their
-  order, each once and followed by a list, `Statements:` anywhere;
+  order, each once and followed by a list, `Statements:` anywhere but in
+  `design.md`; `_design/` is not read;
   no `###`, no table, no `##` named `General`; a document with only
   its anonymous section has no `##`; every operation has `Cases:`; a
   file of a folder of one kind is one section, with no `##`; a kind

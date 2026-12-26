@@ -700,7 +700,9 @@ left to the agent.
 No test cites them: they are checked at review.
 
 - `_design/` holds one mockup per section of `ui.md` with a look of its
-  own, and in `general.md` the rules the mockups cannot show.
+  own, and in `general.md`, under `Look:`, the rules the mockups cannot
+  show. A mockup binds what an eye sees side by side, not the exact
+  measurements nor the sample content; `ui.md` decides the behavior.
 - `contents.md` gives each text its `Goal:` and `Constraints:`; the
   wording is free within them. The text claims nothing else than what the
   specification says, and shows only the values the interface gives after
@@ -753,7 +755,9 @@ Hand over, each point in a line or two:
    (see Late points).
 2. What changed for a user, and how to try it. The texts of `contents.md`
    added or changed, where to see each, to judge their goal and tone, and
-   the languages only an agent has checked.
+   the languages only an agent has checked. The pages whose look changed,
+   with the differences from the mockups that were kept and why, or that no
+   agent could compare them.
 3. The retrospective, from this phase and the commit bodies of the
    earlier ones, or "none":
    - Project: technical debt, architecture, what was learned, what

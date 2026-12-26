@@ -167,9 +167,10 @@ changed by its `Earlier:`:
 `design.md` and `contents.md` against `ui.md`, `api.md` and
 `outbound.md`:
 
-- [design] A mockup shows every element and variant of its `ui.md`
-  section, and nothing the section lacks; the variants of a component
-  with its own mockup are shown there, once.
+- [design] A mockup shows every element of its `ui.md` section, in each
+  look it can take, and nothing the section lacks; each frame is a state
+  that can occur. A combination of looks without a frame is no finding. The
+  looks of a component with its own mockup are shown there, once.
 - [contents] Every text an interface shows or sends, beyond what it
   states exactly, cites a section of `contents.md`. No goal or constraint
   there needs a claim that no statement makes, nor names a value of the

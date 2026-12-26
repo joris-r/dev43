@@ -125,8 +125,8 @@ Every document has one form:
   A clause of one value is still a list. The words of each document
   are in its file, in their order, each at most once per section.
 - `Statements:` is the generic clause, in any section of any
-  document, at any place in it: what no other clause fits, tagged or
-  not.
+  document but `design.md`, at any place in it: what no other clause fits,
+  tagged or not.
 - There are no `###` headings and no tables.
 
 ## Folders of one kind

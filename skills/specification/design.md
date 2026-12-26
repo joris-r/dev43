@@ -8,13 +8,18 @@ the screen width, an animation, what holds for every page.
 
 ## Form
 
-Without mockups, `design.md`, with its rules under `Statements:`.
+Without mockups, `design.md`, with only its look rules, untagged:
+
+```
+Look:
+- <What the mockups cannot show and an eye judges, e.g. a font.>
+```
 
 Once there is a mockup, `_design/` in its place:
 
 ```
 _design/
-  general.md        the look rules, titled # <domain>: general
+  general.md        the look rules, under Look:, titled # <domain>: general
   page-day.html     the mockup of Page Day of ui.md
   ...               shared files, e.g. a style sheet, sample images
 ```
@@ -26,10 +31,18 @@ style sheet.
 
 - One mockup per section of `ui.md` with a look of its own, named by the
   section's slug.
-- It shows the elements of its section and nothing more: one titled
-  frame per state, and per screen width where the look changes, with
-  real content.
-- The variants of a component are in its own mockup; a page shows it
+- It shows the elements of its section and nothing more, in titled frames
+  with real content: one per look an element can take, not per combination,
+  each a state that can occur; one per width where the layout changes, in
+  the most common state; one with difficult content, e.g. a very long title,
+  where the layout could suffer.
+- It binds what an eye sees side by side: the layout, the order, the
+  relative sizes, the colours, the fonts. Not the exact measurements, nor
+  the sample content. On behavior, `ui.md` decides.
+- A look rule repeats nothing a mockup shows. What a test can observe at a
+  reasonable cost is a tagged statement of `ui.md`, e.g. a grid that fits a
+  screen 1280 px wide.
+- The looks of a component are in its own mockup; a page shows it
   once.
 - No tags.
 - With several UIs, the mockups of each are in a folder of its name:

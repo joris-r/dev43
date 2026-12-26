@@ -139,7 +139,7 @@ depends on every domain.
 - A section holds only clauses: a word alone on its line, `Inputs:`,
   then a list, even for one value. The words of a document are in its
   file, in their order, each at most once per section. `Statements:`
-  may go anywhere.
+  may go anywhere but in `design.md`.
 - One condition, then its outcome, per line. Several conditions are a
   list under "any of:" or "all of:", whose items carry no tag.
 - Lists are numbered when their order matters, else bulleted.

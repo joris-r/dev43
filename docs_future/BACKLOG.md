@@ -10,7 +10,7 @@ Real-world feedback: see the
 - **Grammar and semantics of each document** of `docs/specification/`,
   as `ui.md`, `model.md`, `operations.md`, `migrations.md`, `api.md`,
   `outbound.md`, `security.md`, `scenarios.md`, `performance.md`,
-  `technical.md` and `contents.md` have them, one at a time.
+  `technical.md`, `contents.md` and `design.md` have them, one at a time.
   [Order](#order-of-the-grammars)
 - **Deletion in `operations.md`**: review it as `model.md` was. The
   model says what becomes of each field designating a deletable entity,
@@ -22,8 +22,8 @@ Real-world feedback: see the
   the triggers `arrival`, `start` and `every <duration>` of `ui.md`.
   Tags are never reserved.
 - **`Statements:`**, a loophole: no document relies on it, each use gets
-  a clause of its own, then it may go. Done in `api.md` and
-  `outbound.md`.
+  a clause of its own, then it may go. Done in `api.md`,
+  `outbound.md` and `design.md`.
 
 ### Text of the docs and the skills
 
@@ -42,6 +42,8 @@ Real-world feedback: see the
 ### Checks
 
 - **Soundness**: check that functions are total and well-defined.
+- **`check.py` and `_design/general.md`**: check its form, as that of
+  `design.md`. Today the script reads nothing in `_design/`.
 - **`check.py` [migrations]**: report a migration that calls a
   definition or runs an operation.
 
@@ -82,8 +84,7 @@ Real-world feedback: see the
 
 ### Order of the grammars
 
-1. `design.md`.
-2. `README.md`: what every document shares, tags, paths, clauses.
+1. `README.md`: what every document shares, tags, paths, clauses.
 
 ### Deletion in operations.md
 

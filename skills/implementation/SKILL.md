@@ -115,6 +115,11 @@ excepted:
      `showing`, and meets the constraints that can be decided. Its
      languages claim the same. A text the human wrote is reported, never
      changed.
+   - [look] For each frame of `_design/` the increment affects: put the
+     software in its state, take a screenshot, and compare it with the frame
+     and the `Look:` rules. A difference an eye sees is a finding; an exact
+     measurement or the sample content is none. Without a means to take
+     screenshots in the project, say so in the hand-over.
    - [security] Every entry point, boundary, asset or dependency the
      code adds is covered by `security.md`, and the code has none of
      the common flaws of its stack: injection, secrets in code or logs,

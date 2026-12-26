@@ -24,6 +24,8 @@ View:
 
 Statements:
 - [text] Titles are shown as plain text.
+- [fit] ./grid fits a screen 1280 px wide without scrolling sideways, up to
+  8 rooms.
 
 Events:
 - [show] On any of:

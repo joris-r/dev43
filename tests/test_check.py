@@ -2132,14 +2132,19 @@ class FileOrFolder(Project):
     """A document is a file or a folder of its kind, never both."""
 
     def test_design_md_and_design_folder(self):
-        self.write("docs/design.md", "# App: design\n\nStatements:\n- The system font.\n")
+        self.write("docs/design.md", "# App: design\n\nLook:\n- The system font.\n")
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/_design/page-board.html", "<p>Board</p>\n")
         self.assertIn("design.md and _design/: a file or a folder, never both",
                       self.check("spec", code=1))
         (self.root / "docs/design.md").unlink()
-        self.write("docs/_design/general.md", "# App: general\n\nStatements:\n- The system font.\n")
+        self.write("docs/_design/general.md", "# App: general\n\nLook:\n- The system font.\n")
         self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_the_look_rules_are_under_look(self):
+        self.write("docs/design.md", "# App: design\n\nStatements:\n- The system font.\n")
+        self.assertIn("Statements: is no clause of the anonymous section of design; its clauses: Look",
+                      self.check("spec", code=1))
 
     def test_any_kind_may_be_a_folder(self):
         (self.root / "docs/operations.md").unlink()
