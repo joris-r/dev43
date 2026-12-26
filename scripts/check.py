@@ -1537,9 +1537,10 @@ def general_of(secs):
     return tags, inputs
 
 
-def answers(name, origin, present, ran, general_tags):
+def answers(name, origin, present, ran, general_tags, replaces=False):
     """The lines of runs: one per case of each operation, unless the
-    anonymous section answers its tag; no other tag. present
+    anonymous section answers its tag; no other tag. With replaces, a
+    line may stand in place of the anonymous section's answer. present
     maps a tag to its origin; name(tag) names it in a message."""
     allowed = set()
     for op in ran:
@@ -1547,7 +1548,7 @@ def answers(name, origin, present, ran, general_tags):
         for case in op.cases:
             tag = slug(case.tag)
             if tag in general_tags:
-                if tag in present:
+                if tag in present and not replaces:
                     report("interfaces", present[tag], f"{name(tag)}: the anonymous section answers "
                            f"this case of {op.path}")
             elif tag not in present:
@@ -1718,7 +1719,8 @@ def check_ui_event(sec, it, body, ops, general_tags, sources, elements, dialogs,
         elif not CONDITION.match(conditions[tag]):
             report("interfaces", at, f"{name}/{tag}: an outcome of Invalid: is tagged with an input "
                    f"of {run}, or says When <condition>:")
-    answers(lambda tag: f"{name}/{tag}", it.origin, present.get("Outcomes:", {}), [op], general_tags)
+    answers(lambda tag: f"{name}/{tag}", it.origin, present.get("Outcomes:", {}), [op], general_tags,
+            replaces=True)
     for n in op.inputs:
         if slug(n) not in sources | listed:
             report("interfaces", it.origin, f"{name}: input {n} of {run} has no source: an element, "

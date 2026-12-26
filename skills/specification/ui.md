@@ -191,8 +191,9 @@ Runs:
     it. The elements that one names, e.g.
     `./message`, are in every section holding such a run.
 - An outcome of the anonymous section does the same for every run, its
-  text included: a run needing another keeps its own clause, which
-  replaces it. It is cited per run: `./<event>/<tag>`.
+  text included: a run needing another gives its own, under
+  `Outcomes:` or `No answer:`, and the shared one does not apply to it.
+  It is cited per run: `./<event>/<tag>`.
 - Every case is named: no outcome stands for "all other cases".
 - An outcome runs no operation: a follow-up does.
 

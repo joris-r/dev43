@@ -1062,9 +1062,11 @@ class Interfaces(Project):
         self.assertIn("/ui/page-board/show/gone is no case of /boards/operations/show-board",
                       self.ui("  - [shown]\n", "  - [gone]\n    - closes\n  - [shown]\n"))
 
+    def test_a_run_replaces_an_outcome_of_the_anonymous_section(self):
+        self.assertIn("All checks pass.",
+                      self.ui("  - [renamed]\n", "  - [unauthenticated]\n    - closes\n  - [renamed]\n", code=0))
+
     def test_the_anonymous_section_answers_an_inherited_case(self):
-        self.assertIn("/ui/dialog-rename/save-click/unauthenticated: the anonymous section answers this case",
-                      self.ui("  - [renamed]\n", "  - [unauthenticated]\n    - closes\n  - [renamed]\n"))
         self.write("docs/ui.md", UI.replace("Outcomes:\n- [unauthenticated] Goes to the page Sign in.\n", ""))
         self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
 

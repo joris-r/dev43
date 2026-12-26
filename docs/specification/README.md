@@ -249,7 +249,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `- [member], [other]`, each keeping its own path. What is not a
   case, e.g. no answer in `ui.md`, has a clause of its own. In the
   anonymous section, the answer to a case holds for every operation
-  with a case of that tag, in place of its line: it suits a guard
+  with a case of that tag, in place of its line; in `ui.md`, except
+  for a run with a line of its own for that tag. It suits a guard
   several operations share, e.g. `[unauthenticated]`.
 - The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations

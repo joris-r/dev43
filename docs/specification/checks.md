@@ -99,7 +99,8 @@ script.
     `Delivery:` are only in a send.
   - The answers of a run are tagged with exactly the cases of its
     operation, cases with the same answer sharing its line, each tag
-    its own path; a case the anonymous section answers has no line.
+    its own path; a case the anonymous section answers has no line,
+    except in `ui.md`, where a line of its own replaces that answer.
     An outcome of the anonymous section of `ui.md` also resolves under
     each event that runs an operation, `./<event>/<tag>`; only its own
     path needs a test.
