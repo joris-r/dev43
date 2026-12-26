@@ -34,6 +34,16 @@ Below, docs/ and docs_future/ name these folders.
   check.py render <feature> [<out dir>] [--to <n>]   docs/ with the
                                   feature applied, up to n.patch, in a
                                   new temporary folder by default
+  check.py recite <feature> [--write] [<file or dir>...]   the citations
+                                  of the tests against the feature's
+                                  paths.txt, one line per path that
+                                  moves: `<old> -> <new>`, `<old> ->
+                                  <new>, <new>`, `<old> -> none`, or
+                                  `<old>/* -> <new>/*`; reports the
+                                  paths that move without a line;
+                                  with --write, once the patches are
+                                  integrated, rewrites the citations
+                                  with one new path and lists the others
   check.py render-legacy <feature> [<out dir>]   a feature in the
                                   `×`/`…` form of Dev43 4.12 applied,
                                   for the migration to 4.13
@@ -44,7 +54,7 @@ docs/ with the patches before it.
 
 `--base` is the last commit before the increment (default: HEAD); it
 sets which operations count as changed, and for `impacted`, which
-paths. `tests` and `impacted` read the comments,
+paths. `tests`, `impacted` and `recite` read the comments,
 quoted text left out, of the given files, or by default of every
 tracked or untracked file outside docs/ and docs_future/ whose path
 contains "test".
@@ -148,7 +158,7 @@ FIELDS = re.compile(r"(?:\.[^\W\d_][\w-]*)*$")
 # The documents that define or call definitions.
 DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "security", "performance"}
 # The shapes of an increment of an outline that does not change docs/.
-NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|fix)`")
+NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|fix|migrate)`")
 # A done increment of an outline keeps its number: `<n>. <Name> done`.
 DONE = re.compile(r"^\s*\d+\.\s+[^:]*\sdone\.?\s*$")
 ENTRY = re.compile(r"^(\d+)\.\s")
@@ -2740,26 +2750,28 @@ def expand(paths):
 COMMENT = re.compile(r"#|//|/\*|<!--|^\s*\*")
 
 
-def comments(lines):
-    """The comment of each line, "" for none: after `#` or `//`, or
-    inside `/* */` or `<!-- -->`. Tests cite paths in a comment."""
+def comment_spans(lines):
+    """Where the comment of each line is, (start, end), empty for none:
+    after `#` or `//`, or inside `/* */` or `<!-- -->`. Tests cite paths
+    in a comment."""
     block = False
     for text in lines:
-        if block:
-            end = re.search(r"\*/|-->", text)
-            block = not end
-            yield text[:end.start()] if end else text
-            continue
-        m = COMMENT.search(text)
-        if not m:
-            yield ""
-            continue
-        rest = text[m.end():]
-        if m.group(0) in ("/*", "<!--"):
-            end = re.search(r"\*/|-->", rest)
-            block = not end
-            rest = rest[:end.start()] if end else rest
-        yield rest
+        start = 0
+        if not block:
+            m = COMMENT.search(text)
+            if not m:
+                yield 0, 0
+                continue
+            start, block = m.end(), m.group(0) in ("/*", "<!--")
+        end = re.compile(r"\*/|-->").search(text, start) if block else None
+        block = block and not end
+        yield start, end.start() if end else len(text)
+
+
+def comments(lines):
+    """The comment of each line, "" for none."""
+    for text, (start, end) in zip(lines, comment_spans(lines)):
+        yield text[start:end]
 
 
 def cmd_tests(args):
@@ -2896,6 +2908,131 @@ def cmd_impacted(args):
         print(f)
 
 
+# recite
+
+PATHS = "paths.txt"   # in the folder of a feature: its paths that move
+MOVE = re.compile(r"^(/\S+)\s+->\s+(.+?)\s*$")
+
+
+def read_moves(path):
+    """The moves of the table, old path -> (its new paths, its origin). A
+    line is `<old> -> <new>`, several new paths separated by commas, or
+    `none`; `<old>/* -> <new>/*` moves every path below."""
+    moves = {}
+    for text, origin in read_lines(path):
+        if not text.strip() or text.startswith("#"):
+            continue
+        m = MOVE.match(text)
+        new = [n.strip() for n in m.group(2).split(",")] if m else []
+        if not m or (new != ["none"] and not all(n.startswith("/") for n in new)):
+            report("recite", origin, "a line is `<old> -> <new>`, `<old> -> <new>, <new>` or `<old> -> none`")
+        elif any(p.endswith("/*") for p in (m.group(1), *new)) and not (
+                len(new) == 1 and m.group(1).endswith("/*") and new[0].endswith("/*")):
+            report("recite", origin, "`/*` stands at the end of both paths, with one new path")
+        elif m.group(1) in moves:
+            report("recite", origin, f"{m.group(1)} has two lines")
+        else:
+            moves[m.group(1)] = ([] if new == ["none"] else new, origin)
+    return moves
+
+
+def moved(path, moves):
+    """The new paths of a path, and the origin of its line: its own, else
+    the longest `/*` above it; None when it has none."""
+    if path in moves:
+        return moves[path]
+    above = path
+    while above := above.rpartition("/")[0]:
+        if f"{above}/*" in moves:
+            (new,), origin = moves[f"{above}/*"]
+            return [new[:-1] + path[len(above) + 1:]], origin
+    return None
+
+
+def rewrite(lines, moves, by_hand):
+    """The lines, line ends kept, each citation with one new path
+    rewritten; by_hand(n, path, new) for one with several or none. A line
+    that only repeats a citation of the comment lines above it is dropped
+    when the rewriting made it so."""
+    out, above = [], {}   # the paths cited alone on a comment line, to whether rewritten
+    for n, (text, (start, end)) in enumerate(zip(lines, comment_spans(lines)), 1):
+        shown = QUOTED.sub(lambda m: '"' * len(m.group(0)), text[start:end])
+        new_text, last, changed = text[:start], 0, False
+        for m in TEST_CITE.finditer(shown):
+            found = moved(m.group(0), moves)
+            if not found:
+                continue
+            if len(found[0]) != 1:
+                by_hand(n, m.group(0), found[0])
+                continue
+            new_text += text[start + last:start + m.start()] + found[0][0]
+            last, changed = m.end(), changed or found[0][0] != m.group(0)
+        new_text += text[start + last:]
+        alone = text[:start].strip() in ("#", "//", "*") and TEST_CITE.fullmatch(
+            new_text[start:].strip())
+        if not alone:
+            above = {}
+        elif alone.group(0) in above and (changed or above[alone.group(0)]):
+            continue
+        else:
+            above[alone.group(0)] = changed
+        out.append(new_text)
+    return out
+
+
+def cmd_recite(args):
+    """Checks the table of a feature against the citations of the tests and
+    docs/ with the feature applied; with --write, rewrites them."""
+    need_git()
+    feature = feature_dir(args.feature)
+    table = feature / PATHS
+    if not table.is_file():
+        sys.exit(f"No {table.as_posix()}.")
+    if args.write and patches(feature):
+        sys.exit(f"{feature.as_posix()} still has patches: integrate them first.")
+    moves = read_moves(table)
+    tree = worktree_tree()
+    for _, patch, tree in stack(feature, tree):
+        if tree is None:
+            sys.exit(f"{patch.as_posix()} does not apply.")
+    indexes = []
+    capture(lambda: indexes.extend((Index(load_tree(DOCS)), Index(load_git_tree(tree, DOCS.as_posix())))))
+    after = indexes[1]
+    known = {t.strip("/").split("/")[0] for i in indexes for t in (*i.targets, *i.domains)}
+    known |= {old.split("/")[1] for old in moves}
+    for new, origin in moves.values():
+        for path in new:
+            if not path.endswith("/*") and path not in after.targets:
+                report("recite", origin, f"{path} does not resolve")
+    if args.write and findings:   # a wrong table rewrites nothing
+        return
+    count = 0
+    for f in expand(args.files) if args.files else default_test_files():
+        try:
+            text = f.read_bytes().decode("utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        lines = text.splitlines(keepends=True)
+        for n, comment in enumerate(comments(lines), 1):
+            for c in TEST_CITE.findall(QUOTED.sub("", comment)):
+                found = moved(c, moves)
+                if not found:
+                    if c.split("/")[1] in known and c not in after.targets:
+                        report("recite", (f.as_posix(), n), f"{c} moves, and has no line in {PATHS}")
+                elif any(new not in after.targets for new in found[0]):
+                    report("recite", (f.as_posix(), n), f"{c} becomes {', '.join(found[0])}, which does not resolve")
+        if args.write:
+            def by_hand(n, path, new):
+                report("recite", (f.as_posix(), n), f"{path}: choose by hand, "
+                       + (f"among {', '.join(new)}" if new else "its statement is gone"))
+            written = "".join(rewrite(lines, moves, by_hand))
+            if written != text:
+                f.write_bytes(written.encode("utf-8"))
+                count += 1
+    if args.write:
+        print(f"{count} file(s) rewritten. Run it once: a second run would move a path twice.")
+
+
 def read_config(root):
     """The folders declared by root/.dev43.toml, checked."""
     path = root / CONFIG
@@ -2968,6 +3105,10 @@ def main():
     render.add_argument("feature")
     render.add_argument("out", nargs="?")
     render.add_argument("--to", type=int)
+    recite = sub.add_parser("recite")
+    recite.add_argument("feature")
+    recite.add_argument("--write", action="store_true")
+    recite.add_argument("files", nargs="*")
     legacy = sub.add_parser("render-legacy")
     legacy.add_argument("feature")
     legacy.add_argument("out", nargs="?")
@@ -2975,9 +3116,9 @@ def main():
     global TOP, DOCS_GIT, PREFIX, DOCS, FUTURE
     root, DOCS, FUTURE = project_root()
     # the paths given are read from where the script runs, before moving to the root
-    if args.cmd in ("tests", "impacted"):
+    if args.cmd in ("tests", "impacted", "recite"):
         args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
-    if args.cmd in ("open", "integrate", "render", "render-legacy"):
+    if args.cmd in ("open", "integrate", "render", "recite", "render-legacy"):
         if Path(args.feature).is_dir():
             args.feature = os.path.relpath(Path(args.feature).resolve(), root)
         if getattr(args, "out", None):
@@ -2990,13 +3131,13 @@ def main():
         rel = root.relative_to(TOP).as_posix()
         PREFIX = "" if rel == "." else rel + "/"
     {"spec": cmd_spec, "tests": cmd_tests, "impacted": cmd_impacted, "open": cmd_open, "save": cmd_save,
-     "integrate": cmd_integrate, "render": cmd_render,
+     "integrate": cmd_integrate, "render": cmd_render, "recite": cmd_recite,
      "render-legacy": cmd_render_legacy}[args.cmd](args)
     for check, file, line, message in notices:
         print(f"Notice [{check}] {file}:{line}: {message}")
     for check, file, line, message in findings:
         print(f"[{check}] {file}:{line}: {message}")
-    if findings or args.cmd in ("spec", "tests"):
+    if findings or args.cmd in ("spec", "tests", "recite"):
         print(f"{len(findings)} finding(s)." if findings else "All checks pass.")
     sys.exit(1 if findings else 0)
 

@@ -1,70 +1,318 @@
 ---
 name: migrate
-description: Dev43 migration of a project to the current form, from the last version of Dev43 4 or from an earlier minor version of Dev43 5. Loaded by dev43:core when the major or minor version of the project's Dev43 trailer is lower than the plugin's. Rewrites the specification and the tests' citations, without changing any decision.
+description: Dev43 migration of a project to the current form, from the last version of Dev43 4, or from an earlier version or beta of Dev43 5. Loaded by dev43:core when the major or minor version of the project's Dev43 trailer is lower than the plugin's, or while a migration is under way; the human may also ask for it, e.g. after an update of a beta. Rewrites the specification, in place or patch by patch in docs_future/, then the tests' citations, and the tests and code of the behaviors the human agreed to simplify.
 ---
 
 # Migration
 
 Load `dev43:core` first if it is not loaded.
 
-Goal: the specification in the current form, every decision kept, and
-the tests citing it. A migration changes the form, never a decision,
-except the deletions the human approves. A statement the current form
-requires and the old one left open states the current behavior of the
-code, marked `@dev43:unsure` for the human. A line that only gives the
-form (inputs, types, the state concept) needs no mark.
+Goal: the specification in the current form, short and closed, the
+tests citing it, and the code following it. What the human cares about
+is kept. A detail of v4 that would cost much to write in the current
+form is not: propose a simpler behavior (see
+[Behavior](#behavior)).
 
 ## Start
 
 - The migration starts in Pause. If an increment is in progress,
-  finish it under the old rules first, then migrate.
+  finish it under the old rules first. No other increment runs until the
+  migration ends.
 - A project on Dev43 3, or on Dev43 4 before 4.17, first updates to
   4.17 with the Dev43 4 plugin, whose `dev43:migrate` holds those
   steps.
-- Propose it as one increment of shape `migrate`, whatever the size,
-  with phases Specification and Tests, then Implementation only if a
-  new test fails. Its gates: Specification Exploration, where the
-  human rules on the decisions a step raises, and Specification
-  Verification, where the human reviews the whole changed
-  specification.
-- The [steps](#steps) after the project's version, in order, in the
-  same increment.
-- On `next`, the commits of the increment record `Dev43:` the new
-  plugin version.
+- Read the [steps](#steps) after the project's version. From a beta of
+  the plugin's version, take those whose earlier form is still in
+  `docs/`.
+- When no step applies, tell the human what changed and record the new
+  version in your next commit, without an increment.
+- Measure the gap: the findings of `check.py spec`, and the documents to
+  rewrite. Then propose, with the numbers, one of:
+  - [In one increment](#in-one-increment), when one session can hold it:
+    a few findings, no `ui.md` to rewrite.
+  - [By patches](#by-patches), otherwise.
+- `Dev43:` keeps the earlier version until the last commit of the
+  migration, which records the plugin's. So a fresh session comes back
+  here; it reads the trailers of the last commit, and the outline if
+  there is one, to know what is next.
+
+## In one increment
+
+One increment of shape `migrate`, edited in `docs/`: phases Specification
+and Tests, and Implementation if a behavior changes. Its gates:
+Specification Exploration, if a step or a behavior raises a decision, and
+Specification Verification. Then [Tests](#tests) and
+[Implementation](#implementation), below.
+
+## By patches
+
+The feature `docs_future/migration-<major>/`, in the form of
+[future.md](../specification/future.md). `docs/`, the tests and the code
+stay as they are until the landing. The feature holds:
+
+- `BACKLOG.md`: its `## Outline`, one increment per patch then the
+  landing, `<n>. Landing: ` with its shape `migrate`; and
+  `## Changes of behavior`, one line each: the current path, what the
+  software does today, what it will do;
+- `<n>.patch`, one per subject. An increment whose patch exists is
+  written;
+- `paths.txt`, each path of the current `docs/` that a test cites and
+  that moves, one per line:
+
+  ```
+  # core/operations.md
+  /core/operations/sign-in/wrong -> /core/operations/sign-in/refused
+  /core/operations/general/manager -> /core/operations/add-member/manager, /core/operations/change-role/manager
+  /core/operations/general/one-at-a-time -> none
+  /core/ui/header/* -> /core/ui/component-header/*
+  ```
+
+  A line of its own wins over a `/*` one. The new path is that of the
+  last patch: when a later patch moves it again, change the line.
+
+### The patches
+
+Propose the outline in Planning, in this order, each patch small enough
+for one session and one review by the human:
+
+1. `README.md`, `technical.md` and `model.md`, the domains the others
+   depend on first;
+2. `operations.md` and `migrations.md`, one patch per domain when they
+   are large;
+3. `ui.md`, `api.md` and `outbound.md`: the smallest domain first, to
+   try the form, then one patch per domain, or more for a large one;
+4. `security.md`, `contents.md`, the design and `scenarios.md`.
+
+Each is an increment of shape `specify-future`, in a session of its own.
+Its gates: Specification Exploration and Specification Verification.
+
+- Read only: the current documents it rewrites, `docs/` with the earlier
+  patches where they cite it, the feature's `BACKLOG.md`, and the files of
+  `dev43:specification` for the documents it writes. Look in the code only
+  to answer a question.
+- In Exploration, raise the decisions of the steps and the simpler
+  behaviors, one at a time, starting with those that shorten the most.
+- In Production, `check.py open <feature> <n>`, write the documents,
+  `check.py save`. Add the paths that move to `paths.txt`, and the changes
+  to `## Changes of behavior`.
+- Verification is that of `dev43:specification`, but for this:
+  - Run `check.py spec` while the patch is open. Its findings in the
+    documents already rewritten are fixed, but for a path into a document
+    a later patch rewrites. The others wait for their patch, and
+    [open] and [overlap] are expected then. At the last patch, only these
+    two remain.
+  - `check.py recite <feature>` passes: each path that a test cites and
+    that moved has its line.
+  - [soundness] runs once, at the last patch, on the whole of
+    `docs/` rendered with the feature: one agent per domain, then one on
+    the top level.
+  - [kept] An agent in a fresh context compares the current documents
+    with the new ones: each statement of behavior is kept, is in
+    `## Changes of behavior`, or is said elsewhere; the new documents add
+    no behavior that is neither there nor marked.
+  - The human reads the new documents as they are, by
+    `/dev43:open <feature> <n>`: the diff of a rewritten document says
+    little. Hand over the changes of behavior and the marks, not the
+    mapping of the paths.
+
+When a subject does not fit the current form, stop: it is a point for the
+plugin. Give the human the issue (see `dev43:core`, Final review). Once
+the plugin is fixed, correct the patches already written before going on.
+
+### The landing
+
+One increment of shape `migrate`, phases Specification, Tests, and
+Implementation if a behavior changes. The human reviewed all of it in the
+patches: no gate but the final review.
+
+- Specification: `check.py integrate <feature>` until no patch is left,
+  each written `<Name> done` in the outline. `check.py spec` has no
+  finding. A new decision is a late point.
+- Tests, then Implementation, as below. The last phase deletes the
+  feature, and moves its open points to `docs_future/BACKLOG.md`.
+
+## Behavior
+
+A migration is the time to drop what only describes an accident of the
+code: a race, an order nobody chose, a message that lives a little
+longer. When a v4 statement is awkward to write in the current form:
+
+- a simpler behavior would do: propose it, with what a user would lose
+  and what the specification saves. If the human refuses it, keep the
+  behavior, and write it;
+- v4 left the case open: take the simplest sensible behavior, the
+  code's when it is that simple; mark it if the human would care;
+- v4 describes a bug: write the right behavior, on the human's word;
+- a need or an improvement that shortens nothing: an entry in
+  `docs_future/BACKLOG.md`.
+
+Never change a behavior in silence: each change is agreed by the human,
+and listed, in `## Changes of behavior` or, in one increment, in the
+commit body.
+
+A line that only gives the form (inputs, types) needs no mark.
 
 ## Steps
 
-Each step brings `docs/` and `docs_future/` to the form of the
-`dev43:specification` skill on one point. A rule the step does not
-name is unchanged. Changes of the process alone (gates, the scope of
-an increment, the checks) need no step. When no step applies, tell
-the human what changed and record the new version in your next
-commit, without an increment.
+Each step brings `docs/` to the form of the `dev43:specification` skill:
+read its file for each document you rewrite. The steps say only where the
+earlier form goes. A rule they do not name is unchanged. Changes of the
+process alone (gates, the scope of an increment, the checks) need no step.
 
 ### To 5.0
 
-Not written yet: stop, and tell the human that the migration to 5 is
-not ready.
+Every document:
+
+- `Statements:` goes: each statement moves to the clause that fits it.
+- An untagged definition becomes a function, with its tag and signature,
+  and its uses become calls. One that only shortens a sentence, or is
+  used once, is written out instead.
+- A domain named after a document, e.g. `model`, takes another name.
+- `- <case>: unspecified.`, in partial mode, becomes a tagged numbered
+  case, `When <case>: unspecified.`, with `Unspecified.` in each interface
+  running the operation.
+
+`README.md`:
+
+- `overview.md` goes into it: `Purpose:` and `Non-goals:`. What a domain
+  is for goes to its `Purpose:`, when needed.
+
+`technical.md`:
+
+- With one part, no `##`: their content goes to the clauses of the
+  anonymous section. With several, one `##` per part, `Runs on:` in each
+  domain in place of `The operations run on …`, and `Part:` in each
+  interface.
+- The test and quality policy goes to `Test levels:`, `Test budget:`,
+  `Test rules:` and `Checks:`. `Audit:` goes to `Checks:`.
+- `Messages:` goes: the interfaces give the messages.
+- A `!` tag stays only on a rule another document cites, under
+  `Conventions:` or `Stack:`. What a test can observe through an interface
+  moves to that interface.
+
+`model.md`:
+
+- The state comes first, named after the domain, `State` at the top
+  level.
+- A thing with an identity of its own takes `Entity:` in place of
+  `Fields:`, and loses its `id` unless something shows or receives it.
+  `Values:` becomes `One of:`.
+- A field that designates an entity that can be deleted says what becomes
+  of it, and each effect that deletes the entity names the change.
+
+`operations.md`:
+
+- `All operations:` and `Shared rules:` go. A condition becomes a
+  definition of `model.md`, called by a guard in a case of the same tag in
+  each operation. What only checks the type of an input goes: the type
+  says it, and the interface answers. An effect several operations share
+  becomes an operation that they run.
+- `Then:` goes: each effect moves into the cases it follows.
+- A case is `When <condition>`, then its `Effect:` and `Result:`. "refused"
+  goes: a case without effect refuses, and its message is in the
+  interfaces.
+- The caller and `now` become inputs.
+- `HTTP:` becomes the `Call:` of `api.md`; `Trigger:`, a call of `api.md`
+  with its `Trigger:`; `Command:` of a `ui.md`, a `Call:` of `api.md`.
+- An operation run once on stored data, `Trigger: once`, becomes a
+  migration of `migrations.md`: its `Trigger:` becomes `Earlier:`,
+  chained by `After:`. What it applied from another operation is written
+  out. This is a change of form, so the rule that a released migration is
+  never edited does not stop it.
+- An email or a call an operation sends becomes a send of `outbound.md`,
+  `After:` its case. A send that fails no longer refuses the operation:
+  a case that relied on it, e.g. `[not-sent]`, is a change of behavior to
+  propose, the screen offering to send again instead.
+- `Extends:`, for the operation of another domain with the same name,
+  becomes `Refines:`, which lists every case. Otherwise it goes: its cases
+  become the operation's own guards. An operation run by nothing, there
+  only to be extended, is deleted; the threats citing its cases cite the
+  case of each operation.
+
+`ui.md`:
+
+- Each `##` is a `Page`, a `Dialog` or a `Component`, and its path takes
+  that word. The rest is rewritten, not converted: `Shows:` to `View:`
+  and `Rules:`, `Actions:` to `Events:`, `Reads:` to a run on arrival.
+- What holds for every section goes to the anonymous section: `Rules:`,
+  `Outcomes:` and `No answer:`.
+- An outcome takes the tag of the case it answers.
+- `Mockup:` goes: a mockup takes the name of its section.
+- `<area> shows ./<element>` becomes `shows only`, naming the children
+  shown, without those that wait for a value, e.g. an error message.
+- A refresh on `close of <dialog>`, after a run of the dialog, becomes a
+  follow-up of its outcome.
+- When the server renders the pages and their calls serve them only, no
+  `api.md` describes each call. What holds for every call, e.g. one from
+  another site is refused, goes to an `api.md` with only its anonymous
+  section; the status of a page, to its `Rules:`.
+
+`api.md` and `outbound.md`, from a beta: what holds for every call goes
+to `Format:`, `Invalid:`, `Failure:` or `Delivery:`.
+
+`security.md`:
+
+- `Actors:` moves to the anonymous section, once each, with its `Trust:`.
+  Each boundary has `Exposes:`, from what its `Actors:` and threats said.
+- Each pair of `Exposes:` without a threat or trust is an open point, for
+  the human.
+
+`contents.md`, the design, `scenarios.md`:
+
+- `Structure:` and what binds in `Example:` go to `Constraints:`. The
+  values a text shows go to the interface.
+- `design.md` with mockups becomes `_design/general.md`, its rules under
+  `Look:`.
+- `Threat:` becomes `Plays:`.
+
+`docs_future/`:
+
+- An increment of shape `direct` becomes `code-only`.
+- A feature other than the migration: its patches no longer apply.
+  Before the landing, `check.py render` it in a temporary folder; after
+  it, write each patch again from there.
 
 ## Tests
 
-- Existing tests change only their citations: each moved path becomes
-  the paths of what the test checks.
-- Each tag without a test gets one, written as in `dev43:tests`. It
-  checks the current behavior, so it passes on the current code; one
-  that fails is a counterexample, to raise to the human.
-- Verification is that of `dev43:tests`, with one more agent check:
-  - [citations] Each changed citation names what its test checks.
+As in `dev43:tests`, but for this:
 
-  [faithful], [cases] and [level] apply only to the new tests. A gap
-  in the coverage of existing tests is proposed as an entry in
+- By patches, start with `check.py recite <feature> --write`, once: it
+  rewrites each citation that has one new path, and lists the others.
+  For these, read the test and cite what it checks. In one increment,
+  rewrite them by hand.
+- A test changes only its citations, unless it checks a changed
+  behavior: then it follows the new statement. A test whose statement is
+  gone, and that checks nothing else, is deleted.
+- Each tag without a test gets one. On a changed behavior, it fails
+  before Implementation. On any other, it passes on the current code; one
+  that fails is a counterexample, to raise to the human.
+- When the work is too large for one context, several phase agents share
+  the phase, one domain each, one after the other, the top level last.
+  Each checks its own part, then commits it as
+  `[<increment>] Tests (<domain>)`, Next still `Tests`, the body listing
+  the citations left to the others; the first also commits what `recite`
+  rewrote everywhere. A fresh session reads in these commits which domains
+  are done. The last one runs the checks of the whole phase and makes the
+  exit commit.
+- The checks [faithful], [cases] and [level] apply only to the new and
+  changed tests, with one more agent check:
+  - [citations] Each citation chosen by hand names what its test checks.
+
+  A gap in the coverage of existing tests is proposed as an entry in
   `docs_future/BACKLOG.md`.
 
 ## Implementation
 
-Only if a new test fails and the human decides the code is wrong: fix
-the code, as in `dev43:implementation`.
+Only for the changed behaviors, or when a new test fails and the human
+decides the code is wrong: as in `dev43:implementation`. The code that
+only served a dropped behavior goes with it.
 
 ## Exit
 
-The final review (see `dev43:core`, Final review).
+The final review (see `dev43:core`, Final review). Hand over also:
+
+- the changes of behavior, each with how to see it;
+- the rules of the project's `CLAUDE.md` that name something gone (a
+  clause, a document, a path); the human rewords them.
+
+The last commit records `Dev43:` the plugin's version.

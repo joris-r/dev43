@@ -2422,5 +2422,110 @@ class Impacted(Project):
         self.assertEqual("tests/test_add.py\n", self.check("impacted", "--base", base))
 
 
+class Recite(Project):
+    """The citations of the tests follow the paths.txt of a feature."""
+    NEW = OPERATIONS.replace("## Add", "## Create").replace("[adds]", "[creates]")
+    TABLE = "# moved\n/operations/add/* -> /operations/create/*\n/operations/add/adds -> /operations/create/creates\n"
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs_future/remove/BACKLOG.md", BACKLOG)
+        self.write("docs_future/remove/paths.txt", self.TABLE)
+        self.commit()
+        self.check("open", "remove", "1")
+        self.write("docs/operations.md", self.NEW)
+        self.check("save")
+
+    def land(self):
+        self.check("integrate", "remove")
+
+    def table(self, text):
+        self.write("docs_future/remove/paths.txt", text)
+
+    def test_a_complete_table_passes_before_the_landing_and_writes_nothing(self):
+        self.assertIn("All checks pass.", self.check("recite", "remove"))
+        self.assertEqual(TEST, self.read("tests/test_add.py"))
+
+    def test_a_path_that_moves_without_a_line_is_reported(self):
+        self.table("")
+        self.assertIn("tests/test_add.py:1: /operations/add/adds moves, and has no line in paths.txt",
+                      self.check("recite", "remove", code=1))
+
+    def test_a_new_path_that_does_not_resolve_is_reported(self):
+        self.table("/operations/add/adds -> /operations/create/nothing\n")
+        self.assertIn("paths.txt:1: /operations/create/nothing does not resolve",
+                      self.check("recite", "remove", code=1))
+        self.table("/operations/add/* -> /operations/create/*\n")
+        self.assertIn("/operations/add/adds becomes /operations/create/adds, which does not resolve",
+                      self.check("recite", "remove", code=1))
+
+    def test_a_malformed_line_is_reported(self):
+        self.table("/operations/add/adds /operations/create/creates\n")
+        self.assertIn("paths.txt:1: a line is", self.check("recite", "remove", code=1))
+        self.table("/operations/add/* -> /operations/create\n")
+        self.assertIn("stands at the end of both paths", self.check("recite", "remove", code=1))
+        self.table(self.TABLE + "/operations/add/adds -> none\n")
+        self.assertIn("has two lines", self.check("recite", "remove", code=1))
+
+    def test_write_waits_for_the_patches(self):
+        self.assertIn("still has patches", self.check("recite", "remove", "--write", code=1))
+        self.assertEqual(TEST, self.read("tests/test_add.py"))
+
+    def test_write_rewrites_the_comments_alone_and_keeps_the_rest(self):
+        self.land()
+        self.write("tests/test_add.py", 'a = "/operations/add/adds"  # /operations/add/adds, "/operations/add/adds"\r\n'
+                   "/* /operations/add/adds */ b = '/operations/add/adds'\n# /other/path")
+        self.check("recite", "remove", "--write")
+        with open(self.root / "tests/test_add.py", newline="") as f:
+            self.assertEqual('a = "/operations/add/adds"  # /operations/create/creates, "/operations/add/adds"\r\n'
+                             "/* /operations/create/creates */ b = '/operations/add/adds'\n# /other/path", f.read())
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_write_moves_every_path_below(self):
+        self.write("docs/operations.md", self.NEW.replace("creates", "adds"))
+        self.git("rm", "-q", "--cached", "docs_future/remove/BACKLOG.md")
+        (self.root / "docs_future/remove/1.patch").unlink()
+        self.table("/operations/add/* -> /operations/create/*\n")
+        self.check("recite", "remove", "--write")
+        self.assertIn("# /operations/create/adds", self.read("tests/test_add.py"))
+
+    def test_two_paths_that_trade_places(self):
+        self.write("docs/operations.md", OPERATIONS + "- [other] Effect: nothing.\n")
+        (self.root / "docs_future/remove/1.patch").unlink()
+        self.table("/operations/add/adds -> /operations/add/other\n/operations/add/other -> /operations/add/adds\n")
+        self.write("tests/test_add.py", "# /operations/add/adds\n# /operations/add/other\n")
+        self.check("recite", "remove", "--write")
+        self.assertEqual("# /operations/add/other\n# /operations/add/adds\n", self.read("tests/test_add.py"))
+
+    def test_a_citation_repeated_by_the_rewriting_is_dropped(self):
+        self.land()
+        self.table(self.TABLE + "/operations/add/old -> /operations/create/creates\n")
+        self.write("tests/test_add.py", "    # /operations/add/adds\n    # /operations/add/old\n    def test(): pass\n"
+                   "    # /operations/add/old\n    def test_2(): pass\n")
+        self.check("recite", "remove", "--write")
+        self.assertEqual("    # /operations/create/creates\n    def test(): pass\n"
+                         "    # /operations/create/creates\n    def test_2(): pass\n", self.read("tests/test_add.py"))
+
+    def test_a_path_with_several_or_no_new_path_is_left_by_hand(self):
+        self.land()
+        for new, message in (("/operations/create/creates, /operations/create",
+                              "choose by hand, among /operations/create/creates, /operations/create"),
+                             ("none", "choose by hand, its statement is gone")):
+            self.table(f"/operations/add/adds -> {new}\n")
+            self.assertIn(f"tests/test_add.py:1: /operations/add/adds: {message}",
+                          self.check("recite", "remove", "--write", code=1))
+            self.assertEqual(TEST, self.read("tests/test_add.py"))
+
+    def test_a_wrong_table_writes_nothing(self):
+        self.land()
+        self.table(self.TABLE + "/operations/add/old -> /operations/nothing\n")
+        self.check("recite", "remove", "--write", code=1)
+        self.assertEqual(TEST, self.read("tests/test_add.py"))
+
+    def test_the_landing_is_an_increment_of_the_outline_without_a_patch(self):
+        self.write("docs_future/remove/BACKLOG.md", BACKLOG + "2. Landing: `migrate`, the patches land.\n")
+        self.assertNotIn("[outline]", self.check("spec", code=None))
+
+
 if __name__ == "__main__":
     unittest.main()

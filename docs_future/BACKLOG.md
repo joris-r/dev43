@@ -7,9 +7,10 @@ Real-world feedback: see the
 
 ### Migration
 
-- **Migration to 5**, as steps of `dev43:migrate`, under its
-  `### To 5.0`, in place of the guard that stops there.
-  [Steps](#migration-to-5)
+- **Trial on tool-lending** (`/home/joris/DEV/perso/tool-lending/`), in
+  one increment, by the human; fix what it shows.
+- **Trial on Gilda** (`/home/joris/DEV/perso/gilda/`), by patches, by the
+  human; fix what it shows. Then 5.0.0.
 
 ## Later
 
@@ -24,6 +25,8 @@ Real-world feedback: see the
   database, whose copies may lag. Today all the parts share one state.
   With it, a send from one to the other, its answers checked against the
   call of `api.md`, as `outbound.md` had until beta 56.
+- **Failed send on screen**: `ui.md` or `api.md` reacting to the failure
+  of a send of `outbound.md`, e.g. "We couldn't send the code."
 - **Patterns**: the shapes of `docs/specification/patterns.md` as a
   plugin file the specification skill offers.
 - **Server-rendered UI**, e.g. htmx: how `api.md` answers with HTML
@@ -32,41 +35,3 @@ Real-world feedback: see the
   parallel effects, running an operation) on a case study.
 - **Soundness bench**, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
-
-## Details
-
-### Migration to 5
-
-- **Paths that move**, e.g. a threat under a `###` group: rewrite their
-  citations. `check.py` reports each one left.
-- **`Statements:`** goes: the rules on the elements of `ui.md` become
-  `Rules:`, each tagged; elsewhere each statement moves to the clause
-  that fits it, e.g. what a domain is for to `Purpose:`, what holds for
-  every call to `Format:` or `Invalid:`, a look rule to `Look:`.
-- **An effect that deletes an entity** also names the change of each field
-  that designates it, or a refinement does in another domain.
-- **A domain named after a document**, e.g. `model`, takes another name.
-- **Shape `direct`** of an outline increment becomes `code-only`.
-- **An operation run once on stored data**, e.g. Gilda's
-  `## Migrate <x>` with `Trigger: once`, becomes a migration of
-  `migrations.md`: its `Trigger:` becomes `Earlier:`, chained by
-  `After:`.
-- **`Extends:`**
-  - For the operation of another domain with the same name, it becomes
-    `Refines:`.
-  - Otherwise it goes: its cases become the operation's own guards, a
-    condition several share a definition of `model.md`.
-  - An operation run by nothing, there only to be extended, is deleted.
-    The threats citing its cases cite the case of each operation.
-- **`- <case>: unspecified.`**, in partial mode, becomes a tagged
-  numbered case, `When <case>: unspecified.`, with its line
-  `Unspecified.` in each interface running the operation.
-- **`The operations run on …`** in `technical.md` becomes `Runs on:` in
-  that of each domain, each part gets its `##`, and each interface its
-  `Part:`; with one part, the item goes. A path `/technical/general/<tag>` moves with its
-  rule.
-- **`<area> shows ./<element>`** in `ui.md` becomes `shows only`, naming
-  the children shown, without those that wait for a value, e.g. an error
-  message.
-- **A refresh on `close of <dialog>`** in `ui.md`, after a run of the
-  dialog, becomes a follow-up of its outcome.

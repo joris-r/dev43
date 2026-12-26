@@ -269,8 +269,8 @@ both a file and a folder, and [reach].
 
 - A feature has a `BACKLOG.md`.
 - Each patch is an increment of its outline, not done.
-- An increment without a patch names its shape, `code-only`, `tests-only`
-  or `fix`, or reads `<Name> done`.
+- An increment without a patch names its shape, `code-only`, `tests-only`,
+  `fix` or `migrate`, or reads `<Name> done`.
 
 ### [open]
 
@@ -295,3 +295,12 @@ Some tests cover more than the path they cite:
 - the test of a scenario covers the threats it plays;
 - the test of a case that a refinement takes as it is, by `applies.`,
   covers the case of the operation refined.
+
+### [recite]
+
+`check.py recite <feature>` reads the same files, and the `paths.txt` of
+a feature: the paths that move, `<old> -> <new>` on each line.
+
+- Each line is well formed, and an old path has one line.
+- Each new path resolves in `docs/` with the feature applied.
+- Every path a test cites resolves there, or has a line.

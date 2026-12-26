@@ -34,9 +34,9 @@ them. A path in `docs_future/<feature>/BACKLOG.md` resolves against
 - `## Outline`: the increments that build the feature, in order, each
   `<n>. <Name>: <its goal>`, in a line or two. An increment that
   does not change `docs/` has no patch, and gives its shape
-  (`code-only`, `tests-only` or `fix`) and its work instead. A feature made only of such increments
-  is its `BACKLOG.md` alone. A done increment keeps its number, reads
-  `<Name> done` and has no patch;
+  (`code-only`, `tests-only`, `fix` or `migrate`) and its work instead.
+  A feature made only of such increments is its `BACKLOG.md` alone. A done
+  increment keeps its number, reads `<Name> done` and has no patch;
 - `## Lessons`: what the increments taught that a later one needs,
   one line each, starting with the increments it serves; a lesson
   leaves with the last of them;

@@ -52,8 +52,9 @@ specification once read. Stage only at a commit, and with `git mv` and
 - Planning has no commit: its plan goes in the trailers of the first
   commit.
 - The only other commits are the `[init]` commit of `/dev43:init`, a
-  wip commit (see Returns), an Amendment, an Abandon and, in Pause, a
-  commit of `docs_future/BACKLOG.md`.
+  wip commit (see Returns), an Amendment, an Abandon, the Tests of one
+  domain in a migration (see `dev43:migrate`) and, in Pause, a commit of
+  `docs_future/BACKLOG.md`.
 - Every commit ends with the state trailers (see State).
 - History is never rewritten: no amend, squash or rebase.
 
@@ -65,7 +66,8 @@ process (see What to do now). The step within a phase is not recorded.
 The trailers, in this order, in the message's last paragraph with any
 other trailers:
 
-- `Dev43:` the plugin version.
+- `Dev43:` the plugin version; during a migration, the earlier one until
+  its last commit.
 - `Dev43-Specification:` `complete` or `partial` (see
   Specification coverage).
 - `Dev43-Increment:` the slug.
@@ -299,10 +301,9 @@ There are 10 possible shapes:
   - goal: software, tooling or configuration update, same behavior
   - involves only immaterial or derivable decisions (silver rule)
 10. migrate
-  - phases: Specification, Tests, and Implementation if a new test
-    fails
-  - goal: bring the project to the current form of Dev43, same
-    decisions
+  - phases: Specification, Tests, and Implementation if a behavior
+    changes
+  - goal: bring the project to the current form of Dev43
   - given by `dev43:migrate`
 
 ## Pause
@@ -858,8 +859,9 @@ a fresh session starts here.
    - Uncommitted changes: say which files, and ask the human which step
      you are at.
    - `Dev43` has a lower major or minor version than the plugin
-     (`version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`):
-     load `dev43:migrate`.
+     (`version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`),
+     or `Dev43-Shape` is `migrate` and `Dev43-Next` a phase: load
+     `dev43:migrate`, before the skill of the phase if any.
    - `Dev43-Supervised` is `yes`: a supervised run stopped midway. On
      `next`, load `dev43:supervise` and resume it.
    - `Dev43-Next` is a phase: the increment is under way. On `next`,
