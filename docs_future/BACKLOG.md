@@ -12,8 +12,6 @@ Real-world feedback: see the
   Done in `operations.md`.
 - **`docs/specification/checks.md`**: re-balance and structure it, the
   `spec` and `tests` checks under one intro, in sections.
-- **`When all of:`**: add it to the skeleton or the constraints of
-  `skills/specification/operations.md`, which shows only `When any of:`.
 
 ### Checks
 

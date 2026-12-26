@@ -69,6 +69,9 @@ Cases:
 - Numbered, read in order. `Otherwise`, a guard that always holds, is
   optional, and only the last one. A single case is unnumbered, with a
   guard or without: `- [<tag>] Effect: <change>.`
+- A guard of several conditions is the first item of its case,
+  `- When all of:` or `- When any of:`, its conditions under it. One of
+  them may itself be a list, `any of:` or `all of:`.
 - An input typed as an entity may name none: a case that uses the
   entity has a guard, or a case before it, that excludes this.
 - What may have no value is read only where a guard gives it one, that of
