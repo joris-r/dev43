@@ -200,9 +200,11 @@ Runs:
 
 Place: one `ui.md` per domain, or one at the top level, as the project
 chooses; with several interfaces, one document each, e.g. `ui-admin.md`.
-A component held across domains is in the top-level one. The
-`README.md` of `_ui/` lists the pages, under each its dialogs, then the
-components.
+A component held by several domains is in a domain they depend on: the
+one whose data it shows, or one of its own, e.g. `/widgets`. The
+top-level `ui.md` has only the components that its own sections alone
+hold. The `README.md` of `_ui/` lists the pages, under each its dialogs,
+then the components.
 
 ## Advice
 
@@ -215,5 +217,8 @@ components.
   ./save-click waits`.
 - A page that must refresh after a run of its dialog follows the outcome,
   not the dialog's closing.
+- A shared component that would run an operation of a domain holding it
+  makes a cycle: it receives its values by `Given:` and `raises` an
+  event, and its holder runs the operation.
 - A component that must load its data only once shown follows the outcome
   that shows it, not `arrival`.

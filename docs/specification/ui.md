@@ -556,7 +556,14 @@ control is visible.
 - The project chooses: one `ui.md` per domain when its domains have
   screens of their own, or one top-level `ui.md`. With several
   [interfaces](README.md#parts-and-interfaces), each has its document,
-  e.g. `ui-admin.md`. A component held across domains goes in the
-  top-level one.
+  e.g. `ui-admin.md`.
+- A component held by several domains goes in a domain they depend on:
+  the one whose data it shows, or one of its own, e.g. `/widgets`, which
+  may have only a `README.md` and a `ui.md`. The top-level `ui.md` has
+  only the components that its own sections alone hold: no domain may
+  cite it.
+- Such a component runs no operation of a domain holding it, which would
+  make a cycle: it receives its values by `Given:` and raises an event,
+  and its holder runs the operation.
 - `_ui/README.md`, the map of a large UI, lists under `Sections:`
   the pages, under each the dialogs it opens, then the components.
