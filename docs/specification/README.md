@@ -51,8 +51,18 @@ The top level is the whole software: it may depend on every domain,
 and no domain depends on it. It holds what spans the domains, e.g. the
 UI, the scenarios, the threat model. Its `technical.md` is the opposite,
 the root: it holds in every domain, which may all cite it, and it cites
-none. What several domains use, e.g. shared
-types, is a domain of its own, which they depend on.
+none.
+
+The domain `common`, in `docs/common/`, only when needed, is the other end:
+every domain and the top level depend on it, and list it under
+`Depends on:`; it depends on none. It has any document a domain has.
+It holds what every domain shares and that names nothing of one of them,
+e.g. shared types, a component, how every dialog closes. Its interfaces
+hold for [those of every domain](#what-common-gives).
+
+What only some domains use is a domain of its own, which they list.
+What names something of a domain, for the whole software, is at the top
+level.
 
 A domain does not take the name of a document, e.g. `model` or
 `api-worker`: `/model/task` would have two readings.
@@ -103,7 +113,7 @@ Each document, what it holds, and what its tags mark:
 - `Depends on:`: one domain per item, its path linked to its
   `README.md`, then its role: `- [/time](../time/README.md): instants
   and dates.` The top level depends on every domain: the list is the
-  index of the domains.
+  index of the domains. Every domain lists `common`, when there is one.
 - `Documents:`: one document or folder per item, linked, then its
   role.
 
@@ -259,8 +269,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 ### Parts and interfaces
 
 - Each document of an interface is one interface: its anonymous section
-  holds for it alone, and what a rule says of `ui.md`, `api.md` or
-  `outbound.md` holds for each.
+  holds for it alone, but in [`common`](#what-common-gives), and what a
+  rule says of `ui.md`, `api.md` or `outbound.md` holds for each.
 - When the software has several [parts](technical.md#parts), an interface
   is of one part, which its anonymous section names first: `Part:`, then
   `- /technical/server`.
@@ -283,6 +293,25 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - `outbound.md` has no call to a part of the software.
 - Work that waits for a part, e.g. in a queue, is in the state: an
   operation adds it, and a call by the system of that part handles it.
+
+### What common gives
+
+- The anonymous section of an interface of `common` holds for the document
+  of the same name in every domain and at the top level:
+  `common/ui.md` for each `ui.md`, `common/ui-admin.md` for each
+  `ui-admin.md`.
+- It gives:
+  - in `ui.md`: `Rules:`, `Outcomes:` and `No answer:`;
+  - in `api.md`: `Format:`, `Invalid:`, `Failure:` and `Answers:`;
+  - in `outbound.md`: `Format:`, `Failure:` and `Delivery:`.
+- `Part:` and `Inputs:` are of its document alone: each document gives its
+  own.
+- The closest answer to a case, a failure or no answer applies: the one of the
+  run, the call or the send, else of its document, else of `common`. The rules,
+  the formats and the refusals of `Invalid:` add up, those of `common`
+  first.
+- A domain does not repeat them. It may cite one:
+  `/common/ui/general/close`.
 
 ## Examples
 

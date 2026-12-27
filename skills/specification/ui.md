@@ -145,7 +145,11 @@ Events:
 - An event, in order: changes elements of its section, runs at most
   one operation, raises an event to the section holding it
   (`raises submit with ./login`), opens a dialog, closes its own
-  (`closes`) or one it holds (`closes ./<dialog>`), goes to a page.
+  (`closes`) or one it holds (`closes ./<dialog>`), goes to a page:
+  `goes to Page <name>` in the same document; `goes to <path of the page>`
+  in another; `` goes to `<route>` `` when this domain may not cite it, or
+  when several pages share the route. What the page receives follows, and
+  what each `<value>` of the route stands for.
   These items have no final punctuation.
 - Opening a dialog or arriving on a page starts its elements from
   their initial values. Opening a dialog already open replaces it, without
@@ -200,8 +204,10 @@ Runs:
 
 Place: one `ui.md` per domain, or one at the top level, as the project
 chooses; with several interfaces, one document each, e.g. `ui-admin.md`.
-A component held by several domains is in a domain they depend on: the
-one whose data it shows, or one of its own, e.g. `/widgets`. The
+What holds for the UI of every domain is in the anonymous section of
+`common/ui.md`. A component held by several domains is in a domain they
+depend on: the one whose data it shows, `common` when it shows none, or one
+of its own, e.g. `/widgets`. The
 top-level `ui.md` has only the components that its own sections alone
 hold. The `README.md` of `_ui/` lists the pages, under each its dialogs,
 then the components.

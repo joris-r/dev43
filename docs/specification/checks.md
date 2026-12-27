@@ -64,6 +64,8 @@ left to the agents.
 
 - A domain cites only itself, the domains it declares, and the top-level
   `technical.md`, never another document of the top level.
+- Every domain declares `common`, when there is one. `common` declares no
+  domain, and cites none.
 - The top level cites any domain, but its `technical.md` cites none.
 - Each domain declared exists, and the dependencies have no cycle.
 - Each path under `Refines:` is an operation of a declared domain.
@@ -139,8 +141,8 @@ In `ui.md`, `api.md` and `outbound.md`:
 
 In `ui.md` and `api.md`, on the answers of a run:
 
-- Each case of the operation has its line, unless the anonymous section
-  answers it, and no line has another tag.
+- Each case of the operation has its line, unless the anonymous section,
+  or that of `common`, answers it, and no line has another tag.
 - A case that the anonymous section answers may have its line, which
   replaces the shared answer: its text is not the same.
 
@@ -161,6 +163,8 @@ In `ui.md`, on the events:
 - An event runs at most one operation, and an outcome runs none.
 - `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
   section.
+- `` goes to `<route>` `` gives the route of a page of a `ui.md`, whatever
+  the names of its values.
 
 In `ui.md`, on the runs:
 
@@ -172,7 +176,7 @@ In `ui.md`, on the runs:
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
   another tag and `When <condition>:`.
 - `No answer:` holds one outcome. A run whose operation runs on another
-  part has it, its own or that of the anonymous section.
+  part has it, its own, or that of the anonymous section or of `common`.
 - `nothing:` is the one item of an outcome tagged `[!<case>]`.
 
 In `api.md`:
@@ -183,7 +187,8 @@ In `api.md`:
   one answer.
 - An item of `Invalid:` has a tag, and says `When <condition>: <answer>`.
 - `Failure:` holds one tagged item, in the anonymous section or in the
-  calls, never in both. A call has it when it has a fetch under `With:`, or
+  calls, never in both; that of `common` is for the calls without one. A
+  call has it when it has a fetch under `With:`, or
   when its operation runs on another part.
 
 In `outbound.md`:
@@ -192,7 +197,7 @@ In `outbound.md`:
 - `After:` cites cases of operations.
 - A call has a tagged item under `Request:`.
 - A call has `Failure:`; for a send, it may be that of the anonymous
-  section.
+  section or of `common`.
 - `Failure:` and `Delivery:` hold one tagged item each, in the anonymous
   section or in the sends, never in both.
 - `For each:` and `Delivery:` are only in a send.

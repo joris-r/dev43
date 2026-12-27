@@ -1450,6 +1450,69 @@ Events:
         self.assertNotIn("/ui/page-board/show/offline", out)
         self.assertIn("/ui/general/offline has no test", out)
 
+    def common(self, name, text):
+        self.write("docs/common/README.md", "# Common: index\n\nDocuments:\n- [ui.md](ui.md): shared.\n")
+        self.write(f"docs/common/{name}.md", f"# Common: {name}\n\n{text}")
+        self.write("docs/accounts/README.md", readme("accounts", "common"))
+        self.write("docs/boards/README.md", readme("boards", "accounts", "common"))
+
+    def test_common_answers_for_the_ui_of_every_domain(self):
+        offline = "\n  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n"
+        shared = "Outcomes:\n- [unauthenticated] Goes to the page Sign in.\n"
+        self.write("docs/ui.md", UI.replace("\n" + shared, "").replace(offline, ""))
+        self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
+        self.common("ui-admin", shared)
+        self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
+        self.common("ui", shared + "\nNo answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n")
+        (self.root / "docs/common/ui-admin.md").unlink()
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("tests/test_ui.py", "# /ui/page-board/show/offline\n# /ui/page-board/show/unauthenticated\n")
+        out = self.check("tests", code=1)
+        self.assertNotIn("/ui/page-board/show/offline", out)
+        self.assertIn("/common/ui/general/offline has no test", out)
+
+    def test_common_does_not_give_its_inputs(self):
+        inputs = "Inputs:\n- `visitor`: the visitor of this browser.\n"
+        self.write("docs/ui.md", UI.replace(inputs, ""))
+        self.common("ui", inputs)
+        self.assertIn("input visitor of /boards/operations/show-board has no source", self.check("spec", code=1))
+
+    def test_a_document_replaces_an_answer_of_common(self):
+        self.common("ui", "Outcomes:\n- [unauthenticated] Goes to the page Board.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_the_failure_of_common_is_for_the_calls_without_one(self):
+        self.common("outbound", "Failure:\n- [lost] Dropped.\n")
+        failure = "\nFailure:\n- [failed] Any other answer, or none within 10 s: dropped.\n"
+        self.assertIn(failure, OUTBOUND)
+        self.write("docs/outbound.md", OUTBOUND.replace(failure, ""))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_every_domain_depends_on_common_which_depends_on_none(self):
+        self.common("model", "## Title\n\nSubset of:\n- `string`\n")
+        ops = IF_BOARDS.replace("- `title: string`", "- `title: /common/model/title`")
+        self.write("docs/boards/operations.md", ops)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/boards/README.md", readme("boards", "accounts"))
+        out = self.check("spec", code=1)
+        self.assertIn("/boards does not declare /common, which every domain depends on", out)
+        self.assertIn("1 finding(s).", out)
+        self.common("ui", "Rules:\n- [x] As /boards/operations/rename.\n")
+        self.assertIn("/boards/operations/rename: /common holds for every domain, and cites no other",
+                      self.check("spec", code=1))
+        self.common("ui", "Rules:\n- [x] Escape closes a dialog.\n")
+        self.write("docs/common/README.md", readme("common", "boards"))
+        out = self.check("spec", code=1)
+        self.assertIn("/boards: /common depends on no domain", out)
+        self.assertNotIn("cycle", out)
+
+    def test_goes_to_the_route_of_a_page(self):
+        escape = "  - ./title empty\n"
+        self.ui(escape, "  - goes to `/boards/<board>?new=1`, `<board>` the one of the item\n", code=0)
+        self.assertIn("goes to `/bords/<id>`: no page has this route",
+                      self.ui(escape, "  - goes to `/bords/<id>`\n"))
+        self.ui(escape, "  - goes to /ui/page-board, of the item\n", code=0)
+
     def test_a_held_section_cites_no_element_of_its_holder(self):
         title = "1. [title] Text field for a title; initially the item's title.\n"
         self.ui(title, title + "2. [note] Note; follows /ui/page-board/show/shown.\n", code=0)

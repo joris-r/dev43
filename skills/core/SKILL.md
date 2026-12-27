@@ -392,6 +392,8 @@ Documents live in:
     `technical.md`, which every domain may cite
 - `docs/<domain>/` specific domains
   - can depend on other domains
+- `docs/common/`, when there is one, what every domain shares
+  - every domain and the top level depend on it, and it depends on none
 - `docs_future/<feature>` specification of future features
   - as patch files, to be opened into `docs/`
 
@@ -511,7 +513,10 @@ written in.
   about; a change beyond it goes to the human. `Non-goals:` are needs the
   human ruled out, for every domain at the top level: do not propose one,
   mark it as missing, or prepare the code for it. Only the human lifts one.
-- The anonymous section holds for the whole document.
+- The anonymous section holds for the whole document. That of an interface of
+  `common` holds also for the document of the same name in every domain and
+  at the top level, `common/ui.md` for each `ui.md`, but for its `Part:` and
+  `Inputs:`: read it with them.
 - A local name, `<word>`, names a value within one case or one
   statement, which says what it stands for: a new thing, e.g.
   `<session>`, or a value a displayed text shows.
@@ -584,7 +589,9 @@ each case, and hold no condition on the state.
   condition on the inputs, once the types are checked.
 - Each outcome or answer has the tag of the case it answers. The
   anonymous section answers the cases it lists for every run or call,
-  by their tag, except one with its own line for that tag.
+  by their tag, except one with its own line for that tag. The closest
+  answer applies: of the run or the call, of its document, of `common`. The
+  same for `No answer:`, `Failure:` and `Delivery:`.
 - `Part:` names the part of `technical.md` the interface belongs to. A
   part may have several interfaces, and so may a domain: each is then a
   document with a name after its kind, e.g. `api-worker.md` or
@@ -606,7 +613,8 @@ several sections.
   its initial value, or what it follows, always up to date.
 - `Rules:` are the rules on what the elements show and how they react.
 - `Events:` each give a trigger, then what it does: change elements, run
-  an operation, raise an event, open or close a dialog, go to a page.
+  an operation, raise an event, open or close a dialog, go to a page, given
+  by its name, its path or its route.
 - `raises <event>`, in a dialog or a component, sends an event with its
   values to the section holding it, where it is a trigger:
   `<event> from <element>`. The holder may also read the values it gave
@@ -641,7 +649,8 @@ file.
 - `Format:` says how the values are read from the calls and written in the
   answers.
 - `Invalid:` refuses a call before any fetch or operation: the first
-  condition that holds gives the answer, those of the anonymous section,
+  condition that holds gives the answer, those of `common`, those of the
+  anonymous section,
   e.g. an input not of its type, then those of the call.
 - `Failure:` answers a call whose fetch fails, or whose operation runs on
   another part and gives no answer.

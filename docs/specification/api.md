@@ -309,5 +309,8 @@ A call that ends before step 4 leaves the state as it was. One that
   calls of their own, or one top-level `api.md`. With several
   [interfaces](README.md#parts-and-interfaces), each has its document,
   e.g. `api-worker.md`.
+- What holds for the calls of every domain is in the anonymous section of
+  `common/api.md`, as [What common gives](README.md#what-common-gives) says;
+  with one top-level `api.md`, in its own.
 - `_api/README.md`, the map of a large API, lists the calls under
   `Sections:`.

@@ -382,6 +382,14 @@ def document_of(rel):
 
 INTERFACES = {"ui", "api", "outbound"}
 ROOT = "/technical"   # the top-level technical.md, which every domain may cite
+COMMON = "common"     # the domain every other depends on, and declares
+
+
+def common_of(document):
+    """The document of common that holds for an interface, the one of the
+    same name: /common/ui-admin for /tasks/ui-admin; None for its own."""
+    path = f"/{COMMON}/" + document.rsplit("/", 1)[-1]
+    return None if document == path else path
 
 
 def kind_of(name):
@@ -895,7 +903,7 @@ class Index:
         # an outcome of the anonymous section of ui.md is cited per run too
         for ui, events in self.run_events.items():
             for event in events:
-                self.targets |= {event + "/" + tag for tag in self.shared.get(ui, ())}
+                self.targets |= {event + "/" + tag for d in (ui, common_of(ui)) for tag in self.shared.get(d, ())}
 
     def parse(self, rel, domain, stem, base, lines):
         part = section_file(rel)
@@ -1035,7 +1043,12 @@ class Index:
         return ""
 
     def deps(self, domain):
-        return [self.domain_of(c) or c.strip("/") for c, _ in self.depends.get(domain, [])]
+        """The domains a domain depends on, common included, declared or
+        not; common has none."""
+        if domain == COMMON:
+            return []
+        out = [self.domain_of(c) or c.strip("/") for c, _ in self.depends.get(domain, [])]
+        return out + [COMMON] if domain and COMMON in self.domains and COMMON not in out else out
 
 
 # spec
@@ -1201,6 +1214,15 @@ def check_depends(index):
         for c, origin in deps:
             if c.strip("/") not in index.domains:
                 report("depends", origin, f"{c} is not a domain")
+            elif d == COMMON:
+                report("depends", origin, f"{c}: /{COMMON} depends on no domain")
+    if COMMON in index.domains:
+        first = {}   # domain -> its README.md, else its first document
+        for rel in sorted(index.tree, key=lambda r: (doc_parts(r)[1] != "readme", r)):
+            first.setdefault(doc_parts(rel)[0], rel)
+        for d, rel in sorted(first.items()):
+            if d not in ("", COMMON) and not any(c.strip("/") == COMMON for c, _ in index.depends.get(d, [])):
+                report("depends", (rel, 1), f"/{d} does not declare /{COMMON}, which every domain depends on")
     for path, origin, rel in index.cites:
         if doc_parts(rel)[1] == "operations":
             d = index.domain_of(path)
@@ -1218,6 +1240,9 @@ def check_depends(index):
             continue
         if not target:
             report("depends", origin, f"{path}: no domain depends on the top level")
+        elif own == COMMON and target != own:
+            if not any(origin == o for _, o in index.depends.get(own, [])):
+                report("depends", origin, f"{path}: /{COMMON} holds for every domain, and cites no other")
         elif target != own and target not in index.deps(own):
             report("depends", origin, f"{path}: /{own} does not declare /{target}")
     state = {}
@@ -1613,6 +1638,26 @@ def contents(its):
     return out
 
 
+GO_ROUTE = re.compile(r"\b[Gg]oes to `(/[^`]*)`")
+
+
+def route_key(route):
+    """A route without its query, the names of its values left out."""
+    return re.sub(r"<[^<>]*>", "<>", re.split(r"[?#]", route)[0]).rstrip("/") or "/"
+
+
+def check_routes(secs):
+    """`goes to `<route>`` gives the route of a page, of any domain."""
+    known = {route_key(m.group(1)[1:-1]) for s in secs for it in items(s.clause("Route"))
+             if (m := re.search(r"(`/[^`]*`)", it.text))}
+    for s in secs:
+        for clause in ("Outcomes", "No answer", "Events"):
+            for it in items(s.clause(clause)):
+                for route in GO_ROUTE.findall(it.text):
+                    if route_key(route) not in known:
+                        report("interfaces", it.origin, f"goes to `{route}`: no page has this route")
+
+
 def general_of(secs):
     """The cases the anonymous sections answer, each tag with its
     contents, and the inputs their Inputs: give."""
@@ -1851,15 +1896,16 @@ def check_refusals(sec):
         report("interfaces", sec.origin, f"{sec.path}: Failure: holds one tagged item")
 
 
-def check_api_section(sec, ops, general_tags, general_failure, remote):
-    """general_failure: the anonymous section has Failure:; remote: the
-    operations whose calls need one of their own."""
+def check_api_section(sec, ops, general_tags, general_failure, common_failure, remote):
+    """general_failure: the anonymous section has Failure:, for every
+    call; common_failure: that of common has it, for the calls without
+    one; remote: the operations whose calls need one of their own."""
     if not (sec.has("Call") or sec.has("Trigger")):
         report("interfaces", sec.origin, f"{sec.path}: a call starts with Call:, or Trigger: for a call "
                "by the system")
     if sec.has("Failure") and general_failure:
         report("interfaces", sec.origin, f"{sec.path}: the anonymous section has Failure: for every call")
-    if not (sec.has("Failure") or general_failure) and any(
+    if not (sec.has("Failure") or general_failure or common_failure) and any(
             "outbound" in map(kind_of, p.split("/")) for t, _ in sec.clause("With") for p in PATH.findall(t)):
         report("interfaces", sec.origin, f"{sec.path}: a call that fetches has Failure:, its own or "
                "the anonymous section's")
@@ -1882,10 +1928,11 @@ def check_api_section(sec, ops, general_tags, general_failure, remote):
             contents(items(sec.clause("Answers"))), [ops[runs[0]]], general_tags)
 
 
-def check_send_clauses(sec, shared):
+def check_send_clauses(sec, shared, inherited):
     """Failure: and Delivery: hold one item; those of the anonymous
-    section, shared, are for every send, which then has none. A section
-    without After: is a fetch."""
+    section, shared, are for every send, which then has none; those of
+    common, inherited, for the sends without one. A section without
+    After: is a fetch."""
     for word in ("Failure", "Delivery"):
         if sec.has(word) and len(tagged(sec.clause(word))) != 1:
             report("interfaces", sec.origin, f"{sec.path}: {word}: holds one tagged item")
@@ -1899,7 +1946,7 @@ def check_send_clauses(sec, shared):
         for word in ("For each", "Delivery"):
             if sec.has(word):
                 report("interfaces", sec.origin, f"{sec.path}: {word}: is in a send, which has After:")
-    if not sec.has("Failure") and not (sec.has("After") and "Failure" in shared):
+    if not sec.has("Failure") and not (sec.has("After") and "Failure" in shared | inherited):
         report("interfaces", sec.origin, f"{sec.path}: a call has Failure:, its one tagged item")
 
 
@@ -1927,18 +1974,23 @@ def check_interfaces(index):
     homes = op_homes(ops, placements(index))
     for (document, kind), secs in all_secs.items():
         general_tags, general_inputs = general_of(secs)
+        # what common gives, unless the document gives its own; not its inputs
+        common = all_secs.get((common_of(document), kind), [])
+        general_tags = {**general_of(common)[0], **general_tags}
         raises = raised(secs) if kind == "ui" else {}
-        shared = {w for s in secs if s.general for w in ("Failure", "Delivery", "No answer") if s.has(w)}
+        words = ("Failure", "Delivery", "No answer")
+        shared = {w for s in secs if s.general for w in words if s.has(w)}
+        inherited = {w for s in common if s.general for w in words if s.has(w)}
         # an operation its own part does not run may give no answer
         own = [c for c, _ in index.parts.get(document, [])]
         remote = {p for p, home in homes.items() if own and own[0] not in home}
-        if shared & {"Failure", "No answer"}:
+        if (shared | inherited) & {"Failure", "No answer"}:
             remote = set()
         for sec in secs:
             if kind == "api":
                 check_refusals(sec)
             elif kind == "outbound":
-                check_send_clauses(sec, shared)
+                check_send_clauses(sec, shared, inherited)
             else:
                 for it in items(sec.clause("Rules")):
                     if it.indent == 0 and not it.raw:
@@ -1948,10 +2000,12 @@ def check_interfaces(index):
             if kind == "ui":
                 check_ui_section(sec, ops, general_tags, general_inputs, raises, remote)
             elif kind == "api":
-                check_api_section(sec, ops, general_tags, "Failure" in shared, remote)
+                check_api_section(sec, ops, general_tags, "Failure" in shared, "Failure" in inherited, remote)
             else:
                 check_outbound_section(sec, ops)
-    check_holders([s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs if not s.general])
+    uis = [s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs]
+    check_holders([s for s in uis if not s.general])
+    check_routes(uis)
     refined = {own: path for _, path, own, _ in index.refines}
     for c, origin, rel in index.cites:
         if doc_parts(rel)[1] not in INTERFACES:

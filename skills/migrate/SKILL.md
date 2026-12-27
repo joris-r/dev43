@@ -83,7 +83,7 @@ for one session and one review by the human:
    depend on first;
 2. `operations.md` and `migrations.md`, one patch per domain when they
    are large;
-3. `ui.md`, `api.md` and `outbound.md`: the smallest domain first, to
+3. `ui.md`, `api.md` and `outbound.md`: `common`, then the smallest domain, to
    try the form, then one patch per domain, or more for a large one;
 4. `security.md`, `contents.md`, the design and `scenarios.md`.
 
@@ -104,7 +104,8 @@ Its gates: Specification Exploration and Specification Verification.
 - Verification is that of `dev43:specification`, but for this:
   - Run `check.py spec` while the patch is open. Its findings in the
     documents already rewritten are fixed, but for a path into a document
-    a later patch rewrites. The others wait for their patch, and
+    a later patch rewrites, or the route of one of its pages. The others
+    wait for their patch, and
     [open] and [overlap] are expected then. At the last patch, only these
     two remain.
   - `check.py recite <feature>` passes: each path that a test cites and
@@ -182,7 +183,8 @@ Every document:
 - An untagged definition becomes a function, with its tag and signature,
   and its uses become calls. One that only shortens a sentence, or is
   used once, is written out instead.
-- A domain named after a document, e.g. `model`, takes another name.
+- A domain named after a document, e.g. `model`, takes another name; so does
+  one named `common` that is not what every domain shares.
 - `- <case>: unspecified.`, in partial mode, becomes a tagged numbered
   case, `When <case>: unspecified.`, with `Unspecified.` in each interface
   running the operation.
@@ -253,7 +255,9 @@ Every document:
   that word. The rest is rewritten, not converted: `Shows:` to `View:`
   and `Rules:`, `Actions:` to `Events:`, `Reads:` to a run on arrival.
 - What holds for every section goes to the anonymous section: `Rules:`,
-  `Outcomes:` and `No answer:`.
+  `Outcomes:` and `No answer:`. With a `ui.md` per domain, what holds in all
+  of them, e.g. the generic error, goes to that of `common/ui.md`, and
+  each domain lists `common` under `Depends on:`.
 - An outcome takes the tag of the case it answers.
 - `Mockup:` goes: a mockup takes the name of its section.
 - `<area> shows ./<element>` becomes `shows only`, naming the children

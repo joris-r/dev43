@@ -108,7 +108,9 @@ Answers:
 
 Place: one `api.md` per domain, or one at the top level, as the project
 chooses; with several interfaces, one document each. HTTP and a command
-line are two: `api-http.md` and `api-cli.md`.
+line are two: `api-http.md` and `api-cli.md`. What holds for the calls of
+every domain is in the anonymous section of `common/api.md`; with one
+top-level `api.md`, in its own.
 
 ## Advice
 

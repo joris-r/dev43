@@ -199,7 +199,15 @@ something and is always up to date.
   - opens a dialog, given values;
   - closes: its own dialog, `closes`, or a dialog it holds,
     `closes ./<dialog>`;
-  - goes to a page: `goes to Page <name>`.
+  - goes to a page:
+    - `goes to Page <name>`, a page of the same document;
+    - `goes to /planning/ui/page-schedule`, by its path, a page of another
+      document that this one may cite;
+    - `` goes to `/association/<slug>` ``, by its route, a page of a domain
+      this one does not depend on, or several pages with the same route.
+      The event says what `<slug>` stands for.
+
+    What the page receives follows, e.g. `goes to Page Day, the date after`.
 - An item of what an event does carries no punctuation at its end.
 - An event that runs an operation lists its outcomes under the
   clauses `Invalid:`, `Outcomes:` and `No answer:`, in this order,
@@ -417,7 +425,8 @@ raise       ::= "raises " <event>
                 [ " with " element-ref { ", " element-ref } ]
 open        ::= "opens " element-ref [ " with " binding { ", " binding } ]
 close       ::= "closes" [ " the dialog" | " " element-ref ]
-go          ::= "goes to Page " <name>
+go          ::= "goes to " ( "Page " <name> | page-path | "`" <route> "`" )
+                [ <what the page receives> ]
 
 run-clauses ::= [ invalid ] [ outcomes ] [ no-answer ]
 invalid     ::= "Invalid:"     ( "- " refusal
@@ -557,9 +566,12 @@ control is visible.
   screens of their own, or one top-level `ui.md`. With several
   [interfaces](README.md#parts-and-interfaces), each has its document,
   e.g. `ui-admin.md`.
-- A component held by several domains goes in a domain they depend on:
-  the one whose data it shows, or one of its own, e.g. `/widgets`, which
-  may have only a `README.md` and a `ui.md`. The top-level `ui.md` has
+- What holds for the UI of every domain, e.g. how a dialog closes, is in the
+  anonymous section of `common/ui.md`, as
+  [What common gives](README.md#what-common-gives) says.
+- A component held by several domains goes in a domain they depend on: the
+  one whose data it shows, `common` when it shows none, or one of its own,
+  e.g. `/widgets`. The top-level `ui.md` has
   only the components that its own sections alone hold: no domain may
   cite it.
 - Such a component runs no operation of a domain holding it, which would

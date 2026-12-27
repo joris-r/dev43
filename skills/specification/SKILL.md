@@ -118,8 +118,9 @@ Where a statement goes:
   what is answered or shown: an interface. What no test observes:
   `technical.md`.
 - What concerns one domain: in that domain. What spans domains: the top
-  level. What several domains use, e.g. shared types: a domain of its
-  own, which they depend on.
+  level. What every domain shares and that names nothing of one of them,
+  e.g. shared types, how every dialog closes: the domain `common`. What
+  only some domains use: a domain of its own, which they depend on.
 - A domain cites only itself and the domains it declares under
   `Depends on:`, with no cycle, and the top-level `technical.md`, never
   another document of the top level.
@@ -128,7 +129,8 @@ Where a statement goes:
 in this order. The first two always at the top level, in a domain only
 when needed. A domain or a document is one item, linked, then its role:
 `- [/time](../time/README.md): instants and dates.` The top level
-depends on every domain.
+depends on every domain. Every domain lists `common`, when there is one;
+`common` depends on none.
 
 - `Purpose:` says who the software is for and which need it meets. A rule it
   sums up is stated in its document.
@@ -211,6 +213,11 @@ state, a change of it or a computed input belongs to an operation.
   several operations share, under one tag, may be answered once, in the
   anonymous section, in place of its line in each section; a run or
   a call that answers it otherwise has its own line, which replaces it.
+- The anonymous section of `common/ui.md`, `common/api.md` or
+  `common/outbound.md` holds for the document of the same name in every
+  domain and at the top level, but for its `Part:` and `Inputs:`. Do not
+  repeat it. A document or a run that answers otherwise gives its own line,
+  which replaces it.
 - It runs a refinement by the path of the operation it refines.
 - When `technical.md` has several parts, each document of an interface has
   `Part:`, its one part; otherwise none has. Several interfaces of a kind
