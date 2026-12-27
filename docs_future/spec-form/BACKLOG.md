@@ -29,24 +29,26 @@ current migration first.
   `Runs on:` for its operations, and the conventions that cite a domain.
 - `/technical/backend` becomes `/common/technical/backend`.
 
-## A page is a document
+## An event is a sub-section
 
-- `_ui/` always, also for one page: one document per page, dialog or
-  component, and `general.md` for what they share. `ui.md` goes.
-- The anonymous section holds `Route:` or `Given:`, `Text:`, `View:` and
+- In `ui.md`, each event is a `###` under its page, dialog or component,
+  after the clauses of the page: `Route:` or `Given:`, `Text:`, `View:`,
   `Rules:`.
-- Each event is a section: `On:`, `Does:`, `Invalid:`, `Outcomes:`,
-  `No answer:`.
-- An outcome is a tag of its section, no longer nested under an event.
-- The paths stay: `/ui/page-board/title`, without `general`, and
-  `/ui/page-board/save-click/renamed`. An element and an event of a page
-  never share a name.
-- In `_ui/`, `./` stands for the page, also inside an event.
+- Its clauses: `On:`, `Does:`, `Invalid:`, `Outcomes:`, `No answer:`.
+  `Events:` goes, and `On:` is the one form of a trigger.
+- `###` is only for the events of `ui.md`: the one sub-section with
+  clauses of its own.
+- `ui.md` or `_ui/`, as today. In `_ui/page-board.md`, the title stands for
+  the `##`, so an event is a `##`: still a sub-section of the page.
+- The paths and `./` stay as they are: `/ui/page-board/title`,
+  `/ui/page-board/save-click/renamed`, `./title` inside an event.
 - Cost: an event of two lines takes about seven; Gilda has about 120
   events.
 
 ```
-# Board: Page Board
+# Board: ui
+
+## Page Board
 
 Route:
 - `/boards/<id>`
@@ -54,7 +56,7 @@ Route:
 View:
 1. [save] Button "Save".
 
-## save-click
+### save-click
 
 On:
 - click on ./save

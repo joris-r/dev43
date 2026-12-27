@@ -13,7 +13,7 @@ Real-world feedback: see the
 ### Form
 
 - **Form of the specification**: state always written, free paragraph,
-  `technical.md` in `common`, a page as a document, in
+  `technical.md` in `common`, an event as a sub-section of its page, in
   [spec-form/](spec-form/BACKLOG.md).
 
 ## Later
