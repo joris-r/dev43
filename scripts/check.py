@@ -29,6 +29,8 @@ Below, docs/ and docs_future/ name these folders.
                                   before n applied, and n.patch on top
   check.py save                   n.patch from the edits, docs/ restored,
                                   the later patches rebased
+  check.py close                  docs/ restored, the edits discarded,
+                                  the patches as they were
   check.py integrate <feature>    applies the feature's first patch to
                                   docs/ and deletes it
   check.py render <feature> [<out dir>] [--to <n>]   docs/ with the
@@ -665,7 +667,7 @@ def cmd_open(args):
     need_git()
     if marker().exists():
         sys.exit(f"A feature is open: {json.loads(marker().read_text())['feature']}. "
-                 "Save it first.")
+                 "Save or close it first.")
     feature = feature_dir(args.feature)
     if not (feature / "BACKLOG.md").exists():
         sys.exit(f"No feature {args.feature} in {FUTURE}/.")
@@ -680,9 +682,10 @@ def cmd_open(args):
     patch = feature / f"{n}.patch"
     how = apply_worktree(patch) if patch.exists() else "new"
     marker().write_text(json.dumps({"feature": feature.as_posix(), "n": n,
-                                    "base": base, "start": tree}))
+                                    "base": base, "start": tree,
+                                    "opened": worktree_tree()}))
     print(f"Opened {patch.as_posix()} ({how}) on {DOCS}/ with the patches before it. "
-          f"Edit {DOCS}/, then run save.")
+          f"Edit {DOCS}/, then run save, or close to discard the edits.")
 
 
 def cmd_save(args):
@@ -716,10 +719,24 @@ def cmd_save(args):
         end = tree
 
 
+def cmd_close(args):
+    need_git()
+    if not marker().exists():
+        sys.exit("No feature is open.")
+    state = json.loads(marker().read_text())
+    end = worktree_tree()
+    set_docs(state["base"])
+    marker().unlink()
+    print(f"Closed {state['feature']}/{state['n']}.patch without saving; {DOCS}/ restored.")
+    if end not in (state["base"], state.get("opened")):
+        print("Edits discarded. To recover them, open it again, then "
+              f"`git restore --source={end} -- {DOCS}`.")
+
+
 def cmd_integrate(args):
     need_git()
     if marker().exists():
-        sys.exit("A feature is open. Save it first.")
+        sys.exit("A feature is open. Save or close it first.")
     feature = feature_dir(args.feature)
     ps = patches(feature)
     if not ps:
@@ -2662,7 +2679,7 @@ def cmd_spec(args):
     if TOP is not None and marker().exists():
         state = json.loads(marker().read_text())
         report("open", (state["feature"], 0),
-               f"increment {state['n']} is open in {DOCS}/: run save before any commit")
+               f"increment {state['n']} is open in {DOCS}/: run save or close before any commit")
     if not FUTURE.is_dir():
         return
     features = sorted(p for p in FUTURE.iterdir() if p.is_dir())
@@ -3119,6 +3136,7 @@ def main():
     opened.add_argument("feature")
     opened.add_argument("n", nargs="?", type=int)
     sub.add_parser("save")
+    sub.add_parser("close")
     integrate = sub.add_parser("integrate")
     integrate.add_argument("feature")
     render = sub.add_parser("render")
@@ -3151,7 +3169,7 @@ def main():
         rel = root.relative_to(TOP).as_posix()
         PREFIX = "" if rel == "." else rel + "/"
     {"spec": cmd_spec, "tests": cmd_tests, "impacted": cmd_impacted, "open": cmd_open, "save": cmd_save,
-     "integrate": cmd_integrate, "render": cmd_render, "recite": cmd_recite,
+     "close": cmd_close, "integrate": cmd_integrate, "render": cmd_render, "recite": cmd_recite,
      "render-legacy": cmd_render_legacy}[args.cmd](args)
     for check, file, line, message in notices:
         print(f"Notice [{check}] {file}:{line}: {message}")

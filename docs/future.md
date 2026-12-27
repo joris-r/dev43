@@ -63,6 +63,8 @@ docs_future/
   and rebases the later patches. It names the first one that no
   longer applies: open it, resolve the conflict markers or the `.rej`
   files in `docs/`, and save.
+- `/dev43:close` restores `docs/` without saving: the edits are
+  discarded, the patches stay as they were.
 - One feature is open at a time, and none at a commit.
 - `check.py render <feature> [<dir>] [--to <n>]` writes `docs/` with
   the patches up to `n` applied, in a new temporary folder by default,

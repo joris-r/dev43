@@ -184,6 +184,37 @@ class Nested(Project):
         self.assertFalse((self.root / feature / "1.patch").exists())
 
 
+    def test_close_discards_the_edits(self):
+        feature = f"{self.future}/remove"
+        ops = f"{self.docs}/operations.md"
+        self.write(f"{feature}/BACKLOG.md", BACKLOG)
+        self.commit()
+        before = self.read(ops)
+        self.assertIn("No feature is open", self.check("close", code=1))
+        self.check("open", "remove", "1")
+        self.write(ops, before + "\n## Remove\n\nCases:\n- [removes] Effect: a task is removed.\n")
+        self.check("save")
+        patch = self.read(f"{feature}/1.patch")
+        self.check("open", "remove", "1")
+        self.assertNotIn("git restore", self.check("close"))   # no edit
+        self.assertEqual(self.read(ops), before)
+        self.check("open", "remove", "1")
+        edited = self.read(ops) + "\n<<<<<<< ours\n"   # save refuses it
+        self.write(ops, edited)
+        self.write(f"{self.docs}/new.md", "# New\n")
+        self.assertIn("Resolve first", self.check("save", code=1))
+        out = self.check("close")
+        self.assertEqual(self.read(ops), before)
+        self.assertFalse((self.root / self.docs / "new.md").exists())
+        self.assertEqual(self.read(f"{feature}/1.patch"), patch)
+        self.assertNotIn("is open", self.check("spec"))
+        self.check("open", "remove", "1")
+        command = out.split("`")[1].split()
+        subprocess.run(command, cwd=self.root, check=True)
+        self.assertEqual(self.read(ops), edited)
+        self.assertTrue((self.root / self.docs / "new.md").exists())
+
+
 class NestedInSubfolder(Nested):
     """The project in a subfolder of the git repository."""
     project = "app"

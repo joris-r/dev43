@@ -10,8 +10,8 @@ holds:
   patches before it. `docs/` is closed after each patch.
 
 The script `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py"` handles
-the patches; the human runs the same with `/dev43:open` and
-`/dev43:save`:
+the patches; the human runs the same with `/dev43:open`,
+`/dev43:save` and `/dev43:close`:
 
 - `open <feature> [<n>]` applies the patches before `n` to `docs/`,
   then `<n>.patch`, a new one if absent; by default the first patch.
@@ -20,6 +20,8 @@ the patches; the human runs the same with `/dev43:open` and
   rebases the later patches. It names the first one that no longer
   applies: open it, resolve the conflict markers or the `.rej` files
   in `docs/`, and save.
+- `close` restores `docs/` without saving: the edits are discarded, the
+  patches stay as they were.
 - One feature is open at a time, and none at a commit.
 - `render <feature> [<dir>] [--to <n>]` writes `docs/` with the
   patches up to `n` applied, leaving `docs/` as it is.

@@ -9,5 +9,5 @@ and report its output.
 
 On success, tell the human in two lines: `docs/` now holds the feature
 up to that patch, `git diff -- docs` shows it, edits to `docs/` go into
-the patch, and `/dev43:save` closes it. Nothing is staged or
-committed while it is open.
+the patch with `/dev43:save`, and `/dev43:close` discards them. Nothing
+is staged or committed while it is open.

@@ -101,9 +101,9 @@ decided during planning.
 A large change can be first written ahead, in `docs_future/<feature>/`, with
 the outline of the increments that carry it out and one git patch of
 `docs/` per increment: `/dev43:open <feature> <n>` applies it to `docs/`
-for reading or editing, `/dev43:save` stores it back. Once you have approved
-it, `dev43:supervise` can run those increments without you: it relays
-only the decisions that need you.
+for reading or editing, `/dev43:save` stores it back, `/dev43:close`
+discards the edits. Once you have approved it, `dev43:supervise` can run
+those increments without you: it relays only the decisions that need you.
 
 ## Examples
 
