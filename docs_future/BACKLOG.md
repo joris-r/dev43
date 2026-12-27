@@ -13,7 +13,8 @@ Real-world feedback: see the
 ### Form
 
 - **Form of the specification**: state always written, free paragraph,
-  `technical.md` in `common`, an event as a sub-section of its page, in
+  `technical.md` in `common`, an event as a sub-section of its page,
+  a trigger by operation, a shared answer named a default, in
   [spec-form/](spec-form/BACKLOG.md).
 
 ## Later
@@ -37,5 +38,7 @@ Real-world feedback: see the
   without restating `ui.md`, and whether such a page is a part.
 - **Effect semantics**: study `Effect:` against B substitutions (frame,
   parallel effects, running an operation) on a case study.
+- **Architecture of `check.py`**: one file of 3,200 lines; split it, e.g.
+  one module per kind of document, its tests unchanged.
 - **Soundness bench**, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).

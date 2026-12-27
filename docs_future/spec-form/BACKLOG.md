@@ -1,6 +1,6 @@
 # Form of the specification
 
-Four changes of the form, in one beta before 5.0.0, so that projects
+Six changes of the form, in one beta before 5.0.0, so that projects
 migrate once. Waiting: the human thinks it over, and Gilda finishes its
 current migration first.
 
@@ -74,9 +74,41 @@ Outcomes:
   - goes to Page Home
 ```
 
+## A trigger by operation
+
+- A trigger may be a run of an operation, sent from anywhere in the same
+  UI, by the outcomes it lists:
+
+```
+On:
+- arrival
+- /operations/register-member: signed-out, not-managed, registered
+- /operations/remove-member: any answer, none included
+```
+
+- It suits the refresh of a page: a new dialog running the same operation
+  is covered without a change of the page.
+- The trigger by the path of an outcome stays, to react to one event.
+- `dev43:soundness` checks that a page refreshes after each operation that
+  changes what it shows.
+
+## A shared answer is a default
+
+- In the anonymous section of an interface, the clauses a run, a call or a
+  send may replace say so by their name:
+  - `ui.md`: `Default outcomes:`, `Default no answer:`;
+  - `api.md`: `Default answers:`, `Default failure:`;
+  - `outbound.md`: `Default failure:`, `Default delivery:`.
+- The closest answer still applies, `common` last. No statement overrides
+  another: the exception is announced where the default is read.
+- `Rules:`, `Format:` and `Invalid:` keep their names: they add up.
+
 ## To carry
 
 - `docs/specification/`, then the skills, `check.py` and its tests,
   `/dev43:init`, the examples.
+- In each file of `skills/specification/` the change touches, remove the
+  lines that `core` already says, or that the skeleton shows and
+  `check.py` checks.
 - `dev43:migrate`: a script for most of it, the patches of `docs_future/`
   included.
