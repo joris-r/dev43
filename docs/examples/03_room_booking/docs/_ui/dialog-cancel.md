@@ -17,10 +17,7 @@ Events:
   Outcomes:
   - [cancelled]
     - closes
-  - [unknown]
-    - ./message shows "This booking no longer exists."
-    - ./confirm hidden
-  - [not-owner]
+  - [unknown], [not-owner]
     - ./message shows "This booking no longer exists."
     - ./confirm hidden
   - [started]

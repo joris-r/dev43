@@ -95,16 +95,7 @@ Events:
   - [missing]
     - ./banner shows "This card no longer exists."
     - ./pad hidden
-  - [up]
-    - ./banner hidden
-    - ./pad hidden
-  - [down]
-    - ./banner hidden
-    - ./pad hidden
-  - [left]
-    - ./banner hidden
-    - ./pad hidden
-  - [right]
+  - [up], [down], [left], [right]
     - ./banner hidden
     - ./pad hidden
   - [edge]
