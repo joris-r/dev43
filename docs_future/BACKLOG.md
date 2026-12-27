@@ -10,6 +10,12 @@ Real-world feedback: see the
 - **Trial on Gilda** (`/home/joris/DEV/perso/gilda/`), by patches, by the
   human; fix what it shows. Then 5.0.0.
 
+### Form
+
+- **Form of the specification**: state always written, free paragraph,
+  `technical.md` in `common`, a page as a document, in
+  [spec-form/](spec-form/BACKLOG.md).
+
 ## Later
 
 - **Agent safety**: secrets in context and commits, commands run, trust
@@ -31,9 +37,5 @@ Real-world feedback: see the
   without restating `ui.md`, and whether such a page is a part.
 - **Effect semantics**: study `Effect:` against B substitutions (frame,
   parallel effects, running an operation) on a case study.
-- **`technical.md` in `common`**: it holds in every domain and
-  cites none, so it belongs there, not at the top level. This removes the
-  last exception to the dependency rule. To settle: the parts and the
-  test policy, which describe the whole software.
 - **Soundness bench**, archived: a base project and one mutant per
   check, in [soundness-bench/](soundness-bench/BACKLOG.md).
