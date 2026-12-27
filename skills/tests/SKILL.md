@@ -54,8 +54,8 @@ Work without interrupting.
   - a response time: the median of its heaviest request, repeated, on data
     seeded to the sizes; one test per page, run and call it holds for;
   - a migration: from stored data of the earlier form, the state
-    after it; one test per case of `migrations.md`, never edited once
-    the migration is released.
+    after it, before any later migration runs; one test per case of
+    `migrations.md`, never edited once the migration is released.
 - A statement is tested once, at the cheapest level of `Test levels:`
   that can observe it. A higher-level test of a tag checks only what the
   lower level cannot observe. The scenarios are the end-to-end tests.
