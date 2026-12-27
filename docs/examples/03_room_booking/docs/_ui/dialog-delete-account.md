@@ -6,17 +6,26 @@ View:
 3. [confirm] Button "Delete".
 4. [keep] Button "Keep".
 
-Events:
-- [confirm-click] On click on ./confirm:
-  - runs /accounts/operations/delete-account
+## confirm-click
 
-  Outcomes:
-  - [deleted]
-    - goes to Page Sign up
+On:
+- click on ./confirm
 
-  No answer:
-  - [lost]
-    - ./message shows "The account cannot be deleted now. Try again."
+Does:
+- runs /accounts/operations/delete-account
 
-- [keep-click] On click on ./keep:
-  - closes
+Outcomes:
+- [deleted]
+  - goes to Page Sign up
+
+No answer:
+- [lost]
+  - ./message shows "The account cannot be deleted now. Try again."
+
+## keep-click
+
+On:
+- click on ./keep
+
+Does:
+- closes

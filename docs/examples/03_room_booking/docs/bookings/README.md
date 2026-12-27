@@ -1,6 +1,7 @@
 # Bookings: index
 
 Depends on:
+- [/common](../common/README.md): how the software is built and tested.
 - [/accounts](../accounts/README.md): users and sessions.
 - [/time](../time/README.md): instants and dates.
 

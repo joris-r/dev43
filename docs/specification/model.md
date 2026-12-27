@@ -5,9 +5,17 @@ what it can express: everything it stores, receives, computes or
 returns is a value of one of these types.
 
 Data is stored, or it flows: it enters, leaves, or is computed on the
-way. What a domain stores, when it stores anything, is one type, its
-state. It is the first section, named after the domain; at the top
-level, `State`.
+way. What a domain stores is one type, its state. It is always the first
+section, named after the domain; at the top level, `State`. A domain that
+stores nothing says so:
+
+```
+## Time
+
+Stores nothing.
+```
+
+A domain without a `model.md` stores nothing and defines no type.
 
 The properties of `model.md` are invariants, each on a type. An
 invariant of a type is true of all its values, stored or flowing. An
@@ -22,8 +30,7 @@ product, made of fields:
 ```
 ## <Type>
 
-Meaning:
-- <Meaning.>
+<What it is.>
 
 Fields:
 - `<field>: <type>`, <meaning>.
@@ -47,9 +54,10 @@ The three others have another clause in place of `Fields:`:
 Rules of the form:
 
 - A type, a field or a variant states its meaning, unless its name
-  makes it obvious: then `Meaning:` is left out, and a field's line ends
+  makes it obvious: then the type has no
+  [description](README.md#descriptions), and a field's line ends
   after its type.
-- The clauses are in this order: `Meaning:`, one of `Fields:`,
+- The clauses are in this order: one of `Fields:`,
   `Entity:`, `One of:` or `Subset of:`, then `Invariants:` and
   `Definitions:`, each only when needed.
 - A variant of a sum is a name, alone or with a type for its data, e.g.
@@ -132,14 +140,14 @@ The notation is the one of [README.md](README.md#grammar), as is `tag`.
 In `_model/`, each section is a file, its title in place of the heading.
 
 ```
-document    ::= [ state ] { section }
+document    ::= state { section }
 state       ::= "## " <domain, or State at the top level>
-                [ meaning ] fields [ invariants ] [ definitions ]
+                ( "Stores nothing."
+                | fields [ invariants ] [ definitions ] )
 section     ::= "## " <type name>
-                [ meaning ] shape [ invariants ] [ definitions ]
+                shape [ invariants ] [ definitions ]
 shape       ::= fields | entity | variants | subset
 
-meaning     ::= "Meaning:"     "- " <meaning> { "- " <meaning> }
 fields      ::= "Fields:"      field { field }
 entity      ::= "Entity:"      field { field }
 field       ::= "- `" <field> ": " type "`" [ ", " <meaning> ] "."
@@ -162,7 +170,6 @@ section-path
             ::= [ "/" <domain> ] "/model/" <section>
 ```
 
-- `state` is there when the domain stores anything.
 - The `.` that ends a field or a variant is left out when it has no
   meaning.
 - The tag of a definition is the name of its signature.
@@ -269,8 +276,7 @@ Invariants:
 
 ## Due
 
-Meaning:
-- When a task is to be done.
+When a task is to be done.
 
 One of:
 - `someday`

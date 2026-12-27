@@ -1,9 +1,12 @@
 # Time: model
 
+## Time
+
+Stores nothing.
+
 ## Instant
 
-Meaning:
-- A point in time, to the minute, in the time zone Europe/Paris.
+A point in time, to the minute, in the time zone Europe/Paris.
 
 Subset of:
 - `time`
@@ -17,8 +20,7 @@ Definitions:
 
 ## Date
 
-Meaning:
-- A day in Europe/Paris.
+A day in Europe/Paris.
 
 Subset of:
 - `date`

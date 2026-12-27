@@ -10,24 +10,33 @@ View:
 4. [submit] Button "Log in".
 5. [signup] Link "Sign up".
 
-Events:
-- [submit-click] On click on ./submit:
-  - runs /accounts/operations/log-in
+## submit-click
 
-  Invalid:
-  - [email]
-    - ./message shows the rule of /accounts/model/email/form
+On:
+- click on ./submit
 
-  Outcomes:
-  - [rejected]
-    - ./message shows "Wrong email or password."
-    - ./password emptied
-  - [logged-in]
-    - goes to the page left, or else to Page Day
+Does:
+- runs /accounts/operations/log-in
 
-  No answer:
-  - [lost]
-    - ./message shows "You cannot log in now. Try again."
+Invalid:
+- [email]
+  - ./message shows the rule of /accounts/model/email/form
 
-- [signup-click] On click on ./signup:
-  - goes to Page Sign up
+Outcomes:
+- [rejected]
+  - ./message shows "Wrong email or password."
+  - ./password emptied
+- [logged-in]
+  - goes to the page left, or else to Page Day
+
+No answer:
+- [lost]
+  - ./message shows "You cannot log in now. Try again."
+
+## signup-click
+
+On:
+- click on ./signup
+
+Does:
+- goes to Page Sign up

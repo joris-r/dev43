@@ -49,7 +49,7 @@ index 69779869421596e324001e0186494234f5eca440..d3d95f3f3692041a8ff2dbbeb326ac81
  ## Tag task
  
 diff --git a/docs/scenarios.md b/docs/scenarios.md
-index d42ad63c437150807832578484962f830efadf5b..98620b11c8db46095ed2d2530492508fcb87c2d4 100644
+index 751044a479727646756eecaac0f51cc5cf7b8f9e..57192f85961141c14d5fb6133473b5411ec0e257 100644
 --- a/docs/scenarios.md
 +++ b/docs/scenarios.md
 @@ -1,5 +1,15 @@

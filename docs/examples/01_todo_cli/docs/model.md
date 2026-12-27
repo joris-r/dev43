@@ -2,8 +2,7 @@
 
 ## State
 
-Meaning:
-- Everything the tool stores.
+Everything the tool stores.
 
 Fields:
 - `tasks: list of /model/task`, all the tasks.
@@ -14,8 +13,7 @@ Definitions:
 
 ## Task
 
-Meaning:
-- Something the user has to do.
+Something the user has to do.
 
 Entity:
 - `text: string`, what to do.

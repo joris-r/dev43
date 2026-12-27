@@ -1,4 +1,4 @@
-# Room booking: technical
+# Common: technical
 
 Stack:
 - Python 3.13, SQLAlchemy, SQLite.
@@ -41,21 +41,18 @@ Checks:
 
 ## Server
 
-Role:
-- The calls of the pages, and their files.
+The calls of the pages, and their files.
 
 Stack:
 - Litestar.
 
 ## Command
 
-Role:
-- `booking`, for the admin and the nightly job.
+`booking`, for the admin and the nightly job.
 
 ## Pages
 
-Role:
-- What a visitor sees, in the browser.
+What a visitor sees, in the browser.
 
 Stack:
 - TypeScript.

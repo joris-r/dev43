@@ -2,8 +2,7 @@
 
 ## State
 
-Meaning:
-- Everything the application stores.
+Everything the application stores.
 
 Fields:
 - `cards: set of /model/card`, all the cards.
@@ -19,8 +18,7 @@ Definitions:
 
 ## Card
 
-Meaning:
-- Something the user has to do.
+Something the user has to do.
 
 Entity:
 - `title: string`, what to do.
@@ -33,8 +31,7 @@ Invariants:
 
 ## Column
 
-Meaning:
-- A stage of work.
+A stage of work.
 
 One of:
 - `todo`

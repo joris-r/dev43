@@ -1,7 +1,7 @@
 # Shipping quote: api-cli
 
 Part:
-- /technical/command
+- /common/technical/command
 
 Format:
 - Counter staff run `ship <command>`; messages go to standard output,

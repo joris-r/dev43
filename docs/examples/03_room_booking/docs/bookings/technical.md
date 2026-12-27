@@ -1,6 +1,6 @@
 # Bookings: technical
 
 Runs on:
-- /technical/server
-- /bookings/operations/add-room: /technical/command
-- /bookings/operations/clean-up: /technical/command
+- /common/technical/server
+- /bookings/operations/add-room: /common/technical/command
+- /bookings/operations/clean-up: /common/technical/command

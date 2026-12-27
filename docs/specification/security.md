@@ -122,7 +122,7 @@ Threats:
 - [guess] An attacker signs in as another account, by guessing a token
   or a session id.
   - Mitigated: tokens and session ids too long to guess.
-    - /technical/general/token
+    - /common/technical/general/token
 - [!enumeration] An attacker who knows an email learns whether it has an
   account.
   - Accepted: Sign in tells it, for any email.

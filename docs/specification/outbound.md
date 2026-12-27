@@ -30,11 +30,11 @@ Part:
 Format:
 - [<tag>] <How the requests are written, e.g. the sender of an email.>
 
-Failure:
+Default failure:
 - [<tag>] <Any other answer to a send, or none in a delay: retried,
   dropped.>
 
-Delivery:
+Default delivery:
 - [!<tag>] <What becomes of a send not finished when the software
   stops.>
 
@@ -77,7 +77,7 @@ Failure:
 ## Sections
 
 - The anonymous section, when needed, holds `Part:`, `Format:`,
-  `Failure:` and `Delivery:`, in this order. `Part:`, the part that makes
+  `Default failure:` and `Default delivery:`, in this order. `Part:`, the part that makes
   the calls, is there when the software has
   [several parts](README.md#parts-and-interfaces). Then one section per
   call, named after what it sends or fetches.
@@ -89,9 +89,8 @@ Failure:
 - Then `Request:`, its one tagged item, `Answers:`, one tagged item
   per answer, and `Failure:`, its one tagged item. A send may end with
   `Delivery:`, its one tagged item.
-- `Failure:` and `Delivery:` of the anonymous section are for every
-  send. Each is there or in the sends, never in both. A fetch always has
-  its own `Failure:`.
+- `Default failure:` and `Default delivery:` are for the sends that have no
+  clause of their own. A fetch always has its own `Failure:`.
 
 ## Requests
 
@@ -152,11 +151,11 @@ An anonymous section, two sends and a fetch:
 Format:
 - [from] An email is from `shop@example.com`, by the mail service.
 
-Failure:
+Default failure:
 - [failed] Any other answer to a send, or none within 10 s: retried 3
   times, 1 min apart, then dropped.
 
-Delivery:
+Default delivery:
 - [!stop] A send not finished when the software stops is sent again at
   the next start.
 
@@ -213,7 +212,8 @@ file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ part ] [ format ] [ failure ] [ delivery ]
+anonymous   ::= [ part ] [ format ] [ default-failure ]
+                [ default-delivery ]
 section     ::= send | fetch
 send        ::= "## " <name>
                 after [ for-each ] request [ answers ]
@@ -221,7 +221,7 @@ send        ::= "## " <name>
 fetch       ::= "## " <name>
                 [ for ] request answers failure
 
-part        ::= "Part:"        "- /technical/" <part>
+part        ::= "Part:"        "- /common/technical/" <part>
 format      ::= "Format:"      { "- " [ "[" tag "] " ] <format> }
 after       ::= "After:"       "- " case-path { "- " case-path }
 for-each    ::= "For each:"    "- `" <value> "`: a " type ", among "
@@ -235,12 +235,16 @@ outcome     ::= "yields " <value> | "fails"
 failure     ::= "Failure:"     "- [" tag "] " <any other answer, or none
                                within a delay, and what is done>
 delivery    ::= "Delivery:"    "- [" tag "] " <what becomes of it>
+default-failure
+            ::= "Default failure:"
+                               "- [" tag "] " <as for failure>
+default-delivery
+            ::= "Default delivery:"
+                               "- [" tag "] " <as for delivery>
 ```
 
 - `yields`, `fails` and `cached` are in a fetch.
-- `failure` of a send, and `delivery`, are in the anonymous section or in
-  the sends, never in both. Every send has a `failure`, by one or the
-  other.
+- Every send has a `failure`, its own or the default.
 
 ## Semantics
 
@@ -253,8 +257,8 @@ delivery    ::= "Delivery:"    "- [" tag "] " <what becomes of it>
 2. **Request:** it leaves after the transition, written as `Format:`
    says.
 3. **Answer:** the item of `Answers:` that it matches says what is done.
-   When it matches none, or none comes within the delay, `Failure:` says
-   it: a retry goes back to step 2 with the same values; a drop ends the
+   When it matches none, or none comes within the delay, `Failure:`, or
+   else the default, says it: a retry goes back to step 2 with the same values; a drop ends the
    send.
 
 An operation run by an effect makes no transition of its own, so no send

@@ -41,23 +41,22 @@ Documents:
 
 ## Documents
 
-In `docs/`, each only when needed; `technical.md` and `security.md`
-always.
+In `docs/`, each only when needed; `security.md` at the top level and
+`technical.md` in [`common`](#what-common-gives) always.
 
 A domain is a folder of `docs/` holding its own documents; its
 `README.md` lists, under `Depends on:`, the domains it depends on.
 
 The top level is the whole software: it may depend on every domain,
 and no domain depends on it. It holds what spans the domains, e.g. the
-UI, the scenarios, the threat model. Its `technical.md` is the opposite,
-the root: it holds in every domain, which may all cite it, and it cites
-none.
+UI, the scenarios, the threat model.
 
-The domain `common`, in `docs/common/`, only when needed, is the other end:
+The domain `common`, in `docs/common/`, always there, is the other end:
 every domain and the top level depend on it, and list it under
 `Depends on:`; it depends on none. It has any document a domain has.
-It holds what every domain shares and that names nothing of one of them,
-e.g. shared types, a component, how every dialog closes. Its interfaces
+It holds what every domain shares and that names nothing of one of them:
+how the software is built, in its `technical.md`, and e.g. shared types, a
+component, how every dialog closes. Its interfaces
 hold for [those of every domain](#what-common-gives).
 
 What only some domains use is a domain of its own, which they list.
@@ -104,16 +103,17 @@ Each document, what it holds, and what its tags mark:
 
 ## Index
 
-`README.md`, in each domain and at the top level; `Purpose:` and
+`README.md`, in each domain and at the top level; its description and
 `Non-goals:` always at the top level, in a domain only when needed:
 
-- `Purpose:`: what the software, or the domain, is for.
+- Its [description](#descriptions): what the software, or the domain, is
+  for.
 - `Non-goals:`: the needs the human ruled out, each one a reader would
   expect otherwise.
 - `Depends on:`: one domain per item, its path linked to its
   `README.md`, then its role: `- [/time](../time/README.md): instants
   and dates.` The top level depends on every domain: the list is the
-  index of the domains. Every domain lists `common`, when there is one.
+  index of the domains. Every domain but `common` lists `common`.
 - `Documents:`: one document or folder per item, linked, then its
   role.
 
@@ -130,8 +130,9 @@ Every document has one form:
 - Each `##` is one subject: a type, an operation, a page, a call, a
   boundary, a text, a scenario. A type or an operation has the same
   name in every document. No `##` is named `General`.
-- A section, anonymous or not, holds only clauses. A clause is its
-  word on its own line, then a list:
+- A section, anonymous or not, holds only clauses, after its
+  [description](#descriptions) when it has one. A clause is its word on its
+  own line, then a list:
 
   ```markdown
   Inputs:
@@ -143,7 +144,28 @@ Every document has one form:
 - What fits no clause is written in plain words in the nearest one, and
   marked for the human. A form may be missing: the final review of the
   increment reports it as a point on the plugin.
-- There are no `###` headings and no tables.
+- A `###` is an [event of `ui.md`](ui.md#events), the one sub-section with
+  clauses of its own. There is no other, and no table.
+
+### Descriptions
+
+Any section may start with a description, before its clauses; so may the
+anonymous one, under the title:
+
+```markdown
+## Session
+
+A signed-in browser.
+
+Entity:
+- `user: /accounts/model/user`
+```
+
+- It says what the thing is, in one paragraph, without a list or a tag.
+- It is there only when the name does not say enough. It is required at the
+  top of the top-level `README.md`, and in each
+  [part](technical.md#parts).
+- A behavior found only there is a missing statement.
 
 ## Folders of one kind
 
@@ -152,7 +174,9 @@ Every document has one form:
   kind is in one form, never both.
 - Each file of the folder is one section of `<kind>.md`, named by its
   slug and titled `# <domain>: <section>`. The anonymous section is
-  `general.md`, titled `# <domain>: general`. A file holds no `##`.
+  `general.md`, titled `# <domain>: general`. A file holds no `##`, but
+  for the events of `_ui/`: the title stands for the `##`, so each event is
+  a `##` in place of a `###`.
 - The paths stay those of `<kind>.md`: `/ui/page-day/grid` for
   `_ui/page-day.md`, `/ui/general/<tag>` for `_ui/general.md`.
 - Its `README.md`, titled `# <domain>: <kind> index`, is the map of
@@ -171,15 +195,15 @@ Every document has one form:
   the path.
 - A tag of the anonymous section has the segment `general`:
   `/operations/general/<tag>`.
-- Where its document says so, a tag nested under a tagged item is
-  unique under it, and its path follows it: an outcome of `ui.md`,
-  `/ui/page-board/show/shown`.
+- An event of `ui.md` is named by the last segment of its path:
+  `### save-click` in Page Board is `/ui/page-board/save-click`, and its
+  outcomes follow it, `/ui/page-board/save-click/renamed`. Its path is
+  cited and tested as that of a tag.
 - Under its section, a path may start with `./`, which stands for
   the path of that section: `./title` in Page Board for
-  `/ui/page-board/title`.
+  `/ui/page-board/title`, also inside an event.
 - The items of "any of:" or "all of:" carry no tag, since the
-  statement above them carries it: an item citing a tag gives its
-  path, e.g. `- ./save-click/renamed`.
+  statement above them carries it.
 
 ## Clauses
 
@@ -199,7 +223,7 @@ The items of a clause or of a statement are a list:
   and do not in "any of:".
 
 The lines that continue an item are indented. A nested list stays
-nested: the outcomes of an event, the ruling of a threat.
+nested: the changes of an outcome, the ruling of a threat.
 
 ## Reserved words
 
@@ -211,7 +235,8 @@ the project's language. Each word is reserved only where it is read:
 - in a statement: `When`, `Otherwise`, `any of:`, `all of:`;
 - in a case: `Effect:`, `Result:`, `runs`, `applies`, `unspecified`;
 - as the trigger of an event of `ui.md`: `arrival`, `start`,
-  `every <duration>`, `close of`;
+  `every <duration>`, `close of`, `any answer or none`;
+- as a description: `Stores nothing.`, in the state of `model.md`;
 - as the name of a section: `General`, and in `ui.md`, `Page`, `Dialog`
   and `Component` before the name;
 - as the name of a domain: the names of the documents.
@@ -230,7 +255,18 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - An operation that no interface runs is allowed: the model and the
   operations say what may happen, the interfaces what does.
 - Its anonymous section, when needed, holds what holds for every
-  section.
+  section. A clause that a run, a call or a send may replace with its own
+  says so by its name:
+
+  | | `ui.md` | `api.md` | `outbound.md` |
+  |---|---|---|---|
+  | the source of the inputs | `Default inputs:` | `Default inputs:` | — |
+  | the answers to a case | `Default outcomes:` | `Default answers:` | — |
+  | no answer, or a failure | `Default no answer:` | `Default failure:` | `Default failure:` |
+  | a send not finished | — | — | `Default delivery:` |
+
+  The others always hold: `Rules:`, `Format:` and `Invalid:` add up with
+  what the section says.
 - It gives every input of the operation it runs, the caller included,
   e.g. `visitor`, and `now` when the operation takes it.
 - It maps what it receives to inputs by type alone, e.g. a language
@@ -257,11 +293,10 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   per case of the operation, the tag naming the case: its tags name
   exactly the cases. Cases with the same answer share its line,
   `- [member], [other]`, each keeping its own path. What is not a
-  case, e.g. no answer in `ui.md`, has a clause of its own. In the
-  anonymous section, the answer to a case holds for every operation
-  with a case of that tag, in place of its line, except for a run or a
-  call with a line of its own for that tag, giving another answer. It
-  suits a guard several operations share, e.g. `[unauthenticated]`.
+  case, e.g. no answer in `ui.md`, has a clause of its own. A default
+  answer holds for every operation with a case of that tag, unless the run
+  or the call has its own line for it, giving another answer. It suits a
+  guard several operations share, e.g. `[unauthenticated]`.
 - The line of an `unspecified` case says `Unspecified.`
 - An interface does not restate what the model and the operations
   say, e.g. that a chosen value stays until changed.
@@ -273,7 +308,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   rule says of `ui.md`, `api.md` or `outbound.md` holds for each.
 - When the software has several [parts](technical.md#parts), an interface
   is of one part, which its anonymous section names first: `Part:`, then
-  `- /technical/server`.
+  `- /common/technical/server`.
 - Several interfaces of a kind in one domain each have a name of their
   own, after the kind: `api-public.md` and `api-worker.md`, or
   `_ui-admin/`. The title and the paths follow: `# Board: api-worker`,
@@ -301,13 +336,15 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   `common/ui.md` for each `ui.md`, `common/ui-admin.md` for each
   `ui-admin.md`.
 - It gives:
-  - in `ui.md`: `Rules:`, `Outcomes:` and `No answer:`;
-  - in `api.md`: `Format:`, `Invalid:`, `Failure:` and `Answers:`;
-  - in `outbound.md`: `Format:`, `Failure:` and `Delivery:`.
-- `Part:` and `Inputs:` are of its document alone: each document gives its
-  own.
-- The closest answer to a case, a failure or no answer applies: the one of the
-  run, the call or the send, else of its document, else of `common`. The rules,
+  - in `ui.md`: `Rules:`, `Default outcomes:` and `Default no answer:`;
+  - in `api.md`: `Format:`, `Invalid:`, `Default failure:` and
+    `Default answers:`;
+  - in `outbound.md`: `Format:`, `Default failure:` and
+    `Default delivery:`.
+- `Part:` and `Default inputs:` are of its document alone: each document
+  gives its own.
+- The closest default applies: what the run, the call or the send says,
+  else the default of its document, else that of `common`. The rules,
   the formats and the refusals of `Invalid:` add up, those of `common`
   first.
 - A domain does not repeat them. It may cite one:
@@ -403,9 +440,11 @@ same notation: `::=` defines, `|` separates choices, `[ x ]` is optional,
 text. Nesting is by indentation.
 
 ```
-document    ::= title { clause } { section }
+document    ::= title [ description ] { clause } { section }
 title       ::= "# " <domain, or software at the top level> ": " <role>
-section     ::= "## " <name> clause { clause }
+section     ::= "## " <name> [ description ] { clause } { event }
+event       ::= "### " <last segment of its path> { clause }
+description ::= <one paragraph>
 clause      ::= <word> ":" item { item }
 item        ::= ( "- " | number ". " ) [ tags ] <statement> { item }
 tags        ::= "[" tag "]" { ", [" tag "]" }
@@ -425,8 +464,12 @@ value       ::= <input> | local-name | <literal> | call
               | value "." <field>
 ```
 
-- The clauses before the first `section` are the anonymous section; in a
+- What comes before the first `section` is the anonymous section; in a
   path, `<section>` is then `general`.
+- The grammars of the documents leave out `description`, but where it is
+  required. A section always has a clause, but for a part and for the state
+  of a domain that stores nothing: a description may be all they have.
+- `event` is only in `ui.md`.
 - In a path, each name is its slug: lowercase, without accents, spaces
   to hyphens, other characters dropped, and a tag without its `!`.
 - Several tags share a line only in an interface.
@@ -435,9 +478,8 @@ value       ::= <input> | local-name | <literal> | call
 The `README.md` of a domain or of the top level:
 
 ```
-index       ::= title [ purpose ] [ non-goals ] [ depends-on ]
+index       ::= title [ description ] [ non-goals ] [ depends-on ]
                 [ documents ]
-purpose     ::= "Purpose:"     { "- " <purpose> "." }
 non-goals   ::= "Non-goals:"   { "- " <need ruled out> "." }
 depends-on  ::= "Depends on:"  { "- [/" <domain> "](" <link> "): "
                                  <role> "." }
@@ -450,7 +492,8 @@ documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
 ### What a statement binds
 
 - **It always holds**, for the software as a whole: no statement is the
-  exception of another. An exception is in the statement itself.
+  exception of another. An exception is in the statement itself, or in the
+  name of its clause, `Default …:`.
 - **Two statements that cannot both hold** are a defect of the
   specification, an example against its rule included. Neither wins: the
   human decides which one changes.
@@ -494,9 +537,9 @@ changes.
 
 ### What the index binds
 
-- **`Purpose:`** says who the software is for and which need it meets. It
-  gives no behavior: a rule found only there is a missing statement, and
-  one it sums up agrees with its document. The agents judge by it what the
+- **Its description** says who the software is for and which need it meets.
+  Like any [description](#descriptions), it gives no behavior; a rule it
+  sums up agrees with its document. The agents judge by it what the
   human would care about, and a change that goes beyond it goes to the
   human.
 - **`Non-goals:`** binds the agents, not the software, which already lacks

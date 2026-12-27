@@ -19,7 +19,8 @@ left to the agents.
 - Every path cited resolves, in `docs/` and in the `BACKLOG.md` of a
   feature. Under its `## Changes of behavior`, a path of `docs/` before
   the increment resolves too.
-- A tag is defined once in its section, or under its event in `ui.md`.
+- A tag is defined once in its section, or under its event in `ui.md`. The
+  heading of an event counts as a tag of its page, dialog or component.
 - Several tags share a line only in an interface.
 - `docs/` cites nothing in `docs_future/`.
 
@@ -28,11 +29,16 @@ left to the agents.
 - The title is `# <domain>: <role>`, as the path of the file gives it; the
   top level has one name in all its titles.
 - A section holds only clauses, each a word of its document, in their
-  order, once, and followed by a list.
-- There is no `###`, no table, no code block outside a list, and no `##`
-  named `General`.
+  order, once, and followed by a list. Before them, it may have a
+  description: one paragraph, without a tag.
+- A section has a clause, but for a part and for a state that stores
+  nothing.
+- The top-level `README.md` has a description.
+- There is no table, no code block outside a list, and no `##` named
+  `General`. A `###` is an event, only in `ui.md`.
 - A document with only its anonymous section has no `##`; neither has a
-  file of a folder of one kind, which is one section.
+  file of a folder of one kind, which is one section, but for the events of
+  `_ui/`.
 - Every operation has `Cases:`.
 - No domain has the name of a document, e.g. `model` or `api-worker`.
 - In `_design/`, only `general.md` is read: it has the form of `design.md`.
@@ -56,17 +62,17 @@ left to the agents.
 
 ### [documents]
 
-- The top level has `technical.md` and `security.md`.
+- The top level has `security.md`, and `common` has `technical.md`.
 - A document is a file or a folder of its kind, never both.
 - In a domain, several interfaces of a kind each have a name of their own.
 
 ### [depends]
 
-- A domain cites only itself, the domains it declares, and the top-level
-  `technical.md`, never another document of the top level.
-- Every domain declares `common`, when there is one. `common` declares no
+- A domain cites only itself and the domains it declares, never the top
+  level.
+- Every domain and the top level declare `common`. `common` declares no
   domain, and cites none.
-- The top level cites any domain, but its `technical.md` cites none.
+- The top level cites any domain.
 - Each domain declared exists, and the dependencies have no cycle.
 - Each path under `Refines:` is an operation of a declared domain.
 - An operation cites no interface.
@@ -85,9 +91,10 @@ and its refinements: they are the input of the soundness check.
 - Each invariant has a tag, and a tag is only in `Invariants:` or
   `Definitions:`.
 - A path used as a type is a section of a `model.md`.
-- When there are entities, the first section is the state, named after its
-  domain, or `State` at the top level. Each entity is held in one of its
-  fields, other than as the key of a map.
+- The first section is the state, named after its domain, or `State` at the
+  top level. It has `Fields:`, or only the description `Stores nothing.`
+- Each entity is held in one of the fields of the state, other than as the
+  key of a map.
 
 ### [definitions]
 
@@ -139,12 +146,16 @@ In `ui.md`, `api.md` and `outbound.md`:
 
 - A refinement is cited by the path of the operation it refines.
 
+On the clauses whose name starts with `Default`:
+
+- They are only in an anonymous section, which has no clause of the same
+  name without `Default`.
+- What replaces a default is not the same text.
+
 In `ui.md` and `api.md`, on the answers of a run:
 
-- Each case of the operation has its line, unless the anonymous section,
-  or that of `common`, answers it, and no line has another tag.
-- A case that the anonymous section answers may have its line, which
-  replaces the shared answer: its text is not the same.
+- Each case of the operation has its line, unless a default of the document
+  or of `common` answers it, and no line has another tag.
 
 In `ui.md`, on the sections and their elements:
 
@@ -156,10 +167,14 @@ In `ui.md`, on the sections and their elements:
 
 In `ui.md`, on the events:
 
-- An event has a tag, and says `On <trigger>:`, or `On any of:` then
-  `Does:`.
-- A trigger is `arrival`, `start`, `every <duration>`, an outcome, or ends
-  with an element of the section, a dialog for `close of`.
+- The heading of an event is the last segment of a path, without `!`: lower
+  case letters, digits and hyphens.
+- An event has `On:`, then `Does:`.
+- A trigger is `arrival`, `start`, `every <duration>`, an outcome, an
+  operation, or ends with an element of the section, a dialog for
+  `close of`.
+- A trigger by operation gives cases of the operation, or `any answer or
+  none`. The event does not run that operation.
 - An event runs at most one operation, and an outcome runs none.
 - `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
   section.
@@ -169,14 +184,13 @@ In `ui.md`, on the events:
 In `ui.md`, on the runs:
 
 - Each input has a source: an element, a given value, a value of the route,
-  a value raised by the trigger, `Inputs:` of the anonymous section, or
-  `with`.
+  a value raised by the trigger, `Default inputs:`, or `with`.
 - `Invalid:`, `Outcomes:` and `No answer:` are in this order, under an event
   that runs an operation.
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
   another tag and `When <condition>:`.
 - `No answer:` holds one outcome. A run whose operation runs on another
-  part has it, its own, or that of the anonymous section or of `common`.
+  part has it, its own or a default.
 - `nothing:` is the one item of an outcome tagged `[!<case>]`.
 
 In `api.md`:
@@ -186,20 +200,18 @@ In `api.md`:
 - Without `Runs:`, it is a static file: only `Call:` and `Answers:`, with
   one answer.
 - An item of `Invalid:` has a tag, and says `When <condition>: <answer>`.
-- `Failure:` holds one tagged item, in the anonymous section or in the
-  calls, never in both; that of `common` is for the calls without one. A
-  call has it when it has a fetch under `With:`, or
-  when its operation runs on another part.
+- `Failure:` and `Default failure:` hold one tagged item. A call has
+  `Failure:`, or a default, when it has a fetch under `With:`, or when its
+  operation runs on another part.
 
 In `outbound.md`:
 
 - No line runs an operation.
 - `After:` cites cases of operations.
 - A call has a tagged item under `Request:`.
-- A call has `Failure:`; for a send, it may be that of the anonymous
-  section or of `common`.
-- `Failure:` and `Delivery:` hold one tagged item each, in the anonymous
-  section or in the sends, never in both.
+- A call has `Failure:`; for a send, it may be a default.
+- `Failure:` and `Delivery:`, and their defaults, hold one tagged item
+  each.
 - `For each:` and `Delivery:` are only in a send.
 
 ### [reach], a notice
@@ -221,15 +233,16 @@ In `outbound.md`:
 In each `technical.md`:
 
 - A tag starts with `!`, and is on an item of `Stack:` or `Conventions:`.
-- That of a domain has only `Runs on:` and `Conventions:`.
-- The top-level one has `Test levels:`, `Test budget:` and `Checks:`, with
+- That of a domain or of the top level has only `Runs on:` and
+  `Conventions:`.
+- That of `common` has `Test levels:`, `Test budget:` and `Checks:`, with
   a `Full:` item, and `Stack:`, in its anonymous section or in every part.
 
 With one part, there is no section for it, no `Part:` and no `Runs on:`.
 With several:
 
-- The top-level `technical.md` has `Architecture:`, and each part has
-  `Role:`.
+- The `technical.md` of `common` has `Architecture:`, and each part has a
+  description.
 - An item of `Runs on:` is a part, or an operation of its domain, then its
   parts. None is there twice.
 - Each operation has its item, or that of its domain.
@@ -290,7 +303,7 @@ both a file and a folder, and [reach].
 ### [coverage]
 
 - Every path a test cites resolves.
-- Every tag without `!`, and every scenario, has a test.
+- Every tag without `!`, every event and every scenario has a test.
 - No test cites a tag with `!`. To explain a setup, a comment may cite its
   section.
 - An `unspecified` case, and the line of an interface answering it, have no

@@ -16,7 +16,7 @@ Threats:
   huge ones.
   - Mitigated: the carrier's gateway limits requests per address, and
     bodies over 4 KiB are refused.
-    - /technical/server/gateway
+    - /common/technical/server/gateway
     - /api-http/general/size
   - Accepted: an outage as long as someone sends requests from many
     addresses.

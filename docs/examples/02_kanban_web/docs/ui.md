@@ -1,7 +1,7 @@
 # Kanban: ui
 
 Part:
-- /technical/page
+- /common/technical/page
 
 ## Page Board
 
@@ -29,84 +29,115 @@ Rules:
 - [edge] An arrow is disabled when its move would be the case
   /operations/move-card/edge.
 
-Events:
-- [show] On any of:
-  - arrival
-  - ./title-change/accepted
-  - ./delete-click/missing
-  - ./delete-click/removed
-  - ./direction-change/missing
-  - ./direction-change/up
-  - ./direction-change/down
-  - ./direction-change/left
-  - ./direction-change/right
+### show
 
-  Does:
-  - runs /operations/show-board
+On:
+- arrival
+- /operations/add-card: accepted
+- /operations/delete-card: missing, removed
+- /operations/move-card: missing, up, down, left, right
 
-  Outcomes:
-  - [result]
-    - ./cards show its cards
+Does:
+- runs /operations/show-board
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+Outcomes:
+- [result]
+  - ./cards show its cards
 
-- [title-change] On change of ./title:
-  - runs /operations/add-card
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
 
-  Outcomes:
-  - [empty]
-    - ./banner shows "Title is empty."
-  - [accepted]
-    - ./title empty
-    - ./banner hidden
+### title-change
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+On:
+- change of ./title
 
-- [title-escape] On escape on ./title:
+Does:
+- runs /operations/add-card
+
+Outcomes:
+- [empty]
+  - ./banner shows "Title is empty."
+- [accepted]
   - ./title empty
+  - ./banner hidden
 
-- [card-click] On click on a ./card:
-  - ./pad shown, open on the card, also when open on another
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
 
-- [delete-click] On click on a ./delete:
-  - runs /operations/delete-card with `card` from the card of
-    ./delete
+### title-escape
 
-  Outcomes:
-  - [missing]
-    - ./banner shows "This card no longer exists."
-  - [removed]
-    - ./banner hidden
-    - ./pad hidden, if open on that card
+On:
+- escape on ./title
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+Does:
+- ./title empty
 
-- [direction-change] On change of ./direction:
-  - runs /operations/move-card with `card` from the card ./pad is
-    open on
+### card-click
 
-  Outcomes:
-  - [missing]
-    - ./banner shows "This card no longer exists."
-    - ./pad hidden
-  - [up], [down], [left], [right]
-    - ./banner hidden
-    - ./pad hidden
-  - [edge]
-    - ./banner shows "Cannot move there."
+On:
+- click on a ./card
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+Does:
+- ./pad shown, open on the card, also when open on another
 
-- [close-click] On click on ./close:
+### delete-click
+
+On:
+- click on a ./delete
+
+Does:
+- runs /operations/delete-card with `card` from the card of
+  ./delete
+
+Outcomes:
+- [missing]
+  - ./banner shows "This card no longer exists."
+- [removed]
+  - ./banner hidden
+  - ./pad hidden, if open on that card
+
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
+
+### direction-change
+
+On:
+- change of ./direction
+
+Does:
+- runs /operations/move-card with `card` from the card ./pad is
+  open on
+
+Outcomes:
+- [missing]
+  - ./banner shows "This card no longer exists."
   - ./pad hidden
-
-- [pad-escape] On escape on ./pad:
+- [up], [down], [left], [right]
+  - ./banner hidden
   - ./pad hidden
+- [edge]
+  - ./banner shows "Cannot move there."
+
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
+
+### close-click
+
+On:
+- click on ./close
+
+Does:
+- ./pad hidden
+
+### pad-escape
+
+On:
+- escape on ./pad
+
+Does:
+- ./pad hidden

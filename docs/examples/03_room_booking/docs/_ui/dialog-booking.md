@@ -16,33 +16,47 @@ View:
 6. [book] Button "Book".
 7. [close] Button "Close".
 
-Events:
-- [start-change] On change of ./start:
-  - ./end shows one hour after ./start, or 20:00
+## start-change
 
-- [book-click] On click on ./book:
-  - runs /bookings/operations/book
+On:
+- change of ./start
 
-  Invalid:
-  - [title]
-    - ./message shows the rule of /bookings/model/title/form
+Does:
+- ./end shows one hour after ./start, or 20:00
 
-  Outcomes:
-  - [booked]
-    - closes
-  - [unknown-room]
-    - ./message shows "This room no longer exists."
-    - ./book disabled
-  - [!invalid]
-    - nothing: ./start and ./end offer only valid slots
-  - [past]
-    - ./message shows "This slot has started. Choose another."
-  - [taken]
-    - ./message shows "This slot was just booked. Choose another."
+## book-click
 
-  No answer:
-  - [lost]
-    - ./message shows "The booking cannot be saved now. Try again."
+On:
+- click on ./book
 
-- [close-click] On click on ./close:
+Does:
+- runs /bookings/operations/book
+
+Invalid:
+- [title]
+  - ./message shows the rule of /bookings/model/title/form
+
+Outcomes:
+- [booked]
   - closes
+- [unknown-room]
+  - ./message shows "This room no longer exists."
+  - ./book disabled
+- [!invalid]
+  - nothing: ./start and ./end offer only valid slots
+- [past]
+  - ./message shows "This slot has started. Choose another."
+- [taken]
+  - ./message shows "This slot was just booked. Choose another."
+
+No answer:
+- [lost]
+  - ./message shows "The booking cannot be saved now. Try again."
+
+## close-click
+
+On:
+- click on ./close
+
+Does:
+- closes

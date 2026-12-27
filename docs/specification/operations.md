@@ -18,8 +18,7 @@ Initial state:
 
 ## <Operation>
 
-Purpose:
-- <Purpose, only if unclear.>
+<What it is for, only if unclear.>
 
 Refines:
 - <operation>
@@ -52,9 +51,8 @@ Cases:
 - `Initial state:` is in the anonymous section, when the domain
   stores anything. Its tags have the
   segment `general`: `/operations/general/<tag>`.
-- An operation's clauses are in this order: `Purpose:`, `Refines:`,
-  `Inputs:`, `Definitions:`, `Cases:`; each but `Cases:` only when
-  needed.
+- An operation's clauses are in this order: `Refines:`, `Inputs:`,
+  `Definitions:`, `Cases:`; each but `Cases:` only when needed.
 
 ## Cases
 
@@ -301,12 +299,11 @@ document    ::= [ initial ] { section }
 initial     ::= "Initial state:" { "- [" tag "] " <state> }
 section     ::= operation | refinement
 operation   ::= "## " <name>
-                [ purpose ] [ inputs ] [ definitions ] cases
+                [ inputs ] [ definitions ] cases
 refinement  ::= "## " <name>
-                [ purpose ] refines [ inputs ] [ definitions ]
+                refines [ inputs ] [ definitions ]
                 listed-cases
 
-purpose     ::= "Purpose:"     { "- " <purpose> }
 refines     ::= "Refines:"     "- " operation-path
 inputs      ::= "Inputs:"      { "- `" <input> ": " type "`" }
 

@@ -17,7 +17,7 @@ Each call gets one answer. The [grammar](#grammar) gives the form, the
 Part:
 - <part>
 
-Inputs:
+Default inputs:
 - `<input>`: <what every call gives it, e.g. the visitor of this
   browser>.
 
@@ -28,11 +28,11 @@ Invalid:
 1. [<tag>] When <condition on the call, e.g. an input is missing or not
    of its type>: <answer>.
 
-Failure:
+Default failure:
 - [<tag>] <Answer to a call whose fetch fails, or whose operation runs
   on another part and gives no answer.>
 
-Answers:
+Default answers:
 - [<case>] <Answer to a case several operations share, for every call.>
 
 ## <Call>
@@ -78,8 +78,9 @@ Answers:
 
 ## Sections
 
-- The anonymous section, when needed, holds `Part:`, `Inputs:`,
-  `Format:`, `Invalid:`, `Failure:` and `Answers:`, in this order.
+- The anonymous section, when needed, holds `Part:`, `Default inputs:`,
+  `Format:`, `Invalid:`, `Default failure:` and `Default answers:`, in this
+  order.
   `Part:` is there when the software has
   [several parts](README.md#parts-and-interfaces). Then one section per
   call, with a name of its own. A call that is the only one running its
@@ -116,8 +117,9 @@ It holds:
 
 - An input takes, by its name, a value of the route, of the body, of
   the arguments or of the answer of `outbound.md` that triggers the
-  call, or else what `Inputs:` of the anonymous section gives. Any
-  other input is listed under `With:`, one per item, `` `<input>`:
+  call, or else what `Default inputs:` gives. Any
+  other input is listed under `With:`, which replaces the default, one per
+  item, `` `<input>`:
   <source>``, e.g.
   `` `rate`: from /outbound/exchange-rate with `currency` ``.
 
@@ -137,19 +139,19 @@ It holds:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
   - Its tag is no case.
 - `Failure:` answers, by one item, a call whose fetch fails, or whose
-  operation runs on another part and gives no answer. It is in the
-  anonymous section, for every call, or else in each call that needs it.
+  operation runs on another part and gives no answer. `Default failure:`
+  answers the calls that have no `Failure:` of their own.
 - `Answers:` answers each case of the operation, under the case's tag. An
   answer cites the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``.
-- An answer of the anonymous section is for every call whose operation
-  has the case. A call needing another gives its own line, and the shared
-  one does not apply to it.
+- An answer of `Default answers:` is for every call whose operation
+  has the case. A call needing another gives its own line, which replaces
+  it.
 
 An anonymous section, a call, a call by the system and a static file:
 
 ```
-Inputs:
+Default inputs:
 - `visitor`: the visitor of the browser, by its session cookie.
 - `now`: the server's clock when the call arrives.
 
@@ -163,10 +165,10 @@ Invalid:
 2. [malformed] When an input is missing or not of its type: 422, error
    `malformed`.
 
-Failure:
+Default failure:
 - [unfetched] 503, error `unavailable`.
 
-Answers:
+Default answers:
 - [unauthenticated] 401, error `signed-out`.
 
 ## Rename
@@ -210,8 +212,8 @@ The notation is the one of [README.md](README.md#grammar), as is `tag`;
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ part ] [ inputs ] [ format ] [ invalid ]
-                [ failure ] [ answers ]
+anonymous   ::= [ part ] [ default-inputs ] [ format ] [ invalid ]
+                [ default-failure ] [ default-answers ]
 section     ::= call | system-call | static
 call        ::= "## " <name>
                 binding runs [ with ] [ invalid ] [ failure ] [ answers ]
@@ -220,8 +222,10 @@ system-call ::= "## " <name>
 static      ::= "## " <name>
                 binding "Answers:" "- [" tag "] " <answer>
 
-part        ::= "Part:"        "- /technical/" <part>
-inputs      ::= "Inputs:"      { "- `" <input> "`: " <source> }
+part        ::= "Part:"        "- /common/technical/" <part>
+default-inputs
+            ::= "Default inputs:"
+                               { "- `" <input> "`: " <source> }
 format      ::= "Format:"      { "- " [ "[" tag "] " ] <format> }
 binding     ::= "Call:"        "- " <what is sent> { "- " <what is sent> }
 trigger     ::= "Trigger:"     "- [" tag "] " occurrence
@@ -237,6 +241,12 @@ invalid     ::= "Invalid:"     ( "- " refusal
 refusal     ::= "[" tag "] When " <condition> ": " <answer>
 failure     ::= "Failure:"     "- [" tag "] " <answer>
 answers     ::= "Answers:"     { "- " tags " " ( <answer> | "Unspecified." ) }
+default-failure
+            ::= "Default failure:"
+                               "- [" tag "] " <answer>
+default-answers
+            ::= "Default answers:"
+                               { "- " tags " " <answer> }
 tags        ::= "[" tag "]" { ", [" tag "]" }
 
 outbound-path
@@ -244,9 +254,8 @@ outbound-path
                 "/" <section>
 ```
 
-- `answers` is left out of a call only when the anonymous section
-  answers all the cases of its operation.
-- `failure` is in the anonymous section or in the calls, never in both.
+- `answers` is left out of a call only when the defaults answer all the
+  cases of its operation.
 
 ## Semantics
 
@@ -260,13 +269,13 @@ A call goes through these steps. The first that gives an answer ends it.
    section, then those of the call, each in order. The first that holds
    gives the answer.
 3. **Fetches:** each fetch under `With:` gives its input a value. When
-   one fails, `Failure:` gives the answer.
+   one fails, `Failure:`, or else the default, gives the answer.
 4. **Run:** the operation makes one
    [transition](operations.md#transitions), at once: no other call sees
    the state in the middle of it. When it runs on another part and no
-   answer comes, `Failure:` gives the answer.
-5. **Answer:** the line of the case, in the call or else in the
-   anonymous section, gives the answer, written as `Format:` says. It
+   answer comes, `Failure:`, or else the default, gives the answer.
+5. **Answer:** the line of the case, in the call or else in
+   `Default answers:`, gives the answer, written as `Format:` says. It
    reads the inputs, the result and the state after this transition,
    before any other.
 

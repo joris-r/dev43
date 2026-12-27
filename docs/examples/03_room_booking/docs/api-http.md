@@ -1,9 +1,9 @@
 # Room booking: api-http
 
 Part:
-- /technical/server
+- /common/technical/server
 
-Inputs:
+Default inputs:
 - `visitor`: the visitor of the browser, its session the one whose
   token its cookie `session` holds.
 - `now`: the server's clock when the call arrives.
@@ -24,7 +24,7 @@ Invalid:
   422, error `invalid-<input>`, the first such input in the order of the
   operation's inputs.
 
-Answers:
+Default answers:
 - [unauthenticated] 401, error `signed-out`.
 
 ## Sign up

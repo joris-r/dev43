@@ -1,9 +1,9 @@
 # Bookings: outbound
 
 Part:
-- /technical/server
+- /common/technical/server
 
-Delivery:
+Default delivery:
 - [!stop] An email not yet sent when the software stops is lost.
 
 ## Booking confirmation

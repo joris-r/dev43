@@ -23,8 +23,7 @@ Cases:
 
 ## Move card
 
-Purpose:
-- Records the progress or the priority of a card.
+Records the progress or the priority of a card.
 
 Inputs:
 - `card: /model/card`

@@ -1,7 +1,7 @@
 # Kanban: api
 
 Part:
-- /technical/server
+- /common/technical/server
 
 Format:
 - JSON in and out; a card reads `{"id": 1, "title": "write tests",

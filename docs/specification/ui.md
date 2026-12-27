@@ -18,7 +18,7 @@ the screen does at each step.
 Part:
 - <part>
 
-Inputs:
+Default inputs:
 - `<input>`: <what every run gives it, e.g. the visitor of this
   browser>.
 
@@ -26,10 +26,10 @@ Rules:
 - [<tag>] <A mapping by type, e.g. what a value kept by the browser
   that is not of its type is read as.>
 
-Outcomes:
+Default outcomes:
 - [<case>] <Outcome of a case several operations share, for every page.>
 
-No answer:
+Default no answer:
 - [<tag>]
   - ./message shows <what failed>
 
@@ -54,58 +54,64 @@ View:
 Rules:
 - [<tag>] <Rule on those elements.>
 
-Events:
-- [<tag>] On arrival:
-  - <change, or run>
+### <control>-<action>
 
-- [<control>-<action>] On <action> on ./<control>:
-  - runs <operation> with `<input>` from <source>
+On:
+- <action> on ./<control>
 
-  Invalid:
-  1. [<input>]
-     - <change>
-  2. [<tag>] When <condition on the inputs>:
-     - <change>
+Does:
+- runs <operation> with `<input>` from <source>
 
-  Outcomes:
-  - [<case>]
-    - <change>
-  - [<case>], [<case>]
-    - <change>
-  - [!<case>]
-    - nothing: <why it cannot happen>
+Invalid:
+1. [<input>]
+   - <change>
+2. [<tag>] When <condition on the inputs>:
+   - <change>
 
-  No answer:
-  - [<tag>]
-    - <change>
+Outcomes:
+- [<case>]
+  - <change>
+- [<case>], [<case>]
+  - <change>
+- [!<case>]
+  - nothing: <why it cannot happen>
 
-- [<tag>] On any of:
-  - arrival
-  - start
-  - every <duration>
-  - <event> from ./<dialog or component>
-  - close of ./<dialog>
-  - <outcome>
+No answer:
+- [<tag>]
+  - <change>
 
-  Does:
-  - <change, or run>
-  - closes ./<dialog>
+### <what it does>
+
+On:
+- arrival
+- start
+- every <duration>
+- <event> from ./<dialog or component>
+- close of ./<dialog>
+- <path of an outcome>
+- <operation>: <case>, <case>
+- <operation>: any answer or none
+
+Does:
+- <change, or run>
+- closes ./<dialog>
 ```
 
 ## Sections
 
-- The anonymous section, when needed, holds `Part:`, `Inputs:`, `Rules:`,
-  `Outcomes:` and `No answer:`, in this order. Then one section per
-  page, dialog or component, named after its kind, then its name:
-  `Page <name>`, `Dialog <name>` or `Component <name>`.
+- The anonymous section, when needed, holds `Part:`, `Default inputs:`,
+  `Rules:`, `Default outcomes:` and `Default no answer:`, in this order.
+  Then one section per page, dialog or component, named after its kind,
+  then its name: `Page <name>`, `Dialog <name>` or `Component <name>`.
 - A page starts with `Route:`; a dialog or a component with `Given:`,
   its values, when it has some.
 - Its clauses are in this order, each only when needed: `Route:` or
-  `Given:`, `Text:`, `View:`, `Rules:`, `Events:`.
+  `Given:`, `Text:`, `View:`, `Rules:`. Then come its events, one
+  sub-section each.
 - `View:` holds its elements, `Rules:` the rules on what they show and
-  how they react, each tagged, `Events:` its events. Elements and events share the tags of their
-  section: a path is `./<tag>` for an element or an event,
-  `./<event>/<outcome>` for an outcome.
+  how they react, each tagged. An event does not take the tag of an element
+  or a rule of its section: a path is `./<tag>` for an element or a rule,
+  `./<event>` for an event, `./<event>/<outcome>` for an outcome.
 
 The three kinds follow the same rules. What differs comes from what
 each is:
@@ -164,12 +170,18 @@ something and is always up to date.
 
 ## Events
 
-- An event's tag is the tag of its control then its action when an
-  action on a control triggers it, e.g. `[save-click]`,
-  `[title-escape]`, and else names what it does, e.g. `[show]`.
-- An event states its trigger on its line, `On <trigger>:`, then
-  what it does, one item each. With several triggers, it says
-  `On any of:`, one item each, then `Does:` before what it does.
+- An event is a sub-section of its page, dialog or component, a `###`
+  under its clauses. In `_ui/`, where the title of the file stands for the
+  section, it is a `##`.
+- Its heading is the last segment of its path, in place of a tag: the tag of
+  its control then its action when an action on a control triggers it, e.g.
+  `### save-click`, `### title-escape`, and else what it does, e.g.
+  `### show`. It takes no `!`: an event has a test, also when it has no
+  outcome.
+- Its clauses are `On:`, its triggers, one item each: any of them triggers
+  it; then `Does:`, what it does, one item each; then, when it runs an
+  operation, `Invalid:`, `Outcomes:` and `No answer:`, each only when
+  needed.
 - A trigger is one of:
   - `arrival`: each time its section comes on display: a page on its
     route or from another page, a dialog when it opens, a component
@@ -190,7 +202,19 @@ something and is always up to date.
     dialog;
   - a follow-up, an outcome by its path, e.g.
     `./save-click/renamed` in its section,
-    `/ui/dialog-rename/save-click/renamed` in another.
+    `/ui/dialog-rename/save-click/renamed` in another;
+  - a follow-up by operation, the operation then its cases that count,
+    whichever section of the same UI sent the run:
+    `/operations/register-member: signed-out, registered`; or, whatever the
+    answer and also when none comes,
+    `/operations/remove-member: any answer or none`.
+- A follow-up by operation suits the refresh of a page: a new dialog running
+  the same operation refreshes it too, with no change of the page. The path
+  of an outcome suits what follows one event alone.
+- `any answer or none` also takes the cases added later: it is for what does
+  no harm, e.g. a refresh.
+- The operation of a trigger is not the one its event runs: each answer
+  would send it again.
 - An event does any of, in this order:
   - changes elements of its section;
   - runs an operation, at most one: `runs <operation>`;
@@ -209,11 +233,9 @@ something and is always up to date.
 
     What the page receives follows, e.g. `goes to Page Day, the date after`.
 - An item of what an event does carries no punctuation at its end.
-- An event that runs an operation lists its outcomes under the
-  clauses `Invalid:`, `Outcomes:` and `No answer:`, in this order,
-  each only when needed: each outcome tagged, then what it does, one
-  item each. An outcome's tag is unique under its event, and its path
-  follows it: `./<event>/<outcome>`.
+- The outcomes of a run, under `Invalid:`, `Outcomes:` and `No answer:`,
+  are each tagged, then say what they do, one item each. An outcome's tag is
+  unique under its event, and its path follows it: `./<event>/<outcome>`.
 - An outcome runs no operation: a follow-up does.
 - A change of an element is one of:
   - `./message shows <value>`: gives it the value, and shows it;
@@ -238,17 +260,17 @@ something and is always up to date.
 ## Running an operation
 
 - An input takes, by its name, an element, a given value, a value of
-  the route or a value its event raises, or else what `Inputs:` of
-  the anonymous section gives. Any other input is bound in the run,
+  the route or a value its event raises, or else what `Default inputs:`
+  gives. Any other input is bound in the run,
   `runs <operation> with `<input>` from <source>`, the inputs
-  separated by commas, in place of `Inputs:`. A source may be a fetch
+  separated by commas; it replaces the default. A source may be a fetch
   of `outbound.md`.
 - The outcomes of `Invalid:` are numbered when there are several, since
   they are read in order.
 - `Invalid:` holds first one outcome per input whose source can hold a
   value not of its type, e.g. a text field for a `/model/login`,
   tagged with the input's name: the operation does not run. The
-  inputs are checked in the order of `Inputs:`, and the first that
+  inputs are checked in the order of the operation, and the first that
   fails gives the outcome.
 - Then `Invalid:` holds the outcomes of the values that no guard of the
   operation accepts, each with its condition, as
@@ -258,20 +280,19 @@ something and is always up to date.
   are checked; the first that holds gives the outcome, and the operation
   does not run.
 - `Outcomes:` holds one outcome per case of the operation, tagged
-  with the case's tag, unless `Outcomes:` of the anonymous section
-  answers it.
+  with the case's tag, unless a default outcome answers it.
 - `No answer:` holds the one outcome of a run that gets no answer
   naming a case, e.g. a network failure, a server error, a failed
   fetch, or no answer within a delay; the project names its tag. It
   is required for every run whose operation runs on another part, as
   [technical.md](technical.md#where-the-operations-run) says, and for a
   page the server renders, which reaches it over a network, unless
-  `No answer:` of the anonymous section answers it.
-- An outcome of the anonymous section applies in the section that
+  `Default no answer:` answers it.
+- A default outcome applies in the section that
   sent the run, and is cited per run: `./<event>/<tag>`. It does the
   same for every run, its text included, so one test covers it; a run
-  needing another gives its own, under `Outcomes:` or `No answer:`, and
-  the shared one does not apply to it. The elements
+  needing another gives its own, under `Outcomes:` or `No answer:`, which
+  replaces it. The elements
   it names are in every section holding such a run, e.g. `./message`.
 - Cases with the same outcome share its line, in any order:
   `- [member], [other], [not-member]`. Each keeps its own path.
@@ -301,26 +322,32 @@ View:
 3. [message] Initially hidden.
 4. [dialog] Dialog Rename, closed.
 
-Events:
-- [show] On any of:
-  - arrival
-  - /ui/dialog-rename/save-click/renamed
+### show
 
-  Does:
-  - runs /boards/operations/show-board
+On:
+- arrival
+- /boards/operations/rename: renamed
 
-  Outcomes:
-  - [unknown]
-    - ./message shows "This board no longer exists."
-  - [shown]
-    - ./title and ./items show its result
+Does:
+- runs /boards/operations/show-board
 
-  No answer:
-  - [offline]
-    - ./message shows "The board cannot be shown now."
+Outcomes:
+- [unknown]
+  - ./message shows "This board no longer exists."
+- [shown]
+  - ./title and ./items show its result
 
-- [rename-click] On click on a ./rename:
-  - opens ./dialog with its item
+No answer:
+- [offline]
+  - ./message shows "The board cannot be shown now."
+
+### rename-click
+
+On:
+- click on a ./rename
+
+Does:
+- opens ./dialog with its item
 
 ## Dialog Rename
 
@@ -333,35 +360,44 @@ View:
 3. [save] Button "Save"; disabled while a run of ./save-click waits.
 4. [cancel] Button "Cancel".
 
-Events:
-- [save-click] On click on ./save:
-  - runs /boards/operations/rename with `id` from `item`
+### save-click
 
-  Invalid:
-  - [title]
-    - ./message shows "A title is not empty."
+On:
+- click on ./save
 
-  Outcomes:
-  - [unknown]
-    - ./message shows "This item was deleted."
-    - ./save disabled
-  - [owner]
-    - ./message shows "This item is no longer yours."
-    - ./save disabled
-  - [renamed]
-    - closes
+Does:
+- runs /boards/operations/rename with `id` from `item`
 
-  No answer:
-  - [offline]
-    - ./message shows "Not saved, try again."
+Invalid:
+- [title]
+  - ./message shows "A title is not empty."
 
-- [cancel-click] On click on ./cancel:
+Outcomes:
+- [unknown]
+  - ./message shows "This item was deleted."
+  - ./save disabled
+- [owner]
+  - ./message shows "This item is no longer yours."
+  - ./save disabled
+- [renamed]
   - closes
+
+No answer:
+- [offline]
+  - ./message shows "Not saved, try again."
+
+### cancel-click
+
+On:
+- click on ./cancel
+
+Does:
+- closes
 ```
 
 The case `unauthenticated` of both runs is answered once, under
-`Outcomes:` of the anonymous section. The board refreshes on
-`renamed`, a follow-up: it also refreshes when the person cancels
+`Default outcomes:`. The board refreshes on `renamed`, whichever section
+runs the operation: it also refreshes when the person cancels
 before the answer, which a refresh on `close of ./dialog` would miss.
 
 ## Grammar
@@ -371,24 +407,29 @@ section is a file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
-anonymous   ::= [ part ] [ inputs ] [ rules ]
-                [ general-outcomes ] [ no-answer ]
+anonymous   ::= [ part ] [ default-inputs ] [ rules ]
+                [ default-outcomes ] [ default-no-answer ]
 section     ::= "## " kind " " <name>
                 [ route | given ] [ text ] [ view ] [ rules ]
-                [ events ]
+                { event }
 kind        ::= "Page" | "Dialog" | "Component"
 
-part        ::= "Part:"        "- /technical/" <part>
-inputs      ::= "Inputs:"      { "- `" <input> "`: " <source> }
+part        ::= "Part:"        "- /common/technical/" <part>
+default-inputs
+            ::= "Default inputs:"
+                               { "- `" <input> "`: " <source> }
 rules       ::= "Rules:"       { "- [" tag "] " <rule> }
-general-outcomes
-            ::= "Outcomes:"    { "- [" case "] " <outcome> }
+default-outcomes
+            ::= "Default outcomes:"
+                               { "- " tags ( <outcome> | outcome-items ) }
+default-no-answer
+            ::= "Default no answer:"
+                               "- [" tag "]" outcome-items
 route       ::= "Route:"       "- `" <route> "`"
 given       ::= "Given:"       { "- `" <name> ": " type "`"
                                  [ ", " <meaning> ] }
 text        ::= "Text:"        { "- " contents-path }
 view        ::= "View:"        element { element }
-events      ::= "Events:"      event { event }
 
 element     ::= number ". " [ "[" tag "] " ] content { element }
 content     ::= <element> ": " state
@@ -397,19 +438,17 @@ content     ::= <element> ": " state
 state       ::= "initially " <value>
               | <what it follows> [ ", across pages" ]
 
-event       ::= "- [" tag "] On " trigger ":"
-                  { "  - " action }
-                  [ run-clauses ]
-              | "- [" tag "] On any of:"
-                  { "  - " trigger }
-                "  Does:"
-                  { "  - " action }
-                  [ run-clauses ]
+event       ::= "### " <last segment of its path>
+                on does [ run-clauses ]
+on          ::= "On:"          "- " trigger { "- " trigger }
+does        ::= "Does:"        "- " action { "- " action }
 trigger     ::= "arrival" | "start" | "every " <duration>
               | <action> " on " [ "a " ] element-ref
               | <event> " from " element-ref
               | "close of " element-ref
               | outcome-path
+              | operation-path ": " ( case { ", " case }
+                                    | "any answer or none" )
 action      ::= change | run | raise | open | close | go
 change      ::= element-ref { ", " element-ref } " " new-state
               | element-ref " shows only " child { ", " child }
@@ -437,8 +476,8 @@ outcomes    ::= "Outcomes:"    { "- " tags outcome-items }
 no-answer   ::= "No answer:"   "- [" tag "]" outcome-items
 tags        ::= "[" tag "]" { ", [" tag "]" }
 outcome-items
-            ::= { "    - " ( change | raise | open | close | go ) }
-              | "    - nothing: " <why it cannot happen>
+            ::= { "  - " ( change | raise | open | close | go ) }
+              | "  - nothing: " <why it cannot happen>
 
 element-ref ::= "./" tag | section-path "/" tag
 outcome-path
@@ -451,6 +490,7 @@ section-path
 - `route` is in a page; `given` in a dialog or a component.
 - In `invalid`, the inputs come first, in the order of the operation's
   `Inputs:`, then the conditions.
+- In `_ui/`, an event is a `##`.
 - `run-clauses` follow a `run`. `nothing:` is under a `[!<case>]`,
   alone.
 - In `shows only`, each `child` is directly under the element in `View:`.
@@ -518,8 +558,9 @@ or no answer comes. The run leaves pending, and:
 1. the record keeps the outcome and its result;
 2. if the display that sent the run is on screen, the outcome's items
    apply to it; otherwise none does, `goes to` included;
-3. in either case, the follow-ups of the outcome fire in every
-   display on screen.
+3. in either case, the follow-ups of the outcome fire in every display on
+   screen: the events with a trigger that gives its path, or that gives the
+   operation with its case, or with `any answer or none`.
 
 `nothing: …` changes nothing on screen; the outcome is still recorded,
 and its follow-ups fire.

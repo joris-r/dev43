@@ -12,28 +12,42 @@ View:
 5. [message] Initially hidden.
 6. [dialog] Dialog Delete account, closed.
 
-Events:
-- [show] On arrival:
-  - runs /accounts/operations/show-account
+## show
 
-  Outcomes:
-  - [shown]
-    - ./identity shows its result
+On:
+- arrival
 
-  No answer:
-  - [lost]
-    - ./message shows "The account cannot be shown now."
+Does:
+- runs /accounts/operations/show-account
 
-- [logout-click] On click on ./logout:
-  - runs /accounts/operations/log-out
+Outcomes:
+- [shown]
+  - ./identity shows its result
 
-  Outcomes:
-  - [ended]
-    - goes to Page Log in
+No answer:
+- [lost]
+  - ./message shows "The account cannot be shown now."
 
-  No answer:
-  - [lost]
-    - ./message shows "You cannot log out now. Try again."
+## logout-click
 
-- [delete-click] On click on ./delete:
-  - opens ./dialog
+On:
+- click on ./logout
+
+Does:
+- runs /accounts/operations/log-out
+
+Outcomes:
+- [ended]
+  - goes to Page Log in
+
+No answer:
+- [lost]
+  - ./message shows "You cannot log out now. Try again."
+
+## delete-click
+
+On:
+- click on ./delete
+
+Does:
+- opens ./dialog

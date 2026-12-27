@@ -1,5 +1,5 @@
 # Accounts: technical
 
 Runs on:
-- /technical/server
-- /accounts/operations/clean-up: /technical/command
+- /common/technical/server
+- /accounts/operations/clean-up: /common/technical/command

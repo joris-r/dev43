@@ -1,8 +1,19 @@
 # Form of the specification
 
 Six changes of the form, in one beta before 5.0.0, so that projects
-migrate once. Waiting: the human thinks it over, and Gilda finishes its
-current migration first.
+migrate once. Under way: `docs/` is written, the skills and the scripts
+follow.
+
+Settled on 2026-12-27:
+
+- A domain without a `model.md` stores nothing and defines no type.
+- `Inputs:` of an anonymous section becomes `Default inputs:`.
+- The free paragraph is one paragraph, named a description, also allowed
+  under the title; only when the name is not enough.
+- [migrate_beta.py](migrate_beta.py) moves to `scripts/` for the two
+  projects on a beta, Gilda and tool-lending, and is deleted at 5.0.0. The
+  step To 5.0 of `dev43:migrate` gives the new form directly. No patch of
+  `docs_future/` to convert: neither project has one.
 
 ## State always written
 

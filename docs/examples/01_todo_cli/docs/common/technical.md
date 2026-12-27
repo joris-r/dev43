@@ -1,4 +1,4 @@
-# Todo: technical
+# Common: technical
 
 Stack:
 - Python 3.12, standard library only.

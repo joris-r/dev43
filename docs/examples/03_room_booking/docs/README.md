@@ -1,9 +1,8 @@
 # Room booking: index
 
-Purpose:
-- The staff of one office book its meeting rooms from a web page. A
-  booking holds a room for up to 4 hours on one day. Its author gets
-  a confirmation email.
+The staff of one office book its meeting rooms from a web page. A
+booking holds a room for up to 4 hours on one day. Its author gets
+a confirmation email.
 
 Non-goals:
 - Recurring bookings.
@@ -13,12 +12,12 @@ Non-goals:
   command line.
 
 Depends on:
+- [/common](common/README.md): how the software is built and tested.
 - [/accounts](accounts/README.md): users and sessions.
 - [/bookings](bookings/README.md): rooms and their bookings.
 - [/time](time/README.md): instants and dates, shared by the domains.
 
 Documents:
-- [technical.md](technical.md): stack, architecture, tests.
 - [security.md](security.md): threat model.
 - [performance.md](performance.md): sizes and response times.
 - [_ui/](_ui/README.md): the pages of every domain.

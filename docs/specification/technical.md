@@ -9,7 +9,7 @@ statement binds, and what is left open.
 ## Skeleton
 
 ```
-# <domain>: technical
+# Common: technical
 
 Stack:
 - <Language, framework, storage, main dependency.>
@@ -20,10 +20,6 @@ Stack:
 Architecture:
 - <How the parts talk to each other.>
 - <The repository layout.>
-
-Runs on:
-- <part>
-- <operation>: <part>
 
 Conventions:
 - <A code rule that matters.>
@@ -46,8 +42,7 @@ Checks:
 
 ## <Part>
 
-Role:
-- <What the part is for.>
+<What the part is for.>
 
 Stack:
 - <Language, framework, storage, main dependency.>
@@ -56,21 +51,35 @@ Conventions:
 - <A code rule of this part.>
 ```
 
+That of another domain, or of the top level:
+
+```
+# <domain>: technical
+
+Runs on:
+- <part>
+- <operation>: <part>
+
+Conventions:
+- <A code rule of this domain alone.>
+```
+
 ## Sections
 
 - The anonymous section holds what concerns the whole software:
-  `Stack:`, `Architecture:`, `Runs on:`, `Conventions:`,
-  `Test levels:`, `Test budget:`, `Test rules:`, then `Checks:`.
+  `Stack:`, `Architecture:`, `Conventions:`, `Test levels:`,
+  `Test budget:`, `Test rules:`, then `Checks:`.
 - `Test levels:`, `Test budget:` and `Checks:` always; `Stack:` too,
   unless every part has its own; `Architecture:` when the software has
   several parts; the others when one matters.
 - Then, when the software has several parts, one section per part:
-  `Role:`, always, then `Stack:` and `Conventions:`, each when needed.
+  its [description](README.md#descriptions), always: what it is for; then
+  `Stack:` and `Conventions:`, each when needed.
 - With one part, there is no section: how it is made goes in `Stack:`,
   and the repository layout in `Conventions:`.
 - Its statements carry no tag, except one another document cites,
-  tagged `!`: `[!hashed]`, its path `/technical/general/hashed`, or
-  `/technical/server/hashed` in the part Server. It is a
+  tagged `!`: `[!hashed]`, its path `/common/technical/general/hashed`, or
+  `/common/technical/server/hashed` in the part Server. It is a
   [rule of the code](#rules-and-facts), under `Conventions:`, or a fact of
   the environment, under `Stack:`.
 
@@ -83,7 +92,7 @@ Conventions:
 - Two parts may share code and storage, e.g. a server and a command line
   that runs the operations on the same database.
 - A part is named by its section, and cited by its path:
-  `/technical/server`.
+  `/common/technical/server`.
 - All the parts share one state, the one of the model.
 
 ## Grammar
@@ -93,11 +102,11 @@ The notation is the one of [README.md](README.md#grammar), as is `tag`;
 section is a file, its title in place of the heading.
 
 ```
-document    ::= top-level | of-a-domain
-top-level   ::= [ stack ] [ architecture ] [ runs-on ] [ conventions ]
+document    ::= of-common | of-a-domain
+of-common   ::= [ stack ] [ architecture ] [ runs-on ] [ conventions ]
                 levels budget [ rules ] checks { part }
 of-a-domain ::= [ runs-on ] [ conventions ]
-part        ::= "## " <name> role [ stack ] [ conventions ]
+part        ::= "## " <name> description [ stack ] [ conventions ]
 
 stack       ::= "Stack:"        { "- " [ "[!" tag "] " ] <choice, or fact
                                   of the environment> "." }
@@ -107,7 +116,7 @@ runs-on     ::= "Runs on:"      { "- " ( part-path
                                 | operation-path ": " part-path
                                   { ", " part-path } ) }
 conventions ::= "Conventions:"  { "- " [ "[!" tag "] " ] <rule> "." }
-role        ::= "Role:"         "- " <what it is for> "."
+description ::= <what the part is for>
 levels      ::= "Test levels:"  level { level }
 level       ::= "- " <level> ": " <tool> "; it observes " <what>
                 [ ", and cannot observe " <what> ] "."
@@ -117,13 +126,16 @@ rules       ::= "Test rules:"   { "- " <rule> "." }
 checks      ::= "Checks:"       check { check }
 check       ::= "- " ( "Full" | "Impacted" | "Release" ) ": `" <command>
                 "`" [ ", " <what it runs> ] "."
-part-path   ::= "/technical/" <part>
+part-path   ::= "/common/technical/" <part>
 ```
 
 - `checks` has `Full`, and each at most once.
 - `stack` is in the anonymous section or in every part.
 - There are no `part`, or two and more. With them, `architecture` is
-  there, and `runs-on` in each document whose domain has operations.
+  there, and each domain with operations has a document with `runs-on`, as
+  has the top level for its own.
+- `of-a-domain` is also the form of the one of the top level. The `runs-on`
+  of `common` is for its own operations.
 
 ## Semantics
 
@@ -176,11 +188,12 @@ document of its interface, with its test.
 ## Where the operations run
 
 - With several parts, the `technical.md` of each domain that has
-  operations says where they run, under `Runs on:`; the top-level one,
-  for the operations of the top level.
+  operations says where they run, under `Runs on:`; so does that of the
+  top level, for its own operations.
 - An item is a part, for every operation of the domain:
-  `/technical/backend`. An item naming an operation gives its parts
-  instead: `/accounts/operations/choose-language: /technical/frontend`.
+  `/common/technical/backend`. An item naming an operation gives its parts
+  instead:
+  `/accounts/operations/choose-language: /common/technical/frontend`.
 - An operation may run on several parts: one item each for the domain, or
   a list after the operation, `<part>, <part>`.
 - An interface runs an operation on its own part when that part runs it,
@@ -196,15 +209,16 @@ document of its interface, with its test.
 
 ## Where it lives
 
-- The top level has one `technical.md`, for the whole software. It alone
-  names the parts.
-- It is the root of the specification: it holds in every domain, so
-  every domain may cite it, without declaring it, e.g. a part, or a rule
-  that mitigates a threat. It cites no domain.
-- A domain may have its own, with only `Runs on:`, for its operations,
-  and `Conventions:`, those that hold for that domain alone.
-- It adds to the top-level one and never contradicts it: a statement
-  of the top level holds in every domain.
+- The `technical.md` of [`common`](README.md#what-common-gives) is for the
+  whole software. It alone names the parts. Every domain depends on
+  `common`, so every domain may cite it, e.g. a part, or a rule that
+  mitigates a threat. It cites no other domain.
+- Another domain may have its own, with only `Runs on:`, for its
+  operations, and `Conventions:`, those that hold for that domain alone.
+- So may the top level: `Runs on:` for its own operations, and the
+  `Conventions:` that cite a domain.
+- These add to that of `common` and never contradict it: it holds in every
+  domain.
 - `_technical/`, for a large one, has one file per part.
 
 ## What it holds
@@ -257,7 +271,7 @@ document of its interface, with its test.
 A web application in two parts:
 
 ```
-# Board: technical
+# Common: technical
 
 Stack:
 - One Docker image, behind the host's reverse proxy; configuration
@@ -290,8 +304,7 @@ Checks:
 
 ## Backend
 
-Role:
-- The JSON API, and the state.
+The JSON API, and the state.
 
 Stack:
 - Python 3.14, FastAPI, SQLite through SQLAlchemy 2; schema changes
@@ -304,8 +317,7 @@ Conventions:
 
 ## Frontend
 
-Role:
-- The pages, a single-page application in the browser.
+The pages, a single-page application in the browser.
 
 Stack:
 - React, TypeScript in strict mode, built by Vite.
@@ -317,6 +329,6 @@ The one of its domain Accounts:
 # Accounts: technical
 
 Runs on:
-- /technical/backend
-- /accounts/operations/choose-language: /technical/frontend
+- /common/technical/backend
+- /accounts/operations/choose-language: /common/technical/frontend
 ```

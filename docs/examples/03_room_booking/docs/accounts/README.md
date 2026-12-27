@@ -1,6 +1,7 @@
 # Accounts: index
 
 Depends on:
+- [/common](../common/README.md): how the software is built and tested.
 - [/time](../time/README.md): instants and dates.
 
 Documents:

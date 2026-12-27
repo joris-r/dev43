@@ -14,8 +14,7 @@ Invariants:
 
 ## User
 
-Meaning:
-- A member of the staff who books rooms.
+A member of the staff who books rooms.
 
 Entity:
 - `email: /accounts/model/email`
@@ -24,8 +23,7 @@ Entity:
 
 ## Email
 
-Meaning:
-- An email address.
+An email address.
 
 Subset of:
 - `string`
@@ -41,8 +39,7 @@ Definitions:
 
 ## Name
 
-Meaning:
-- The name a user shows to others.
+The name a user shows to others.
 
 Subset of:
 - `string`
@@ -55,8 +52,7 @@ Definitions:
 
 ## Password
 
-Meaning:
-- A secret a user chooses. Not stored: a user holds its hash.
+A secret a user chooses. Not stored: a user holds its hash.
 
 Subset of:
 - `string`
@@ -70,8 +66,7 @@ Definitions:
 
 ## Session
 
-Meaning:
-- A signed-in browser.
+A signed-in browser.
 
 Entity:
 - `token: string`, 64 hexadecimal characters from 32 random bytes;
@@ -85,8 +80,7 @@ Definitions:
 
 ## Visitor
 
-Meaning:
-- A browser using the software.
+A browser using the software.
 
 Entity:
 - `session: optional /accounts/model/session`, the session its

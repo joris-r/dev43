@@ -12,8 +12,7 @@ the type.
 ```
 ## Title
 
-Meaning:
-- What the booking is for.
+What the booking is for.
 
 Subset of:
 - `string`
@@ -40,8 +39,7 @@ Entity:
 
 ## Password
 
-Meaning:
-- A secret a user chooses. Not stored: a user holds its hash.
+A secret a user chooses. Not stored: a user holds its hash.
 
 Subset of:
 - `string`
@@ -115,8 +113,7 @@ all of it: a type outside the state, with only what they may see.
 ```
 ## Busy slot
 
-Meaning:
-- A slot of a room booked by another user, without who or why.
+A slot of a room booked by another user, without who or why.
 
 Fields:
 - `room: /bookings/model/room`

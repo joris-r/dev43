@@ -27,33 +27,54 @@ Rules:
 - [fit] ./grid fits a screen 1280 px wide without scrolling sideways, up to
   8 rooms.
 
-Events:
-- [show] On any of:
-  - arrival
-  - every 60 seconds
-  - close of ./form
-  - close of ./dialog
+## show
 
-  Does:
-  - runs /bookings/operations/show-day
+On:
+- arrival
+- every 60 seconds
+- close of ./form
+- close of ./dialog
 
-  Outcomes:
-  - [day]
-    - ./grid shows its result
-    - ./message hidden
+Does:
+- runs /bookings/operations/show-day
 
-  No answer:
-  - [lost]
-    - ./message shows "The day cannot be updated now."
+Outcomes:
+- [day]
+  - ./grid shows its result
+  - ./message hidden
 
-- [previous-click] On click on ./previous:
-  - goes to Page Day, the date before
+No answer:
+- [lost]
+  - ./message shows "The day cannot be updated now."
 
-- [next-click] On click on ./next:
-  - goes to Page Day, the date after
+## previous-click
 
-- [slot-click] On click on a ./slot:
-  - opens ./form with its room and start
+On:
+- click on ./previous
 
-- [cancel-click] On click on a ./cancel:
-  - opens ./dialog with its booking
+Does:
+- goes to Page Day, the date before
+
+## next-click
+
+On:
+- click on ./next
+
+Does:
+- goes to Page Day, the date after
+
+## slot-click
+
+On:
+- click on a ./slot
+
+Does:
+- opens ./form with its room and start
+
+## cancel-click
+
+On:
+- click on a ./cancel
+
+Does:
+- opens ./dialog with its booking

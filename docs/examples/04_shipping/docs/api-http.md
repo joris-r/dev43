@@ -1,7 +1,7 @@
 # Shipping quote: api-http
 
 Part:
-- /technical/server
+- /common/technical/server
 
 Format:
 - JSON bodies, UTF-8; no authentication.

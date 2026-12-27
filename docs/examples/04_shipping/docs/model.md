@@ -1,9 +1,12 @@
 # Shipping quote: model
 
+## State
+
+Stores nothing.
+
 ## Parcel
 
-Meaning:
-- What a customer sends.
+What a customer sends.
 
 One of:
 - `letter`, an envelope up to 2 cm thick and 500 g.
@@ -33,8 +36,7 @@ Fields:
 
 ## Tube
 
-Meaning:
-- A rolled document, in a cylinder.
+A rolled document, in a cylinder.
 
 Fields:
 - `weight: /model/weight`
@@ -43,8 +45,7 @@ Fields:
 
 ## Weight
 
-Meaning:
-- In kilograms.
+In kilograms.
 
 Subset of:
 - `decimal`
@@ -93,8 +94,7 @@ One of:
 
 ## Price
 
-Meaning:
-- In euros.
+In euros.
 
 Subset of:
 - `decimal`
@@ -115,8 +115,7 @@ Definitions:
 
 ## Rate
 
-Meaning:
-- What a box or a tube costs, and how long it takes.
+What a box or a tube costs, and how long it takes.
 
 Fields:
 - `base: /model/price`, up to the first kilogram.

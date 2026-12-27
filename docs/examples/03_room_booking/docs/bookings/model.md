@@ -31,8 +31,7 @@ Definitions:
 
 ## Capacity
 
-Meaning:
-- The number of seats of a room.
+The number of seats of a room.
 
 Subset of:
 - `integer`
@@ -42,8 +41,7 @@ Invariants:
 
 ## Booking
 
-Meaning:
-- A room held by a user for a slot.
+A room held by a user for a slot.
 
 Entity:
 - `room: /bookings/model/room`
@@ -68,8 +66,7 @@ Definitions:
 
 ## Title
 
-Meaning:
-- What the booking is for.
+What the booking is for.
 
 Subset of:
 - `string`
@@ -82,8 +79,7 @@ Definitions:
 
 ## Busy slot
 
-Meaning:
-- A slot of a room booked by another user, without who or why.
+A slot of a room booked by another user, without who or why.
 
 Fields:
 - `room: /bookings/model/room`
