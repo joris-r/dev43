@@ -58,13 +58,16 @@ docs_future/
 
 - `/dev43:open <feature> [<n>]` applies the patches before `n` to
   `docs/`, then `<n>.patch`, a new one if absent; by default the first
-  patch. `docs/` is then edited as a plain specification.
+  patch. `docs/` is then edited as a plain specification. The patches
+  before `n` are staged, so `git diff -- docs` shows `<n>.patch` and
+  the edits alone. It refuses when changes of `docs/` are staged.
 - `/dev43:save` writes the edits into `<n>.patch`, restores `docs/`
   and rebases the later patches. It names the first one that no
   longer applies: open it, resolve the conflict markers or the `.rej`
   files in `docs/`, and save.
 - `/dev43:close` restores `docs/` without saving: the edits are
   discarded, the patches stay as they were.
+- Both unstage `docs/`, whatever was staged there since.
 - One feature is open at a time, and none at a commit.
 - `check.py render <feature> [<dir>] [--to <n>]` writes `docs/` with
   the patches up to `n` applied, in a new temporary folder by default,

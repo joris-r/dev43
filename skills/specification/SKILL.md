@@ -266,8 +266,9 @@ In this order, fixing what fails before the next:
    marks. The human reads `git diff`, stages each file or hunk once
    read, and rules on the marks. A patch reads as a change of `docs/`
    once opened: `/dev43:open <feature> <n>`, then `git diff -- docs`;
-   `/dev43:close` closes it, `/dev43:save` if it was edited. The review
-   is done when all changes are staged, new files included.
+   `/dev43:close` closes it, `/dev43:save` if it was edited. Both unstage
+   `docs/`: the human stages `<n>.patch` itself once read. The review is
+   done when all changes are staged, new files included.
 
 The human also judges the size of the increment. If it is too large,
 return to Exploration, with one of:

@@ -236,6 +236,65 @@ class Nested(Project):
             self.assertEqual(self.read(ops), before)
 
 
+    def staged(self):
+        return self.git("diff", "--cached", "--name-only").split()
+
+    def three_patches(self):
+        """A feature whose 3 patches each edit operations.md and add a file."""
+        self.write(f"{self.future}/remove/BACKLOG.md", BACKLOG)
+        self.commit()
+        for n in "123":
+            self.check("open", "remove", n)
+            ops = f"{self.docs}/operations.md"
+            self.write(ops, self.read(ops) + f"\nLine {n}.\n")
+            self.write(f"{self.docs}/new{n}.md", f"# New {n}\n")
+            self.check("save")
+        self.commit()
+
+    def test_open_stages_the_earlier_patches(self):
+        self.three_patches()
+        patch = self.read(f"{self.future}/remove/3.patch")
+        self.check("open", "remove", "1")
+        self.assertEqual(self.staged(), [])   # new1.md is only marked as new
+        self.check("close")
+        self.check("open", "remove", "3")
+        diff = subprocess.run(["git", "diff", "--binary", "--full-index", "--no-renames",
+                               "--relative", "--", self.docs], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout
+        self.assertEqual(diff, patch)
+        cached = self.git("diff", "--cached")
+        for text, shown in (("+Line 1.", True), ("+# New 2", True), ("Line 3.", False), ("# New 3", False)):
+            self.assertEqual(text in cached, shown, text)
+        self.check("save")
+        self.assertEqual(self.read(f"{self.future}/remove/3.patch"), patch)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_close_and_save_unstage_docs(self):
+        self.three_patches()
+        patch = self.read(f"{self.future}/remove/2.patch")
+        self.write("notes.txt", "notes\n")
+        self.git("add", "-A")   # staged outside docs/: open accepts it
+        notes = self.staged()
+        self.write(f"{self.docs}/draft.md", "# Draft\n")   # part of the base
+        before = self.git("status", "--porcelain")
+        for command in ("close", "save"):
+            self.check("open", "remove", "2")
+            self.git("add", "-A")
+            self.check(command)
+            self.assertEqual(self.staged(), notes)
+            self.assertEqual(self.git("status", "--porcelain"), before)
+            self.assertEqual(self.read(f"{self.future}/remove/2.patch"), patch)
+
+    def test_open_refuses_staged_docs(self):
+        self.three_patches()
+        self.write(f"{self.docs}/draft.md", "# Draft\n")
+        self.git("add", "-A")
+        before = self.git("status", "--porcelain")
+        self.assertIn("are staged", self.check("open", "remove", "2", code=1))
+        self.assertEqual(self.git("status", "--porcelain"), before)
+        self.assertIn("No feature is open", self.check("close", code=1))
+
+
 class NestedInSubfolder(Nested):
     """The project in a subfolder of the git repository."""
     project = "app"

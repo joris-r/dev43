@@ -7,7 +7,8 @@ allowed-tools: Bash
 Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" open $ARGUMENTS`
 and report its output.
 
-On success, tell the human in two lines: `docs/` now holds the feature
-up to that patch, `git diff -- docs` shows it, edits to `docs/` go into
-the patch with `/dev43:save`, and `/dev43:close` discards them. Nothing
-is staged or committed while it is open.
+On success, tell the human in a few lines: `docs/` now holds the feature
+up to that patch; `git diff -- docs` shows that patch and the edits, and
+`git diff --cached -- docs` the patches before it, which are staged;
+`/dev43:save` writes the edits into the patch, `/dev43:close` discards
+them, and both unstage `docs/`. Nothing is committed while it is open.

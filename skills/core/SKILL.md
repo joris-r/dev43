@@ -40,7 +40,8 @@ The project is a git repository and the process uses it.
 
 The index belongs to the human, who stages each file or hunk of the
 specification once read. Stage only at a commit, and with `git mv` and
-`git rm`. Leave pushing to the human.
+`git rm`; `check.py open`, `save` and `close` also stage and unstage
+`docs/`. Leave pushing to the human.
 
 ### Commits
 

@@ -26,11 +26,14 @@ Below, docs/ and docs_future/ name these folders.
                                   definition by a call, a tag by its
                                   path
   check.py open <feature> [<n>]   docs/ with the patches of the feature
-                                  before n applied, and n.patch on top
+                                  before n applied and staged, and
+                                  n.patch on top, not staged; refused if
+                                  docs/ has staged changes
   check.py save                   n.patch from the edits, docs/ restored,
                                   the later patches rebased
   check.py close                  docs/ restored, the edits discarded,
-                                  the patches as they were
+                                  the patches as they were; save and
+                                  close unstage docs/
   check.py integrate <feature>    applies the feature's first patch to
                                   docs/ and deletes it
   check.py render <feature> [<out dir>] [--to <n>]   docs/ with the
@@ -656,6 +659,17 @@ def marker():
     return TOP / git("rev-parse", "--git-path", "dev43-open").stdout.decode().strip()
 
 
+def stage_docs(tree):
+    """Stages docs/ of the tree; the files the worktree adds to it are
+    marked as new, so that `git diff` shows them."""
+    git("reset", "-q", tree, "--", DOCS_GIT)
+    git("add", "-N", "--", DOCS_GIT, check=False)   # fails on an empty docs/
+
+
+def unstage_docs():
+    git("reset", "-q", "--", DOCS_GIT)
+
+
 def feature_dir(name):
     feature = Path(name)
     if not feature.is_dir() or feature.resolve().parent != FUTURE.resolve():
@@ -671,6 +685,8 @@ def cmd_open(args):
     feature = feature_dir(args.feature)
     if not (feature / "BACKLOG.md").exists():
         sys.exit(f"No feature {args.feature} in {FUTURE}/.")
+    if git("diff", "--cached", "--quiet", "--", DOCS_GIT, check=False).returncode:
+        sys.exit(f"Changes of {DOCS}/ are staged. Commit or unstage them first.")
     numbers = list(patches(feature))
     n = args.n if args.n is not None else (numbers[0] if numbers else 1)
     base = worktree_tree()
@@ -684,6 +700,7 @@ def cmd_open(args):
     marker().write_text(json.dumps({"feature": feature.as_posix(), "n": n,
                                     "base": base, "start": tree,
                                     "opened": worktree_tree()}))
+    stage_docs(tree)
     print(f"Opened {patch.as_posix()} ({how}) on {DOCS}/ with the patches before it. "
           f"Edit {DOCS}/, then run save, or close to discard the edits.")
 
@@ -706,6 +723,7 @@ def cmd_save(args):
     else:
         patch.unlink(missing_ok=True)
     set_docs(state["base"])
+    unstage_docs()
     marker().unlink()
     print(f"Saved {patch.as_posix()}" + ("" if diff else ": empty, removed") + f"; {DOCS}/ restored.")
     for k, later in patches(feature).items():
@@ -726,6 +744,7 @@ def cmd_close(args):
     state = json.loads(marker().read_text())
     end = worktree_tree()
     set_docs(state["base"])
+    unstage_docs()
     marker().unlink()
     print(f"Closed {state['feature']}/{state['n']}.patch without saving; {DOCS}/ restored.")
     # only docs/ counts: a commit made meanwhile changes the rest of the tree

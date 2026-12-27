@@ -16,12 +16,16 @@ the patches; the human runs the same with `/dev43:open`,
 - `open <feature> [<n>]` applies the patches before `n` to `docs/`,
   then `<n>.patch`, a new one if absent; by default the first patch.
   Edit `docs/` as a plain specification, in the forms of this skill.
+  The patches before `n` are staged, so `git diff -- docs` shows
+  `<n>.patch` and the edits alone. It refuses when changes of `docs/`
+  are staged: they are the human's, ask.
 - `save` writes the edits into `<n>.patch`, restores `docs/` and
   rebases the later patches. It names the first one that no longer
   applies: open it, resolve the conflict markers or the `.rej` files
   in `docs/`, and save.
 - `close` restores `docs/` without saving: the edits are discarded, the
   patches stay as they were.
+- Both unstage `docs/`, whatever was staged there since.
 - One feature is open at a time, and none at a commit.
 - `render <feature> [<dir>] [--to <n>]` writes `docs/` with the
   patches up to `n` applied, leaving `docs/` as it is.
