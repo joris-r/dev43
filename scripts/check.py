@@ -728,7 +728,8 @@ def cmd_close(args):
     set_docs(state["base"])
     marker().unlink()
     print(f"Closed {state['feature']}/{state['n']}.patch without saving; {DOCS}/ restored.")
-    if end not in (state["base"], state.get("opened")):
+    # only docs/ counts: a commit made meanwhile changes the rest of the tree
+    if all(diff_trees(t, end) for t in (state["base"], state.get("opened")) if t):
         print("Edits discarded. To recover them, open it again, then "
               f"`git restore --source={end} -- {DOCS}`.")
 

@@ -215,6 +215,27 @@ class Nested(Project):
         self.assertTrue((self.root / self.docs / "new.md").exists())
 
 
+    def test_close_after_a_commit_outside_docs(self):
+        ops = f"{self.docs}/operations.md"
+        self.write(f"{self.future}/remove/BACKLOG.md", BACKLOG)
+        self.commit()
+        before = self.read(ops)
+        removes = before + "\n## Remove\n\nCases:\n- [removes] Effect: a task is removed.\n"
+        self.check("open", "remove", "1")
+        self.write(ops, removes)
+        self.check("save")
+        for n, edit in enumerate(("", "\nMore.\n")):
+            self.check("open", "remove", "1")
+            self.write("notes.txt", f"{n}\n")
+            for args in (["add", "notes.txt"],
+                         ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "notes"]):
+                subprocess.run(["git", *args], cwd=self.root, check=True)
+            self.write(ops, removes + edit)
+            out = self.check("close")
+            self.assertEqual("Edits discarded" in out, bool(edit), out)
+            self.assertEqual(self.read(ops), before)
+
+
 class NestedInSubfolder(Nested):
     """The project in a subfolder of the git repository."""
     project = "app"
