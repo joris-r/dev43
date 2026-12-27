@@ -89,8 +89,8 @@ and mark it. It is also a plugin point for the retrospective (see
 
 ### Documents
 
-A document exists only when needed; `technical.md` and `security.md`
-always, at least at the top level. Before writing in a document, read
+A document exists only when needed; `technical.md` in `common` and
+`security.md` at the top level always. Before writing in a document, read
 its file, next to this skill:
 
 - [model.md](model.md): the data, what is always true of it;
@@ -119,21 +119,21 @@ Where a statement goes:
   `technical.md`.
 - What concerns one domain: in that domain. What spans domains: the top
   level. What every domain shares and that names nothing of one of them,
-  e.g. shared types, how every dialog closes: the domain `common`. What
-  only some domains use: a domain of its own, which they depend on.
+  e.g. how the software is built, shared types, how every dialog closes:
+  the domain `common`. What only some domains use: a domain of its own,
+  which they depend on.
 - A domain cites only itself and the domains it declares under
-  `Depends on:`, with no cycle, and the top-level `technical.md`, never
-  another document of the top level.
+  `Depends on:`, with no cycle, never the top level.
 
-`README.md` has `Purpose:`, `Non-goals:`, `Depends on:`, `Documents:`,
+`README.md` has a description, `Non-goals:`, `Depends on:`, `Documents:`,
 in this order. The first two always at the top level, in a domain only
 when needed. A domain or a document is one item, linked, then its role:
 `- [/time](../time/README.md): instants and dates.` The top level
-depends on every domain. Every domain lists `common`, when there is one;
-`common` depends on none.
+depends on every domain. Every domain lists `common`, which depends on
+none.
 
-- `Purpose:` says who the software is for and which need it meets. A rule it
-  sums up is stated in its document.
+- The description says who the software is for and which need it meets. A
+  rule it sums up is stated in its document.
 - `Non-goals:` lists only the needs the human ruled out that a reader would
   expect. Add or remove one only on the human's word.
 - A domain does not take the name of a document, e.g. `model`.
@@ -144,8 +144,12 @@ depends on every domain. Every domain lists `common`, when there is one;
   software's at the top level; the file name without `.md`, or `index`
   for a `README.md`.
 - Each `##` is one subject. A type or an operation has the same name in
-  every document. No `##` is named `General`; no `###`, no table.
-- A section holds only clauses: a word alone on its line, `Inputs:`,
+  every document. No `##` is named `General`; no `###` but the events of
+  `ui.md`, no table.
+- A section, or the document under its title, may start with a description,
+  one paragraph without a list or a tag: what the thing is, only when its
+  name does not say enough. A rule is never there: it is a statement.
+- The rest of a section is clauses: a word alone on its line, `Inputs:`,
   then a list, even for one value. The words of a document are in its
   file, in their order, each at most once per section.
 - One condition, then its outcome, per line. Several conditions are a
@@ -161,7 +165,8 @@ depends on every domain. Every domain lists `common`, when there is one;
 - A local name, `<word>`, stands in backticks, or inside the quotes of a
   displayed text.
 - A document too large to read is a folder `_<kind>/`, when the human
-  agrees: a file per section, `# <domain>: <section>`, with no `##`;
+  agrees: a file per section, `# <domain>: <section>`, with no `##` but
+  the events of `_ui/`;
   `general.md` for the anonymous section; a `README.md`, `# <domain>:
   <kind> index`, listing the files under `Sections:`. Paths do not
   change.
@@ -209,15 +214,15 @@ state, a change of it or a computed input belongs to an operation.
   else is a case of the operation.
 - It answers each case of the operation, tagged with the case's tag;
   cases with the same answer share its line, `- [member], [other]`;
-  an `unspecified` case by `Unspecified.` A case
-  several operations share, under one tag, may be answered once, in the
-  anonymous section, in place of its line in each section; a run or
-  a call that answers it otherwise has its own line, which replaces it.
-- The anonymous section of `common/ui.md`, `common/api.md` or
-  `common/outbound.md` holds for the document of the same name in every
-  domain and at the top level, but for its `Part:` and `Inputs:`. Do not
-  repeat it. A document or a run that answers otherwise gives its own line,
-  which replaces it.
+  an `unspecified` case by `Unspecified.`
+- What several runs, calls or sends share is written once, in the anonymous
+  section, as a default: `Default inputs:`, `Default outcomes:` and
+  `Default no answer:` in `ui.md`; `Default inputs:`, `Default failure:` and
+  `Default answers:` in `api.md`; `Default failure:` and
+  `Default delivery:` in `outbound.md`. One that differs gives its own line
+  under the clause without `Default`, or its own source for an input, which
+  replaces it. What all the
+  domains share goes to that of `common`. Do not repeat a default.
 - It runs a refinement by the path of the operation it refines.
 - When `technical.md` has several parts, each document of an interface has
   `Part:`, its one part; otherwise none has. Several interfaces of a kind
@@ -255,8 +260,9 @@ In this order, fixing what fails before the next:
      asks for has its case.
    - [meaning] Every type, field and variant states its meaning, unless
      its name makes it obvious.
-   - [index] No statement gives a non-goal, and `Purpose:` says nothing
-     that a statement contradicts.
+   - [index] No statement gives a non-goal.
+   - [description] No description gives a behavior that no statement gives,
+     or that one contradicts.
    - [duplicate] Nothing is stated twice or derivable from another line.
    - [examples] Every example illustrates a statement ambiguous without
      it.

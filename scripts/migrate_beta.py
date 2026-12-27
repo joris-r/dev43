@@ -197,7 +197,9 @@ def citations(root, docs):
                            text=True, check=True).stdout.split("\0")
     for name in filter(None, files):
         path = root / name
-        if path.is_relative_to(docs) or "test" not in name or not path.is_file():
+        if (path.is_relative_to(docs) or path.suffix == ".patch"
+                or not ("test" in name or name.startswith("docs_future/"))
+                or not path.is_file()):
             continue
         try:
             text = path.read_text()

@@ -15,7 +15,7 @@ OPERATIONS = """# App: operations
 Cases:
 - [adds] Effect: a new task.
 """
-TECHNICAL = """# App: technical
+TECHNICAL = """# Common: technical
 
 Stack:
 - Python 3.13.
@@ -32,9 +32,19 @@ Checks:
 NO_ASSETS = "# App: security\n\nAssets:\n- None: nothing to defend.\n"
 
 
+README = """# App: index
+
+Keeps the tasks of one user.
+
+Depends on:
+- [/common](common/README.md): how it is built.
+"""
+
+
 def readme(domain, *deps):
-    """The README.md of a domain, depending on deps."""
+    """The README.md of a domain, depending on common and on deps."""
     text = f"# {domain.capitalize()}: index\n"
+    deps = ("common", *deps) if domain != "common" else deps
     if deps:
         text += "\nDepends on:\n" + "".join(f"- [/{d}](../{d}/README.md): {d}.\n" for d in deps)
     return text
@@ -59,7 +69,9 @@ class Project(unittest.TestCase):
         if self.config is not None:
             self.write(".dev43.toml", self.config)
         self.write(f"{self.docs}/operations.md", OPERATIONS)
-        self.write(f"{self.docs}/technical.md", TECHNICAL)
+        self.write(f"{self.docs}/README.md", README)
+        self.write(f"{self.docs}/common/README.md", "# Common: index\n")
+        self.write(f"{self.docs}/common/technical.md", TECHNICAL)
         self.write(f"{self.docs}/security.md", NO_ASSETS)
         self.write("tests/test_add.py", TEST)
         self.write(f"{self.future}/BACKLOG.md", "# Backlog\n")
@@ -156,7 +168,7 @@ class Nested(Project):
         self.assertNotIn("/operations/nothing", out)
 
     def test_docs_citing_the_future_folder(self):
-        self.write(f"{self.docs}/README.md", "# App: index\n\nPurpose:\n- See docs_future/BACKLOG.md.\n")
+        self.write(f"{self.docs}/README.md", README + "\nDocuments:\n- See docs_future/BACKLOG.md.\n")
         self.assertIn("cites TECH_DOC/DEV43/docs_future/", self.check("spec", code=1))
 
     def test_open_save_round_trip(self):
@@ -345,8 +357,7 @@ Fields:
 
 ## Task
 
-Meaning:
-- Something to do.
+Something to do.
 
 Entity:
 - `title: /tasks/model/title`
@@ -416,8 +427,8 @@ class Model(Project):
         self.assertIn("tag [title] outside the Invariants: and Definitions: clauses", out)
 
     def test_the_clauses_keep_their_order(self):
-        out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\nMeaning:\n- More.\n")
-        self.assertIn("Meaning: comes before Invariants:", out)
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\n## Size\n\nInvariants:\n- [x] X.\n\nFields:\n- `x: string`\n")
+        self.assertIn("Fields: comes before Invariants:", out)
         out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\nInvariants:\n- [more] More.\n")
         self.assertIn("Invariants: twice in this section", out)
         out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("Subset of:", "Fields:\n- `x: string`\n\nSubset of:"))
@@ -434,6 +445,15 @@ class Model(Project):
         self.write("docs/model.md", model.replace("## Users", "## State"))
         self.assertIn("All checks pass.", self.check("spec"))
 
+    def test_the_state_is_always_written(self):
+        title = "## Title\n\nSubset of:\n- `string`\n"
+        self.write("docs/notes/README.md", readme("notes"))
+        for text in ("", "Only titles.\n\n", "## Notes\n\nOnly titles.\n\n",
+                     "## Notes\n\nStores nothing.\n\nFields:\n- `count: integer`\n\n"):
+            self.assertIn("[model] docs/notes/model.md", self.findings("docs/notes/model.md", f"# Notes: model\n\n{text}{title}"))
+        self.write("docs/notes/model.md", f"# Notes: model\n\n## Notes\n\nStores nothing.\n\n{title}")
+        self.assertIn("All checks pass.", self.check("spec"))
+
     def test_an_entity_is_held_in_the_state(self):
         out = self.findings("docs/users/model.md", USERS_MODEL.replace(
             "- `users: set of /users/model/user`", "- `count: integer`"))
@@ -448,7 +468,7 @@ class Model(Project):
             self.assertIn("All checks pass.", self.check("spec"))
 
     def test_a_type_has_a_shape(self):
-        out = self.findings("docs/users/model.md", USERS_MODEL + "\n## Role\n\nMeaning:\n- What a user may do.\n")
+        out = self.findings("docs/users/model.md", USERS_MODEL + "\n## Role\n\nWhat a user may do.\n")
         self.assertIn("/users/model/role has no shape: one of Fields:, Entity:, One of:, Subset of:", out)
 
     def test_a_type_follows_the_grammar(self):
@@ -550,7 +570,7 @@ class Model(Project):
 
     def test_a_call_at_the_top_level_is_not_ambiguous(self):
         self.write("docs/notes/README.md", readme("notes"))
-        self.write("docs/notes/model.md", "# Notes: model\n\n## Note\n\nSubset of:\n- `string`\n\n"
+        self.write("docs/notes/model.md", "# Notes: model\n\n## Notes\n\nStores nothing.\n\n## Note\n\nSubset of:\n- `string`\n\n"
                    "Definitions:\n- [open] `open(note: /notes/model/note): boolean`: not empty.\n")
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/security.md", "# App: security\n\nAssets:\n- Tasks: the tasks.\n\n## Page\n\n"
@@ -636,7 +656,7 @@ Cases:
 
 REACH_API = """# App: api
 
-Answers:
+Default answers:
 - [unauthenticated] 401.
 
 ## Rename
@@ -837,10 +857,10 @@ Cases:
 4. [renamed] Otherwise:
    - Effect: the item has `title`.
 """
-UI_GENERAL = """Inputs:
+UI_GENERAL = """Default inputs:
 - `visitor`: the visitor of this browser.
 
-Outcomes:
+Default outcomes:
 - [unauthenticated] Goes to the page Sign in.
 """
 UI_BOARD = """## Page Board
@@ -857,26 +877,32 @@ View:
 3. [message] Initially hidden.
 4. [dialog] Dialog Rename, closed.
 
-Events:
-- [show] On any of:
-  - arrival
-  - close of ./dialog
+### show
 
-  Does:
-  - runs /boards/operations/show-board
+On:
+- arrival
+- close of ./dialog
 
-  Outcomes:
-  - [unknown]
-    - ./message shows "This board no longer exists."
-  - [shown]
-    - ./title and ./items show its result
+Does:
+- runs /boards/operations/show-board
 
-  No answer:
-  - [offline]
-    - ./message shows "The board cannot be shown now."
+Outcomes:
+- [unknown]
+  - ./message shows "This board no longer exists."
+- [shown]
+  - ./title and ./items show its result
 
-- [rename-click] On click on a ./rename:
-  - opens ./dialog with its item
+No answer:
+- [offline]
+  - ./message shows "The board cannot be shown now."
+
+### rename-click
+
+On:
+- click on a ./rename
+
+Does:
+- opens ./dialog with its item
 """
 UI_RENAME = """## Dialog Rename
 
@@ -889,38 +915,52 @@ View:
 3. [save] Button "Save".
 4. [cancel] Button "Cancel".
 
-Events:
-- [save-click] On click on ./save:
-  - runs /boards/operations/rename with `id` from `item`
+### save-click
 
-  Invalid:
-  - [title]
-    - ./message shows "A title is not empty."
+On:
+- click on ./save
 
-  Outcomes:
-  - [unknown]
-    - ./message shows "This item was deleted."
-    - ./save disabled
-  - [owner]
-    - ./message shows "This item is no longer yours."
-    - ./save disabled
-  - [renamed]
-    - closes
+Does:
+- runs /boards/operations/rename with `id` from `item`
 
-  No answer:
-  - [offline]
-    - ./message shows "Not saved, try again."
+Invalid:
+- [title]
+  - ./message shows "A title is not empty."
 
-- [cancel-click] On click on ./cancel:
+Outcomes:
+- [unknown]
+  - ./message shows "This item was deleted."
+  - ./save disabled
+- [owner]
+  - ./message shows "This item is no longer yours."
+  - ./save disabled
+- [renamed]
   - closes
 
-- [title-escape] On escape on ./title:
-  - ./title empty
+No answer:
+- [offline]
+  - ./message shows "Not saved, try again."
+
+### cancel-click
+
+On:
+- click on ./cancel
+
+Does:
+- closes
+
+### title-escape
+
+On:
+- escape on ./title
+
+Does:
+- ./title empty
 """
 UI = "# App: ui\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + UI_RENAME
 API = """# App: api
 
-Inputs:
+Default inputs:
 - `visitor`: the visitor of the browser, by its session cookie.
 
 Format:
@@ -929,7 +969,7 @@ Format:
 Invalid:
 - [malformed] When an input is missing or not of its type: 422.
 
-Answers:
+Default answers:
 - [unauthenticated] 401, error `signed-out`.
 
 ## Rename
@@ -958,7 +998,7 @@ Answers:
 """
 OUTBOUND = """# App: outbound
 
-Delivery:
+Default delivery:
 - [!stop] A send not finished when the software stops is lost.
 
 ## Notice
@@ -1148,11 +1188,11 @@ class Interfaces(Project):
 
     def test_an_outcome_is_unique_under_its_event(self):
         self.assertIn("tag [unknown] already used in this section",
-                      self.ui("  - [owner]\n", "  - [unknown]\n"))
+                      self.ui("- [owner]\n", "- [unknown]\n"))
 
     def test_an_element_and_an_event_share_the_tags_of_their_section(self):
-        self.assertIn("tag [save] already used in this section",
-                      self.ui("- [save-click] On click", "- [save] On click"))
+        self.assertIn("event save: already the tag of an element, a rule or an event of this section",
+                      self.ui("### save-click", "### save"))
 
     def test_the_anonymous_section_has_the_segment_general(self):
         self.write("tests/test_ui.py", "# /ui/general/unauthenticated\n# /api/general/malformed\n")
@@ -1161,72 +1201,110 @@ class Interfaces(Project):
     def test_each_case_of_a_run_has_its_line(self):
         self.assertIn("/ui/page-board/show/unknown is missing: each case of "
                       "/boards/operations/show-board",
-                      self.ui("  - [unknown]\n    - ./message shows \"This board no longer exists.\"\n", ""))
+                      self.ui("- [unknown]\n  - ./message shows \"This board no longer exists.\"\n", ""))
         self.assertIn("/ui/dialog-rename/save-click/owner is missing",
-                      self.ui("  - [owner]\n    - ./message shows \"This item is no longer yours.\"\n"
-                              "    - ./save disabled\n", ""))
+                      self.ui("- [owner]\n  - ./message shows \"This item is no longer yours.\"\n"
+                              "  - ./save disabled\n", ""))
 
     def test_an_outcome_is_a_case(self):
         self.assertIn("/ui/dialog-rename/save-click/no-answer is no case of /boards/operations/rename",
-                      self.ui("  No answer:\n  - [offline]\n    - ./message shows \"Not saved",
-                              "  - [no-answer]\n    - ./message shows \"Not saved"))
+                      self.ui("No answer:\n- [offline]\n  - ./message shows \"Not saved",
+                              "- [no-answer]\n  - ./message shows \"Not saved"))
         self.assertIn("/ui/page-board/show/gone is no case of /boards/operations/show-board",
-                      self.ui("  - [shown]\n", "  - [gone]\n    - closes\n  - [shown]\n"))
+                      self.ui("- [shown]\n", "- [gone]\n  - closes\n- [shown]\n"))
 
     def test_a_run_replaces_an_outcome_of_the_anonymous_section(self):
         self.assertIn("All checks pass.",
-                      self.ui("  - [renamed]\n", "  - [unauthenticated]\n    - closes\n  - [renamed]\n", code=0))
-        for same in ("  - [unauthenticated] Goes to the page Sign in.\n",
-                     "  - [unauthenticated]\n    - Goes to the page Sign in.\n"):
-            self.assertIn("/ui/dialog-rename/save-click/unauthenticated: the anonymous section already gives "
-                          "this answer", self.ui("  - [renamed]\n", same + "  - [renamed]\n"))
+                      self.ui("- [renamed]\n", "- [unauthenticated]\n  - closes\n- [renamed]\n", code=0))
+        for same in ("- [unauthenticated] Goes to the page Sign in.\n",
+                     "- [unauthenticated]\n  - Goes to the page Sign in.\n"):
+            self.assertIn("/ui/dialog-rename/save-click/unauthenticated: the default already gives "
+                          "this answer", self.ui("- [renamed]\n", same + "- [renamed]\n"))
 
     def test_the_anonymous_section_answers_an_inherited_case(self):
-        self.write("docs/ui.md", UI.replace("Outcomes:\n- [unauthenticated] Goes to the page Sign in.\n", ""))
+        self.write("docs/ui.md", UI.replace("Default outcomes:\n- [unauthenticated] Goes to the page Sign in.\n", ""))
         self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
 
-    def test_an_event_says_its_trigger(self):
-        self.assertIn("/ui/dialog-rename/cancel-click: an event says On <trigger>: or On any of:",
-                      self.ui("- [cancel-click] On click on ./cancel:", "- [cancel-click] Closes:"))
-        self.assertIn("/ui/page-board/show: Does: follows the items of On any of:",
-                      self.ui("  Does:\n", ""))
-        self.assertIn("/ui/dialog-rename/cancel-click: Does: follows only On any of:",
-                      self.ui("- [cancel-click] On click on ./cancel:\n",
-                              "- [cancel-click] On click on ./cancel:\n\n  Does:\n"))
+    def test_an_event_says_its_trigger_then_what_it_does(self):
+        cancel = "### cancel-click\n\nOn:\n- click on ./cancel\n\nDoes:\n- closes\n"
+        for missing in ("On:\n- click on ./cancel\n\n", "Does:\n- closes\n"):
+            self.assertIn("/ui/dialog-rename/cancel-click: an event has On:, its triggers, then Does:",
+                          self.ui(cancel, cancel.replace(missing, "")))
+        self.assertIn("On: comes before Does:",
+                      self.ui(cancel, "### cancel-click\n\nDoes:\n- closes\n\nOn:\n- click on ./cancel\n"))
+        self.assertIn("When: is no clause of an event of ui", self.ui(cancel, cancel + "\nWhen:\n- now\n"))
+
+    def test_the_heading_of_an_event_is_a_segment_of_its_path(self):
+        for bad in ("Cancel click", "!cancel-click", "[cancel-click]"):
+            self.assertIn("the heading of an event is the last segment of its path",
+                          self.ui("### cancel-click", f"### {bad}"))
+        self.write("docs/ui.md", UI.replace("## Page Board", "### lost\n\nOn:\n- start\n\n## Page Board", 1))
+        self.assertIn("an event is under its page, dialog or component", self.check("spec", code=1))
+
+    def test_an_event_has_a_test(self):
+        self.write("tests/test_ui.py", "# /ui/dialog-rename/cancel-click\n")
+        out = self.check("tests", code=1)
+        self.assertNotIn("/ui/dialog-rename/cancel-click", out)
+        self.assertIn("/ui/dialog-rename/title-escape has no test", out)
+
+    def test_a_trigger_by_operation(self):
+        rename = "- /boards/operations/rename: "
+        for good in ("renamed", "unknown, owner", "unauthenticated", "any answer or none"):
+            self.ui("- arrival\n", f"- arrival\n{rename}{good}\n", code=0)
+        self.assertIn("/ui/page-board/show: gone is no case of /boards/operations/rename",
+                      self.ui("- arrival\n", f"- arrival\n{rename}renamed, gone\n"))
+        self.assertIn('trigger "/boards/operations/rename" is not `<operation>: <case>, <case>`',
+                      self.ui("- arrival\n", "- arrival\n- /boards/operations/rename\n"))
+        self.assertIn('trigger "/ui/page-board: shown" is not `<operation>: <case>, <case>`',
+                      self.ui("- arrival\n", "- arrival\n- /ui/page-board: shown\n"))
+        self.assertIn("/boards/operations/gone does not resolve",
+                      self.ui("- arrival\n", "- arrival\n- /boards/operations/gone: renamed\n"))
+
+    def test_an_event_is_not_triggered_by_the_operation_it_runs(self):
+        self.assertIn("/ui/page-board/show: runs /boards/operations/show-board, which triggers it",
+                      self.ui("- arrival\n", "- arrival\n- /boards/operations/show-board: unknown\n"))
+
+    def test_a_trigger_does_not_reach_its_operation(self):
+        self.assertIn("/accounts/operations/clean-up is run by no",
+                      self.api("## Clean up sessions" + API.split("## Clean up sessions")[1], "", code=0))
+        self.write("docs/ui.md", UI.replace("- arrival\n", "- arrival\n- /accounts/operations/clean-up: cleaned\n"))
+        self.assertIn("/accounts/operations/clean-up is run by no", self.check("spec"))
 
     def test_a_trigger_names_its_kind(self):
-        self.ui("  - arrival\n", "  - start\n  - every 60 seconds\n  - /ui/dialog-rename/save-click/renamed\n", code=0)
+        self.ui("- arrival\n", "- start\n- every 60 seconds\n- /ui/dialog-rename/save-click/renamed\n", code=0)
         self.assertIn('/ui/page-board/show: trigger "a click" is arrival, start, every <duration>',
-                      self.ui("  - arrival\n", "  - a click\n"))
+                      self.ui("- arrival\n", "- a click\n"))
         self.assertIn("/ui/page-board/rename-click: ./edit is no element of /ui/page-board",
-                      self.ui("On click on a ./rename:", "On click on a ./edit:"))
+                      self.ui("click on a ./rename\n", "click on a ./edit\n"))
         self.assertIn("/ui/page-board/show: ./items is no dialog of /ui/page-board",
                       self.ui("close of ./dialog", "close of ./items"))
 
     def test_change_of_page_is_no_trigger(self):
         self.assertIn('/ui/page-board/show: trigger "change of page" is arrival, start',
-                      self.ui("  - arrival\n", "  - change of page\n"))
+                      self.ui("- arrival\n", "- change of page\n"))
 
     def test_the_clauses_of_a_section(self):
-        self.assertIn("View: comes before Events:",
-                      self.ui("View:\n1. [title] The board", "Events:\n- [x] On arrival:\n  - nothing\n\n"
+        self.assertIn("View: is no clause of an event of ui",
+                      self.ui("View:\n1. [title] The board", "### x\n\nOn:\n- arrival\n\nDoes:\n- nothing\n\n"
                               "View:\n1. [title] The board"))
+        self.assertIn("Events: is no clause of a section of ui",
+                      self.ui("View:\n1. [title] The board", "Events:\n1. [title] The board"))
         self.assertIn("Parts: is no clause of a section of ui",
                       self.ui("View:\n1. [title] The board", "Parts:\n1. [title] The board"))
         self.assertIn("a list outside a clause",
-                      self.ui("Inputs:\n- `visitor`", "- `visitor`"))
+                      self.ui("Default inputs:\n- `visitor`", "- `visitor`"))
         self.assertIn("a line outside a list is a clause word on its own line",
-                      self.ui("View:\n1. [title] The board", "The view.\n\nView:\n1. [title] The board"))
+                      self.ui("View:\n1. [title] The board", "Text:\n- /ui\n\nThe view.\n\nView:\n1. [title] The board"))
 
     def test_an_invalid_outcome_is_tagged_with_an_input(self):
         self.assertIn("/ui/dialog-rename/save-click/name: an outcome of Invalid: is tagged with an input "
                       "of /boards/operations/rename",
-                      self.ui("  Invalid:\n  - [title]", "  Invalid:\n  - [name]"))
+                      self.ui("Invalid:\n- [title]", "Invalid:\n- [name]"))
 
     def test_an_invalid_outcome_may_have_a_condition(self):
-        old = "    - ./message shows \"A title is not empty.\"\n"
-        new = lambda head: old + f"  - {head}\n    - ./message shows \"Too long.\"\n"
-        self.ui(old, new("[long] When `title` is over\n    80 characters:"), code=0)
+        old = "  - ./message shows \"A title is not empty.\"\n"
+        new = lambda head: old + f"- {head}\n  - ./message shows \"Too long.\"\n"
+        self.ui(old, new("[long] When `title` is over\n  80 characters:"), code=0)
         self.write("tests/test_ui.py", "# /ui/dialog-rename/save-click/title\n")
         self.assertIn("/ui/dialog-rename/save-click/long has no test", self.check("tests", code=1))
         self.assertIn("/ui/dialog-rename/save-click/long: an outcome of Invalid: is tagged with an input "
@@ -1237,9 +1315,9 @@ class Interfaces(Project):
         self.assertIn("tag [owner] already used in this section", self.ui(old, new("[owner] When `id` is 0:")))
 
     def test_the_outcomes_of_invalid_may_be_numbered(self):
-        old = "  - [title]\n    - ./message shows \"A title is not empty.\"\n"
-        new = ("  1. [title]\n     - ./message shows \"A title is not empty.\"\n"
-               "  2. [{}] When `title` is over\n     80 characters:\n     - ./message shows \"Too long.\"\n")
+        old = "- [title]\n  - ./message shows \"A title is not empty.\"\n"
+        new = ("1. [title]\n   - ./message shows \"A title is not empty.\"\n"
+               "2. [{}] When `title` is over\n   80 characters:\n   - ./message shows \"Too long.\"\n")
         self.ui(old, new.format("long"), code=0)
         self.assertIn("tag [owner] already used in this section", self.ui(old, new.format("owner")))
 
@@ -1255,25 +1333,24 @@ class Interfaces(Project):
 
     def test_no_answer_holds_one_outcome(self):
         self.assertIn("/ui/dialog-rename/save-click: No answer: holds one outcome",
-                      self.ui("  - [offline]\n    - ./message shows \"Not saved, try again.\"\n",
-                              "  - [offline]\n    - ./message shows \"Not saved, try again.\"\n"
-                              "  - [late]\n    - ./message shows \"Too slow.\"\n"))
+                      self.ui("- [offline]\n  - ./message shows \"Not saved, try again.\"\n",
+                              "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+                              "- [late]\n  - ./message shows \"Too slow.\"\n"))
 
     def test_the_outcome_clauses_in_order(self):
-        self.assertIn("/ui/page-board/show: its outcomes follow Invalid:, Outcomes: and No answer:, "
-                      "in this order",
-                      self.ui("  Outcomes:\n  - [unknown]\n    - ./message shows \"This board no longer exists.\"\n"
-                              "  - [shown]\n    - ./title and ./items show its result\n\n"
-                              "  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n",
-                              "  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n\n"
-                              "  Outcomes:\n  - [unknown]\n    - ./message shows \"This board no longer exists.\"\n"
-                              "  - [shown]\n    - ./title and ./items show its result\n"))
+        self.assertIn("Outcomes: comes before No answer:",
+                      self.ui("Outcomes:\n- [unknown]\n  - ./message shows \"This board no longer exists.\"\n"
+                              "- [shown]\n  - ./title and ./items show its result\n\n"
+                              "No answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n",
+                              "No answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n\n"
+                              "Outcomes:\n- [unknown]\n  - ./message shows \"This board no longer exists.\"\n"
+                              "- [shown]\n  - ./title and ./items show its result\n"))
 
     def test_outcomes_follow_a_run(self):
         self.assertIn("/ui/dialog-rename/cancel-click: Outcomes: follows an event that runs an operation",
-                      self.ui("- [cancel-click] On click on ./cancel:\n  - closes\n",
-                              "- [cancel-click] On click on ./cancel:\n  - closes\n\n  Outcomes:\n"
-                              "  - [done]\n    - closes\n"))
+                      self.ui("### cancel-click\n\nOn:\n- click on ./cancel\n\nDoes:\n- closes\n",
+                              "### cancel-click\n\nOn:\n- click on ./cancel\n\nDoes:\n- closes\n\nOutcomes:\n"
+                              "- [done]\n  - closes\n"))
 
     def test_brackets_only_define_a_tag(self):
         self.assertIn("[items]: brackets only define a tag; cite it by its path",
@@ -1289,7 +1366,7 @@ class Interfaces(Project):
         self.assertIn("/ui/dialog-rename/save-click: input id of /boards/operations/rename has no source",
                       self.ui(" with `id` from `item`", ""))
         self.assertIn("input visitor of /boards/operations/show-board has no source",
-                      self.ui("Inputs:\n- `visitor`: the visitor of this browser.\n\n", ""))
+                      self.ui("Default inputs:\n- `visitor`: the visitor of this browser.\n\n", ""))
         self.assertIn("input id of /boards/operations/show-board has no source",
                       self.ui("- `/boards/<id>`", "- `/boards`"))
 
@@ -1299,14 +1376,14 @@ class Interfaces(Project):
         self.assertIn("/ui/page-board: a page starts with Route:",
                       self.ui("Route:\n- `/boards/<id>`\n\n", ""))
         self.assertIn("a ## named General",
-                      self.ui("Inputs:\n- `visitor`", "## General\n\nInputs:\n- `visitor`"))
+                      self.ui("Default inputs:\n- `visitor`", "## General\n\nDefault inputs:\n- `visitor`"))
 
     def test_a_ui_folder(self):
         (self.root / "docs/ui.md").unlink()
         self.write("docs/_ui/README.md", "# App: ui index\n\nSections:\n- [Page Board](page-board.md)\n"
-                   "  - [Dialog Rename](dialog-rename.md)\n")
+                   "- [Dialog Rename](dialog-rename.md)\n")
         self.write("docs/_ui/general.md", "# App: general\n\n" + UI_GENERAL)
-        folder = lambda text: text.split("\n", 1)[1]
+        folder = lambda text: text.split("\n", 1)[1].replace("\n### ", "\n## ")
         self.write("docs/_ui/page-board.md", "# App: Page Board\n" + folder(UI_BOARD))
         self.write("docs/_ui/dialog-rename.md", "# App: Dialog Rename\n" + folder(UI_RENAME))
         self.assertIn("All checks pass.", self.check("spec"))
@@ -1316,24 +1393,24 @@ class Interfaces(Project):
         self.assertNotIn("/ui/page-board/show/shown", out)
         self.assertNotIn("/ui/general/unauthenticated", out)
         self.write("docs/_ui/dialog-rename.md", "# App: Dialog Rename\n" +
-                   folder(UI_RENAME).replace("  - [renamed]\n    - closes\n", ""))
+                   folder(UI_RENAME).replace("- [renamed]\n  - closes\n", ""))
         self.assertIn("/ui/dialog-rename/save-click/renamed is missing", self.check("spec", code=1))
         self.write("docs/_ui/dialog-rename.md", "# App: Rename\n## Dialog Rename\n" + folder(UI_RENAME))
         out = self.check("spec", code=1)
         self.assertIn("the title is not `# <software>: dialog-rename`", out)
-        self.assertIn("a ## heading; a file of a folder of one kind is one section", out)
+        self.assertIn("the heading of an event is the last segment of its path", out)
 
     def test_a_follow_up_is_an_outcome(self):
-        follow = "  - close of ./dialog\n  - /ui/dialog-rename/save-click/renamed\n"
-        self.ui("  - close of ./dialog\n", follow, code=0)
+        follow = "- close of ./dialog\n- /ui/dialog-rename/save-click/renamed\n"
+        self.ui("- close of ./dialog\n", follow, code=0)
         self.assertIn("/ui/dialog-rename/save-click/gone does not resolve",
-                      self.ui("  - close of ./dialog\n", follow.replace("renamed", "gone")))
+                      self.ui("- close of ./dialog\n", follow.replace("renamed", "gone")))
 
     def test_an_outcome_runs_no_operation(self):
         self.assertIn("/ui/page-board/show: an outcome runs no operation: a follow-up does",
-                      self.ui("    - ./title and ./items show its result\n",
-                              "    - ./title and ./items show its result\n"
-                              "    - runs /boards/operations/show-board\n"))
+                      self.ui("  - ./title and ./items show its result\n",
+                              "  - ./title and ./items show its result\n"
+                              "  - runs /boards/operations/show-board\n"))
 
     def test_a_component_raises_its_values(self):
         dialog = """## Dialog Rename
@@ -1345,21 +1422,25 @@ View:
 1. [form] Component Title form.
 2. [message] Initially hidden.
 
-Events:
-- [form-submit] On submit from ./form:
-  - runs /boards/operations/rename with `id` from `item`
+### form-submit
 
-  Outcomes:
-  - [unknown]
-    - ./message shows "This item was deleted."
-  - [owner]
-    - ./message shows "This item is no longer yours."
-  - [renamed]
-    - closes
+On:
+- submit from ./form
 
-  No answer:
-  - [offline]
-    - ./message shows "Not saved, try again."
+Does:
+- runs /boards/operations/rename with `id` from `item`
+
+Outcomes:
+- [unknown]
+  - ./message shows "This item was deleted."
+- [owner]
+  - ./message shows "This item is no longer yours."
+- [renamed]
+  - closes
+
+No answer:
+- [offline]
+  - ./message shows "Not saved, try again."
 
 ## Component Title form
 
@@ -1367,9 +1448,13 @@ View:
 1. [title] Text field.
 2. [ok] Button "OK".
 
-Events:
-- [ok-click] On click on ./ok:
-  - raises submit with ./title
+### ok-click
+
+On:
+- click on ./ok
+
+Does:
+- raises submit with ./title
 """
         self.write("docs/ui.md", "# App: ui\n\n" + UI_GENERAL + "\n" + UI_BOARD + "\n" + dialog)
         self.assertIn("All checks pass.", self.check("spec"))
@@ -1378,9 +1463,9 @@ Events:
         self.assertIn("input title of /boards/operations/rename has no source", self.check("spec", code=1))
 
     def test_cases_share_a_line(self):
-        owner = ("  - [unknown]\n    - ./message shows \"This item was deleted.\"\n    - ./save disabled\n"
-                 "  - [owner]\n    - ./message shows \"This item is no longer yours.\"\n    - ./save disabled\n")
-        shared = "  - [unknown], [owner]\n    - ./message shows \"Gone.\"\n    - ./save disabled\n"
+        owner = ("- [unknown]\n  - ./message shows \"This item was deleted.\"\n  - ./save disabled\n"
+                 "- [owner]\n  - ./message shows \"This item is no longer yours.\"\n  - ./save disabled\n")
+        shared = "- [unknown], [owner]\n  - ./message shows \"Gone.\"\n  - ./save disabled\n"
         self.ui(owner, shared, code=0)
         self.write("tests/test_ui.py", "# /ui/dialog-rename/save-click/owner\n")
         out = self.check("tests", code=1)
@@ -1398,40 +1483,40 @@ Events:
         self.assertIn("[b]: several tags share a line only in an interface", self.check("spec", code=1))
 
     def test_nothing_is_the_outcome_of_a_case_that_cannot_happen(self):
-        owner = "  - [owner]\n    - ./message shows \"This item is no longer yours.\"\n    - ./save disabled\n"
-        self.ui(owner, "  - [!owner]\n    - nothing: the dialog opens only on the user's items\n", code=0)
+        owner = "- [owner]\n  - ./message shows \"This item is no longer yours.\"\n  - ./save disabled\n"
+        self.ui(owner, "- [!owner]\n  - nothing: the dialog opens only on the user's items\n", code=0)
         self.assertIn("/ui/dialog-rename/save-click: nothing: is the one item of an outcome that cannot happen",
-                      self.ui(owner, "  - [owner]\n    - nothing: the dialog opens only on the user's items\n"))
+                      self.ui(owner, "- [owner]\n  - nothing: the dialog opens only on the user's items\n"))
         self.assertIn("nothing: is the one item",
-                      self.ui(owner, "  - [!owner]\n    - nothing: never\n    - ./save disabled\n"))
+                      self.ui(owner, "- [!owner]\n  - nothing: never\n  - ./save disabled\n"))
 
     def test_an_event_runs_at_most_one_operation(self):
         self.assertIn("/ui/page-board/show: an event runs at most one operation",
-                      self.ui("  - runs /boards/operations/show-board\n",
-                              "  - runs /boards/operations/show-board\n  - runs /boards/operations/show-board\n"))
+                      self.ui("- runs /boards/operations/show-board\n",
+                              "- runs /boards/operations/show-board\n- runs /boards/operations/show-board\n"))
 
     def test_closes_its_own_dialog_or_one_it_holds(self):
-        self.ui("  - opens ./dialog with its item\n", "  - opens ./dialog with its item\n  - closes ./dialog\n",
+        self.ui("- opens ./dialog with its item\n", "- opens ./dialog with its item\n- closes ./dialog\n",
                 code=0)
         self.assertIn("/ui/page-board/rename-click: closes alone is in a dialog",
-                      self.ui("  - opens ./dialog with its item\n", "  - closes\n"))
+                      self.ui("- opens ./dialog with its item\n", "- closes\n"))
         self.assertIn("/ui/page-board/show: ./items is no dialog of /ui/page-board",
-                      self.ui("    - ./title and ./items show its result\n",
-                              "    - ./title and ./items show its result\n    - closes ./items\n"))
+                      self.ui("  - ./title and ./items show its result\n",
+                              "  - ./title and ./items show its result\n  - closes ./items\n"))
 
     def test_a_dialog_raises_its_values(self):
-        board = UI_BOARD.replace("  - opens ./dialog with its item\n",
-                                 "  - opens ./dialog with its item\n\n"
-                                 "- [dialog-done] On done from ./dialog:\n"
-                                 "  - runs /boards/operations/rename\n\n"
-                                 "  Outcomes:\n  - [unknown]\n    - ./message shows \"Gone.\"\n"
-                                 "  - [owner]\n    - ./message shows \"Not yours.\"\n"
-                                 "  - [renamed]\n    - closes ./dialog\n\n"
-                                 "  No answer:\n  - [late]\n    - ./message shows \"Not saved.\"\n").replace(
+        board = UI_BOARD.replace("- opens ./dialog with its item\n",
+                                 "- opens ./dialog with its item\n\n"
+                                 "### dialog-done\n\nOn:\n- done from ./dialog\n\nDoes:\n"
+                                 "- runs /boards/operations/rename\n\n"
+                                 "Outcomes:\n- [unknown]\n  - ./message shows \"Gone.\"\n"
+                                 "- [owner]\n  - ./message shows \"Not yours.\"\n"
+                                 "- [renamed]\n  - closes ./dialog\n\n"
+                                 "No answer:\n- [late]\n  - ./message shows \"Not saved.\"\n").replace(
             "[title] The board's title", "[heading] The board's title").replace("./title and", "./heading and")
-        rename = UI_RENAME.replace("- [title-escape] On escape on ./title:\n  - ./title empty\n",
-                                   "- [title-escape] On escape on ./title:\n"
-                                   "  - raises done with ./title\n")
+        rename = UI_RENAME.replace("### title-escape\n\nOn:\n- escape on ./title\n\nDoes:\n- ./title empty\n",
+                                   "### title-escape\n\nOn:\n- escape on ./title\n\nDoes:\n"
+                                   "- raises done with ./title\n")
         self.write("docs/ui.md", "# App: ui\n\n" + UI_GENERAL + "\n" + board + "\n" + rename)
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/ui.md", "# App: ui\n\n" + UI_GENERAL + "\n" + board + "\n"
@@ -1440,8 +1525,8 @@ Events:
                       self.check("spec", code=1))
 
     def test_a_shared_no_answer(self):
-        general = UI_GENERAL + "\nNo answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n"
-        own = "\n  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n"
+        general = UI_GENERAL + "\nDefault no answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n"
+        own = "\nNo answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n"
         board = UI_BOARD.replace(own, "")
         self.write("docs/ui.md", "# App: ui\n\n" + general + "\n" + board + "\n" + UI_RENAME)
         self.assertIn("All checks pass.", self.check("spec"))
@@ -1453,17 +1538,16 @@ Events:
     def common(self, name, text):
         self.write("docs/common/README.md", "# Common: index\n\nDocuments:\n- [ui.md](ui.md): shared.\n")
         self.write(f"docs/common/{name}.md", f"# Common: {name}\n\n{text}")
-        self.write("docs/accounts/README.md", readme("accounts", "common"))
-        self.write("docs/boards/README.md", readme("boards", "accounts", "common"))
+
 
     def test_common_answers_for_the_ui_of_every_domain(self):
-        offline = "\n  No answer:\n  - [offline]\n    - ./message shows \"The board cannot be shown now.\"\n"
-        shared = "Outcomes:\n- [unauthenticated] Goes to the page Sign in.\n"
+        offline = "\nNo answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n"
+        shared = "Default outcomes:\n- [unauthenticated] Goes to the page Sign in.\n"
         self.write("docs/ui.md", UI.replace("\n" + shared, "").replace(offline, ""))
         self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
         self.common("ui-admin", shared)
         self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
-        self.common("ui", shared + "\nNo answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n")
+        self.common("ui", shared + "\nDefault no answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n")
         (self.root / "docs/common/ui-admin.md").unlink()
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("tests/test_ui.py", "# /ui/page-board/show/offline\n# /ui/page-board/show/unauthenticated\n")
@@ -1472,28 +1556,28 @@ Events:
         self.assertIn("/common/ui/general/offline has no test", out)
 
     def test_common_does_not_give_its_inputs(self):
-        inputs = "Inputs:\n- `visitor`: the visitor of this browser.\n"
+        inputs = "Default inputs:\n- `visitor`: the visitor of this browser.\n"
         self.write("docs/ui.md", UI.replace(inputs, ""))
         self.common("ui", inputs)
         self.assertIn("input visitor of /boards/operations/show-board has no source", self.check("spec", code=1))
 
     def test_a_document_replaces_an_answer_of_common(self):
-        self.common("ui", "Outcomes:\n- [unauthenticated] Goes to the page Board.\n")
+        self.common("ui", "Default outcomes:\n- [unauthenticated] Goes to the page Board.\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_the_failure_of_common_is_for_the_calls_without_one(self):
-        self.common("outbound", "Failure:\n- [lost] Dropped.\n")
+        self.common("outbound", "Default failure:\n- [lost] Dropped.\n")
         failure = "\nFailure:\n- [failed] Any other answer, or none within 10 s: dropped.\n"
         self.assertIn(failure, OUTBOUND)
         self.write("docs/outbound.md", OUTBOUND.replace(failure, ""))
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_every_domain_depends_on_common_which_depends_on_none(self):
-        self.common("model", "## Title\n\nSubset of:\n- `string`\n")
+        self.common("model", "## Common\n\nStores nothing.\n\n## Title\n\nSubset of:\n- `string`\n")
         ops = IF_BOARDS.replace("- `title: string`", "- `title: /common/model/title`")
         self.write("docs/boards/operations.md", ops)
         self.assertIn("All checks pass.", self.check("spec"))
-        self.write("docs/boards/README.md", readme("boards", "accounts"))
+        self.write("docs/boards/README.md", readme("boards", "accounts").replace("- [/common](../common/README.md): common.\n", ""))
         out = self.check("spec", code=1)
         self.assertIn("/boards does not declare /common, which every domain depends on", out)
         self.assertIn("1 finding(s).", out)
@@ -1507,11 +1591,11 @@ Events:
         self.assertNotIn("cycle", out)
 
     def test_goes_to_the_route_of_a_page(self):
-        escape = "  - ./title empty\n"
-        self.ui(escape, "  - goes to `/boards/<board>?new=1`, `<board>` the one of the item\n", code=0)
+        escape = "- ./title empty\n"
+        self.ui(escape, "- goes to `/boards/<board>?new=1`, `<board>` the one of the item\n", code=0)
         self.assertIn("goes to `/bords/<id>`: no page has this route",
-                      self.ui(escape, "  - goes to `/bords/<id>`\n"))
-        self.ui(escape, "  - goes to /ui/page-board, of the item\n", code=0)
+                      self.ui(escape, "- goes to `/bords/<id>`\n"))
+        self.ui(escape, "- goes to /ui/page-board, of the item\n", code=0)
 
     def test_a_held_section_cites_no_element_of_its_holder(self):
         title = "1. [title] Text field for a title; initially the item's title.\n"
@@ -1521,7 +1605,7 @@ Events:
                               "1. [title] Text field for a title; initially /ui/page-board/title."))
 
     def test_a_rule_of_the_ui_is_tagged(self):
-        view = "\nEvents:\n- [save-click]"
+        view = "\n### save-click"
         self.ui(view, "\nRules:\n- [lang] In English.\n" + view, code=0)
         self.assertIn("/ui/dialog-rename: a rule of Rules: is tagged",
                       self.ui(view, "\nRules:\n- In English.\n" + view))
@@ -1552,7 +1636,7 @@ Events:
         self.assertIn("All checks pass.",
                       self.api("- [renamed] 200.", "- [renamed] 200.\n- [unauthenticated] 200.", code=0))
         for same in ("- [unauthenticated] 401, error `signed-out`.", "- [unauthenticated] 401, error\n  `signed-out`."):
-            self.assertIn("/api/rename/unauthenticated: the anonymous section already gives this answer",
+            self.assertIn("/api/rename/unauthenticated: the default already gives this answer",
                           self.api("- [renamed] 200.", "- [renamed] 200.\n" + same))
 
     def test_only_an_answer_of_the_anonymous_section_answers_a_case(self):
@@ -1589,14 +1673,16 @@ Events:
         runs = "- /boards/operations/rename\n\nAnswers:"
         fetch = "- /boards/operations/rename\n\nWith:\n- `title`: from /outbound/rate with `id`\n\n"
         own = "Failure:\n- [unfetched] 503.\n\n"
-        self.assertIn("/api/rename: a call that fetches has Failure:, its own or the anonymous section's",
+        self.assertIn("/api/rename: a call that fetches has Failure:, its own or a default",
                       self.api(runs, fetch + "Answers:"))
         self.api(runs, fetch + own + "Answers:", code=0)
-        general = API.replace("Answers:\n- [unauthenticated]", own + "Answers:\n- [unauthenticated]")
+        general = API_FAILURE
         self.write("docs/api.md", general.replace(runs, fetch + "Answers:"))
         self.check("spec")
-        self.write("docs/api.md", general.replace(runs, fetch + own + "Answers:"))
-        self.assertIn("/api/rename: the anonymous section has Failure: for every call", self.check("spec", code=1))
+        self.write("docs/api.md", general.replace(runs, fetch + own.replace("503", "504") + "Answers:"))
+        self.check("spec")
+        self.write("docs/api.md", general.replace(runs, fetch + "Failure:\n- [down] 503.\n\nAnswers:"))
+        self.assertIn("/api/rename: Failure: is the same as its default", self.check("spec", code=1))
         self.assertIn("/api/rename: Failure: holds one tagged item",
                       self.api(runs, fetch + own.replace("503.", "503.\n- [late] 504.") + "Answers:"))
 
@@ -1636,34 +1722,28 @@ Events:
         self.assertIn("/outbound/rate: a call has Failure:, its one tagged item",
                       self.outbound("\nFailure:\n- [failed] Any other answer, or none within 2 s: fails.\n", ""))
 
-    def test_the_anonymous_section_has_the_failure_of_every_send(self):
-        general = "Failure:\n- [failed] Any other answer: dropped.\n\nDelivery:\n- [!stop]"
-        shared = OUTBOUND.replace("Delivery:\n- [!stop]", general)
-        self.write("docs/outbound.md", shared)
-        out = self.check("spec", code=1)
-        for send in ("notice", "mirror"):
-            self.assertIn(f"/outbound/{send}: the anonymous section has Failure: for every send", out)
-        self.assertNotIn("/outbound/rate:", out)
-        for own in ("\nFailure:\n- [failed] Any other answer, or none within 10 s: dropped.\n",
-                    "\nFailure:\n- [failed] Any other answer: retried 3 times, then dropped.\n"):
-            self.assertIn(own, shared)
-            shared = shared.replace(own, "")
+    def test_a_default_failure_is_for_the_sends_without_one(self):
+        general = "Default failure:\n- [failed] Any other answer: dropped.\n\nDefault delivery:\n- [!stop]"
+        shared = OUTBOUND.replace("Default delivery:\n- [!stop]", general)
         self.write("docs/outbound.md", shared)
         self.check("spec")
+        own = "\nFailure:\n- [failed] Any other answer, or none within 10 s: dropped.\n"
+        self.write("docs/outbound.md", shared.replace(own, ""))
+        self.check("spec")
+        self.write("docs/outbound.md", OUTBOUND.replace(own, ""))
+        self.assertIn("/outbound/notice: a call has Failure:, its one tagged item", self.check("spec", code=1))
         self.write("docs/outbound.md", shared.replace(
             "\nFailure:\n- [failed] Any other answer, or none within 2 s: fails.\n", ""))
         self.assertIn("/outbound/rate: a call has Failure:, its one tagged item", self.check("spec", code=1))
 
-    def test_a_delivery_is_shared_or_in_the_sends(self):
+    def test_a_send_replaces_a_default(self):
         sent = "- [failed] Any other answer, or none within 10 s: dropped.\n"
         own = sent + "\nDelivery:\n- [!lost] Lost at a stop.\n"
-        self.assertIn("/outbound/notice: the anonymous section has Delivery: for every send", self.outbound(sent, own))
-        alone = OUTBOUND.replace(sent, own).replace(
-            "Delivery:\n- [!stop] A send not finished when the software stops is lost.\n\n", "")
-        self.write("docs/outbound.md", alone)
-        self.check("spec")
-        self.write("docs/outbound.md", alone.replace("- [!lost] Lost at a stop.", "- Lost at a stop."))
+        self.outbound(sent, own, code=0)
+        self.write("docs/outbound.md", OUTBOUND.replace(sent, own.replace("- [!lost] Lost at a stop.", "- Lost at a stop.")))
         self.assertIn("/outbound/notice: Delivery: holds one tagged item", self.check("spec", code=1))
+        self.assertIn("/outbound/notice: Delivery: is the same as its default",
+                      self.outbound(sent, own.replace("Lost at a stop.", "A send not finished when the software stops is lost.")))
 
     def test_for_each_is_in_a_send(self):
         each = "For each:\n- `person`: a string, among `people`.\n\nRequest:\n- "
@@ -1693,42 +1773,42 @@ Events:
 class Technical(Project):
 
     def test_the_top_level_has_technical_and_security(self):
-        (self.root / "docs/technical.md").unlink()
+        (self.root / "docs/common/technical.md").unlink()
         (self.root / "docs/security.md").unlink()
         out = self.check("spec", code=1)
-        self.assertIn("no technical.md at the top level", out)
+        self.assertIn("no technical.md in common/", out)
         self.assertIn("no security.md at the top level", out)
-        self.write("docs/tasks/technical.md", TECHNICAL.replace("# App:", "# Tasks:"))
-        self.assertIn("no technical.md at the top level", self.check("spec", code=1))
+        self.write("docs/tasks/technical.md", TECHNICAL.replace("# Common:", "# Tasks:"))
+        self.assertIn("no technical.md in common/", self.check("spec", code=1))
 
     def test_the_required_clauses(self):
-        self.write("docs/technical.md", "# App: technical\n\nStack:\n- Python.\n")
+        self.write("docs/common/technical.md", "# Common: technical\n\nStack:\n- Python.\n")
         out = self.check("spec", code=1)
-        self.assertIn("/technical has no Test levels:", out)
-        self.assertIn("/technical has no Checks:", out)
-        self.write("docs/technical.md", TECHNICAL.replace("Test budget:\n- Unit: at most 1 min.\n\n", ""))
-        self.assertIn("/technical has no Test budget:", self.check("spec", code=1))
-        self.write("docs/technical.md", TECHNICAL.replace("- Full: `pytest`.", "- Impacted: `pytest`."))
+        self.assertIn("/common/technical has no Test levels:", out)
+        self.assertIn("/common/technical has no Checks:", out)
+        self.write("docs/common/technical.md", TECHNICAL.replace("Test budget:\n- Unit: at most 1 min.\n\n", ""))
+        self.assertIn("/common/technical has no Test budget:", self.check("spec", code=1))
+        self.write("docs/common/technical.md", TECHNICAL.replace("- Full: `pytest`.", "- Impacted: `pytest`."))
         self.assertIn("Checks: has no Full: item", self.check("spec", code=1))
 
     def test_clauses_in_their_order(self):
-        self.write("docs/technical.md", TECHNICAL.replace("Stack:", "Conventions:\n- Short.\n\nStack:"
+        self.write("docs/common/technical.md", TECHNICAL.replace("Stack:", "Conventions:\n- Short.\n\nStack:"
                                                           ).replace("Checks:", "Deployment:\n- A.\n\nChecks:"))
         out = self.check("spec", code=1)
         self.assertIn("Deployment: is no clause of the anonymous section of technical", out)
         self.assertIn("Stack: comes before Conventions:", out)
 
     def test_a_tag_starts_with_bang(self):
-        self.write("docs/technical.md", TECHNICAL.replace("- Python 3.13.", "- [hashed] Argon2.\n- [!token] 128 bits."))
+        self.write("docs/common/technical.md", TECHNICAL.replace("- Python 3.13.", "- [hashed] Argon2.\n- [!token] 128 bits."))
         out = self.check("spec", code=1)
         self.assertIn("[hashed]: a tag of technical.md starts with !", out)
         self.assertNotIn("[!token]", out)
-        self.write("docs/technical.md", TECHNICAL.replace("- Python 3.13.", "- [!token] 128 bits."))
-        self.write("docs/notes.md", "# Notes\n\nSee /technical/general/token.\n")
+        self.write("docs/common/technical.md", TECHNICAL.replace("- Python 3.13.", "- [!token] 128 bits."))
+        self.write("docs/notes.md", "# Notes\n\nSee /common/technical/general/token.\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_a_tag_is_on_a_rule_or_a_fact(self):
-        self.write("docs/technical.md", TECHNICAL.replace("Test levels:\n- ", "Test levels:\n- [!fast] ", 1))
+        self.write("docs/common/technical.md", TECHNICAL.replace("Test levels:\n- ", "Test levels:\n- [!fast] ", 1))
         self.assertIn("[!fast]: a tag is under Conventions:, a rule of the code, or Stack:, a fact of the environment",
                       self.check("spec", code=1))
 
@@ -1736,26 +1816,24 @@ class Technical(Project):
         self.write("docs/tasks/README.md", readme("tasks"))
         self.write("docs/tasks/technical.md", "# Tasks: technical\n\nConventions:\n- Short names.\n")
         self.check("spec")
-        self.write("docs/tasks/technical.md", "# Tasks: technical\n\nStack:\n- Rust.\n\n## Worker\n\nRole:\n- Works.\n")
+        self.write("docs/tasks/technical.md", "# Tasks: technical\n\nStack:\n- Rust.\n\n## Worker\n\nWorks.\n")
         out = self.check("spec", code=1)
-        self.assertIn("/tasks/technical: Stack: is in the top-level technical.md", out)
-        self.assertIn("/tasks/technical/worker: a part is in the top-level technical.md", out)
+        self.assertIn("/tasks/technical: Stack: is in the technical.md of common", out)
+        self.assertIn("/tasks/technical/worker: a part is in the technical.md of common", out)
 
 
-API_FAILURE = API.replace("Answers:\n- [unauthenticated]", "Failure:\n- [down] 503.\n\nAnswers:\n- [unauthenticated]")
+API_FAILURE = API.replace("Default answers:", "Default failure:\n- [down] 503.\n\nDefault answers:")
 PARTS = TECHNICAL.replace("Test levels:", """Architecture:
 - The page calls the server over HTTP.
 
 Test levels:""") + """
 ## Server
 
-Role:
-- The state.
+The state.
 
 ## Page
 
-Role:
-- The pages, in the browser.
+The pages, in the browser.
 """
 
 
@@ -1770,16 +1848,16 @@ class Parts(Project):
         self.write("docs/accounts/operations.md", IF_ACCOUNTS)
         self.write("docs/boards/README.md", readme("boards", "accounts"))
         self.write("docs/boards/operations.md", IF_BOARDS)
-        self.write("docs/technical.md", PARTS)
-        self.runs_on("accounts", "/technical/server")
-        self.runs_on("boards", "/technical/server")
+        self.write("docs/common/technical.md", PARTS)
+        self.runs_on("accounts", "/common/technical/server")
+        self.runs_on("boards", "/common/technical/server")
         self.interface("ui", UI, "page")
         self.interface("api", API_FAILURE)
         self.interface("outbound", OUTBOUND)
 
     def interface(self, name, text, part="server", folder="docs"):
         title, rest = text.split("\n\n", 1)
-        self.write(f"{folder}/{name}.md", f"{title}\n\nPart:\n- /technical/{part}\n\n{rest}")
+        self.write(f"{folder}/{name}.md", f"{title}\n\nPart:\n- /common/technical/{part}\n\n{rest}")
 
     def runs_on(self, domain, *placed):
         self.write(f"docs/{domain}/technical.md", f"# {domain.capitalize()}: technical\n\nRuns on:\n"
@@ -1787,7 +1865,7 @@ class Parts(Project):
 
     def technical(self, old, new, code=1):
         self.assertIn(old, PARTS)
-        self.write("docs/technical.md", PARTS.replace(old, new))
+        self.write("docs/common/technical.md", PARTS.replace(old, new))
         return self.check("spec", code=code)
 
     def test_parts_in_their_form_pass(self):
@@ -1795,33 +1873,33 @@ class Parts(Project):
 
     def test_a_folder_of_parts(self):
         general, server, page = PARTS.split("\n## ")
-        (self.root / "docs/technical.md").unlink()
-        self.write("docs/_technical/general.md", general.replace("App: technical", "App: general"))
+        (self.root / "docs/common/technical.md").unlink()
+        self.write("docs/common/_technical/general.md", general.replace("Common: technical", "Common: general"))
         for text in (server, page):
             name, rest = text.split("\n", 1)
-            self.write(f"docs/_technical/{name.lower()}.md", f"# App: {name}\n{rest}")
+            self.write(f"docs/common/_technical/{name.lower()}.md", f"# Common: {name}\n{rest}")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_a_part_has_its_role_and_a_stack(self):
-        self.assertIn("/technical/page: a part has Role:",
-                      self.technical("Role:\n- The pages, in the browser.", "Stack:\n- React."))
+        self.assertIn("/common/technical/page: a part has a description",
+                      self.technical("The pages, in the browser.", "Stack:\n- React."))
         out = self.technical("Stack:\n- Python 3.13.\n\n", "")
-        self.assertIn("/technical has no Stack:, in the anonymous section or in every part", out)
-        self.write("docs/technical.md", PARTS.replace("Stack:\n- Python 3.13.\n\n", "").replace(
-            "- The state.\n", "- The state.\n\nStack:\n- Python.\n").replace(
+        self.assertIn("/common/technical has no Stack:, in the anonymous section or in every part", out)
+        self.write("docs/common/technical.md", PARTS.replace("Stack:\n- Python 3.13.\n\n", "").replace(
+            "The state.\n", "The state.\n\nStack:\n- Python.\n").replace(
             "in the browser.\n", "in the browser.\n\nStack:\n- React.\n"))
         self.check("spec")
 
     def test_the_parts_say_how_they_talk(self):
-        self.assertIn("/technical has no Architecture:, how its parts talk",
+        self.assertIn("/common/technical has no Architecture:, how its parts talk",
                       self.technical("Architecture:\n- The page calls the server over HTTP.\n\n", ""))
 
     def test_one_part_has_no_section(self):
-        self.assertIn("/technical/server: software in one part has no section for it",
+        self.assertIn("/common/technical/server: software in one part has no section for it",
                       self.technical(PARTS[PARTS.index("\n## Page"):], ""))
 
     def test_without_parts_an_interface_names_none(self):
-        self.write("docs/technical.md", TECHNICAL)
+        self.write("docs/common/technical.md", TECHNICAL)
         out = self.check("spec", code=1)
         self.assertIn("/api: Part: is for software in several parts", out)
         self.assertIn("docs/boards/technical.md:4: Runs on: is for software in several parts", out)
@@ -1831,31 +1909,31 @@ class Parts(Project):
         self.assertIn("/boards/operations/rename: no Runs on: of the technical.md of its domain",
                       self.check("spec", code=1))
         for placed, message in (
-                (["/technical/server", "/technical/server"], "/technical/server: twice under Runs on:"),
-                (["/technical/general"], "/technical/general is no part of technical.md"),
+                (["/common/technical/server", "/common/technical/server"], "/common/technical/server: twice under Runs on:"),
+                (["/common/technical/general"], "/common/technical/general is no part of technical.md"),
                 (["the server"], "an item of Runs on: is the path of a part"),
-                (["/technical/server, /technical/page"], "an item of Runs on: is the path of a part"),
-                (["/technical/server", "/accounts/operations/clean-up: /technical/page"],
+                (["/common/technical/server, /common/technical/page"], "an item of Runs on: is the path of a part"),
+                (["/common/technical/server", "/accounts/operations/clean-up: /common/technical/page"],
                  "/accounts/operations/clean-up: Runs on: names an operation of its own domain"),
-                (["/technical/server", "/boards/operations/gone: /technical/page"],
+                (["/common/technical/server", "/boards/operations/gone: /common/technical/page"],
                  "/boards/operations/gone: Runs on: names an operation of its own domain")):
             self.runs_on("boards", *placed)
             self.assertIn(message, self.check("spec", code=1))
 
     def test_an_item_naming_an_operation_wins(self):
         self.interface("api", API)
-        self.runs_on("accounts", "/technical/server", "/accounts/operations/clean-up: /technical/page")
+        self.runs_on("accounts", "/common/technical/server", "/accounts/operations/clean-up: /common/technical/page")
         self.assertIn("/api/clean-up-sessions: /accounts/operations/clean-up runs on another part",
                       self.check("spec", code=1))
-        self.runs_on("accounts", "/technical/server",
-                     "/accounts/operations/clean-up: /technical/page, /technical/server")
+        self.runs_on("accounts", "/common/technical/server",
+                     "/accounts/operations/clean-up: /common/technical/page, /common/technical/server")
         self.check("spec")
 
     def test_several_parts_run_the_same_operation(self):
         self.interface("api", API, "page")
         self.assertIn("/api/rename: /boards/operations/rename runs on another part", self.check("spec", code=1))
         for domain in ("accounts", "boards"):
-            self.runs_on(domain, "/technical/server", "/technical/page")
+            self.runs_on(domain, "/common/technical/server", "/common/technical/page")
         self.check("spec")
         self.interface("api", API)
         self.check("spec")
@@ -1863,39 +1941,41 @@ class Parts(Project):
     def test_the_operations_of_the_top_level(self):
         self.write("docs/operations.md", OPERATIONS)
         self.assertIn("/operations/add: no Runs on:", self.check("spec", code=1))
-        self.technical("Test levels:", "Runs on:\n- /technical/server\n\nTest levels:", code=0)
-
-    def test_every_domain_cites_the_top_level_technical_which_cites_none(self):
-        self.write("docs/boards/technical.md", "# Boards: technical\n\nRuns on:\n- /technical/server\n\n"
-                   "Conventions:\n- As /technical/general says.\n")
+        self.write("docs/technical.md", "# App: technical\n\nRuns on:\n- /common/technical/server\n\n"
+                   "Conventions:\n- One transaction for /accounts/operations/clean-up.\n")
         self.check("spec")
-        self.write("docs/boards/technical.md", "# Boards: technical\n\nRuns on:\n- /technical/server\n\n"
+
+    def test_every_domain_cites_the_technical_of_common_which_cites_none(self):
+        self.write("docs/boards/technical.md", "# Boards: technical\n\nRuns on:\n- /common/technical/server\n\n"
+                   "Conventions:\n- As /common/technical/general says.\n")
+        self.check("spec")
+        self.write("docs/boards/technical.md", "# Boards: technical\n\nRuns on:\n- /common/technical/server\n\n"
                    "Conventions:\n- As /api/rename says.\n")
         self.assertIn("/api/rename: no domain depends on the top level", self.check("spec", code=1))
-        self.runs_on("boards", "/technical/server")
-        self.assertIn("/boards/operations: the top-level technical.md holds for every domain, and cites none",
-                      self.technical("- The state.\n", "- The state of /boards/operations.\n"))
+        self.runs_on("boards", "/common/technical/server")
+        self.assertIn("/boards/operations: /common holds for every domain, and cites no other",
+                      self.technical("The state.\n", "The state of /boards/operations.\n"))
 
     def test_operations_of_one_transition_run_on_the_same_parts(self):
         self.write("docs/base/README.md", readme("base"))
         self.write("docs/base/operations.md", "# Base: operations\n\n## Grow\n\nCases:\n- [grown] Effect: it grows.\n")
         self.write("docs/more/README.md", readme("more", "base"))
-        self.runs_on("base", "/technical/server")
+        self.runs_on("base", "/common/technical/server")
         for more in ("## Grow\n\nRefines:\n- /base/operations/grow\n\nCases:\n- [grown] /base/operations/grow/grown applies.\n",
                      "## Double\n\nCases:\n- [doubled] Effect: runs /base/operations/grow.\n"):
             self.write("docs/more/operations.md", "# More: operations\n\n" + more)
-            self.runs_on("more", "/technical/server")
+            self.runs_on("more", "/common/technical/server")
             self.check("spec")
-            self.runs_on("more", "/technical/page")
+            self.runs_on("more", "/common/technical/page")
             self.assertIn("operations of the same transition run on the same parts", self.check("spec", code=1))
 
     def test_an_interface_has_its_part(self):
         self.write("docs/api.md", API_FAILURE)
         self.assertIn("/api: an interface has Part:, its one part", self.check("spec", code=1))
         self.interface("api", API_FAILURE, "general")
-        self.assertIn("/technical/general is no part of technical.md", self.check("spec", code=1))
+        self.assertIn("/common/technical/general is no part of technical.md", self.check("spec", code=1))
         self.interface("api", API_FAILURE, "gone")
-        self.assertIn("/technical/gone does not resolve", self.check("spec", code=1))
+        self.assertIn("/common/technical/gone does not resolve", self.check("spec", code=1))
 
     def test_the_interface_of_a_domain_names_a_part(self):
         (self.root / "docs/outbound.md").unlink()
@@ -1904,13 +1984,13 @@ class Parts(Project):
         self.check("spec")
 
     def test_a_run_on_another_part_may_get_no_answer(self):
-        lost = "\n  No answer:\n  - [offline]\n    - ./message shows \"Not saved, try again.\"\n"
+        lost = "\nNo answer:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         self.assertIn(lost, UI)
         self.interface("ui", UI.replace(lost, ""), "page")
         self.assertIn("/ui/dialog-rename/save-click: /boards/operations/rename runs on another part",
                       self.check("spec", code=1))
         self.interface("ui", UI.replace(lost, "").replace(
-            "## Page Board", "No answer:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), "page")
+            "## Page Board", "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), "page")
         self.assertNotIn("runs on another part", self.check("spec", code=None))
         self.interface("ui", UI.replace(lost, ""), "server")
         self.assertNotIn("runs on another part", self.check("spec", code=None))
@@ -2060,12 +2140,12 @@ class Security(Project):
         self.assertIn("All checks pass.", self.check("tests"))
 
     def test_a_setup_cites_the_section_of_a_technical_rule(self):
-        self.write("docs/technical.md", TECHNICAL.replace(
+        self.write("docs/common/technical.md", TECHNICAL.replace(
             "Test levels:", "Conventions:\n- [!hashed] Passwords are hashed.\n\nTest levels:", 1))
-        self.write("tests/conftest.py", "import os\n# Cheap hashing (/technical/general/hashed).\n")
-        self.assertIn("tests/conftest.py:2: /technical/general/hashed: no test cites a technical rule; "
-                      "to explain a setup, cite its section, /technical/general", self.check("tests", code=1))
-        self.write("tests/conftest.py", "import os\n# Cheap hashing (/technical/general).\n")
+        self.write("tests/conftest.py", "import os\n# Cheap hashing (/common/technical/general/hashed).\n")
+        self.assertIn("tests/conftest.py:2: /common/technical/general/hashed: no test cites a technical rule; "
+                      "to explain a setup, cite its section, /common/technical/general", self.check("tests", code=1))
+        self.write("tests/conftest.py", "import os\n# Cheap hashing (/common/technical/general).\n")
         self.assertIn("All checks pass.", self.check("tests"))
 
     def test_a_domain_has_its_own_threat_model(self):
@@ -2375,13 +2455,31 @@ class Form(Project):
         self.write("docs/operations.md", OPERATIONS.replace("# App:", "# Tool:"))
         self.assertIn("the top level is named Tool here, App elsewhere", self.check("spec", code=1))
 
-    def test_the_index_starts_with_the_purpose(self):
-        purpose, goals = "\nPurpose:\n- Tasks.\n", "\nNon-goals:\n- Sharing.\n"
-        documents = "\nDocuments:\n- [operations.md](operations.md): the tasks.\n"
-        self.write("docs/README.md", "# App: index\n" + purpose + goals + documents)
+    def test_the_index_starts_with_its_description(self):
+        goals = "\nNon-goals:\n- Sharing.\n"
+        self.write("docs/README.md", README.replace("\nDepends on:", goals + "\nDepends on:"))
         self.assertIn("All checks pass.", self.check("spec"))
-        self.write("docs/README.md", "# App: index\n" + documents + purpose)
-        self.assertIn("Purpose: comes before Documents:", self.check("spec", code=1))
+        self.write("docs/README.md", README.replace("Keeps the tasks of one user.\n\n", ""))
+        self.assertIn("the top-level README.md starts with a description", self.check("spec", code=1))
+        self.write("docs/README.md", README.replace("Keeps the tasks of one user.", "Purpose:\n- Tasks."))
+        self.assertIn("Purpose: is no clause of the anonymous section of readme", self.check("spec", code=1))
+
+    def test_a_section_may_start_with_a_description(self):
+        def described(text):
+            self.write("docs/operations.md", OPERATIONS.replace("## Add\n", f"## Add\n\n{text}\n"))
+            return self.check("spec", code=None)
+        self.assertIn("All checks pass.", described("Adds a task,\non one more line."))
+        self.assertIn("a description is one paragraph", described("Adds a task.\n\nAt the end."))
+        self.assertIn("a list outside a clause", described("Adds a task.\n\n- At the end."))
+        self.assertIn("a tag in a description", described("[more] Adds a task."))
+        self.write("docs/operations.md", OPERATIONS + "\nThe end.\n")
+        self.assertIn("a description comes before the clauses", self.check("spec", code=1))
+        self.write("docs/operations.md", OPERATIONS.replace("# App: operations\n", "# App: operations\n\nThe tasks.\n"))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_a_section_has_a_clause(self):
+        self.write("docs/scenarios.md", "# App: scenarios\n\n## Empty\n\nOnly words.\n")
+        self.assertIn("section Empty has no clause", self.check("spec", code=1))
 
     def test_a_clause_is_followed_by_a_list(self):
         self.write("docs/operations.md", OPERATIONS.replace("Cases:\n", "Inputs:\n\nCases:\n"))
@@ -2393,11 +2491,11 @@ class Form(Project):
 
     def test_no_document_has_statements(self):
         self.write("docs/operations.md", OPERATIONS + "\nStatements:\n- Y.\n")
-        self.assertIn("Statements: is no clause of a section of operations; its clauses: Purpose",
+        self.assertIn("Statements: is no clause of a section of operations; its clauses: Refines",
                       self.check("spec", code=1))
         self.write("docs/operations.md", OPERATIONS)
         self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] In English.\n")
-        self.assertIn("Statements: is no clause of the anonymous section of ui; its clauses: Part, Inputs, Rules",
+        self.assertIn("Statements: is no clause of the anonymous section of ui; its clauses: Part, Default inputs, Rules",
                       self.check("spec", code=1))
 
     def test_a_domain_has_not_the_name_of_a_document(self):
@@ -2405,7 +2503,7 @@ class Form(Project):
             self.write(f"docs/{name}/README.md", f"# {name}: index\n")
             self.assertIn(f"the domain /{name} has the name of a document", self.check("spec", code=1))
             (self.root / f"docs/{name}/README.md").unlink()
-        self.write("docs/models/README.md", "# Models: index\n")
+        self.write("docs/models/README.md", readme("models"))
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_no_table_and_no_heading_three(self):
@@ -2413,10 +2511,10 @@ class Form(Project):
                    "\n### Group\n")
         out = self.check("spec", code=1)
         self.assertIn("a table; write a list", out)
-        self.assertIn("a ### heading; a document has only ## sections", out)
+        self.assertIn("a ### heading; only an event of ui.md is a sub-section", out)
 
     def test_an_operation_has_cases(self):
-        self.write("docs/operations.md", OPERATIONS + "\n## Remove\n\nPurpose:\n- Removes.\n")
+        self.write("docs/operations.md", OPERATIONS + "\n## Remove\n\nRemoves.\n")
         self.assertIn("operation Remove has no Cases:", self.check("spec", code=1))
 
     def test_the_initial_state_is_in_the_anonymous_section(self):
@@ -2587,6 +2685,13 @@ class Impacted(Project):
         self.commit()
         self.write("docs/ui.md", "# App: ui\n\nRules:\n- [!lang] Each page is in French.\n")
         self.assertEqual("tests/test_threat.py\n", self.check("impacted"))
+
+    def test_an_event_changes_with_its_clauses(self):
+        self.write("docs/ui.md", UI)
+        self.write("tests/test_ui.py", "# /ui/dialog-rename/cancel-click\n")
+        self.commit()
+        self.write("docs/ui.md", UI.replace("- click on ./cancel\n", "- escape on ./cancel\n"))
+        self.assertEqual("tests/test_ui.py\n", self.check("impacted"))
 
     def test_since_a_given_base(self):
         base = self.git("rev-parse", "HEAD").strip()

@@ -13,9 +13,9 @@ pages use are here too, and each call must be safe alone.
 
 ```
 Part:
-- /technical/<part>
+- /common/technical/<part>
 
-Inputs:
+Default inputs:
 - `<input>`: <what every call gives it, e.g. the visitor of the
   browser, by its session cookie>.
 
@@ -26,11 +26,11 @@ Invalid:
 1. [<tag>] When <condition on the call, e.g. an input is missing or not
    of its type>: <answer>.
 
-Failure:
+Default failure:
 - [<tag>] <Answer to a call whose fetch fails, or whose operation runs
   on another part and gives no answer.>
 
-Answers:
+Default answers:
 - [<case>] <Answer to a case several operations share, for every call.>
 
 ## <Call>
@@ -49,7 +49,7 @@ Invalid:
   and exit code>.
 
 Failure:
-- [<tag>] <Answer when its fetch or its run fails, if not the same for every call.>
+- [<tag>] <Answer when its fetch or its run fails, if not the default.>
 
 Answers:
 - [<case>] <Status and body, or output and exit code.>
@@ -78,9 +78,9 @@ Answers:
 
 - One section per call; two ways to run one operation are two sections.
   A call alone to run its operation takes its name.
-- An input is taken by its name from the route, the body, the arguments,
-  the triggering answer, or `Inputs:` of the anonymous section. Any other
-  is under `With:`, e.g.
+- An input is taken by its name from the route, the body, the arguments or
+  the triggering answer, or else from `Default inputs:`. Any other is under
+  `With:`, which replaces the default, e.g.
   `` `rate`: from /outbound/exchange-rate with `currency` ``.
 - A trigger may be an answer of `outbound.md`:
   `- [paid] On /outbound/payment/accepted.`
@@ -98,9 +98,6 @@ Answers:
     has a value of its type.
   - Then in the call, for the values no guard accepts:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
-- `Failure:` answers a failed fetch, and a run on another part that gives
-  no answer, in the anonymous section or in each call that needs it, never
-  in both. The change may then have happened or not.
 - A call without `Runs:` is a static file: `Call:` and one answer.
 - An answer of `outbound.md` received twice makes two calls: when the
   second must do something else, the operation has a case for it, e.g.

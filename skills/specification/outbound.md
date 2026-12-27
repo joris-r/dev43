@@ -19,16 +19,16 @@ by the system in `api.md`, which runs an operation.
 
 ```
 Part:
-- /technical/<part>
+- /common/technical/<part>
 
 Format:
 - [<tag>] <How the requests are written, e.g. the sender of an email.>
 
-Failure:
+Default failure:
 - [<tag>] <Any other answer to a send, or none within <delay>: retried,
   dropped.>
 
-Delivery:
+Default delivery:
 - [!<tag>] <What becomes of a send not finished when the software stops:
   sent again at the next start, or lost.>
 
@@ -80,8 +80,7 @@ Failure:
   makes none: cite the case that runs it.
 - Every call has its failure under `Failure:`, covering any unexpected
   answer and a delay. An answer matches at most one item of `Answers:`.
-- `Failure:` and `Delivery:` for every send are in the anonymous section,
-  or else in the sends, never in both. A fetch has its own `Failure:`.
+- The defaults are for the sends alone: a fetch has its own `Failure:`.
 - `Delivery:` is only about a stop of the software: `Failure:` alone
   decides the retries. Without it, what a stop does is left open.
 - A fetch yields a value of the input's type, or fails. "No value", e.g.

@@ -7,16 +7,17 @@ The specification of a small to-do CLI, in `docs/`. Match its form and level of 
 ````markdown
 # Todo: index
 
-Purpose:
-- A personal to-do list for the terminal. One user, one machine: add a
-  task, see what is left, tick it off.
+A personal to-do list for the terminal. One user, one machine: add a
+task, see what is left, tick it off.
 
 Non-goals:
 - No sync, sharing or accounts.
 - No due dates, priorities or tags.
 
+Depends on:
+- [/common](common/README.md): how the software is built and tested.
+
 Documents:
-- [technical.md](technical.md): stack and storage.
 - [security.md](security.md): nothing to defend.
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
@@ -24,10 +25,19 @@ Documents:
 - [scenarios.md](scenarios.md): typical use.
 ````
 
-## `technical.md`
+## `common/README.md`
 
 ````markdown
-# Todo: technical
+# Common: index
+
+Documents:
+- [technical.md](technical.md): stack and storage.
+````
+
+## `common/technical.md`
+
+````markdown
+# Common: technical
 
 Stack:
 - Python 3.12, standard library only.
@@ -62,8 +72,7 @@ Assets:
 
 ## State
 
-Meaning:
-- Everything the tool stores.
+Everything the tool stores.
 
 Fields:
 - `tasks: list of /model/task`, all the tasks.
@@ -74,8 +83,7 @@ Definitions:
 
 ## Task
 
-Meaning:
-- Something the user has to do.
+Something the user has to do.
 
 Entity:
 - `text: string`, what to do.

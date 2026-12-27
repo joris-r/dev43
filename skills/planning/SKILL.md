@@ -81,7 +81,7 @@ Take one of the shapes of `dev43:core`, Planning phase. To choose:
   a refactoring, and a small change outside the specification
   (appearance that `_design/` does not show, assets, unspecified
   wording). The existing suites must pass unmodified.
-- `technical` is for a change of `docs/technical.md`, or a structural
+- `technical` is for a change of `docs/common/technical.md`, or a structural
   one (a new framework, a new repo layout).
   An appearance change that `_design/` shows takes it too.
 - When `code-only` or `technical` changes existing code, show a short

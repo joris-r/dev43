@@ -7,17 +7,19 @@ The specification of a small kanban web application, in `docs/`. Match its form 
 ````markdown
 # Kanban: index
 
-Purpose:
-- A kanban to-do board, as a local web application. A didactic
-  project, for a single user on their own machine: cards move from To
-  do to Done.
+A kanban to-do board, as a local web application. A didactic
+project, for a single user on their own machine: cards move from To
+do to Done.
 
 Non-goals:
 - No accounts, sharing or remote access.
 - No custom columns.
 
+Depends on:
+- [/common](common/README.md): how the software is built and tested.
+
 Documents:
-- [technical.md](technical.md): stack and architecture.
+- [technical.md](technical.md): where its operations run.
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
@@ -27,17 +29,23 @@ Documents:
 - [scenarios.md](scenarios.md): typical use.
 ````
 
-## `technical.md`
+## `common/README.md`
 
 ````markdown
-# Kanban: technical
+# Common: index
+
+Documents:
+- [technical.md](technical.md): stack and architecture.
+````
+
+## `common/technical.md`
+
+````markdown
+# Common: technical
 
 Architecture:
 - A local server and a single web page, which calls it over HTTP and
   updates without a reload.
-
-Runs on:
-- /technical/server
 
 Test levels:
 - HTTP: pytest and Flask's test client; it observes the operations,
@@ -53,8 +61,7 @@ Checks:
 
 ## Server
 
-Role:
-- The state, the calls of the page, and its files.
+The state, the calls of the page, and its files.
 
 Stack:
 - Python 3.12, Flask, SQLite in `kanban.db` in the working directory.
@@ -64,11 +71,19 @@ Conventions:
 
 ## Page
 
-Role:
-- The board, in the browser.
+The board, in the browser.
 
 Stack:
 - Plain HTML, CSS and JavaScript.
+````
+
+## `technical.md`
+
+````markdown
+# Kanban: technical
+
+Runs on:
+- /common/technical/server
 ````
 
 ## `security.md`
@@ -92,7 +107,7 @@ Threats:
 - [foreign-page] A foreign page reads or changes the cards.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
-    - /technical/server/loopback
+    - /common/technical/server/loopback
     - /api/general/origin
 - [!local-request] A local program reads or changes the cards through
   the HTTP interface.
@@ -115,8 +130,7 @@ Threats:
 
 ## State
 
-Meaning:
-- Everything the application stores.
+Everything the application stores.
 
 Fields:
 - `cards: set of /model/card`, all the cards.
@@ -132,8 +146,7 @@ Definitions:
 
 ## Card
 
-Meaning:
-- Something the user has to do.
+Something the user has to do.
 
 Entity:
 - `title: string`, what to do.
@@ -146,8 +159,7 @@ Invariants:
 
 ## Column
 
-Meaning:
-- A stage of work.
+A stage of work.
 
 One of:
 - `todo`
@@ -187,8 +199,7 @@ Cases:
 
 ## Move card
 
-Purpose:
-- Records the progress or the priority of a card.
+Records the progress or the priority of a card.
 
 Inputs:
 - `card: /model/card`
@@ -249,7 +260,7 @@ Cases:
 # Kanban: api
 
 Part:
-- /technical/server
+- /common/technical/server
 
 Format:
 - JSON in and out; a card reads `{"id": 1, "title": "write tests",
@@ -322,7 +333,7 @@ Answers:
 # Kanban: ui
 
 Part:
-- /technical/page
+- /common/technical/page
 
 ## Page Board
 
@@ -350,87 +361,118 @@ Rules:
 - [edge] An arrow is disabled when its move would be the case
   /operations/move-card/edge.
 
-Events:
-- [show] On any of:
-  - arrival
-  - ./title-change/accepted
-  - ./delete-click/missing
-  - ./delete-click/removed
-  - ./direction-change/missing
-  - ./direction-change/up
-  - ./direction-change/down
-  - ./direction-change/left
-  - ./direction-change/right
+### show
 
-  Does:
-  - runs /operations/show-board
+On:
+- arrival
+- /operations/add-card: accepted
+- /operations/delete-card: missing, removed
+- /operations/move-card: missing, up, down, left, right
 
-  Outcomes:
-  - [result]
-    - ./cards show its cards
+Does:
+- runs /operations/show-board
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+Outcomes:
+- [result]
+  - ./cards show its cards
 
-- [title-change] On change of ./title:
-  - runs /operations/add-card
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
 
-  Outcomes:
-  - [empty]
-    - ./banner shows "Title is empty."
-  - [accepted]
-    - ./title empty
-    - ./banner hidden
+### title-change
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+On:
+- change of ./title
 
-- [title-escape] On escape on ./title:
+Does:
+- runs /operations/add-card
+
+Outcomes:
+- [empty]
+  - ./banner shows "Title is empty."
+- [accepted]
   - ./title empty
+  - ./banner hidden
 
-- [card-click] On click on a ./card:
-  - ./pad shown, open on the card, also when open on another
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
 
-- [delete-click] On click on a ./delete:
-  - runs /operations/delete-card with `card` from the card of
-    ./delete
+### title-escape
 
-  Outcomes:
-  - [missing]
-    - ./banner shows "This card no longer exists."
-  - [removed]
-    - ./banner hidden
-    - ./pad hidden, if open on that card
+On:
+- escape on ./title
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+Does:
+- ./title empty
 
-- [direction-change] On change of ./direction:
-  - runs /operations/move-card with `card` from the card ./pad is
-    open on
+### card-click
 
-  Outcomes:
-  - [missing]
-    - ./banner shows "This card no longer exists."
-    - ./pad hidden
-  - [up], [down], [left], [right]
-    - ./banner hidden
-    - ./pad hidden
-  - [edge]
-    - ./banner shows "Cannot move there."
+On:
+- click on a ./card
 
-  No answer:
-  - [unreachable]
-    - ./banner shows "Server unreachable."
+Does:
+- ./pad shown, open on the card, also when open on another
 
-- [close-click] On click on ./close:
+### delete-click
+
+On:
+- click on a ./delete
+
+Does:
+- runs /operations/delete-card with `card` from the card of
+  ./delete
+
+Outcomes:
+- [missing]
+  - ./banner shows "This card no longer exists."
+- [removed]
+  - ./banner hidden
+  - ./pad hidden, if open on that card
+
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
+
+### direction-change
+
+On:
+- change of ./direction
+
+Does:
+- runs /operations/move-card with `card` from the card ./pad is
+  open on
+
+Outcomes:
+- [missing]
+  - ./banner shows "This card no longer exists."
   - ./pad hidden
-
-- [pad-escape] On escape on ./pad:
+- [up], [down], [left], [right]
+  - ./banner hidden
   - ./pad hidden
+- [edge]
+  - ./banner shows "Cannot move there."
+
+No answer:
+- [unreachable]
+  - ./banner shows "Server unreachable."
+
+### close-click
+
+On:
+- click on ./close
+
+Does:
+- ./pad hidden
+
+### pad-escape
+
+On:
+- escape on ./pad
+
+Does:
+- ./pad hidden
 ````
 
 ## `scenarios.md`

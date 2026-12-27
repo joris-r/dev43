@@ -34,8 +34,7 @@ Initial state:
 
 ## <Operation>
 
-Purpose:
-- <Only if unclear.>
+<What it is for, only if unclear.>
 
 Refines:
 - <path of an operation>

@@ -13,7 +13,7 @@ written before the implementation and are read-only during it.
 
 ## Exploration
 
-1. Read the change and the test clauses of `docs/technical.md`:
+1. Read the change and the test clauses of `docs/common/technical.md`:
    `Test levels:`, `Test budget:`, `Test rules:`, `Checks:`.
 2. Decide what to test, and at which of its levels. The
    specification gives the cases; choose here the values that exercise
@@ -31,10 +31,10 @@ Work without interrupting.
 - Each test cites, in a comment, the paths it checks. A scenario has
   one end-to-end test, citing its section path.
 - A comment that only explains a setup cites the section of the rule,
-  `/technical/server`, never the rule: citing it says that a test
+  `/common/technical/server`, never the rule: citing it says that a test
   checks it.
 - Never copy specification text into tests.
-- Every tag and scenario added or changed by the change has a test.
+- Every tag, event and scenario the change adds or changes has a test.
   What it establishes, by kind of statement:
   - a case: from a state meeting its condition, its result and the
     state after it. Where it changes one element of a collection, the
@@ -90,7 +90,7 @@ Work without interrupting.
   (stubs, signatures); mark it if it fixes an interface, or adds a
   dependency or service the specification does not name. If the project
   has no code yet, also set up the project and the test tooling, as
-  `docs/technical.md` says.
+  `docs/common/technical.md` says.
 - Every test file, verifier included, has `test` in its path: the
   script reads only those.
 
@@ -101,7 +101,7 @@ In this order, fixing what fails before the next:
 1. The script: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" tests`.
 2. The run: the new tests fail for the right reason, or already pass
    and are listed. In an increment without an Implementation phase,
-   instead: the Full check of `docs/technical.md` passes, and each
+   instead: the Full check of `docs/common/technical.md` passes, and each
    suite stays within its `Test budget:`.
 3. The agent checks, in a fresh context (see `dev43:core`, Agent
    checks), on the tests added or changed by the increment. Give them

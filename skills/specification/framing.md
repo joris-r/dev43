@@ -36,21 +36,21 @@ wait in the backlog.
 On existing code (`Dev43-Specification: partial`), the stack and
 conventions already exist: read them from the project and propose
 them, rather than comparing options. Raise only what the code cannot
-tell (e.g. a convention it breaks often). The scope is `technical.md` alone,
-with no feature; a change to the stack or conventions is a
-later increment.
+tell (e.g. a convention it breaks often). The scope is
+`docs/common/technical.md` alone, with no feature; a change to the stack
+or conventions is a later increment.
 
 ## Production
 
-- When `docs/technical.md` is empty, the change writes it in
-  full: the stack, the parts when there are several, where the
-  operations run, the conventions, and the tests: their levels, a budget per suite, and
-  the Full check, with the dependency audit of the stack when the
-  software is exposed. Decide only what is costly to change later.
+- When `docs/common/technical.md` is empty, the change writes it in
+  full: the stack, the parts when there are several, the conventions, and
+  the tests: their levels, a budget per suite, and the Full check, with
+  the dependency audit of the stack when the software is exposed. Decide
+  only what is costly to change later.
   On existing code, it describes them as they are.
-- Write the purpose and the non-goals in `docs/README.md`: what the
+- Write `docs/README.md`: the description and the non-goals, i.e. what the
   software is for, for whom, its security context, and what it is not
-  for.
+  for; `/common` under `Depends on:`; the documents.
 - Leave `docs/security.md` empty. On existing code, "write the threat
   model" waits in the backlog.
 - Add to `docs_future/BACKLOG.md` the entry `- Write performance.md:

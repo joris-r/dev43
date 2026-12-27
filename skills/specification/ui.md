@@ -30,16 +30,19 @@ drawn from this document, not the reverse.
 
 ```
 Part:
-- /technical/<part>
+- /common/technical/<part>
 
-Inputs:
+Default inputs:
 - `<input>`: <what every run gives it, e.g. the visitor of this
   browser>.
 
-Outcomes:
+Rules:
+- [<tag>] <Rule on every section.>
+
+Default outcomes:
 - [<case>] <Outcome of a case several operations share, for every section.>
 
-No answer:
+Default no answer:
 - [<tag>]
   - ./message shows <what failed>
 
@@ -64,45 +67,46 @@ View:
 Rules:
 - [<tag>] <Rule on those elements.>
 
-Events:
-- [<tag>] On any of:
-  - arrival
-  - close of ./<dialog>
-  - <event> from ./<dialog or component>
+### <what it does>
 
-  Does:
-  - runs <operation>
+On:
+- arrival
+- close of ./<dialog>
+- <event> from ./<dialog or component>
+- <operation>: <case>, <case>
+- <operation>: any answer or none
 
-  Outcomes:
-  - [<case>]
-    - <change>
+Does:
+- runs <operation>
 
-  No answer:
-  - [<tag>]
-    - <change>
+Outcomes:
+- [<case>]
+  - <change>
 
-- [<control>-<action>] On <action> on ./<control>:
-  - runs <operation> with `<input>` from <source>, `<input>` from
-    <source>
+### <control>-<action>
 
-  Invalid:
-  1. [<input>]
-     - <change>
-  2. [<tag>] When <condition on the inputs>:
-     - <change>
+On:
+- <action> on ./<control>
 
-  Outcomes:
-  - [<case>]
-    - <change>
-  - [<case>], [<case>]
-    - <change>
-    - closes ./<dialog>
-  - [!<case>]
-    - nothing: <why it cannot happen>
+Does:
+- runs <operation> with `<input>` from <source>, `<input>` from <source>
 
-  No answer:
-  - [<tag>]
-    - <change>
+Invalid:
+1. [<input>]
+   - <change>
+2. [<tag>] When <condition on the inputs>:
+   - <change>
+
+Outcomes:
+- [<case>], [<case>]
+  - <change>
+  - closes ./<dialog>
+- [!<case>]
+  - nothing: <why it cannot happen>
+
+No answer:
+- [<tag>]
+  - <change>
 ```
 
 A section is a `Page`, a `Dialog` or a `Component`, a part several
@@ -118,8 +122,8 @@ but learns what the person does in it only through `raises`.
 Elements:
 
 - An element has a tag when a test, a rule or an event points at it. It
-  is cited as `./<tag>`, also when nested. Elements and events share the
-  tags of their section.
+  is cited as `./<tag>`, also when nested. An event does not take the tag
+  of an element or a rule of its section.
 - Each states its initial value, or what it follows, `across pages` when
   it does. The element holding a component names it, with its values.
 - An element is shown at first, or `initially hidden`. It is visible when
@@ -136,12 +140,21 @@ Elements:
 
 Events:
 
-- A trigger is `arrival`, each time its section comes on display,
-  `start`, `every <duration>`, `<action> on ./<control>`,
-  `<event> from ./<dialog or component>`, `close of ./<dialog>`, or an
-  outcome by its path: a follow-up.
-- `Does:` follows only `On any of:`. After `On <trigger>:`, the items
-  come directly.
+- Each event is a `###` after the clauses of its section, a `##` in `_ui/`.
+  Its heading is the last segment of its path, without `!`: the control
+  then the action, `### save-click`, or what it does, `### show`. A test
+  cites its path, also when it has no outcome.
+- A trigger is `arrival`, `start`, `every <duration>`,
+  `<action> on ./<control>`, `<event> from ./<dialog or component>`,
+  `close of ./<dialog>`, or a follow-up:
+  - the path of an outcome, to follow that event alone;
+  - an operation and the cases that count, whichever section of the same UI
+    runs it, `/operations/rename: renamed`, to refresh what it changes;
+  - `any answer or none`, which also takes the cases added later, when the
+    event does no harm.
+
+  An event never follows the operation it runs: each answer would send it
+  again.
 - An event, in order: changes elements of its section, runs at most
   one operation, raises an event to the section holding it
   (`raises submit with ./login`), opens a dialog, closes its own
@@ -168,16 +181,14 @@ Events:
 - A component in a hidden element lives on: it keeps its values, and its
   timers and follow-ups fire. Its `arrival` is the one of its holder, not
   the moment it is shown.
-- An event of a control is tagged by the control then the action,
-  `[save-click]`; another by what it does, `[show]`.
 
 Runs:
 
-- An input is taken by its name from an element, a given value, the
-  route, the trigger's values, or `Inputs:` of the anonymous section.
-  Any other is bound by `with`; its source may be a fetch of
+- An input is taken by its name from an element, a given value, the route or
+  the trigger's values, or else from `Default inputs:`. Any other is bound
+  by `with`, which replaces the default; its source may be a fetch of
   `outbound.md`.
-- The outcomes follow three clauses, in order, each when needed:
+- The outcomes follow three clauses, each when needed:
   - `Invalid:`, one per input whose source can hold a value not of its
     type, e.g. a text field, tagged with the input's name. They are
     checked in the order of the operation's inputs; the first that
@@ -185,20 +196,14 @@ Runs:
     inputs that no guard accepts, e.g. `` [by-zero] When `b` is 0: ``, its
     tag neither an input nor a case; the first that holds answers. They
     are numbered when there are several.
-  - `Outcomes:`, exactly the cases, tagged with the case's tag. Cases
-    with the same outcome share its line, in any order:
-    `- [member], [other]`. A
-    case that cannot happen is `[!<case>]`, its one item
-    `nothing: <why>`.
+  - `Outcomes:`, exactly the cases, but for those a default answers. A case
+    that cannot happen is `[!<case>]`, its one item `nothing: <why>`.
   - `No answer:`, one outcome, its tag chosen by the project, for every
     run whose operation runs on another part, as `technical.md` says, or
-    of a page the server renders, unless the anonymous section's answers
-    it. The elements that one names, e.g.
-    `./message`, are in every section holding such a run.
-- An outcome of the anonymous section does the same for every run, its
-  text included: a run needing another gives its own, under
-  `Outcomes:` or `No answer:`, and the shared one does not apply to it.
-  It is cited per run: `./<event>/<tag>`.
+    of a page the server renders, unless `Default no answer:` answers it.
+- A default outcome does the same for every run, its text included, and the
+  elements it names, e.g. `./message`, are in every section holding such a
+  run. It is cited per run: `./<event>/<tag>`.
 - Every case is named: no outcome stands for "all other cases".
 - An outcome runs no operation: a follow-up does.
 
@@ -221,8 +226,8 @@ then the components.
   holder also reloads on a follow-up of the success.
 - A control that must run once says so: `disabled while a run of
   ./save-click waits`.
-- A page that must refresh after a run of its dialog follows the outcome,
-  not the dialog's closing.
+- A page that must refresh after a run of its dialog follows the operation,
+  not the dialog's closing: a new dialog running it then refreshes it too.
 - A shared component that would run an operation of a domain holding it
   makes a cycle: it receives its values by `Given:` and `raises` an
   event, and its holder runs the operation.

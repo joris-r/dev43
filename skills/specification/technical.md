@@ -19,6 +19,8 @@ this is why the parts are named.
 
 ## Form
 
+That of `common`, for the whole software:
+
 ```
 Stack:
 - <Language, framework, storage, main dependency.>
@@ -29,10 +31,6 @@ Stack:
 Architecture:
 - <How the parts talk to each other.>
 - <The repository layout.>
-
-Runs on:
-- /technical/<part>
-- <operation>: /technical/<other part>
 
 Conventions:
 - <A code rule the human cares about.>
@@ -54,14 +52,24 @@ Checks:
 
 ## <Part>
 
-Role:
-- <What the part is for.>
+<What the part is for.>
 
 Stack:
 - <Language, framework, storage, main dependency.>
 
 Conventions:
 - <A code rule of this part.>
+```
+
+That of another domain, or of the top level, only when needed:
+
+```
+Runs on:
+- /common/technical/<part>
+- <operation>: /common/technical/<other part>
+
+Conventions:
+- <A code rule that holds here alone.>
 ```
 
 ## Constraints
@@ -71,10 +79,10 @@ Conventions:
   storage, an outside service that receives data, it is added here once the
   human approves it.
 - `Stack:`, `Test levels:`, `Test budget:` and `Checks:`, with its
-  `Full` item, always, at the top level; `Stack:` may be in every part
+  `Full` item, always, in `common`; `Stack:` may be in every part
   instead. The rest when the human cares.
 - With several parts, `Architecture:`, and one section per part, with its
-  `Role:`. With one part, no section: its content goes in `Stack:` and
+  description. With one part, no section: its content goes in `Stack:` and
   `Conventions:`.
 - A statement has a tag only when another document cites it; the tag
   starts with `!`:
@@ -86,11 +94,13 @@ Conventions:
 
   What a test can observe at a reasonable cost is neither: it goes in the
   document of its interface.
-- With several parts, each domain says in its own `technical.md`, under
-  `Runs on:`, where its operations run: a part, one item each if several,
-  for all of them; `<operation>: <part>, <part>` for one, in place of
-  those. A refinement, or an operation run by an effect, runs on the same
-  parts as the operation it is with. With one part, nothing says it.
+- With several parts, each domain says in its own `technical.md`, and the
+  top level in its own, under `Runs on:`, where its operations run: a
+  part, one item each if several, for all of them;
+  `<operation>: <part>, <part>` for one, in place of those. `common` says it
+  before its `Conventions:` when it has operations. A refinement, or an
+  operation run by an effect, runs on the same parts as the operation it is
+  with. With one part, nothing says it.
 - An interface runs an operation on its own part when that part runs it,
   else on another; when several others do, `Architecture:` says which.
 - Every statement of the specification without `!` can be observed at
@@ -99,9 +109,8 @@ Conventions:
   `performance.md`, a level observes the response times, on data seeded to
   its sizes.
 - Each suite has a budget from its first test, raised only by the human.
-- The top-level `technical.md` holds in every domain: any may cite it, and
-  it cites none. That of a domain has only `Runs on:` and `Conventions:`,
-  those that hold there alone.
+- That of `common` cites no other domain: a convention that does goes to the
+  `technical.md` of that domain, or of the top level when it cites several.
 
 ## Advice
 

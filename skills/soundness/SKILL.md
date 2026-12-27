@@ -133,13 +133,12 @@ changed by its `Earlier:`:
   what is on display. So a value of the state comes from the result of an
   operation, run by the section or by the one that gives it the value: a
   finding is a value no operation reads.
-- [outcomes] A run of `ui.md` has `No answer:`, its own or the anonymous
-  section's, when no answer may come: its operation runs on another part
-  than the page, as `technical.md` says, the server renders the page, or
-  one of its sources is a fetch. When it is the anonymous section's,
-  every element that one names is in the run's section. It has an
-  outcome under `Invalid:` for each input whose source can hold a value
-  outside its type.
+- [outcomes] A run of `ui.md` has `No answer:`, its own or the default,
+  when no answer may come: its operation runs on another part than the
+  page, as `technical.md` says, the server renders the page, or one of its
+  sources is a fetch. Every element a default names is in the section of
+  each run it answers. A run has an outcome under `Invalid:` for each input
+  whose source can hold a value outside its type.
 - [refused] For each run of `ui.md` and each call of `api.md`, every call
   outside all the guards of the operation meets a condition under
   its own `Invalid:`, and none that a guard accepts does. The condition reads
@@ -149,9 +148,14 @@ changed by its `Earlier:`:
   `Effect:` of its operation says, is `disabled while a run of` its
   event `waits`, unless a second run leaves the state as one run does:
   nothing waits for an answer, and a second action sends a second run.
-- [refresh] A section showing what a run of a dialog it holds changes
-  refreshes on the outcome of that run, a follow-up, not on `close of`
-  the dialog: the dialog may close before the answer.
+- [refresh] A section stays right after each operation the same UI may run
+  while it is on display, itself, in a dialog or in a component, when that
+  operation changes what it shows: the outcome changes the elements, or a
+  follow-up refreshes them, never `close of` a dialog, which may close
+  before the answer. A trigger by operation lists every case that changes
+  what is shown.
+- [loop] No chain of follow-ups comes back to its first event without an
+  action of the person.
 - [parts] No request of `outbound.md` calls a part of the software. When
   something outside the software can reach a part, each operation it can
   run there has its call in an `api.md` of that part.

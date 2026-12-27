@@ -27,10 +27,18 @@ Set up the Dev43 process in the current project. Templates are in
    the project root, with the paths relative to it:
    `specification = "<path>"` and `future = "<path>"`. Below, `docs/`
    and `docs_future/` name the chosen folders.
-   Create `docs/technical.md` holding only the title
-   `# <software>: technical`, `docs/security.md` holding only the title
-   `# <software>: security`, and
-   `docs_future/BACKLOG.md` holding only the title `# Backlog`, with
+   Create `docs/security.md` holding only the title
+   `# <software>: security`, `docs/common/technical.md` holding only the
+   title `# Common: technical`, `docs/common/README.md`:
+
+   ```
+   # Common: index
+
+   Documents:
+   - [technical.md](technical.md): how the software is built and tested.
+   ```
+
+   and `docs_future/BACKLOG.md` holding only the title `# Backlog`, with
    source code the entry `- Write the threat model.` under it.
 6. Stage and commit only the files you created or changed, as
    `[init] Dev43 setup`, so that later phases can diff against it. End

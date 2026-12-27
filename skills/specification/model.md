@@ -9,10 +9,14 @@ state type, of the state at all times.
 ## Form
 
 ```
+## <Domain>
+
+Fields:
+- `<field>: <type>`, <meaning>.
+
 ## <Type>
 
-Meaning:
-- <What it stands for.>
+<What it stands for, unless its name says it.>
 
 Fields:
 - `<field>: <type>`, <meaning>.
@@ -24,7 +28,10 @@ Definitions:
 - [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
-The clauses keep this order, each only when needed.
+The first section is the state, named after the domain, `State` at the top
+level: one type holding everything the domain stores. When it stores nothing,
+its description says so, `Stores nothing.`, in place of `Fields:`. The
+clauses keep this order, each only when needed.
 
 In place of `Fields:`, one of:
 
@@ -56,22 +63,16 @@ for each.
 
 ## Constraints
 
-- When the domain stores anything, its first section is the state,
-  named after the domain, `State` at the top level: one type holding
-  everything the domain stores. A type outside it, e.g. a result, is
-  declared too.
-- A value of an entity type is an identity, not a copy. The entity exists
-  while the state of its domain contains it; any other field of that
-  type, in this domain or one depending on it, designates it: `optional`
-  when there may be none.
+- A type outside the state, e.g. a result, is declared too.
+- A field of the state holds each entity; any other field of that type, in
+  this domain or one depending on it, designates it: `optional` when there
+  may be none.
 - When an entity can be deleted, the model says what becomes of each
   field that designates it, by an invariant, an `optional` or its meaning,
   e.g. "may be deleted". The operation names the change, within that.
 - An invariant reads one state alone, never a change from one state to
   the next.
-- A type, a field or a variant states its meaning, unless its name makes
-  it obvious.
-- A variant has no tag.
+- A field or a variant states its meaning, unless its name makes it obvious.
 - The data of a variant is read only where the value is known to be that
   variant; the value of an `optional`, only where there is one; the
   fields of an entity, only where it exists.

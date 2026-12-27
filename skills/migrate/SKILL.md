@@ -22,8 +22,8 @@ form is not: propose a simpler behavior (see
   4.17 with the Dev43 4 plugin, whose `dev43:migrate` holds those
   steps.
 - Read the [steps](#steps) after the project's version. From a beta of
-  the plugin's version, take those whose earlier form is still in
-  `docs/`.
+  the plugin's version, start with [From a beta](#from-a-beta), then take
+  the points of To 5.0 whose earlier form is still in `docs/`.
 - When no step applies, tell the human what changed and record the new
   version in your next commit, without an increment.
 - Measure the gap: the findings of `check.py spec`, the documents to
@@ -175,6 +175,27 @@ read its file for each document you rewrite. The steps say only where the
 earlier form goes. A rule they do not name is unchanged. Changes of the
 process alone (gates, the scope of an increment, the checks) need no step.
 
+### From a beta
+
+For a project on 5.0.0-beta.90 or earlier, in one increment, phases
+Specification and Tests:
+
+1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/migrate_beta.py" .` rewrites the
+   forms in `docs/` and the paths the tests cite. It adds no behavior and
+   drops none.
+2. Do what it lists as left, then the findings of `check.py spec` and
+   `check.py tests`.
+3. Read `docs/common/technical.md`: a convention that cites a domain goes to
+   the `technical.md` of that domain, or of the top level. Correct the files
+   outside `docs/` that name `docs/technical.md`, e.g. `README.md`.
+4. Optional, on the human's word: an event that lists the outcomes of
+   several dialogs to refresh its page follows their operations instead,
+   `/operations/rename: renamed`. It then also follows the runs of the
+   operation the list left out: a change of behavior when there is one.
+
+The script keeps every statement: the check [kept](#kept) reads only what
+you wrote in steps 2 to 4.
+
 ### To 5.0
 
 Every document:
@@ -191,11 +212,13 @@ Every document:
 
 `README.md`:
 
-- `overview.md` goes into it: `Purpose:` and `Non-goals:`. What a domain
-  is for goes to its `Purpose:`, when needed.
+- `overview.md` goes into it: its description, one paragraph, and
+  `Non-goals:`. What a domain is for goes to its description, when needed.
 
 `technical.md`:
 
+- It moves to `docs/common/`, with a `README.md` if `common` is new; every
+  domain and the top level list `common` under `Depends on:`.
 - With one part, no `##`: their content goes to the clauses of the
   anonymous section. With several, one `##` per part, `Runs on:` in each
   domain in place of `The operations run on …`, and `Part:` in each
@@ -210,7 +233,7 @@ Every document:
 `model.md`:
 
 - The state comes first, named after the domain, `State` at the top
-  level.
+  level, `Stores nothing.` when it is empty.
 - A thing with an identity of its own takes `Entity:` in place of
   `Fields:`, and loses its `id` unless something shows or receives it.
   `Values:` becomes `One of:`.
@@ -253,24 +276,25 @@ Every document:
 
 - Each `##` is a `Page`, a `Dialog` or a `Component`, and its path takes
   that word. The rest is rewritten, not converted: `Shows:` to `View:`
-  and `Rules:`, `Actions:` to `Events:`, `Reads:` to a run on arrival.
+  and `Rules:`, each of `Actions:` to an event, a `###`, `Reads:` to a run
+  on arrival.
 - What holds for every section goes to the anonymous section: `Rules:`,
-  `Outcomes:` and `No answer:`. With a `ui.md` per domain, what holds in all
-  of them, e.g. the generic error, goes to that of `common/ui.md`, and
-  each domain lists `common` under `Depends on:`.
+  `Default outcomes:` and `Default no answer:`. With a `ui.md` per domain,
+  what holds in all of them, e.g. the generic error, goes to that of
+  `common/ui.md`.
 - An outcome takes the tag of the case it answers.
 - `Mockup:` goes: a mockup takes the name of its section.
 - `<area> shows ./<element>` becomes `shows only`, naming the children
   shown, without those that wait for a value, e.g. an error message.
 - A refresh on `close of <dialog>`, after a run of the dialog, becomes a
-  follow-up of its outcome.
+  follow-up of its operation.
 - When the server renders the pages and their calls serve them only, no
   `api.md` describes each call. What holds for every call, e.g. one from
   another site is refused, goes to an `api.md` with only its anonymous
   section; the status of a page, to its `Rules:`.
 
-`api.md` and `outbound.md`, from a beta: what holds for every call goes
-to `Format:`, `Invalid:`, `Failure:` or `Delivery:`.
+`api.md` and `outbound.md`: what holds for every call goes to the anonymous
+section, `Format:`, `Invalid:` or a clause `Default ...:`.
 
 `security.md`:
 

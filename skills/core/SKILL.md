@@ -388,11 +388,11 @@ phase. Then:
 Documents live in:
 
 - `docs/` the top-level domain: the software as a whole
-  - it depends on every other domain, and none depends on it, but for its
-    `technical.md`, which every domain may cite
+  - it depends on every other domain, and none depends on it
 - `docs/<domain>/` specific domains
   - can depend on other domains
-- `docs/common/`, when there is one, what every domain shares
+- `docs/common/`, always there, what every domain shares, e.g. how the
+  software is built
   - every domain and the top level depend on it, and it depends on none
 - `docs_future/<feature>` specification of future features
   - as patch files, to be opened into `docs/`
@@ -407,8 +407,9 @@ Use the declared paths in commands and citations of files.
 Index document:
 
 - `README.md`, in each domain
-  - the purpose and the non-goals, of the software at the top level,
-    of the domain when needed elsewhere
+  - its description: what the software is for, at the top level, or the
+    domain, when needed
+  - the non-goals
   - under `Depends on:`, the domains it depends on
   - the documents of the domain
 
@@ -430,7 +431,8 @@ Functional documents:
 Non-functional documents:
 
 - `technical.md` xor `_technical/*.md`
-  - how the software is built and tested.
+  - in `common`, how the software is built and tested
+  - elsewhere, where the operations of the domain run
 - `security.md` xor `_security/*.md`
   - the threat model with mitigation
 - `performance.md` xor `_performance/*.md`
@@ -447,14 +449,18 @@ In documents:
 - one unique `#` document title
 - an anonymous section before the first `##`, its path segment `general`
 - free named `##` sections
+- in `ui.md`, a `###` per event, under its page, dialog or component
 - In sections:
+  - first, a description: one paragraph that says what the thing is, only
+    when its name is not enough. A behavior found only there is a missing
+    statement
   - lists of statements introduced by `<clause>:`
   - numbered lists when order matters
   - bullet list when order is unspecified; the conditions of `all of:`
     and `any of:` are still read from the top, one relying on those above
 
 When documents are a folder `_<document>/`, the anonymous section is
-the file `_<document>/general.md`.
+the file `_<document>/general.md`, and the events of `_ui/` are `##`.
 
 A statement can start with a tag: `[<words>]`, checked by a test, or
 `[!<words>]`, for a statement no test can check or a technical one.
@@ -477,15 +483,16 @@ To locate the statement of a path, read its segments left to right:
    dropped. `general` is the anonymous section. In a folder
    `_<document>/`, the section is the file `<section>.md`.
 4. Tag: the line of that section that starts with a tag whose slug,
-   `!` dropped, is the segment: `[générée]` for `generee`. A further
-   segment is a tag nested under that tagged
-   item, e.g. an outcome of an event in `ui.md`.
+   `!` dropped, is the segment: `[générée]` for `generee`; or, in
+   `ui.md`, the event of that heading, `### save-click`. A further
+   segment is a tag nested under that tagged item or that event, e.g.
+   an outcome.
 
 The clause words, e.g. `Cases:`, are not in a path.
 
 A path that ends at the section cites the whole section, e.g. a
 scenario. A path starting with `./` is relative to the section it is
-written in.
+written in, inside an event also: `./title` is an element of the page.
 
 ### Every document
 
@@ -509,14 +516,20 @@ written in.
     human.
 
   In partial mode, a zone not specified keeps its existing behavior.
-- `Purpose:` gives no behavior: judge by it what the human would care
-  about; a change beyond it goes to the human. `Non-goals:` are needs the
-  human ruled out, for every domain at the top level: do not propose one,
-  mark it as missing, or prepare the code for it. Only the human lifts one.
+- The description of a `README.md` gives no behavior: judge by it what the
+  human would care about; a change beyond it goes to the human.
+  `Non-goals:` are needs the human ruled out, for every domain at the top
+  level: do not propose one, mark it as missing, or prepare the code for it.
+  Only the human lifts one.
 - The anonymous section holds for the whole document. That of an interface of
   `common` holds also for the document of the same name in every domain and
   at the top level, `common/ui.md` for each `ui.md`, but for its `Part:` and
-  `Inputs:`: read it with them.
+  `Default inputs:`: read it with them.
+- A clause named `Default ...:`, in the anonymous section of an interface,
+  holds for each run, call or send that does not say otherwise. The closest
+  applies: of the run, the call or the send, of its document, of `common`.
+  The others, `Rules:`, `Format:`, `Invalid:`, always hold, with what the
+  section adds.
 - A local name, `<word>`, names a value within one case or one
   statement, which says what it stands for: a new thing, e.g.
   `<session>`, or a value a displayed text shows.
@@ -532,7 +545,8 @@ written in.
 
 The data model: the types of all the data, stored or flowing. Its first
 section, named after the domain, or `State` at the top level, is the
-type of the state: everything the domain stores.
+type of the state: everything the domain stores, or `Stores nothing.` A
+domain without `model.md` stores nothing and defines no type.
 
 - A section is a named type, by its clause: `Fields:`, a product;
   `Entity:`, a product with an identity of its own; `One of:`, a sum,
@@ -582,17 +596,15 @@ How information and actions flow between the software and the outside.
 each case, and hold no condition on the state.
 
 - An input comes by its name from what is at hand, e.g. an element or
-  the route, from `Inputs:` of the anonymous section, or from the source
-  the run or the call gives.
+  the route, from the source the run or the call gives, or else from
+  `Default inputs:`.
 - A value not of its input's type reaches no operation: the interface
   answers it. `Invalid:` also answers the values no guard accepts, by a
   condition on the inputs, once the types are checked.
-- Each outcome or answer has the tag of the case it answers. The
-  anonymous section answers the cases it lists for every run or call,
-  by their tag, except one with its own line for that tag. The closest
-  answer applies: of the run or the call, of its document, of `common`. The
-  same for `No answer:`, `Failure:` and `Delivery:`.
-- `Part:` names the part of `technical.md` the interface belongs to. A
+- Each outcome or answer has the tag of the case it answers.
+  `Default outcomes:` and `Default answers:` answer the cases they list,
+  by their tag, for every run or call without its own line for that tag.
+- `Part:` names the part of the software the interface belongs to. A
   part may have several interfaces, and so may a domain: each is then a
   document with a name after its kind, e.g. `api-worker.md` or
   `_ui-admin/`, cited as `/api-worker/<section>/<tag>`. It reads as any
@@ -612,9 +624,11 @@ several sections.
 - `View:` is the tree of elements, in display order. An element states
   its initial value, or what it follows, always up to date.
 - `Rules:` are the rules on what the elements show and how they react.
-- `Events:` each give a trigger, then what it does: change elements, run
-  an operation, raise an event, open or close a dialog, go to a page, given
-  by its name, its path or its route.
+- Each event is a `###`, its heading the last segment of its path:
+  `/ui/page-board/save-click`. `On:` lists its triggers, any of which fires
+  it; `Does:`, what it does: change elements, run an operation, raise an
+  event, open or close a dialog, go to a page, given by its name, its path
+  or its route.
 - `raises <event>`, in a dialog or a component, sends an event with its
   values to the section holding it, where it is a trigger:
   `<event> from <element>`. The holder may also read the values it gave
@@ -636,7 +650,9 @@ several sections.
   input whose value is not of its type, then one per condition on the
   inputs, the first that applies, nothing runs; `Outcomes:`, one
   per case; `No answer:`, no answer came, e.g. a network failure.
-- A trigger may be an outcome, by its path: that event follows it.
+- A trigger may be an outcome, by its path, or a run of an operation sent
+  from anywhere in the same UI: `<operation>: <case>, <case>`, by the cases
+  that count, or `<operation>: any answer or none`. The event follows it.
 
 ### api.md
 
@@ -653,7 +669,7 @@ file.
   anonymous section,
   e.g. an input not of its type, then those of the call.
 - `Failure:` answers a call whose fetch fails, or whose operation runs on
-  another part and gives no answer.
+  another part and gives no answer; `Default failure:`, one without its own.
 - The answer reads the state right after the transition of its operation.
 - Each occurrence of a trigger makes one call.
 
@@ -671,8 +687,8 @@ Each section is a call the software makes:
   answer without a request.
 - `Format:` says how the requests are written; `Failure:` what follows any
   other answer, or none; `Delivery:` what becomes of a send when the
-  software stops. In the anonymous section, the last two are for every
-  send.
+  software stops. `Default failure:` and `Default delivery:` are for the
+  sends without their own.
 - An answer that changes the state is the trigger of a call of `api.md`.
 
 ### migrations.md
@@ -712,14 +728,14 @@ written for, once, before any operation.
 - What it says binds the code everywhere. What it does not say is free when
   easy to undo; costly to undo, e.g. a new service or storage, it goes to
   the human.
-- Each section is a part of the software: something that runs on its own,
-  and that the others reach only through an interface. Without sections,
+- That of `common` is for the whole software, and every domain may cite it.
+  Each of its sections is a part of the software: something that runs on its
+  own, and that the others reach only through an interface. Without sections,
   the software is one part.
-- `Runs on:`, in the `technical.md` of each domain, gives the parts that
-  run its operations; an item naming an operation wins for that one. When
-  several parts run it, an interface runs it on its own part if that part
-  does, else on another.
-- The top-level one holds in every domain, and every domain may cite it.
+- That of a domain, or of the top level, adds `Conventions:` that hold there
+  alone, and `Runs on:`, the parts that run its operations; an item naming
+  an operation wins for that one. When several parts run it, an interface
+  runs it on its own part if that part does, else on another.
 - `Test levels:`, from the cheapest, `Test budget:` and `Test rules:`
   constrain the tests; a suite over its budget is a failure;
   `Checks:` gives the commands to run.
@@ -851,7 +867,7 @@ prose (Behavior-Driven Development).
 The produced software is verified by test suites, with requirements
 traced to tests (V-model, DO-178C, EN 50128). The process only requires
 downward traceability to at least one test. The project defines its
-actual test policy in `docs/technical.md`. Tests come before code
+actual test policy in `docs/common/technical.md`. Tests come before code
 (Test-Driven Development).
 
 Apply the good practices of these methods when they are relevant.
