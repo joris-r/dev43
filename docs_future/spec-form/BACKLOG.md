@@ -42,6 +42,11 @@ current migration first.
   the `##`, so an event is a `##`: still a sub-section of the page.
 - The paths and `./` stay as they are: `/ui/page-board/title`,
   `/ui/page-board/save-click/renamed`, `./title` inside an event.
+- The heading of an event is the segment of its path, in place of its tag:
+  - its path needs a test, as its tag does today, also when it has no
+    outcome;
+  - it differs from the tags of the elements of its page;
+  - it takes no `!`: only its outcomes can.
 - Cost: an event of two lines takes about seven; Gilda has about 120
   events.
 
