@@ -227,6 +227,9 @@ Every document:
   goes: a case without effect refuses, and its message is in the
   interfaces.
 - The caller and `now` become inputs.
+- What a `ui.md` shows of the state without an operation reading it needs
+  one, its cases saying who may; several sections may share it. Look for
+  these in the current `ui.md` now: [kept] does not see them.
 - `HTTP:` becomes the `Call:` of `api.md`; `Trigger:`, a call of `api.md`
   with its `Trigger:`; `Command:` of a `ui.md`, a `Call:` of `api.md`.
 - An operation run once on stored data, `Trigger: once`, becomes a

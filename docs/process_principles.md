@@ -70,12 +70,13 @@ error in an earlier one, the work returns to it.
 The specification is the only artifact the human reviews, and agents
 derive tests and code from it without asking. So it is closed: the
 model declares all the data, with its meaning, types and invariants;
-the operations say all that may change it; the UI gives every
-operation a trigger and every outcome a display.
+the operations say all that may change it or be read from it; the UI
+gives every operation a trigger and every outcome a display.
 
 Each document has one role. The model says what holds in every state,
-the operations how the state changes, the UI what is shown and what
-runs an operation. The design and the scenarios agree with them.
+the operations how the state changes and what may be read from it, the
+UI what is shown and what runs an operation. The design and the
+scenarios agree with them.
 
 What a human reads holds, wherever it is written: no statement is
 overridden by another, in another document or domain. A document

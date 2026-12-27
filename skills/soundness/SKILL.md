@@ -128,8 +128,11 @@ changed by its `Earlier:`:
 `model.md` and `technical.md`:
 
 - [display] Every outcome of an operation the UI runs has a display;
-  every value shown is a field, a definition or a result; the UI
-  changes only what is on display.
+  every value shown is a given value, a value of the route, a result of
+  an operation, or a field or a definition of those; the UI changes only
+  what is on display. So a value of the state comes from the result of an
+  operation, run by the section or by the one that gives it the value: a
+  finding is a value no operation reads.
 - [outcomes] A run of `ui.md` has `No answer:`, its own or the anonymous
   section's, when no answer may come: its operation runs on another part
   than the page, as `technical.md` says, the server renders the page, or
