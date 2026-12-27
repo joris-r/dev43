@@ -17,7 +17,8 @@ left to the agents.
 ### [paths]
 
 - Every path cited resolves, in `docs/` and in the `BACKLOG.md` of a
-  feature.
+  feature. Under its `## Changes of behavior`, a path of `docs/` before
+  the increment resolves too.
 - A tag is defined once in its section, or under its event in `ui.md`.
 - Several tags share a line only in an interface.
 - `docs/` cites nothing in `docs_future/`.

@@ -53,8 +53,9 @@ each increment n of its outline that changes docs/, each applying to
 docs/ with the patches before it.
 
 `--base` is the last commit before the increment (default: HEAD); it
-sets which operations count as changed, and for `impacted`, which
-paths. `tests`, `impacted` and `recite` read the comments,
+sets which operations count as changed, for `impacted`, which paths,
+and where the paths under `## Changes of behavior` of a feature may
+also resolve. `tests`, `impacted` and `recite` read the comments,
 quoted text left out, of the given files, or by default of every
 tracked or untracked file outside docs/ and docs_future/ whose path
 contains "test".
@@ -159,6 +160,8 @@ FIELDS = re.compile(r"(?:\.[^\W\d_][\w-]*)*$")
 DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "security", "performance"}
 # The shapes of an increment of an outline that does not change docs/.
 NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|fix|migrate)`")
+# The changes a migration makes, each naming the path it replaces.
+CHANGES = re.compile(r"^##\s+Changes of behavior\s*$")
 # A done increment of an outline keeps its number: `<n>. <Name> done`.
 DONE = re.compile(r"^\s*\d+\.\s+[^:]*\sdone\.?\s*$")
 ENTRY = re.compile(r"^(\d+)\.\s")
@@ -2639,6 +2642,13 @@ def spec_checks(tree):
     return held["index"], found
 
 
+def earlier_targets(tree):
+    """The paths of a tree, its findings left out."""
+    held = []
+    capture(lambda: held.append(Index(tree)))
+    return held[0].targets
+
+
 def cmd_spec(args):
     docs = load_tree(DOCS)
     index, found = spec_checks(docs)
@@ -2646,7 +2656,8 @@ def cmd_spec(args):
     check_no_future_in_docs()
     check_file_or_folder(DOCS)
     check_reach(index)
-    base_ops = operations(tree_from_git(args.base))
+    earlier = tree_from_git(args.base)
+    base_ops = operations(earlier)
     list_changes(f"{DOCS}/ since {args.base}", index, base_ops, operations(docs))
     if TOP is not None and marker().exists():
         state = json.loads(marker().read_text())
@@ -2655,6 +2666,7 @@ def cmd_spec(args):
     if not FUTURE.is_dir():
         return
     features = sorted(p for p in FUTURE.iterdir() if p.is_dir())
+    before = None   # the paths of docs/ at the base, when needed
     if features:
         need_git()
         base = worktree_tree()
@@ -2678,13 +2690,21 @@ def cmd_spec(args):
             ops = after
         backlog = feature / "BACKLOG.md"
         if backlog.exists():
-            span = False
+            span = changes = False
             for text, origin in read_lines(backlog):
                 if not text.strip() or text.startswith("#"):
                     span = False
+                if re.match(r"##?\s", text):
+                    changes = bool(CHANGES.match(text))
                 plain, span = strip_code(text, span)
                 for c in CITE.findall(plain):
                     if c not in last.targets and c not in index.targets:
+                        # a migration names there what it replaces, gone from
+                        # docs/ while its patch is open and once it lands
+                        if changes and before is None:
+                            before = earlier_targets(earlier)
+                        if changes and c in before:
+                            continue
                         report("paths", origin, f"{c} does not resolve")
 
 

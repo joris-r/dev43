@@ -26,7 +26,8 @@ the patches; the human runs the same with `/dev43:open` and
 
 Inserting an increment renumbers the later ones, their patches with
 them. A path in `docs_future/<feature>/BACKLOG.md` resolves against
-`docs/` with the feature applied.
+`docs/` with the feature applied; under `## Changes of behavior`, of a
+migration, also against `docs/` before the increment.
 
 `docs_future/<feature>/BACKLOG.md`:
 

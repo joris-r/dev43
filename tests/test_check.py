@@ -2522,6 +2522,33 @@ class Recite(Project):
         self.check("recite", "remove", "--write", code=1)
         self.assertEqual(TEST, self.read("tests/test_add.py"))
 
+    def changes(self, path, title="Changes of behavior"):
+        self.write("docs_future/remove/BACKLOG.md", BACKLOG + f"\n## {title}\n\n- {path}: today, one; it will be two.\n")
+        self.commit()
+
+    def test_a_change_of_behavior_names_the_path_it_replaces(self):
+        gone = "/operations/add/adds does not resolve"
+        self.changes("/operations/add/adds")
+        self.assertNotIn(gone, self.check("spec", code=None))
+        self.check("open", "remove", "1")
+        self.assertNotIn(gone, self.check("spec", code=None))
+        self.check("save")
+        self.land()
+        self.assertNotIn(gone, self.check("spec", code=None))
+        self.commit()
+        self.assertIn(gone, self.check("spec", code=1))
+        self.assertNotIn(gone, self.check("spec", "--base", "HEAD~1", code=None))
+
+    def test_a_replaced_path_resolves_only_under_the_changes_of_behavior(self):
+        self.changes("/operations/add/adds", "Lessons")
+        self.check("open", "remove", "1")
+        self.assertIn("/operations/add/adds does not resolve", self.check("spec", code=1))
+
+    def test_a_change_of_behavior_with_an_unknown_path_is_reported(self):
+        self.changes("/operations/add/nothing")
+        self.check("open", "remove", "1")
+        self.assertIn("/operations/add/nothing does not resolve", self.check("spec", code=1))
+
     def test_the_landing_is_an_increment_of_the_outline_without_a_patch(self):
         self.write("docs_future/remove/BACKLOG.md", BACKLOG + "2. Landing: `migrate`, the patches land.\n")
         self.assertNotIn("[outline]", self.check("spec", code=None))
