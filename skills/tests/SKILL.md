@@ -115,6 +115,11 @@ In this order, fixing what fails before the next:
      establish.
    - [passing] Each new test that already passes is a negative check,
      or behavior the code already meets, not a vacuous one.
+   - [failing] Each new or changed test that fails would pass, on every
+     assertion, with the code the specification asks for: walk through
+     those after the first failure, which no run has reached. Flag one
+     too strict for that code, e.g. a whole answer compared with one
+     item, a locator that also matches a hidden copy.
 
 ## Exit
 
