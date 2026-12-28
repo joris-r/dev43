@@ -4,15 +4,16 @@ Part:
 - /common/technical/server
 
 Default inputs:
-- `visitor`: the visitor of the browser, its session the one whose
-  token its cookie `session` holds.
+- `session`: the one whose token is in the cookie `session`; none
+  otherwise.
 - `now`: the server's clock when the call arrives.
 
 Format:
 - The pages call the server: JSON in answer.
-- [cookie] The cookie `session` holds the token of the visitor's
-  session, or is cleared when it has none; `HttpOnly`, `Secure`,
-  `SameSite=Lax`, for 7 days.
+- [cookie] An answer that gives a `token` sets the cookie `session` to it,
+  `HttpOnly`, `Secure`, `SameSite=Lax`, for 7 days, and its body does not
+  hold it. Those of /api-http/log-out/ended and
+  /api-http/delete-account/deleted clear it.
 - [normal] An input goes through the definition `normal-<type>` of its
   type, `<type>` the name of the type, when it has one, before its
   type is checked.
@@ -115,6 +116,7 @@ Runs:
 Answers:
 - [unknown-room] 404, error `unknown-room`.
 - [invalid] 422, error `invalid-slot`.
+- [held] 201 with `{"id": "<id>"}`, the id of `booking`.
 - [past] 409, error `past`.
 - [taken] 409, error `taken`.
 - [booked] 201 with `{"id": "<id>"}`, the id of `booking`.

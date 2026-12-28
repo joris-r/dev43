@@ -1,9 +1,10 @@
 # outbound.md
 
-The calls the software makes to the outside: an email, a third-party
-API, a file. It follows the rules of
-[the interfaces](README.md#interfaces). A call between two parts of the
-software [is not one of them](README.md#parts-and-interfaces).
+What the software, or one of its [parts](technical.md#parts), sends out: to
+the outside, e.g. an email, a third-party API, a file; or to another part,
+e.g. the orders asking the stock. It follows the rules of
+[the interfaces](README.md#interfaces). The calls of a screen are in
+[ui.md](ui.md): their answers change what it shows.
 
 A call is one of:
 
@@ -11,7 +12,7 @@ A call is one of:
 - a fetch: an interface makes it before running an operation, and its
   answer is an input of that operation.
 
-The outside can be slow, down or wrong, and the state stays right
+What is called can be slow, down or wrong, and the state stays right
 anyway: a failed send leaves a change already stored, a failed fetch
 runs nothing.
 
@@ -101,6 +102,38 @@ Failure:
   `text /contents/welcome, showing <values>`. The text
   [shows no other](contents.md#what-a-text-may-say).
 
+## Calls to another part
+
+- The request cites the call of the `api.md` of that part, then the inputs it
+  gives: ``Calls /stock/api/reserve with `order` from `order.id`, `product`.``
+  It gives every input that the call does not give itself.
+- `Answers:` has one item per case of the operation that call runs, tagged
+  with the case. Cases with the same answer share it: `- [reserved], [held]`.
+- Any other answer, e.g. a refusal of its `Invalid:`, or none, is for
+  `Failure:`. The operation may have run or not.
+- To the instances of a part, `For each:` says which ones, from the state of
+  the sender. A message shown on a screen has no call to cite: it is a
+  [trigger of `ui.md`](ui.md#events).
+
+```
+## Reserve
+
+After:
+- /orders/operations/place-order/placed
+
+Request:
+- [call] Calls /stock/api/reserve with `order` from `order.id`, `product`
+  from `order.product`, `quantity` from `order.quantity`.
+
+Answers:
+- [held], [reserved] The stock is held, for `order`.
+- [refused], [short] It is not, for `order`.
+
+Failure:
+- [failed] Any other answer, or none within 5 s: sent again every minute,
+  until one comes.
+```
+
 ## Sends
 
 - A case makes one send, or one per item of `For each:`, e.g. an email
@@ -112,6 +145,7 @@ Failure:
   which returns them, or in a definition of `model.md`.
 - `Failure:` says what the software does on any answer it does not
   expect, or on none within a delay, e.g. retried 3 times, then dropped.
+  When something waits for the answer, a drop leaves it waiting forever.
 - `Delivery:` says what becomes of a send not finished when the software
   stops, e.g. sent again at the next start, or lost. Without it, this is
   left open.
@@ -227,8 +261,14 @@ after       ::= "After:"       "- " case-path { "- " case-path }
 for-each    ::= "For each:"    "- `" <value> "`: a " type ", among "
                                <a set or a list> "."
 for         ::= "For:"         { "- `" <value> "`: a " type "." }
-request     ::= "Request:"     "- [" tag "] " <request>
-answers     ::= "Answers:"     { "- [" tag "] " answer }
+request     ::= "Request:"     "- [" tag "] " ( <request> | part-call )
+part-call   ::= "Calls " call-path
+                [ " with " binding { ", " binding } ] "."
+binding     ::= "`" <input> "`" [ " from " <source> ]
+call-path   ::= [ "/" <domain> ] "/api" [ "-" <interface> ]
+                "/" <section>
+answers     ::= "Answers:"     { "- " tags " " answer }
+tags        ::= "[" tag "]" { ", [" tag "]" }
 answer      ::= <answer> ": " outcome [ ", cached " <duration> ] "."
               | <answer, then what the software does on it>
 outcome     ::= "yields " <value> | "fails"
@@ -244,6 +284,7 @@ default-delivery
 ```
 
 - `yields`, `fails` and `cached` are in a fetch.
+- Several `tags` share an answer only for a `part-call`.
 - Every send has a `failure`, its own or the default.
 
 ## Semantics

@@ -1,14 +1,15 @@
 # ui.md
 
 What a person sees and does: the pages, their elements, and the
-events that change them or run an operation. It follows the rules of
+events that change them, call another [part](technical.md#parts), or run an
+operation of their own part. It follows the rules of
 [the interfaces](README.md#interfaces).
 
 `ui.md` or `_ui/` comes before `design.md` or `_design/`: it gives the
 structure of the screen, and the mockups are drawn from it.
 
-The UI is event-driven: a trigger changes elements and sends runs at
-once, and the answer to a run is a trigger of its own. The
+The UI is event-driven: a trigger changes elements and sends calls at
+once, and the answer to a call is a trigger of its own. The
 [grammar](#grammar) gives the form, the [semantics](#semantics) what
 the screen does at each step.
 
@@ -19,8 +20,8 @@ Part:
 - <part>
 
 Default inputs:
-- `<input>`: <what every run gives it, e.g. the visitor of this
-  browser>.
+- `<input>`: <what every call or run gives it, e.g. the board of the
+  route>.
 
 Rules:
 - [<tag>] <A mapping by type, e.g. what a value kept by the browser
@@ -45,7 +46,7 @@ View:
 1. [<tag>] <Element>: <what it shows>; initially <its value>.
    1. [<tag>] <Element inside it.>
 2. [<tag>] <Element>: <what it follows>, <if not always>.
-3. [<tag>] <Control> "<label>"; disabled while a run of
+3. [<tag>] <Control> "<label>"; disabled while a call of
    ./<control>-<action> waits.
 4. [<tag>] Dialog <name> or Component <name>, closed.
 5. [<tag>] <Element>: text /contents/<text>, showing <values>.
@@ -60,7 +61,7 @@ On:
 - <action> on ./<control>
 
 Does:
-- runs <operation> with `<input>` from <source>
+- calls <call of an api.md> with `<input>` from <source>
 
 Invalid:
 1. [<input>]
@@ -89,11 +90,11 @@ On:
 - <event> from ./<dialog or component>
 - close of ./<dialog>
 - <path of an outcome>
-- <operation>: <case>, <case>
+- <call>: <case>, <case>
 - <operation>: any answer or none
 
 Does:
-- <change, or run>
+- <change, call or run>
 - closes ./<dialog>
 ```
 
@@ -153,9 +154,9 @@ something and is always up to date.
 - An element states one of:
   - its initial value, e.g. `initially empty`, `initially hidden`;
   - what it follows, always up to date: its data, the clock, another
-    element, the last occurrence of an outcome, or a run of its
+    element, the last occurrence of an outcome, or a call of its
     section waiting for its answer, e.g. `if not started`, `the day
-    of the last ./show/day`, `disabled while a run of ./save-click
+    of the last ./show/day`, `disabled while a call of ./save-click
     waits`; across pages when it says so, e.g. `the track of the
     last /ui/page-album/play-click/playing, across pages`.
 - Beside its value, an element is shown or hidden. It is shown at first,
@@ -165,7 +166,7 @@ something and is always up to date.
   none, holds each of them as a child. `initially empty`, it starts with
   its children hidden.
 - `View:` alone gives the place of an element: no event moves it.
-- A component is a part held by several sections, e.g. a header. The
+- A component is a piece held by several sections, e.g. a header. The
   element holding it names it, with its values.
 
 ## Events
@@ -179,8 +180,8 @@ something and is always up to date.
   `### show`. It takes no `!`: an event has a test, also when it has no
   outcome.
 - Its clauses are `On:`, its triggers, one item each: any of them triggers
-  it; then `Does:`, what it does, one item each; then, when it runs an
-  operation, `Invalid:`, `Outcomes:` and `No answer:`, each only when
+  it; then `Does:`, what it does, one item each; then, when it calls or runs
+  something, `Invalid:`, `Outcomes:` and `No answer:`, each only when
   needed.
 - A trigger is one of:
   - `arrival`: each time its section comes on display: a page on its
@@ -203,21 +204,26 @@ something and is always up to date.
   - a follow-up, an outcome by its path, e.g.
     `./save-click/renamed` in its section,
     `/ui/dialog-rename/save-click/renamed` in another;
-  - a follow-up by operation, the operation then its cases that count,
-    whichever section of the same UI sent the run:
-    `/operations/register-member: signed-out, registered`; or, whatever the
+  - a follow-up by call, the call then the cases that count,
+    whichever section of the same instance sent it, e.g. the same tab:
+    `/api/register-member: signed-out, registered`; or, whatever the
     answer and also when none comes,
-    `/operations/remove-member: any answer or none`.
-- A follow-up by operation suits the refresh of a page: a new dialog running
-  the same operation refreshes it too, with no change of the page. The path
+    `/api/remove-member: any answer or none`. An operation of the UI's own
+    part stands there the same way;
+  - a message from another part, by the path of its send:
+    `message /outbound/day-changed`.
+- A follow-up by call suits the refresh of a page: a new dialog making
+  the same call refreshes it too, with no change of the page. The path
   of an outcome suits what follows one event alone.
 - `any answer or none` also takes the cases added later: it is for what does
   no harm, e.g. a refresh.
-- The operation of a trigger is not the one its event runs: each answer
+- The call of a trigger is not the one its event makes: each answer
   would send it again.
 - An event does any of, in this order:
   - changes elements of its section;
-  - runs an operation, at most one: `runs <operation>`;
+  - calls the `api.md` of another part, `calls /boards/api/rename`, or runs
+    an operation of its own part, `runs <operation>`: at most one of
+    both;
   - raises an event to the section holding its dialog or component,
     with values: `raises submit with ./login, ./password`;
   - opens a dialog, given values;
@@ -233,10 +239,10 @@ something and is always up to date.
 
     What the page receives follows, e.g. `goes to Page Day, the date after`.
 - An item of what an event does carries no punctuation at its end.
-- The outcomes of a run, under `Invalid:`, `Outcomes:` and `No answer:`,
+- The outcomes of a call or a run, under `Invalid:`, `Outcomes:` and `No answer:`,
   are each tagged, then say what they do, one item each. An outcome's tag is
   unique under its event, and its path follows it: `./<event>/<outcome>`.
-- An outcome runs no operation: a follow-up does.
+- An outcome calls and runs nothing: a follow-up does.
 - A change of an element is one of:
   - `./message shows <value>`: gives it the value, and shows it;
   - `./login shown`, `./login hidden`: its value stays, e.g. the text
@@ -257,12 +263,19 @@ something and is always up to date.
   An input read from what an element shows is not computed, e.g. the
   language a button is for.
 
-## Running an operation
+## Calling, or running an operation
 
+What this document says of a call holds for a run too, but that a run is
+answered at once, always, and has no `No answer:`, unless an input of it
+comes from a fetch.
+
+- An event gives each input that the call does not give itself, by its
+  `Default inputs:` or its `With:` in `api.md`: a page has no session nor
+  clock of the server to give.
 - An input takes, by its name, an element, a given value, a value of
   the route or a value its event raises, or else what `Default inputs:`
-  gives. Any other input is bound in the run,
-  `runs <operation> with `<input>` from <source>`, the inputs
+  gives. Any other input is bound in the call,
+  `calls <call> with `<input>` from <source>`, the inputs
   separated by commas; it replaces the default. A source may be a fetch
   of `outbound.md`.
 - The outcomes of `Invalid:` are numbered when there are several, since
@@ -281,19 +294,18 @@ something and is always up to date.
   does not run.
 - `Outcomes:` holds one outcome per case of the operation, tagged
   with the case's tag, unless a default outcome answers it.
-- `No answer:` holds the one outcome of a run that gets no answer
+- `No answer:` holds the one outcome of a call that gets no answer
   naming a case, e.g. a network failure, a server error, a failed
   fetch, or no answer within a delay; the project names its tag. It
-  is required for every run whose operation runs on another part, as
-  [technical.md](technical.md#where-the-operations-run) says, and for a
-  page the server renders, which reaches it over a network, unless
-  `Default no answer:` answers it.
+  is required for every call, unless `Default no answer:` answers it. The
+  operation may have run or not: it says that the answer is not known, never
+  that nothing was done.
 - A default outcome applies in the section that
-  sent the run, and is cited per run: `./<event>/<tag>`. It does the
-  same for every run, its text included, so one test covers it; a run
+  sent the call, and is cited per call: `./<event>/<tag>`. It does the
+  same for every call, its text included, so one test covers it; a call
   needing another gives its own, under `Outcomes:` or `No answer:`, which
   replaces it. The elements
-  it names are in every section holding such a run, e.g. `./message`.
+  it names are in every section holding such a call, e.g. `./message`.
 - Cases with the same outcome share its line, in any order:
   `- [member], [other], [not-member]`. Each keeps its own path.
 - A case that cannot happen is tagged `[!<case>]`, its one item
@@ -326,10 +338,10 @@ View:
 
 On:
 - arrival
-- /boards/operations/rename: renamed
+- /boards/api/rename: renamed
 
 Does:
-- runs /boards/operations/show-board
+- calls /boards/api/show-board
 
 Outcomes:
 - [unknown]
@@ -357,7 +369,7 @@ Given:
 View:
 1. [title] Text field for a title; initially the item's title.
 2. [message] Initially hidden.
-3. [save] Button "Save"; disabled while a run of ./save-click waits.
+3. [save] Button "Save"; disabled while a call of ./save-click waits.
 4. [cancel] Button "Cancel".
 
 ### save-click
@@ -366,7 +378,7 @@ On:
 - click on ./save
 
 Does:
-- runs /boards/operations/rename with `id` from `item`
+- calls /boards/api/rename with `id` from `item`
 
 Invalid:
 - [title]
@@ -384,7 +396,7 @@ Outcomes:
 
 No answer:
 - [offline]
-  - ./message shows "Not saved, try again."
+  - ./message shows "No answer. Try again."
 
 ### cancel-click
 
@@ -395,9 +407,9 @@ Does:
 - closes
 ```
 
-The case `unauthenticated` of both runs is answered once, under
+The case `unauthenticated` of both calls is answered once, under
 `Default outcomes:`. The board refreshes on `renamed`, whichever section
-runs the operation: it also refreshes when the person cancels
+makes the call: it also refreshes when the person cancels
 before the answer, which a refresh on `close of ./dialog` would miss.
 
 ## Grammar
@@ -439,7 +451,7 @@ state       ::= "initially " <value>
               | <what it follows> [ ", across pages" ]
 
 event       ::= "### " <last segment of its path>
-                on does [ run-clauses ]
+                on does [ answers ]
 on          ::= "On:"          "- " trigger { "- " trigger }
 does        ::= "Does:"        "- " action { "- " action }
 trigger     ::= "arrival" | "start" | "every " <duration>
@@ -447,9 +459,10 @@ trigger     ::= "arrival" | "start" | "every " <duration>
               | <event> " from " element-ref
               | "close of " element-ref
               | outcome-path
-              | operation-path ": " ( case { ", " case }
-                                    | "any answer or none" )
-action      ::= change | run | raise | open | close | go
+              | ( call-path | operation-path )
+                ": " ( case { ", " case } | "any answer or none" )
+              | "message " outbound-path
+action      ::= change | call | run | raise | open | close | go
 change      ::= element-ref { ", " element-ref } " " new-state
               | element-ref " shows only " child { ", " child }
 new-state   ::= ( "shows " | "show " ) <value>
@@ -457,6 +470,8 @@ new-state   ::= ( "shows " | "show " ) <value>
               | "hidden" [ ", " <condition> ]
               | <another state, e.g. "empty", "disabled">
 child       ::= element-ref [ " if " <condition> | " otherwise" ]
+call        ::= "calls " call-path
+                [ " with " binding { ", " binding } ]
 run         ::= "runs " operation-path
                 [ " with " binding { ", " binding } ]
 binding     ::= "`" <input> "` from " <source>
@@ -467,7 +482,7 @@ close       ::= "closes" [ " the dialog" | " " element-ref ]
 go          ::= "goes to " ( "Page " <name> | page-path | "`" <route> "`" )
                 [ <what the page receives> ]
 
-run-clauses ::= [ invalid ] [ outcomes ] [ no-answer ]
+answers     ::= [ invalid ] [ outcomes ] [ no-answer ]
 invalid     ::= "Invalid:"     ( "- " refusal
                                | number ". " refusal { number ". " refusal } )
 refusal     ::= tags outcome-items
@@ -491,7 +506,11 @@ section-path
 - In `invalid`, the inputs come first, in the order of the operation's
   `Inputs:`, then the conditions.
 - In `_ui/`, an event is a `##`.
-- `run-clauses` follow a `run`. `nothing:` is under a `[!<case>]`,
+- `answers` follow a `call` or a `run`; `no-answer`, a `call`, or a
+  `run` with a fetch.
+  `call-path` and `outbound-path` are those of
+  [outbound.md](outbound.md#grammar) and [api.md](api.md#grammar), of
+  another part. `nothing:` is under a `[!<case>]`,
   alone.
 - In `shows only`, each `child` is directly under the element in `View:`.
 - `closes` alone, or `closes the dialog`, is in a dialog;
@@ -512,7 +531,7 @@ section-path
   screen" below: it keeps its values, its timers run and its follow-ups
   fire. An open dialog stays visible when the element holding it is
   hidden: only closing removes it.
-- **Pending:** the runs sent and not answered, each with its event and
+- **Pending:** the calls sent and not answered, each with its event and
   the display that sent it.
 - **Record:** for each outcome path, its last occurrence and its
   result, which `the last …` reads. It is kept per page display, for
@@ -533,11 +552,13 @@ elements are computed again.
 - **Change:** sets the named elements, and only those. `shows <value>`
   also shows the element; `shows only` sets which children of the element
   are shown, and no value.
-- **Run:** checks the inputs in the order of the operation's
+- **Call:** checks the inputs in the order of the operation's
   `Inputs:`, then the conditions of `Invalid:`. The first input not of
   its type, or else the first condition that holds, gives its outcome,
-  in this step, and nothing is sent. Otherwise the run is sent, joins
+  in this step, and nothing is sent. Otherwise the call is sent, joins
   pending, and the step goes on: nothing waits for the answer.
+- **Run:** checks them the same way, then the operation makes its transition
+  on this instance. Its answer step is the next step.
 - **Raise:** `<event> from <element>` occurs in the holder, with the
   values as they are now, also when this display closes in the same
   step.
@@ -552,15 +573,16 @@ elements are computed again.
 - **Go:** replaces the page display, and all under it, with the new
   page's.
 
-**Answer step.** An answer arrives for a pending run, naming a case,
-or no answer comes. The run leaves pending, and:
+**Answer step.** An answer arrives for a pending call, naming a case,
+or no answer comes. The call leaves pending, and:
 
 1. the record keeps the outcome and its result;
-2. if the display that sent the run is on screen, the outcome's items
+2. if the display that sent the call is on screen, the outcome's items
    apply to it; otherwise none does, `goes to` included;
 3. in either case, the follow-ups of the outcome fire in every display on
    screen: the events with a trigger that gives its path, or that gives the
-   operation with its case, or with `any answer or none`.
+   call with its case, or with `any answer or none`. The other instances,
+   e.g. another tab, know nothing of it.
 
 `nothing: …` changes nothing on screen; the outcome is still recorded,
 and its follow-ups fire.
@@ -569,7 +591,8 @@ and its follow-ups fire.
 `start`, at the first page display of a run of the UI, in every
 display then on screen; `every <duration>`, while its display is on
 screen; an action on a control, in the display holding it, when the
-control is visible.
+control is visible; a message, when it arrives, in every display then on
+screen of the instances it is for.
 
 ### Obligations
 
@@ -581,21 +604,24 @@ control is visible.
 
 ### What follows
 
-- After a run is sent, its display keeps what it shows, and the person
+- After a call is sent, its display keeps what it shows, and the person
   can act on it.
-- A second click sends a second run, and both outcomes apply. A
-  control that must run once says so: `disabled while a run of
+- A second click sends a second call, and both outcomes apply. A
+  control that must act once says so: `disabled while a call of
   ./save-click waits`.
 - Answers arrive in any order: `the last ./show/result` is the last to
   arrive. Where another order matters, the section says how, with its
   own elements and events.
+- After no answer, the person tries again: the second call may find the change
+  of the first. The operation answers it by something true, as
+  [Concurrency](operations.md#concurrency) says.
 - A late answer changes nothing on screen. What it must still do is a
   follow-up in a section on display, e.g. a page refreshing on an
   outcome of its closed dialog.
 - A dialog opened again is a new display: a late answer of the closed
   one changes nothing in it.
 - A follow-up fires in every display on screen, also in a dialog opened
-  again since the run was sent. So it suits a refresh, which does no harm
+  again since the call was sent. So it suits a refresh, which does no harm
   there, and not closing or going to a page. To close its holder, a dialog
   raises an event: it reaches only the display holding it. A dialog
   dismissed before the answer raises nothing: its holder stays open, and a
@@ -615,8 +641,8 @@ control is visible.
   e.g. `/widgets`. The top-level `ui.md` has
   only the components that its own sections alone hold: no domain may
   cite it.
-- Such a component runs no operation of a domain holding it, which would
+- Such a component calls and runs nothing of a domain holding it, which would
   make a cycle: it receives its values by `Given:` and raises an event,
-  and its holder runs the operation.
+  and its holder makes the call.
 - `_ui/README.md`, the map of a large UI, lists under `Sections:`
   the pages, under each the dialogs it opens, then the components.

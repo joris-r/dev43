@@ -84,16 +84,19 @@ and its refinements: they are the input of the soundness check.
 
 ### [model]
 
-- Each type has its shape: `Fields:`, `Entity:`, `One of:` or
+- Each type or state has its shape: `State:`, `Fields:`, `Entity:`, `One of:` or
   `Subset of:`, the last with one type.
 - Each field, variant and type is written as the
   [grammar](model.md#grammar) says.
 - Each invariant has a tag, and a tag is only in `Invariants:` or
   `Definitions:`.
 - A path used as a type is a section of a `model.md`.
-- The first section is the state, named after its domain, or `State` at the
-  top level. It has `Fields:`, or only the description `Stores nothing.`
-- Each entity is held in one of the fields of the state, other than as the
+- A domain has a section with `State:`, or a first section with only the
+  description `Stores nothing.`
+- The name of a state is unique among its domain and those it depends on.
+- `Part:` is only on a state, and names a part. With several parts, each state
+  has it, and no two states of a domain have the same.
+- Each entity is held in one of the fields of a state, other than as the
   key of a map.
 
 ### [definitions]
@@ -117,6 +120,16 @@ The cases:
 - An `unspecified` case has no `Effect:` or `Result:`. There is one only in
   partial mode: the last `Dev43-Specification` trailer is `partial`.
 
+The parts, when there are several:
+
+- `operations.md` has `Part:` or `Default part:` in its anonymous section. An
+  operation has its own `Part:` only with `Default part:`, and another part than
+  it.
+- An operation names only states of its part, as far as the script can tell.
+  With several items under `Part:`, it names none.
+- A refinement, or an operation run by an effect, is on the part of the
+  operation it is with.
+
 A refinement:
 
 - has the name of the operation it refines;
@@ -128,7 +141,7 @@ A refinement:
 ### [migrations]
 
 - `migrations.md` is next to a `model.md`.
-- A migration has `After:`, when needed, then `Earlier:`, then `Cases:`, in
+- A migration has `Part:` and `After:`, when needed, then `Earlier:`, then `Cases:`, in
   the form of `operations.md`.
 - It has no `Inputs:`, `Definitions:`, `Refines:` or `Result:`, and no
   `unspecified` case.
@@ -145,6 +158,8 @@ A refinement:
 In `ui.md`, `api.md` and `outbound.md`:
 
 - A refinement is cited by the path of the operation it refines.
+- An interface runs only operations of its part, and calls only an `api.md` of
+  another part.
 
 On the clauses whose name starts with `Default`:
 
@@ -152,7 +167,8 @@ On the clauses whose name starts with `Default`:
   name without `Default`.
 - What replaces a default is not the same text.
 
-In `ui.md` and `api.md`, on the answers of a run:
+In `ui.md` and `api.md`, on the answers of a run or of a call, those of the
+operation it runs:
 
 - Each case of the operation has its line, unless a default of the document
   or of `common` answers it, and no line has another tag.
@@ -170,45 +186,48 @@ In `ui.md`, on the events:
 - The heading of an event is the last segment of a path, without `!`: lower
   case letters, digits and hyphens.
 - An event has `On:`, then `Does:`.
-- A trigger is `arrival`, `start`, `every <duration>`, an outcome, an
-  operation, or ends with an element of the section, a dialog for
+- A trigger is `arrival`, `start`, `every <duration>`, an outcome, a call or
+  an operation, a `message` of an `outbound.md`, or ends with an element of the section, a dialog for
   `close of`.
-- A trigger by operation gives cases of the operation, or `any answer or
-  none`. The event does not run that operation.
-- An event runs at most one operation, and an outcome runs none.
+- A trigger by call gives cases of its operation, or `any answer or
+  none`. The event does not make that call.
+- An event makes at most one call or run, and an outcome none.
 - `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
   section.
 - `` goes to `<route>` `` gives the route of a page of a `ui.md`, whatever
   the names of its values.
 
-In `ui.md`, on the runs:
+In `ui.md`, on the calls and the runs:
 
-- Each input has a source: an element, a given value, a value of the route,
+- Each input that the call does not give itself has a source: an element, a given value, a value of the route,
   a value raised by the trigger, `Default inputs:`, or `with`.
 - `Invalid:`, `Outcomes:` and `No answer:` are in this order, under an event
-  that runs an operation.
+  that calls or runs something.
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
   another tag and `When <condition>:`.
-- `No answer:` holds one outcome. A run whose operation runs on another
-  part has it, its own or a default.
+- `No answer:` holds one outcome. A call has it, its own or a default.
 - `nothing:` is the one item of an outcome tagged `[!<case>]`.
 
 In `api.md`:
 
-- A call has `Call:` or `Trigger:`, then `Runs:`. The item of `Trigger:` has
-  a tag.
+- A call has `Call:` or `Trigger:`, then `Runs:`. Each item of `Trigger:`
+  has a tag.
+- With several parts, a call may have only `Runs:`, without `Answers:`: another
+  part calls it.
 - Without `Runs:`, it is a static file: only `Call:` and `Answers:`, with
   one answer.
 - An item of `Invalid:` has a tag, and says `When <condition>: <answer>`.
 - `Failure:` and `Default failure:` hold one tagged item. A call has
-  `Failure:`, or a default, when it has a fetch under `With:`, or when its
-  operation runs on another part.
+  `Failure:`, or a default, when it has a fetch under `With:`.
 
 In `outbound.md`:
 
 - No line runs an operation.
 - `After:` cites cases of operations.
 - A call has a tagged item under `Request:`.
+- When it starts with `Calls <path>`, the path is a call of another part,
+  each input that the call does not give itself is given, and `Answers:` has
+  the cases of its operation, and no other tag.
 - A call has `Failure:`; for a send, it may be a default.
 - `Failure:` and `Delivery:`, and their defaults, hold one tagged item
   each.
@@ -219,9 +238,15 @@ In `outbound.md`:
 - It lists the operations that no `ui.md` or `api.md` runs, no `Effect:`
   runs and no operation refines. A refinement is not listed: it runs with
   the operation it refines.
+- It lists the calls without `Call:` nor `Trigger:` that no part makes.
 - It lists nothing in a project with no `ui.md` and no `api.md`.
 
 ## Other documents
+
+### [protocols]
+
+- A protocol has `Goal:` and `How:`.
+- A tag is only on an item of `Breaks:`.
 
 ### [contents]
 
@@ -232,23 +257,19 @@ In `outbound.md`:
 
 In each `technical.md`:
 
-- A tag starts with `!`, and is on an item of `Stack:` or `Conventions:`.
-- That of a domain or of the top level has only `Runs on:` and
+- A tag starts with `!`, and is on an item of `Stack:`, `Channels:` or
   `Conventions:`.
+- That of a domain or of the top level has only `Conventions:`.
 - That of `common` has `Test levels:`, `Test budget:` and `Checks:`, with
   a `Full:` item, and `Stack:`, in its anonymous section or in every part.
 
-With one part, there is no section for it, no `Part:` and no `Runs on:`.
-With several:
+With one part, there is no section for it and no `Part:` anywhere. With
+sections of parts:
 
-- The `technical.md` of `common` has `Architecture:`, and each part has a
-  description.
-- An item of `Runs on:` is a part, or an operation of its domain, then its
-  parts. None is there twice.
-- Each operation has its item, or that of its domain.
-- A refinement, or an operation run by an effect, runs on the same parts as
-  the operation it is with.
-- Each interface has `Part:`, its one part.
+- The `technical.md` of `common` has `Architecture:` and `Channels:`, and each
+  part has a description and `Instances:`, with one item.
+- Each interface has `Part:`, its one part, but one of `common` that has only
+  its anonymous section.
 
 ### [security]
 
@@ -266,7 +287,8 @@ With several:
 
 - `performance.md` is only at the top level.
 - Each limit of `Response times:` has a tag, and nothing else has one.
-- A path in a limit is of `ui.md` or `api.md`, and in one limit only.
+- A path in a limit or under `Load:` is of a page of `ui.md` or a call of
+  `api.md`, and in one limit only.
 
 ### [scenarios]
 

@@ -17,7 +17,7 @@ On:
 - click on ./submit
 
 Does:
-- runs /accounts/operations/sign-up
+- calls /api-http/sign-up
 
 Invalid:
 1. [email]

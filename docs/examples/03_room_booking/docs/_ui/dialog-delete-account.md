@@ -12,7 +12,7 @@ On:
 - click on ./confirm
 
 Does:
-- runs /accounts/operations/delete-account
+- calls /api-http/delete-account
 
 Outcomes:
 - [deleted]
@@ -20,7 +20,7 @@ Outcomes:
 
 No answer:
 - [lost]
-  - ./message shows "The account cannot be deleted now. Try again."
+  - ./message shows "No answer from the server. Try again."
 
 ## keep-click
 

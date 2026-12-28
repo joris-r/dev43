@@ -8,8 +8,15 @@ Stack:
 Architecture:
 - The server serves the pages as static files, and they call its JSON
   API under `/api/`.
-- The command shares the code and the database of the server, on the same
-  machine; neither calls the other.
+- The command `booking` shares the code and the database of the server, on
+  the same machine; neither calls the other.
+
+Channels:
+- [!tab-server] Tab to Server, over HTTP, through Browser, which adds its
+  `token`: a request or its answer may be lost, or late without limit; two
+  requests may arrive in another order.
+- [!server-browser] Server to Browser, by the cookies of its answers: lost
+  or late as they are.
 
 Conventions:
 - One function per operation, in `<domain>/operations.py`.
@@ -41,18 +48,27 @@ Checks:
 
 ## Server
 
-The calls of the pages, and their files.
+Carries the accounts and the bookings.
+
+Instances:
+- one
 
 Stack:
-- Litestar.
+- Litestar for the calls of the pages, and their files.
 
-## Command
+## Browser
 
-`booking`, for the admin and the nightly job.
+Carries the token of the session, shared by its tabs.
 
-## Pages
+Instances:
+- one per browser
 
-What a visitor sees, in the browser.
+## Tab
+
+Carries what a page shows, and what is typed in it.
+
+Instances:
+- one per page open
 
 Stack:
 - TypeScript.

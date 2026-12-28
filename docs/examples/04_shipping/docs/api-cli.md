@@ -1,8 +1,5 @@
 # Shipping quote: api-cli
 
-Part:
-- /common/technical/command
-
 Format:
 - Counter staff run `ship <command>`; messages go to standard output,
   errors to standard error.

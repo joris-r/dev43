@@ -87,7 +87,7 @@ Threats:
   depends on something running, e.g. a cron job, cites `api.md`.
 - An operation an actor reaches across a boundary has a case saying
   who may run it:
-  ``[owner] When `item.user` is not `visitor.session.user`.``
+  ``[owner] When `item.user` is not `session.user`.``
 - A definition mitigates nothing: the guards that call it do. A threat
   cites the case of each operation that refuses, among those that
   reach its asset.

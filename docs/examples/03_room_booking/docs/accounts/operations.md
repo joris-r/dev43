@@ -1,26 +1,15 @@
 # Accounts: operations
 
+Default part:
+- /common/technical/server
+
 Initial state:
 - [empty] No user and no session.
-- [new-visitor] A browser that keeps nothing for the software is a
-  visitor with no `session`.
-
-## Start session
-
-Inputs:
-- `visitor: /accounts/model/visitor`
-- `user: /accounts/model/user`
-- `now: /time/model/instant`
-
-Cases:
-- [started] Effect: a new session `<session>` of `user`, created at
-  `now`, with a token no session has, and `visitor`'s `session` is
-  `<session>`.
+- [new-browser] A browser keeps no token.
 
 ## Sign up
 
 Inputs:
-- `visitor: /accounts/model/visitor`
 - `email: /accounts/model/email`
 - `name: /accounts/model/name`
 - `password: /accounts/model/password`
@@ -34,13 +23,13 @@ Cases:
      - a new user `<user>`, with `email`, `name` and, as
        `password_hash`, any `<hash>` such that
        `matches(password, <hash>)`;
-     - runs /accounts/operations/start-session with `visitor`,
-       `<user>`, `now`.
+     - a new session `<session>` of `<user>`, created at `now`, with a
+       token no session has.
+   - Result: `token: string`, `<session>.token`.
 
 ## Log in
 
 Inputs:
-- `visitor: /accounts/model/visitor`
 - `email: /accounts/model/email`
 - `password: string`
 - `now: /time/model/instant`
@@ -53,48 +42,44 @@ Definitions:
 Cases:
 1. [rejected] When not `known(email, password, accounts.users)`.
 2. [logged-in] Otherwise:
-   - Effect: runs /accounts/operations/start-session with `visitor`,
-     the user with `email`, `now`.
+   - Effect: a new session `<session>` of the user with `email`, created
+     at `now`, with a token no session has.
+   - Result: `token: string`, `<session>.token`.
 
 ## Show account
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [shown] Otherwise:
    - Result:
-     - `name: /accounts/model/name`, `visitor.session.user.name`;
-     - `email: /accounts/model/email`, `visitor.session.user.email`.
+     - `name: /accounts/model/name`, `session.user.name`;
+     - `email: /accounts/model/email`, `session.user.email`.
 
 ## Log out
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [ended] Otherwise:
-   - Effect:
-     - `visitor.session` is deleted;
-     - the `session` of every visitor that keeps it becomes `none`.
+   - Effect: `session` is deleted.
 
 ## Delete account
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [deleted] Otherwise:
-   - Effect:
-     - `visitor.session.user` and all their sessions are deleted;
-     - the `session` of every visitor that keeps one of them becomes
-       `none`.
+   - Effect: `session.user` and all their sessions are deleted.
 
 ## Clean up
 
@@ -102,7 +87,24 @@ Inputs:
 - `now: /time/model/instant`
 
 Cases:
-- [cleaned] Effect:
-  - every session `<session>` such that `expired(<session>, now)` is
-    deleted;
-  - the `session` of every visitor that keeps one of them becomes `none`.
+- [cleaned] Effect: every session `<session>` such that
+  `expired(<session>, now)` is deleted.
+
+## Keep token
+
+Part:
+- /common/technical/browser
+
+Inputs:
+- `token: string`
+
+Cases:
+- [kept] Effect: `kept-session.token` is `token`.
+
+## Forget token
+
+Part:
+- /common/technical/browser
+
+Cases:
+- [forgotten] Effect: `kept-session.token` is none.

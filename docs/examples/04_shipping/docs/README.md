@@ -14,7 +14,6 @@ Depends on:
 - [/common](common/README.md): how the software is built and tested.
 
 Documents:
-- [technical.md](technical.md): where its operations run.
 - [security.md](security.md): threat model.
 - [model.md](model.md): parcels, countries, prices.
 - [operations.md](operations.md): the quote.

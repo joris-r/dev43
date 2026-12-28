@@ -62,24 +62,22 @@ project needs a precise one.
 ## Caller
 
 State kept per caller: the operations that read or change it take the
-caller as an input, e.g. `visitor: /accounts/model/visitor`, given by
-the interface. An access rule is a guard on it, a case with its own
+caller as an input, e.g. `session: optional /accounts/model/session`, given
+by the interface, from the token that the browser keeps. An access rule is a
+guard on it, a case with its own
 tag; an operation without one is open to anyone. A rule several
 operations share is a definition, which each guard calls:
 
 ```
-## Visitor
-
-Entity:
-- `session: optional /accounts/model/session`
+## Session
 
 Definitions:
-- [signed-in] `signed-in(visitor: /accounts/model/visitor, t: /time/model/instant): boolean`:
-  `visitor` has a `session`, and not `expired(visitor.session, t)`.
+- [signed-in] `signed-in(session: optional /accounts/model/session, t: /time/model/instant): boolean`:
+  `session` is not none, and not `expired(session, t)`.
 ```
 
 ```
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 ```
 
 ## Expiry
@@ -100,10 +98,10 @@ Definitions:
   `t` is 7 days or more after `session.created_at`.
 ```
 
-The guards read it at `now`: "not `expired(visitor.session, now)`";
+The guards read it at `now`: "not `expired(session, now)`";
 Clean up deletes "every session `<session>` such that
-`expired(<session>, now)`", and "the `session` of every visitor that
-keeps one of them becomes `none`".
+`expired(<session>, now)`". The browsers that keep the token of one are not
+changed: it names nothing any more.
 
 ## View for others
 

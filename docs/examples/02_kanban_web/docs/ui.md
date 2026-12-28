@@ -33,12 +33,12 @@ Rules:
 
 On:
 - arrival
-- /operations/add-card: accepted
-- /operations/delete-card: missing, removed
-- /operations/move-card: missing, up, down, left, right
+- /api/add-card: accepted
+- /api/delete-card: missing, removed
+- /api/move-card: missing, up, down, left, right
 
 Does:
-- runs /operations/show-board
+- calls /api/show-board
 
 Outcomes:
 - [result]
@@ -54,7 +54,7 @@ On:
 - change of ./title
 
 Does:
-- runs /operations/add-card
+- calls /api/add-card
 
 Outcomes:
 - [empty]
@@ -89,7 +89,7 @@ On:
 - click on a ./delete
 
 Does:
-- runs /operations/delete-card with `card` from the card of
+- calls /api/delete-card with `card` from the card of
   ./delete
 
 Outcomes:
@@ -109,7 +109,7 @@ On:
 - change of ./direction
 
 Does:
-- runs /operations/move-card with `card` from the card ./pad is
+- calls /api/move-card with `card` from the card ./pad is
   open on
 
 Outcomes:

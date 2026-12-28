@@ -4,7 +4,10 @@
 
 Everything the application stores.
 
-Fields:
+Part:
+- /common/technical/server
+
+State:
 - `cards: set of /model/card`, all the cards.
 
 Invariants:

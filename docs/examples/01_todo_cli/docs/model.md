@@ -4,7 +4,7 @@
 
 Everything the tool stores.
 
-Fields:
+State:
 - `tasks: list of /model/task`, all the tasks.
 
 Definitions:

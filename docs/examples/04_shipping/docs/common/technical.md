@@ -2,12 +2,13 @@
 
 Stack:
 - TypeScript, Node 22; no storage.
-
-Architecture:
-- The server and the command share the quote function; neither calls the
-  other.
+- The HTTP endpoint: Fastify, in one container, behind the carrier's
+  gateway.
+- [!gateway] The carrier's gateway limits requests per address.
 
 Conventions:
+- The server and the command `ship` share the quote function; neither calls
+  the other.
 - Amounts in integer cents in the code, never floating point.
 
 Test levels:
@@ -23,15 +24,3 @@ Test budget:
 
 Checks:
 - Full: `npm run check`, running Vitest, ESLint, tsc and npm audit.
-
-## Server
-
-The HTTP endpoint, for the website.
-
-Stack:
-- Fastify, in one container, behind the carrier's gateway.
-- [!gateway] The carrier's gateway limits requests per address.
-
-## Command
-
-`ship`, for the counter staff.

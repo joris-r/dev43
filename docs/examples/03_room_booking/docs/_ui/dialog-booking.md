@@ -13,7 +13,7 @@ View:
    `start`, or 20:00.
 4. [title] Title field; initially empty.
 5. [message] Initially hidden.
-6. [book] Button "Book".
+6. [book] Button "Book"; disabled while a call of ./book-click waits.
 7. [close] Button "Close".
 
 ## start-change
@@ -30,14 +30,14 @@ On:
 - click on ./book
 
 Does:
-- runs /bookings/operations/book
+- calls /api-http/book
 
 Invalid:
 - [title]
   - ./message shows the rule of /bookings/model/title/form
 
 Outcomes:
-- [booked]
+- [booked], [held]
   - closes
 - [unknown-room]
   - ./message shows "This room no longer exists."
@@ -51,7 +51,7 @@ Outcomes:
 
 No answer:
 - [lost]
-  - ./message shows "The booking cannot be saved now. Try again."
+  - ./message shows "No answer from the server. Try again."
 
 ## close-click
 

@@ -107,7 +107,7 @@ those increments without you: it relays only the decisions that need you.
 
 ## Examples
 
-[docs/examples/](docs/examples/) holds four example specifications:
+[docs/examples/](docs/examples/) holds five example specifications:
 
 - [01_todo_cli](docs/examples/01_todo_cli/docs/README.md): a CLI, with
   a feature written ahead in `docs_future/tags/`
@@ -118,6 +118,8 @@ those increments without you: it relays only the decisions that need you.
   job and an email
 - [04_shipping](docs/examples/04_shipping/docs/README.md): a price
   and delivery quote, with an API and no stored state
+- [05_canteen](docs/examples/05_canteen/docs/README.md): three services,
+  each with its own database, and the protocol that settles an order
 
 See [Gilda](https://github.com/joris-r/gilda) for a bigger project.
 

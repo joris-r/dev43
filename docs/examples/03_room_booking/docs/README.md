@@ -23,5 +23,7 @@ Documents:
 - [_ui/](_ui/README.md): the pages of every domain.
 - [api-http.md](api-http.md): the calls of the pages.
 - [api-cli.md](api-cli.md): the commands of the admin, the nightly job.
+- [api-browser.md](api-browser.md): what a browser keeps from the answers.
+- [protocols.md](protocols.md): booking a slot when an answer is lost.
 - [design.md](design.md): look rules.
 - [scenarios.md](scenarios.md): end-to-end scenarios.

@@ -1,5 +1,8 @@
 # Bookings: operations
 
+Part:
+- /common/technical/server
+
 Initial state:
 - [empty] No room and no booking.
 
@@ -18,7 +21,7 @@ Cases:
 ## Show day
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 - `date: /time/model/date`
 
@@ -28,20 +31,20 @@ Definitions:
   is `date`.
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [day] Otherwise:
    - Result:
      - `rooms: list of /bookings/model/room`, every room, by name;
      - `own: list of /bookings/model/booking`, those of
        `of-day(bookings.bookings, date)` whose user is
-       `visitor.session.user`, by start;
+       `session.user`, by start;
      - `busy: list of /bookings/model/busy-slot`, the others of
        `of-day(bookings.bookings, date)`, by start.
 
 ## Book
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 - `room: /bookings/model/room`
 - `start: /time/model/instant`
@@ -49,28 +52,31 @@ Inputs:
 - `title: /bookings/model/title`
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [unknown-room] When `room` names no room.
 3. [invalid] When not `valid-slot(start, end)`.
-4. [past] When `start` is before `now`.
-5. [taken] When a booking `<booking>` of the room has
+4. [held] When a booking `<booking>` of the room has the user of `session`,
+   `start` and `end`:
+   - Result: `booking: /bookings/model/booking`, `<booking>`.
+5. [past] When `start` is before `now`.
+6. [taken] When a booking `<booking>` of the room has
    `overlap(<booking>.start, <booking>.end, start, end)`.
-6. [booked] Otherwise:
+7. [booked] Otherwise:
    - Effect: a new booking `<booking>` of the room, for
-     `visitor.session.user`, from `start` to `end`, with `title`.
+     `session.user`, from `start` to `end`, with `title`.
    - Result: `booking: /bookings/model/booking`, `<booking>`.
 
 ## Cancel
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 - `booking: /bookings/model/booking`
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [unknown] When `booking` names no booking.
-3. [not-owner] When `booking.user` is not `visitor.session.user`.
+3. [not-owner] When `booking.user` is not `session.user`.
 4. [started] When the booking starts before `now`.
 5. [cancelled] Otherwise:
    - Effect: the booking is deleted.
@@ -81,13 +87,13 @@ Refines:
 - /accounts/operations/delete-account
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
-   - Effect: the bookings of `visitor.session.user` are
+   - Effect: the bookings of `session.user` are
      deleted.
 
 ## Clean up

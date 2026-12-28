@@ -3,7 +3,8 @@
 With [model.md](model.md), the possible safe behavior: how the state
 may change, and what may be returned from it. An operation takes
 inputs, and its cases say what it may do: each case is a guard, an
-effect on the state, a result.
+effect on the state, a result. It is an action on the state of one instance
+of one [part](technical.md#parts), at once.
 
 An operation holds however it is called: the interfaces run it, give
 its inputs, and hold no condition on the state. Nothing reaches the
@@ -13,12 +14,18 @@ state but through an operation, or a migration of stored data
 ## Skeleton
 
 ```
+Default part:
+- <part>
+
 Initial state:
 - [<tag>] <State before the first operation.>
 
 ## <Operation>
 
 <What it is for, only if unclear.>
+
+Part:
+- <part>
 
 Refines:
 - <operation>
@@ -48,11 +55,39 @@ Cases:
 - [<tag>] Effect: <change of the state>.
 ```
 
+- `Part:` is there only with several parts, in the anonymous section: every
+  operation of the domain is on that part. When some are on another,
+  `Default part:` takes its place, and each of these has its own `Part:`, as
+  [On one instance](#on-one-instance) says.
 - `Initial state:` is in the anonymous section, when the domain
-  stores anything. Its tags have the
+  stores anything: that of each instance when it starts, for each state of the
+  domain. Its tags have the
   segment `general`: `/operations/general/<tag>`.
-- An operation's clauses are in this order: `Refines:`, `Inputs:`,
+- An operation's clauses are in this order: `Part:`, `Refines:`, `Inputs:`,
   `Definitions:`, `Cases:`; each but `Cases:` only when needed.
+
+## On one instance
+
+With several parts:
+
+- An operation reads and writes the state of the instance that runs it, and
+  nothing else: one that runs in a browser speaks of that browser, never of
+  "every browser".
+- Its `Part:` is that of the states it uses. It names no instance: how many
+  there are is said by the part.
+- An operation that uses no state is a computation. Its `Part:` has one item
+  per part that runs it.
+- What it needs from another instance is an input: a value, already old. If it
+  matters that the value is still true, the guard compares it with the state.
+- An identifier given as an input may name nothing: a case covers it.
+- `now` is the clock of its instance. A time from another instance is an input
+  like any other.
+- Its result is a copy, true at the moment of the transition.
+- A refinement, or an operation run by an effect, is on the same part and the
+  same instance as the operation it is with.
+
+Deleting a session on the server changes no browser: the token that one keeps
+names nothing any more, and its next call says so.
 
 ## Cases
 
@@ -160,15 +195,15 @@ Cases:
 ## Rename
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 - `item: /boards/model/item`
 - `title: /boards/model/title`
 
 Cases:
-1. [unauthenticated] When not `signed-in(visitor, now)`.
+1. [unauthenticated] When not `signed-in(session, now)`.
 2. [unknown] When `item` names no item.
-3. [owner] When `item.user` is not `visitor.session.user`.
+3. [owner] When `item.user` is not `session.user`.
 4. [renamed] Otherwise:
    - Effect: the item has `title`.
    - Result: `item: /boards/model/item`, that item.
@@ -178,7 +213,11 @@ Cases:
 
 - An operation is atomic: calls at the same time act as if one after
   the other, in some order. `technical.md` says how the code ensures
-  it; review checks it, unless a test level covers it.
+  it; review checks it, unless a test level covers it. Where that is hard, a
+  [protocol](protocols.md) can study it.
+- An operation called again, because the answer to its first run was lost,
+  answers something true: e.g. a case `[held]`, when the caller already has
+  the slot it asks for, in place of `[taken]`.
 - The last write wins. When that is not acceptable, the operation
   takes the version seen as an input, and a case of its own covers
   an item changed since.
@@ -243,13 +282,13 @@ Refines:
 - /accounts/operations/delete-account
 
 Inputs:
-- `visitor: /accounts/model/visitor`
+- `session: optional /accounts/model/session`
 - `now: /time/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
 2. [deleted] /accounts/operations/delete-account/deleted applies, and:
-   - Effect: the bookings of `visitor.session.user` are
+   - Effect: the bookings of `session.user` are
      deleted.
 ```
 
@@ -295,12 +334,16 @@ The notation is the one of [README.md](README.md#grammar), as is `tag`;
 `_operations/`, each section is a file, its title in place of the heading.
 
 ```
-document    ::= [ initial ] { section }
+document    ::= [ part | default-part ] [ initial ] { section }
 initial     ::= "Initial state:" { "- [" tag "] " <state> }
+part        ::= "Part:"        "- " part-path { "- " part-path }
+default-part
+            ::= "Default part:"
+                               "- " part-path
 section     ::= operation | refinement
-operation   ::= "## " <name>
+operation   ::= "## " <name> [ part ]
                 [ inputs ] [ definitions ] cases
-refinement  ::= "## " <name>
+refinement  ::= "## " <name> [ part ]
                 refines [ inputs ] [ definitions ]
                 listed-cases
 
@@ -345,6 +388,9 @@ operation-path
 case-path   ::= operation-path "/" tag
 ```
 
+- With several parts, the anonymous section has `part`, and no operation
+  does, or `default-part`; `part-path` is the one of [technical.md](technical.md#grammar).
+  It has several items only for operations that use no state.
 - `Otherwise` is only in the last of several cases.
 - The items of a list end with `;`, the last one with `.`.
 - `- Unspecified.` ends only a case with a compound guard. A listed
@@ -355,7 +401,7 @@ case-path   ::= operation-path "/" tag
 ### Transitions
 
 An operation is a set of transitions between valid
-[states](model.md#state), the safe ones. A transition has:
+[states](model.md#state) of one instance, the safe ones. A transition has:
 
 - a label: the operation, the case, and a value of its type for each
   input;

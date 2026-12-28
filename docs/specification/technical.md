@@ -18,8 +18,11 @@ Stack:
   provides it.>
 
 Architecture:
-- <How the parts talk to each other.>
+- <How the software is laid out, e.g. what serves the pages.>
 - <The repository layout.>
+
+Channels:
+- [!<tag>] <Part> to <part>, <over what>: <what may happen to a message>.
 
 Conventions:
 - <A code rule that matters.>
@@ -42,7 +45,10 @@ Checks:
 
 ## <Part>
 
-<What the part is for.>
+<What data the part carries.>
+
+Instances:
+- <one, or one per what>
 
 Stack:
 - <Language, framework, storage, main dependency.>
@@ -56,10 +62,6 @@ That of another domain, or of the top level:
 ```
 # <domain>: technical
 
-Runs on:
-- <part>
-- <operation>: <part>
-
 Conventions:
 - <A code rule of this domain alone.>
 ```
@@ -67,56 +69,104 @@ Conventions:
 ## Sections
 
 - The anonymous section holds what concerns the whole software:
-  `Stack:`, `Architecture:`, `Conventions:`, `Test levels:`,
+  `Stack:`, `Architecture:`, `Channels:`, `Conventions:`, `Test levels:`,
   `Test budget:`, `Test rules:`, then `Checks:`.
 - `Test levels:`, `Test budget:` and `Checks:` always; `Stack:` too,
-  unless every part has its own; `Architecture:` when the software has
-  several parts; the others when one matters.
+  unless every part has its own; `Architecture:` and `Channels:` when the
+  software has several parts; the others when one matters.
 - Then, when the software has several parts, one section per part:
-  its [description](README.md#descriptions), always: what it is for; then
-  `Stack:` and `Conventions:`, each when needed.
-- With one part, there is no section: how it is made goes in `Stack:`,
-  and the repository layout in `Conventions:`.
+  its [description](README.md#descriptions), always: the data it carries;
+  then `Instances:`, always, `Stack:` and `Conventions:`, each when needed.
+- With [one part](#parts), there is no section: how it is made goes in
+  `Stack:`, and the repository layout in `Conventions:`.
 - Its statements carry no tag, except one another document cites,
   tagged `!`: `[!hashed]`, its path `/common/technical/general/hashed`, or
   `/common/technical/server/hashed` in the part Server. It is a
   [rule of the code](#rules-and-facts), under `Conventions:`, or a fact of
-  the environment, under `Stack:`.
+  the environment, under `Stack:` or `Channels:`.
 
 ## Parts
 
-- A part is something that runs on its own, and that the others reach
-  only through an interface: a server, a single-page application, a
-  worker, a mobile application, a command line. A module or
-  a library inside one is no part.
-- Two parts may share code and storage, e.g. a server and a command line
-  that runs the operations on the same database.
+Some software is a
+[distributed system](https://en.wikipedia.org/wiki/Distributed_computing):
+several places, each with its own data, that work together only by messages.
+Each acts on its own, they have no common clock, and each may fail alone.
+Taken as given: a name, a place, a value, and "at once", for what nothing
+can see half done.
+
+- A **part** is a named place that carries values, its data. The name may
+  stand for many places of the same kind. The project chooses its parts. A
+  guide: two pieces of data that cannot be read or changed together, at
+  once, are in two parts.
+- An **instance** is one of the places that a part names. A part has one, or
+  many, and `Instances:` says what each is for, e.g. `one per browser`.
+- Each instance carries its own data and acts on its own: it knows nothing
+  of the others but what a message told it. Data is in one instance; what
+  another has of it is a copy.
+- Programs that work together on the same data are one part, whatever runs
+  them: a server and a command line on one database, or a service run in ten
+  copies on one database, which is one instance.
 - A part is named by its section, and cited by its path:
   `/common/technical/server`.
-- All the parts share one state, the one of the model.
+- Software in one part, whose instances never exchange a message, names no
+  part, and has no `Part:` in any document.
+
+Examples:
+
+- a web application: the server, one; the browser, one per browser; the
+  tab, one per page open;
+- a mobile application used offline: the server, one; the phone, one per
+  phone;
+- microservices: each service with its own database, one;
+- a command line on local files: one part, nothing to write.
+
+## Channels
+
+- A **message** is a value that leaves an instance and may reach another.
+- A **channel** is a way for messages from the instances of one part to
+  those of another, or of the same, and what may happen to them on it.
+- `Channels:` has one tagged item per channel, with a `!`: a
+  [fact of the environment](#rules-and-facts), what a library does by
+  default included. It says over what the messages go, and what may happen
+  to them: lost, late, received twice, or in another order.
+- Without a channel, two parts cannot tell each other anything, e.g. two
+  tabs. An answer comes back on the channel of its call.
+- What the project does about it is a behavior, in the document of its
+  interface, e.g. in `ui.md`: "[once] A call is sent once: only a new act of
+  the person sends it again."
+
+What a channel may do to a message, for some of them; any may be late,
+without limit:
+
+| Channel | Lost | Twice | Another order |
+|---|---|---|---|
+| TCP, or a WebSocket over it | when the connection breaks | no | no |
+| HTTP, one request and its answer | when the connection breaks | if the client sends again | between two requests |
+| Queue, delivery at least once | no | yes | often |
+| Email | yes, sometimes without notice | rarely | yes |
 
 ## Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`;
-`operation-path` is the path of an operation. In `_technical/`, each
-section is a file, its title in place of the heading.
+The notation is the one of [README.md](README.md#grammar), as is `tag`. In
+`_technical/`, each section is a file, its title in place of the heading.
 
 ```
 document    ::= of-common | of-a-domain
-of-common   ::= [ stack ] [ architecture ] [ runs-on ] [ conventions ]
+of-common   ::= [ stack ] [ architecture ] [ channels ] [ conventions ]
                 levels budget [ rules ] checks { part }
-of-a-domain ::= [ runs-on ] [ conventions ]
-part        ::= "## " <name> description [ stack ] [ conventions ]
+of-a-domain ::= conventions
+part        ::= "## " <name> description instances
+                [ stack ] [ conventions ]
+channels    ::= "Channels:"     { "- [!" tag "] " <part> " to " <part> ", "
+                                  <over what, and what may happen> "." }
+instances   ::= "Instances:"    "- " <one, or one per what>
 
 stack       ::= "Stack:"        { "- " [ "[!" tag "] " ] <choice, or fact
                                   of the environment> "." }
 architecture
             ::= "Architecture:" { "- " <choice> "." }
-runs-on     ::= "Runs on:"      { "- " ( part-path
-                                | operation-path ": " part-path
-                                  { ", " part-path } ) }
 conventions ::= "Conventions:"  { "- " [ "[!" tag "] " ] <rule> "." }
-description ::= <what the part is for>
+description ::= <the data the part carries>
 levels      ::= "Test levels:"  level { level }
 level       ::= "- " <level> ": " <tool> "; it observes " <what>
                 [ ", and cannot observe " <what> ] "."
@@ -131,11 +181,9 @@ part-path   ::= "/common/technical/" <part>
 
 - `checks` has `Full`, and each at most once.
 - `stack` is in the anonymous section or in every part.
-- There are no `part`, or two and more. With them, `architecture` is
-  there, and each domain with operations has a document with `runs-on`, as
-  has the top level for its own.
-- `of-a-domain` is also the form of the one of the top level. The `runs-on`
-  of `common` is for its own operations.
+- One `part` alone is there only when its instances exchange messages. With
+  a `part`, `architecture` and `channels` are there.
+- `of-a-domain` is also the form of the one of the top level.
 
 ## Semantics
 
@@ -158,9 +206,10 @@ someone answers for it:
 - **A rule of the code,** under `Conventions:`: reading the repository is
   enough to answer yes or no, e.g. `Passwords are stored only as Argon2id
   hashes.` An agent checks it at each change that touches what it covers.
-- **A fact of the environment,** under `Stack:`: nothing in the repository
+- **A fact of the environment,** under `Stack:` or `Channels:`: nothing in
+  the repository
   shows it, e.g. `The carrier's gateway limits requests per address.` It
-  names who provides it. The human guarantees it, when it is added and
+  names who provides it, but for a channel. The human guarantees it, when it is added and
   each time the hosting changes. A wrong one makes the mitigation false,
   without any alert.
 
@@ -181,31 +230,9 @@ document of its interface, with its test.
 - **Observable:** each statement of the specification without `!` is
   observed by at least one level.
 - **Decidable:** each tagged rule can be answered by reading the
-  repository; each tagged fact names who provides it.
+  repository; each tagged fact of `Stack:` names who provides it.
 - **Agreement:** the statements of a part or of a domain hold with those of
   the whole software.
-
-## Where the operations run
-
-- With several parts, the `technical.md` of each domain that has
-  operations says where they run, under `Runs on:`; so does that of the
-  top level, for its own operations.
-- An item is a part, for every operation of the domain:
-  `/common/technical/backend`. An item naming an operation gives its parts
-  instead:
-  `/accounts/operations/choose-language: /common/technical/frontend`.
-- An operation may run on several parts: one item each for the domain, or
-  a list after the operation, `<part>, <part>`.
-- An interface runs an operation on its own part when that part runs it,
-  else on another. When several others do, `Architecture:` says which one
-  it calls.
-- Operations that make one transition run on the same parts: a refinement
-  with the operation it refines, an operation run by an effect with the
-  one that runs it.
-- With one part, every operation runs on it, and nothing says it.
-- Each document of an interface names the part it belongs to, under
-  `Part:`, as [the interfaces](README.md#parts-and-interfaces) say. When
-  its part does not run the operation, the call may get no answer.
 
 ## Where it lives
 
@@ -213,10 +240,9 @@ document of its interface, with its test.
   whole software. It alone names the parts. Every domain depends on
   `common`, so every domain may cite it, e.g. a part, or a rule that
   mitigates a threat. It cites no other domain.
-- Another domain may have its own, with only `Runs on:`, for its
-  operations, and `Conventions:`, those that hold for that domain alone.
-- So may the top level: `Runs on:` for its own operations, and the
-  `Conventions:` that cite a domain.
+- Another domain may have its own, with only `Conventions:`, those that
+  hold for that domain alone.
+- So may the top level, for the `Conventions:` that cite a domain.
 - These add to that of `common` and never contradict it: it holds in every
   domain.
 - `_technical/`, for a large one, has one file per part.
@@ -268,7 +294,7 @@ document of its interface, with its test.
 - A statement no level can observe is tagged `!` and checked in
   review.
 
-A web application in two parts:
+A web application in three parts:
 
 ```
 # Common: technical
@@ -278,9 +304,14 @@ Stack:
   by environment variables only.
 
 Architecture:
-- The frontend calls the backend's JSON API under `/api/`, and the
-  backend serves its build for every other path.
+- The backend answers its JSON API under `/api/`, and serves the build of
+  the frontend for every other path.
 - `backend/`, `frontend/`, `e2e/` for the browser tests.
+
+Channels:
+- [!tab-backend] Tab to Backend, over HTTP, through Browser, which adds its
+  token: a request or its answer may be lost, or late without limit; two
+  requests may arrive in another order.
 
 Test levels:
 - API: pytest and FastAPI's test client; it observes the results and
@@ -304,7 +335,10 @@ Checks:
 
 ## Backend
 
-The JSON API, and the state.
+Carries the accounts and the boards.
+
+Instances:
+- one
 
 Stack:
 - Python 3.14, FastAPI, SQLite through SQLAlchemy 2; schema changes
@@ -315,20 +349,21 @@ Conventions:
   application when it is built.
 - [!hashed] Passwords are stored only as Argon2id hashes.
 
-## Frontend
+## Browser
 
-The pages, a single-page application in the browser.
+Carries the token of the session, shared by its tabs.
+
+Instances:
+- one per browser
+
+## Tab
+
+Carries what a page shows, and what is typed in it: a single-page
+application.
+
+Instances:
+- one per page open
 
 Stack:
 - React, TypeScript in strict mode, built by Vite.
-```
-
-The one of its domain Accounts:
-
-```
-# Accounts: technical
-
-Runs on:
-- /common/technical/backend
-- /accounts/operations/choose-language: /common/technical/frontend
 ```

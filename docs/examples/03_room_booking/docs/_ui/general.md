@@ -1,11 +1,7 @@
 # Room booking: general
 
 Part:
-- /common/technical/pages
-
-Default inputs:
-- `visitor`: the visitor of this browser.
-- `now`: the server's clock, as /api-http/general gives it.
+- /common/technical/tab
 
 Rules:
 - [normal] A field goes through the definition `normal-<type>` of its
@@ -13,5 +9,5 @@ Rules:
   type is checked.
 
 Default outcomes:
-- [unauthenticated] On any page, for an operation run by any event:
+- [unauthenticated] On any page, for a call of any event:
   goes to Page Log in, returning afterwards to the page left.

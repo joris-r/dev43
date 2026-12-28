@@ -2,9 +2,12 @@
 
 ## Bookings
 
-Fields:
-- `rooms: set of /bookings/model/room`, in the database.
-- `bookings: set of /bookings/model/booking`, in the database.
+Part:
+- /common/technical/server
+
+State:
+- `rooms: set of /bookings/model/room`
+- `bookings: set of /bookings/model/booking`
 
 Invariants:
 - [room-name] No two rooms have the same name.

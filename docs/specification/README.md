@@ -29,6 +29,8 @@ Documents:
 - [api.md](api.md): the calls into the software and their answers.
 - [outbound.md](outbound.md): the calls the software makes, and
   their answers.
+- [protocols.md](protocols.md): the study of an algorithm whose actions
+  may overlap or fail.
 - [contents.md](contents.md): the communication goals of the texts.
 - [design.md](design.md): the mockups and the look rules.
 - [scenarios.md](scenarios.md): the journeys, as end-to-end tests.
@@ -94,6 +96,9 @@ Each document, what it holds, and what its tags mark:
   - tags for answers.
 - `outbound.md`: calls the software makes
   - tags for requests and answers.
+- `protocols.md`, optional: a goal over several actions, and what may
+  break it
+  - tags for the breaks a test checks.
 - `contents.md`: the communication goals of the texts
   - no tags.
 - `design.md` or `_design/`: look rules, mockups
@@ -136,7 +141,7 @@ Every document has one form:
 
   ```markdown
   Inputs:
-  - `visitor: /accounts/model/visitor`
+  - `session: optional /accounts/model/session`
   ```
 
   A clause of one value is still a list. The words of each document
@@ -235,8 +240,9 @@ the project's language. Each word is reserved only where it is read:
 - in a statement: `When`, `Otherwise`, `any of:`, `all of:`;
 - in a case: `Effect:`, `Result:`, `runs`, `applies`, `unspecified`;
 - as the trigger of an event of `ui.md`: `arrival`, `start`,
-  `every <duration>`, `close of`, `any answer or none`;
-- as a description: `Stores nothing.`, in the state of `model.md`;
+  `every <duration>`, `close of`, `message`, `any answer or none`;
+- as a description: `Stores nothing.`, in the first section of `model.md`;
+- at the start of a request of `outbound.md`: `Calls`;
 - as the name of a section: `General`, and in `ui.md`, `Page`, `Dialog`
   and `Component` before the name;
 - as the name of a domain: the names of the documents.
@@ -245,11 +251,16 @@ A tag is never reserved: `[start]` and `[arrival]` are free.
 
 ## Interfaces
 
-The interfaces say how information and actions flow between the
-software and the outside: `ui.md`, `api.md`, `outbound.md`.
+An interface is the border of one [part](technical.md#parts), or of the
+whole software when it has one part: the messages and the acts of people it
+takes, the operations they run, and the messages it sends. `ui.md`, `api.md`
+and `outbound.md` are the interfaces.
 
 - An interface cites operations; an operation never cites an
   interface.
+- It runs only operations of its own part. To use another part, it calls the
+  `api.md` of that part, as
+  [Parts and interfaces](#parts-and-interfaces) says.
 - The interfaces hold no condition on the state, so that a rule holds
   however the operation is called.
 - An operation that no interface runs is allowed: the model and the
@@ -268,7 +279,7 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   The others always hold: `Rules:`, `Format:` and `Invalid:` add up with
   what the section says.
 - It gives every input of the operation it runs, the caller included,
-  e.g. `visitor`, and `now` when the operation takes it.
+  e.g. `session`, and `now` when the operation takes it.
 - It maps what it receives to inputs by type alone, e.g. a language
   kept by the browser that is not a /model/language is read as no
   `language`. A condition on the state is a guard of the operation.
@@ -289,7 +300,8 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a call without `Runs:`.
-- The part that runs an operation holds only its binding and one tag
+- What runs an operation, or calls one of another part, holds only its
+  binding and one tag
   per case of the operation, the tag naming the case: its tags name
   exactly the cases. Cases with the same answer share its line,
   `- [member], [other]`, each keeping its own path. What is not a
@@ -317,17 +329,34 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
 - Calls of different natures are different interfaces, also in software
   in one part: HTTP and a command line are `api-http.md` and
   `api-cli.md`, each with its own `Format:` and `Invalid:`.
-- An interface may run an operation that its own part does not run. It
-  cites only the operation: `Runs on:` of `technical.md` says where it
-  runs.
-  No answer may come then, and the interface says what it does: `No answer:` in `ui.md`,
-  `Failure:` in `api.md`. The transition may have happened or not.
-- The part called describes the call in its own `api.md`, running the
-  same operation, when something else than the parts of the software can
-  reach it, or when it matters. Otherwise it is left open.
-- `outbound.md` has no call to a part of the software.
-- Work that waits for a part, e.g. in a queue, is in the state: an
-  operation adds it, and a call by the system of that part handles it.
+- Programs that share the data of a part are interfaces of that part, e.g.
+  a server and a command line on one database.
+- Between two parts, or two instances of one, there are only messages, on
+  one of the [channels](technical.md#channels):
+  - the `api.md` of a part lists every call it accepts, those of the other
+    parts included;
+  - `ui.md` calls it by an event: `calls /api-http/book`;
+  - `outbound.md` calls it by a send or a fetch, from a part or a moment
+    without a screen: ``Calls /stock/api/reserve with `product` ``.
+- The caller gives the inputs of the operation, but those that the call
+  itself gives, by its `Default inputs:` or its `With:`. Each side gives
+  only what it has: e.g. a page the fields, the server its clock.
+- The answer to a call from another part tells apart the cases of its
+  operation whose outcomes differ. No answer may come, and the caller says what it does: `No answer:` in
+  `ui.md`, `Failure:` in `outbound.md`. The transition may have happened
+  or not.
+- One call is three actions, each at once, on one instance: the caller
+  sends, the part called runs its operation, the caller receives the
+  answer. Other things happen between two of them. An algorithm that
+  this makes hard has a place to be studied:
+  [protocols.md](protocols.md).
+- An answer may change the state of the part that receives it, by an
+  operation of that part, which one of its interfaces runs.
+- A message to a part with many instances says which ones it is for, from
+  the state of the sender, e.g. "the phones of `booking.user`". An answer
+  goes back to the instance that called.
+- Work that waits inside a part, e.g. in a queue, is in its state: an
+  operation adds it, and a call by the system handles it.
 
 ### What common gives
 
@@ -341,8 +370,9 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
     `Default answers:`;
   - in `outbound.md`: `Format:`, `Default failure:` and
     `Default delivery:`.
-- `Part:` and `Default inputs:` are of its document alone: each document
-  gives its own.
+- `Part:` and `Default inputs:` are of their document alone: each document
+  gives its own. An interface of `common` that holds only defaults has no
+  `Part:`, since it may serve several parts.
 - The closest default applies: what the run, the call or the send says,
   else the default of its document, else that of `common`. The rules,
   the formats and the refusals of `Invalid:` add up, those of `common`
@@ -401,12 +431,12 @@ software and the outside: `ui.md`, `api.md`, `outbound.md`.
   ```
 - A signature longer than its line takes one argument per line.
 - A use is a call, alone in its backticks: ``When not
-  `expired(visitor.session, now)`.`` It gives each argument, in order:
+  `expired(session, now)`.`` It gives each argument, in order:
   an input, a local name, a value, a field or another call.
-- A dot reaches a field: `visitor.session.user`. A field of the state
-  is reached from the name of the state's section, in lower case:
-  `state.tasks` at the top level, `accounts.users` in a domain. An
-  answer of an interface reads the state after its operation.
+- A dot reaches a field: `session.user`. A field of the state
+  is reached from the name of the state, in lower case, with hyphens for
+  spaces: `accounts.users`, `kept-session.token`. An answer of an interface
+  reads the state after its operation.
 - A definition by keys nests one item per key, its value after it:
 
   ```
@@ -491,7 +521,8 @@ documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
 
 ### What a statement binds
 
-- **It always holds**, for the software as a whole: no statement is the
+- **It always holds**, for the software as a whole, or in each instance of
+  the part it is about: no statement is the
   exception of another. An exception is in the statement itself, or in the
   name of its clause, `Default …:`.
 - **Two statements that cannot both hold** are a defect of the

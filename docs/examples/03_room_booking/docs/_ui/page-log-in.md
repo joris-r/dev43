@@ -16,7 +16,7 @@ On:
 - click on ./submit
 
 Does:
-- runs /accounts/operations/log-in
+- calls /api-http/log-in
 
 Invalid:
 - [email]

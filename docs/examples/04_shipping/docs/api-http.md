@@ -1,8 +1,5 @@
 # Shipping quote: api-http
 
-Part:
-- /common/technical/server
-
 Format:
 - JSON bodies, UTF-8; no authentication.
 - [normal] A value goes through the definition `normal-<type>` of its

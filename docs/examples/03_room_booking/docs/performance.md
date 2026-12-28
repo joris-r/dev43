@@ -6,6 +6,9 @@ Sizes:
 - /bookings/model/room: 30.
 - /bookings/model/booking: 300 a day, kept 90 days after their end.
 
+Load:
+- /api-http/show-day: 50 tabs, each every minute.
+
 Measured:
 - On the server, from the request received to the end of its answer,
   on 4 cores, at the sizes above.

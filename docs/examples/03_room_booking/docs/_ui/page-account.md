@@ -18,7 +18,7 @@ On:
 - arrival
 
 Does:
-- runs /accounts/operations/show-account
+- calls /api-http/show-account
 
 Outcomes:
 - [shown]
@@ -34,7 +34,7 @@ On:
 - click on ./logout
 
 Does:
-- runs /accounts/operations/log-out
+- calls /api-http/log-out
 
 Outcomes:
 - [ended]

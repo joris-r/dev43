@@ -2,15 +2,27 @@
 
 ## Accounts
 
-Fields:
-- `users: set of /accounts/model/user`, in the database.
-- `sessions: set of /accounts/model/session`, in the database.
-- `visitors: set of /accounts/model/visitor`, each kept by its own
-  browser.
+Part:
+- /common/technical/server
+
+State:
+- `users: set of /accounts/model/user`
+- `sessions: set of /accounts/model/session`
 
 Invariants:
 - [email] No two users have the same email.
 - [token] No two sessions have the same token.
+
+## Kept session
+
+What a browser keeps to stay signed in.
+
+Part:
+- /common/technical/browser
+
+State:
+- `token: optional string`, that of the session it was given, which may
+  have ended since; none while signed out.
 
 ## User
 
@@ -77,15 +89,5 @@ Entity:
 Definitions:
 - [expired] `expired(session: /accounts/model/session, t: /time/model/instant): boolean`:
   `t` is 7 days or more after `session.created_at`.
-
-## Visitor
-
-A browser using the software.
-
-Entity:
-- `session: optional /accounts/model/session`, the session its
-  browser keeps; absent while signed out, and once it is deleted.
-
-Definitions:
-- [signed-in] `signed-in(visitor: /accounts/model/visitor, t: /time/model/instant): boolean`:
-  `visitor` has a `session`, and not `expired(visitor.session, t)`.
+- [signed-in] `signed-in(session: optional /accounts/model/session, t: /time/model/instant): boolean`:
+  `session` is not none, and not `expired(session, t)`.

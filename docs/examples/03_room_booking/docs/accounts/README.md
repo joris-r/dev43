@@ -5,6 +5,5 @@ Depends on:
 - [/time](../time/README.md): instants and dates.
 
 Documents:
-- [technical.md](technical.md): where its operations run.
-- [model.md](model.md): users and sessions.
+- [model.md](model.md): users and sessions, and what a browser keeps.
 - [operations.md](operations.md): sign up, log in, the sessions.

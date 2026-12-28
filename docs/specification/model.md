@@ -5,9 +5,41 @@ what it can express: everything it stores, receives, computes or
 returns is a value of one of these types.
 
 Data is stored, or it flows: it enters, leaves, or is computed on the
-way. What a domain stores is one type, its state. It is always the first
-section, named after the domain; at the top level, `State`. A domain that
-stores nothing says so:
+way. What a domain stores is its state, told by its clause, `State:`.
+
+With several [parts](technical.md#parts), a domain has one state per part
+where it keeps data, and `Part:` says which: e.g. `accounts` has one on the
+server, and one on the browser.
+
+A state is named like a type: the project chooses the name, unique among the
+states of its domain and of the domains it depends on. A domain with one
+state usually names it after itself, or `State` at the top level, and puts it
+first.
+
+```
+## Accounts
+
+Part:
+- /common/technical/server
+
+State:
+- `users: set of /accounts/model/user`
+- `sessions: set of /accounts/model/session`
+
+## Kept session
+
+Part:
+- /common/technical/browser
+
+State:
+- `token: optional string`, that of the session it was given.
+```
+
+What a screen holds, e.g. a text being typed, is also data of its part, but
+is in the `View:` of `ui.md`: the model has only what outlives the screen, or
+follows a rule of the domain.
+
+A domain that stores nothing says so, in its first section:
 
 ```
 ## Time
@@ -17,10 +49,10 @@ Stores nothing.
 
 A domain without a `model.md` stores nothing and defines no type.
 
-The properties of `model.md` are invariants, each on a type. An
-invariant of a type is true of all its values, stored or flowing. An
-invariant of the state type is thus true of the state at all times,
-and may relate everything the domain stores.
+The properties of `model.md` are invariants, each on a type or on a state.
+An invariant of a type is true of all its values, stored or flowing. An
+invariant of a state is true of it at all times, and may relate everything
+the domain stores in one instance.
 
 ## Skeleton
 
@@ -42,7 +74,9 @@ Definitions:
 - [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
-The three others have another clause in place of `Fields:`:
+A state has `State:`, the same list, in place of `Fields:`, and `Part:`
+before it when the software has several parts. The three other types have
+another clause:
 
 - `Entity:`, the same list, for a product with an identity of its own;
 - `One of:`, for a sum, one of its variants:
@@ -57,7 +91,8 @@ Rules of the form:
   makes it obvious: then the type has no
   [description](README.md#descriptions), and a field's line ends
   after its type.
-- The clauses are in this order: one of `Fields:`,
+- `Fields:` is always the type of a value, never what is stored by itself.
+- The clauses are in this order: one of `State:`, `Fields:`,
   `Entity:`, `One of:` or `Subset of:`, then `Invariants:` and
   `Definitions:`, each only when needed.
 - A variant of a sum is a name, alone or with a type for its data, e.g.
@@ -96,6 +131,10 @@ fields change, and two with the same fields are still two.
   like another, with an invariant: no two entities have the same.
 - Once an entity is deleted, its identity may remain in other fields,
   but it has no fields to read.
+- An entity lives in the part whose state holds it. Any other type is a
+  value, and may be anywhere. On another part, a value of an entity type is a
+  copy: its identity, and its fields as they were when the message left. The
+  entity may have changed since, or be gone.
 
 The project chooses the life of its entities, e.g. deleted, archived or
 kept. When an entity can be deleted, the model says what becomes of each
@@ -119,7 +158,9 @@ change, as [operations.md](operations.md#cases) says.
 - An invariant of the state, or of an entity that exists, is true at all
   times. It reads one state alone, never a change from one to the next.
 - An invariant of a domain reads its state and those of the domains it
-  depends on.
+  depends on, in one instance of one part. What relates two parts, or two
+  instances, is no invariant: it can be the goal of a
+  [protocol](protocols.md).
 - An invariant is well-defined, as a [definition](README.md#definitions)
   is.
 - An invariant goes in the `Invariants:` clause of its type, with a tag.
@@ -140,10 +181,12 @@ The notation is the one of [README.md](README.md#grammar), as is `tag`.
 In `_model/`, each section is a file, its title in place of the heading.
 
 ```
-document    ::= state { section }
-state       ::= "## " <domain, or State at the top level>
-                ( "Stores nothing."
-                | fields [ invariants ] [ definitions ] )
+document    ::= ( "## " <name> "Stores nothing."
+                | state { state } ) { section }
+state       ::= "## " <name>
+                [ part ] stored [ invariants ] [ definitions ]
+part        ::= "Part:"        "- /common/technical/" <part>
+stored      ::= "State:"       field { field }
 section     ::= "## " <type name>
                 shape [ invariants ] [ definitions ]
 shape       ::= fields | entity | variants | subset
@@ -170,6 +213,9 @@ section-path
             ::= [ "/" <domain> ] "/model/" <section>
 ```
 
+- `part` is there when the software has several parts, and no two states of a
+  domain have the same.
+- A `state` may come after a `section`; first is best.
 - The `.` that ends a field or a variant is left out when it has no
   meaning.
 - The tag of a definition is the name of its signature.
@@ -237,11 +283,12 @@ item for each:
 
 ### State
 
-- **State:** the value of each field of the state type of every
-  domain, and, for each entity that exists, the value of each of its
-  fields.
+- **State** of an instance: the value of each field of the state that each
+  domain has on its part, and, for each entity that exists there, the value of
+  each of its fields. All the instances of a part have the same types, each
+  its own values. With one part, it is the state of the software.
 - A state is valid when every value in it is of its type and every
-  invariant holds. The software is always in a valid state.
+  invariant holds. Each instance is always in a valid state.
 
 ## Example
 
@@ -250,7 +297,7 @@ The model of a list of tasks:
 ```
 ## State
 
-Fields:
+State:
 - `users: set of /model/user`
 - `tasks: set of /model/task`
 

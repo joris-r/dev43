@@ -1,7 +1,7 @@
 # Room booking: api-cli
 
 Part:
-- /common/technical/command
+- /common/technical/server
 
 Default inputs:
 - `now`: the server's clock when the call arrives.

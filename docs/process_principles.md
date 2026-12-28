@@ -81,8 +81,9 @@ a choice, not an omission.
 The specification is the only artifact the human reviews, and agents
 derive tests and code from it without asking. So it is closed: the
 model declares all the data, with its meaning, types and invariants;
-the operations say all that may change it or be read from it; the UI
-gives every operation a trigger and every outcome a display.
+the operations say all that may change it or be read from it; the
+interfaces give every operation a trigger and every outcome a display or an
+answer.
 
 Each document has one role. The model says what holds in every state,
 the operations how the state changes and what may be read from it, the
@@ -110,13 +111,15 @@ live in the history.
 It is organized by domain, each holding its data and the operations
 that change it.
 
-Complex software runs as several parts, e.g. a server, a worker and a
-mobile application, each with its own interfaces. The parts are named
-where the technical choices are, and each interface belongs to one. The
-model and the operations hold whatever the parts: a rule stays true when
-its operation moves to another part or gains a new interface. Where a
-call goes from one part to another, it may get no answer, and the
-interface says what happens then.
+Complex software is distributed: several parts, e.g. a server and the
+pages open on it, each with its own data, that work together only by
+messages. The specification says where each piece of data is, so that this
+is not hidden: the model gives the state of each part, an operation acts on
+the state of one, at once, and an interface is the border of one. Between
+two parts, a message may be lost, late, or overtaken by another, and the
+interface says what happens then. Dev43 gives a place to study the algorithms that
+this makes hard; which to study, and how to solve them, belongs to the
+project.
 
 
 ### Tests as the guarantee

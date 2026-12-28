@@ -10,6 +10,9 @@ model it was written for.
 ```
 ## <Change>
 
+Part:
+- <part>
+
 After:
 - <path>
 
@@ -32,14 +35,17 @@ Cases:
 
 - One `##` section per migration, named after the change, e.g.
   `## Name lines`.
-- `After:`, `Earlier:`, then `Cases:`, in this order; `After:` on
-  every migration but the first of its domain.
+- `Part:`, `After:`, `Earlier:`, then `Cases:`, in this order; `After:` on
+  every migration but the first of its domain, `Part:` when the domain has
+  states on several [parts](technical.md#parts).
 
 ## Where it lives
 
 - In the folder of the `model.md` whose stored data it changes, only
   when that domain has a migration.
-- A migration changes only the stored data of its domain.
+- A migration changes only the stored data of its domain, in one instance of
+  one part. Each instance runs it for itself, when it is updated: until then
+  the others may still hold and send the earlier form.
 
 ## After
 
@@ -150,13 +156,13 @@ Cases:
 ## Grammar
 
 The notation is the one of [README.md](README.md#grammar), as is `tag`;
-`cases` and `effect` are those of
+`part`, `cases` and `effect` are those of
 [operations.md](operations.md#grammar). In `_migrations/`, each section
 is a file, its title in place of the heading.
 
 ```
 document    ::= { section }
-section     ::= "## " <change> [ after ] earlier cases
+section     ::= "## " <change> [ part ] [ after ] earlier cases
 after       ::= "After:"       { "- " migration-path }
 earlier     ::= "Earlier:"     { "- " <difference> }
 

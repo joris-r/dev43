@@ -16,7 +16,7 @@ On:
 - click on ./confirm
 
 Does:
-- runs /bookings/operations/cancel with `booking` from `booking`
+- calls /api-http/cancel with `booking` from `booking`
 
 Outcomes:
 - [cancelled]
@@ -30,7 +30,7 @@ Outcomes:
 
 No answer:
 - [lost]
-  - ./message shows "The booking cannot be cancelled now. Try again."
+  - ./message shows "No answer from the server. Try again."
 
 ## keep-click
 

@@ -34,9 +34,11 @@ On:
 - every 60 seconds
 - close of ./form
 - close of ./dialog
+- /ui/dialog-booking/book-click/lost
+- /ui/dialog-cancel/confirm-click/lost
 
 Does:
-- runs /bookings/operations/show-day
+- calls /api-http/show-day
 
 Outcomes:
 - [day]
