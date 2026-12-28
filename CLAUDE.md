@@ -55,6 +55,22 @@ Each piece of work follows three steps:
    offer to go through them one by one. The word `next` ends it and
    approves the commit. Leave pushing to the human.
 
+## Splitting the work
+
+The documents are long: reading the whole repository takes about 200k
+tokens, and each request sends again all that was read. When possible:
+
+- During Exploration, propose to split a large change into passes, one
+  session and one commit each, by what each must read, e.g.:
+  1. `docs/specification/` and the examples;
+  2. `scripts/check.py` with its tests;
+  3. the skills and the step of `dev43:migrate`.
+- End a pass by writing what the next one needs in the README of the
+  feature, under `Next`, so that it starts after a `/clear`.
+- Find the place with `grep`, then read only that section, above all in
+  `scripts/check.py` and `tests/test_check.py`. Print only the end of a
+  long output.
+
 ## Releases
 
 Release only when the human asks. A release:
