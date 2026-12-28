@@ -16,7 +16,8 @@ Below, docs/ and docs_future/ name these folders.
                                   [model] [definitions] [operations]
                                   [interfaces] [contents] [documents]
                                   [technical] [security] [scenarios]
-                                  [performance] [migrations] [local-names]
+                                  [performance] [migrations] [protocols]
+                                  [local-names]
                                   [outline] [not-testable] [open];
                                   [reach] as a notice
   check.py tests [<file or dir>...] [coverage]
@@ -98,23 +99,25 @@ GENERAL = "general"   # the segment of the anonymous section in a path
 # slot lists its words, one of them at most.
 CLAUSES = {
     "readme": ([["Non-goals"], ["Depends on"], ["Documents"]], None),
-    "model": ([], [["Fields", "Entity", "One of", "Subset of"], ["Invariants"], ["Definitions"]]),
-    "operations": ([["Initial state"]], [["Refines"], ["Inputs"], ["Definitions"], ["Cases"]]),
-    "migrations": ([], [["After"], ["Earlier"], ["Cases"]]),
+    "model": ([], [["Part"], ["State", "Fields", "Entity", "One of", "Subset of"], ["Invariants"], ["Definitions"]]),
+    "operations": ([["Part", "Default part"], ["Initial state"]],
+                   [["Part"], ["Refines"], ["Inputs"], ["Definitions"], ["Cases"]]),
+    "migrations": ([], [["Part"], ["After"], ["Earlier"], ["Cases"]]),
     "ui": ([["Part"], ["Default inputs"], ["Rules"], ["Default outcomes"], ["Default no answer"]],
            [["Route", "Given"], ["Text"], ["View"], ["Rules"]]),
     "api": ([["Part"], ["Default inputs"], ["Format"], ["Invalid"], ["Default failure"], ["Default answers"]],
             [["Call", "Trigger"], ["Runs"], ["With"], ["Invalid"], ["Failure"], ["Answers"]]),
     "outbound": ([["Part"], ["Format"], ["Default failure"], ["Default delivery"]],
                  [["After", "For"], ["For each"], ["Request"], ["Answers"], ["Failure"], ["Delivery"]]),
+    "protocols": ([], [["Goal"], ["How"], ["Breaks"]]),
     "contents": ([["Constraints"]], [["Goal"], ["Constraints"]]),
     "design": ([["Look"]], None),
     "scenarios": ([], [["Plays"], ["Start"], ["Steps"]]),
-    "technical": ([["Stack"], ["Architecture"], ["Runs on"], ["Conventions"], ["Test levels"], ["Test budget"],
+    "technical": ([["Stack"], ["Architecture"], ["Channels"], ["Conventions"], ["Test levels"], ["Test budget"],
                    ["Test rules"], ["Checks"]],
-                  [["Stack"], ["Conventions"]]),
+                  [["Instances"], ["Stack"], ["Conventions"]]),
     "security": ([["Assets"], ["Actors"], ["Trust"]], [["Exposes"], ["Threats"]]),
-    "performance": ([["Sizes"], ["Measured"], ["Response times"]], None),
+    "performance": ([["Sizes"], ["Load"], ["Measured"], ["Response times"]], None),
 }
 # The README.md of a folder of one kind, the map of its sections.
 MAP_CLAUSES = ([["Sections"]], None)
@@ -166,7 +169,7 @@ CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
 CALLED = re.compile(r"([^\W\d_][\w-]*)\(")
 FIELDS = re.compile(r"(?:\.[^\W\d_][\w-]*)*$")
 # The documents that define or call definitions.
-DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "security", "performance"}
+DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "protocols", "security", "performance"}
 # The shapes of an increment of an outline that does not change docs/.
 NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|fix|migrate)`")
 # The changes a migration makes, each naming the path it replaces.
@@ -919,7 +922,7 @@ class Index:
         self.types = []      # (path, origin): a path used as a type
         self.plays = []      # (scenario path, threat path, origin)
         self.parts = {}      # document of an interface -> [(path, origin)] of its Part:
-        self.run_events = {}  # ui base -> the paths of its events that run an operation
+        self.run_events = {}  # ui base -> the paths of its events that run or call something
         self.shared = {}     # ui base -> the tags of its Default outcomes: and Default no answer:
         self.follows = set() # (path, origin) of the triggers of its events
         for rel, lines in tree.items():
@@ -931,7 +934,7 @@ class Index:
             self.parse(rel, domain, kind, base, lines)
         for d in self.domains:
             self.targets.add("/" + d)
-        # a default outcome of ui.md is cited per run too
+        # a default outcome of ui.md is cited per run or call too
         for ui, events in self.run_events.items():
             for event in events:
                 self.targets |= {event + "/" + tag for d in (ui, common_of(ui)) for tag in self.shared.get(d, ())}
@@ -1011,7 +1014,7 @@ class Index:
                 # in the anonymous section of ui.md, ./ is the section that ran
                 for c in RELATIVE.findall(plain):
                     self.cites.append((sec_path + c[1:], origin, rel))
-            if parent and clause == "Does" and RUN.search(plain):
+            if parent and clause == "Does" and (RUN.search(plain) or CALLS.search(plain)):
                 self.run_events.setdefault(ui, set()).add(sec_path + "/" + parent)
             m = TAG.match(text)
             if conditions.inside(text):
@@ -1333,7 +1336,7 @@ def check_depends(index):
 def check_reach(index):
     """A notice: the operations no interface runs, no `Effect:` line runs
     and no operation refines. A refinement runs with the operation it
-    refines."""
+    refines. And the calls only the parts make, which none makes."""
     interfaces = ("ui", "api")
     if not any(doc_parts(rel)[1] in interfaces for rel in index.tree):
         return
@@ -1359,6 +1362,11 @@ def check_reach(index):
             notices.append(("reach", origin[0], origin[1],
                             f"{path} is run by no ui.md or api.md, by no Effect: line, "
                             "and refined by no operation"))
+    made = {c for c, origin, rel in index.cites
+            if doc_parts(rel)[1] in ("ui", "outbound") and (c, origin) not in index.follows}
+    for path, call in api_calls(interface_sections(index.tree)).items():
+        if call.internal and path not in made:
+            notices.append(("reach", *call.sec.origin, f"{path} has no Call: nor Trigger:, and no part makes it"))
 
 
 class Operation:
@@ -1371,6 +1379,8 @@ class Operation:
         self.earlier = None     # origin of its Earlier: line, in migrations.md
         self.after = []         # (path, origin) of its After: line, in migrations.md
         self.labels = []        # (label, origin)
+        self.parts = []         # (path, origin) of its own Part:
+        self.lines = []         # every line of its section
 
 
 class Case:
@@ -1402,6 +1412,7 @@ def parse_operations(tree, document="operations"):
             if sec.general:
                 continue
             op = Operation(domain, sec.name, sec.path, sec.origin)
+            op.parts, op.lines = part_items(sec), sec.lines
             ops[op.path] = op
             for word, origin, body in sec.clauses:
                 op.labels.append((word, origin))
@@ -1505,6 +1516,7 @@ def check_operations(index):
                 if not partial:
                     report("operations", case.origin, f"{op.path}/{slug(case.tag)}: unspecified only in "
                            "partial mode, the last Dev43-Specification trailer partial")
+    check_operation_parts(index, ops)
     for op in ops.values():
         if not op.refines or op.refines[0] not in ops:
             continue
@@ -1542,6 +1554,80 @@ def check_operations(index):
             report("operations", case.origin, f"{op.path}: {case.cited} is not the next case of {base.path}")
 
 
+def part_items(sec, word="Part"):
+    """The (path, origin) of the items of Part: or Default part:."""
+    return [(c, o) for t, o in sec.clause(word) for c in CITE.findall(t)]
+
+
+def operation_homes(index, ops):
+    """Each operation -> the parts it is on: its own Part:, else that of
+    the anonymous section of its document, or its default."""
+    whole = {}   # document -> its parts
+    for (document, _), secs in interface_sections(index.tree, {"operations"}).items():
+        whole[document] = {c for s in secs if s.general for w in ("Part", "Default part") for c, _ in part_items(s, w)}
+    homes = {path: {c for c, _ in op.parts} or whole.get(path.rpartition("/")[0], set()) for path, op in ops.items()}
+    return {path: home for path, home in homes.items() if home}
+
+
+def model_states(index):
+    """domain -> its states, the sections of its model with State:."""
+    return {doc_parts(secs[0].rel)[0]: [s for s in secs if s.has("State")]
+            for secs in interface_sections(index.tree, {"model"}).values()}
+
+
+def check_operation_parts(index, ops):
+    """With several parts: each operations.md has Part: or Default part:,
+    and an operation its own only when it is on another; an operation
+    names only the states of its part, none when it has several; those of
+    one transition are on the same part."""
+    if not software_parts(index):
+        return
+    defaults = {}   # document -> its Default part:, None without one
+    for (document, _), secs in interface_sections(index.tree, {"operations"}).items():
+        general = next((s for s in secs if s.general), None)
+        default = part_items(general, "Default part") if general else []
+        defaults[document] = {c for c, _ in default} or None
+        if not default and not (general and part_items(general)):
+            report("operations", (general or secs[0]).origin, f"{document}: with several parts, it has Part:, or "
+                   "Default part: when some operations are on another")
+        if len(default) > 1:
+            report("operations", default[1][1], f"{document}: Default part: names one part")
+    for path, op in ops.items():
+        default = defaults.get(path.rpartition("/")[0])
+        if op.parts and not default:
+            report("operations", op.parts[0][1], f"{path}: an operation has its Part: only when the document has "
+                   "Default part:")
+        elif op.parts and {c for c, _ in op.parts} == default:
+            report("operations", op.parts[0][1], f"{path}: its Part: is the default one")
+    homes, states = operation_homes(index, ops), model_states(index)
+    for path, home in homes.items():
+        op, named = ops[path], {}   # state -> origin of its first use
+        for domain in dict.fromkeys([op.domain, *(index.deps(op.domain) if op.domain else states)]):
+            for state in states.get(domain, []):
+                name = slug(state.name)
+                fields = {m.group(1) for t, _ in clause_items(state.clause("State"))
+                          if (m := re.match(r"[-*]\s+`([\w-]+):", t))}
+                for code, origin in code_spans(op.lines) if name not in map(slug, op.inputs) else []:
+                    if any(m.group(1) in fields for m in
+                           re.finditer(rf"(?<![\w.<>/-]){re.escape(name)}\.([\w-]+)", code)):
+                        named.setdefault(state, origin)
+        for state, origin in named.items():
+            on = {c for c, _ in part_items(state)}
+            if len(home) > 1:
+                report("operations", origin, f"{path} names the state {state.path}: an operation on several parts "
+                       "uses no state")
+            elif on and on != home:
+                report("operations", origin, f"{path} is on {', '.join(sorted(home))}, and the state {state.path} "
+                       f"on {', '.join(sorted(on))}: an operation uses the state of its own part")
+    together = [(own, path, origin) for _, path, own, origin in index.refines]
+    together += [(op.path, m.group(1).rstrip(".,;"), case.origin) for op in ops.values() for case in op.cases
+                 for text in [case.head] + case.items for m in RUNS.finditer(text)]
+    for own, path, origin in together:
+        if own in homes and path in homes and homes[own] != homes[path]:
+            report("operations", origin, f"{own} is on {', '.join(sorted(homes[own]))}, and {path} on "
+                   f"{', '.join(sorted(homes[path]))}: operations of the same transition are on the same part")
+
+
 def check_migrations(index):
     """The form of migrations.md: next to a model.md; each migration
     After:, then Earlier:, then Cases: in the form of operations.md,
@@ -1562,9 +1648,12 @@ def check_migrations(index):
                 for name, _ in calls(code)[:1]:
                     report("migrations", origin, f"{sec.path}: a migration calls no definition, not `{name}(...)`; "
                            "write out the rule")
-    migs = parse_operations(index.tree, "migrations")
+    migs, states = parse_operations(index.tree, "migrations"), model_states(index)
     for mig in migs.values():
         check_case_form(mig, "migrations")
+        if not mig.parts and len({c for s in states.get(mig.domain, []) for c, _ in part_items(s)}) > 1:
+            report("migrations", mig.origin, f"{mig.path}: /{mig.domain} has states on several parts: a migration "
+                   "has Part:, the one whose data it changes")
         order = [name for name, _ in mig.labels]
         if "Earlier" not in order:
             report("migrations", mig.origin, f"{mig.path} has no Earlier:")
@@ -1618,6 +1707,7 @@ def check_migrations(index):
 # Interfaces: ui.md, api.md and outbound.md, each a file or a folder
 
 RUN = re.compile(r"\b[Rr]uns\s+(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
+CALLS = re.compile(r"\b[Cc]alls\s+(/[a-z0-9][a-z0-9/-]*[a-z0-9])")
 ITEM_HEAD = re.compile(r"^(?:[-*]|\d+(?:\.\d+)*\.)\s+")
 LEAD_TAG = re.compile(r"^\[!?([^\W_][\w:-]*)\]")
 LEAD_SPACE = re.compile(r"\s*")
@@ -1787,17 +1877,70 @@ def raised(secs):
     return out
 
 
+class ApiCall:
+    """A call of an api.md: its section, the operation it runs, the
+    inputs it gives itself, by Default inputs: or With:, and whether only
+    the parts of the software make it, without Call: nor Trigger:."""
+    def __init__(self, sec, document, given):
+        self.sec, self.document = sec, document
+        self.runs = next((p for t, _ in sec.clause("Runs") for p in PATH.findall(t)), None)
+        self.given = given | {slug(m.group(1)) for it in items(sec.clause("With"))
+                              if it.indent == 0 and (m := NAMED_INPUT.match(it.text))}
+        self.internal = not (sec.has("Call") or sec.has("Trigger"))
+
+
+def api_calls(all_secs):
+    """The calls of every api.md that run an operation, by path."""
+    return {sec.path: call for (document, kind), secs in all_secs.items() if kind == "api"
+            for given in [general_of(secs)[1]] for sec in secs if not sec.general
+            for call in [ApiCall(sec, document, given)] if call.runs}
+
+
+class Border:
+    """What an interface may run and call: the operations of its own
+    part, and the calls of the others."""
+    def __init__(self, document, parts, ops, homes, calls):
+        self.document, self.parts = document, parts   # parts: document -> its part
+        self.ops, self.homes, self.calls = ops, homes, calls
+
+    def far(self, path):
+        """The parts of an operation that is not on the part of the interface, else None."""
+        own, home = self.parts.get(self.document), self.homes.get(path)
+        return home if own and home and own not in home else None
+
+    def check_run(self, name, path, origin):
+        if self.far(path):
+            report("interfaces", origin, f"{name}: {path} is on {', '.join(sorted(self.far(path)))}: an interface "
+                   "runs the operations of its own part, and calls the api.md of another")
+
+    def called(self, name, path, origin):
+        """The call at path, of another part, or None once reported."""
+        call = self.calls.get(path)
+        if not call:
+            report("interfaces", origin, f"{name}: {path} is no call of an api.md that runs an operation")
+        elif self.parts.get(self.document) == self.parts.get(call.document):
+            report("interfaces", origin, f"{name}: {path} is a call of its own part: it runs {call.runs}")
+        return call
+
+    def cases(self, path):
+        """The operation whose cases answer a run or a call, or None."""
+        return self.ops.get(self.calls[path].runs if path in self.calls else path)
+
+
 BOUND = re.compile(r"`([\w-]+)`\s+from\b")
 ELEMENT = re.compile(r"\./([a-z0-9][a-z0-9-]*)")
 OUTCOME = re.compile(r"^(?:\./[a-z0-9-]+/[a-z0-9-]+|/\S+)$")
 EVENT_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-# A trigger or an item of Runs on: naming an operation: `/tasks/operations/add: added`
+# A trigger naming a call or an operation: `/tasks/api/add: added`
 NAMED_OPERATION = re.compile(r"^(/\S+):\s+(.+)$")
 ANY_ANSWER = "any answer or none"
+# A trigger from another part, by the path of its send.
+MESSAGE = re.compile(r"^message\s+(/\S+)$")
 
 
-def check_ui_section(sec, ops, general_tags, general_inputs, raises, remote):
-    """remote: the operations whose runs need No answer: of their own."""
+def check_ui_section(sec, border, general_tags, general_inputs, raises, default_no_answer, sends):
+    """default_no_answer: whether the calls have a default; sends: the
+    paths of the sends of outbound.md."""
     if not UI_KIND.match(sec.name):
         report("interfaces", sec.origin, f'section "{sec.name}" is Page <name>, Dialog <name> '
                "or Component <name>")
@@ -1819,17 +1962,18 @@ def check_ui_section(sec, ops, general_tags, general_inputs, raises, remote):
             if known:
                 holding[t] = max(known, key=len)
     for event in sec.events:
-        check_ui_event(sec, event, ops, general_tags,
-                       sources | general_inputs, elements, dialogs, holding, raises, remote)
+        check_ui_event(sec, event, border, general_tags, sources | general_inputs, elements, dialogs, holding,
+                       raises, default_no_answer, sends)
     for it in items(sec.lines):
         text = QUOTED.sub("", INLINE_CODE.sub("", it.text))
         for raw in CITED_TAG.findall(text):
             report("interfaces", it.origin, f"[{raw}]: brackets only define a tag; cite it by its path")
 
 
-def check_ui_event(sec, event, ops, general_tags, sources, elements, dialogs, holding, raises, remote):
+def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs, holding, raises,
+                   default_no_answer, sends):
     """An event: On:, its triggers; Does:, what it does; the outcomes of
-    its run under Invalid:, Outcomes: and No answer:."""
+    its call or its run under Invalid:, Outcomes: and No answer:."""
     name = event.path
     if not EVENT_NAME.fullmatch(event.name):
         report("interfaces", event.origin, f"{name}: the heading of an event is the last segment of its path, "
@@ -1841,28 +1985,39 @@ def check_ui_event(sec, event, ops, general_tags, sources, elements, dialogs, ho
     does = [b for b in items(event.clause("Does")) if b.indent is not None]
     clauses = {c: [b for b in items(event.clause(c)) if b.indent is not None]
                for c in OUTCOME_CLAUSES if event.has(c)}   # clause -> its outcomes
-    listed, followed = set(), []   # the values raised; (operation, origin) of the triggers
+    listed, followed = set(), []   # the values raised; (call or operation, origin) of the triggers
     for it in items(event.clause("On")):
         t = it.text.rstrip(";.").strip()
         m = NAMED_OPERATION.match(t)
-        if m and m.group(1) in ops:
+        op = m and border.cases(m.group(1))
+        if op:
             followed.append((m.group(1), it.origin))
-            tags = {slug(c.tag) for c in ops[m.group(1)].cases}
+            if m.group(1) in border.calls:
+                border.called(name, m.group(1), it.origin)
+            elif border.far(m.group(1)):
+                report("interfaces", it.origin, f"{name}: {m.group(1)} is on another part: a trigger gives the "
+                       "call of its api.md")
+            tags = {slug(c.tag) for c in op.cases}
             for tag in [] if m.group(2) == ANY_ANSWER else re.split(r"\s*,\s*", m.group(2)):
                 if tag not in tags:
-                    report("interfaces", it.origin, f"{name}: {tag} is no case of {m.group(1)}; a trigger gives "
+                    report("interfaces", it.origin, f"{name}: {tag} is no case of {op.path}; a trigger gives "
                            f"cases of the operation, or `{ANY_ANSWER}`")
             continue
-        if m or t in ops:
-            report("interfaces", it.origin, f'{name}: trigger "{t}" is not `<operation>: <case>, <case>` or '
-                   f"`<operation>: {ANY_ANSWER}`")
+        if m or t in border.ops or t in border.calls:
+            report("interfaces", it.origin, f'{name}: trigger "{t}" is not `<call or operation>: <case>, <case>` or '
+                   f"`<call or operation>: {ANY_ANSWER}`")
+            continue
+        m = MESSAGE.match(t)
+        if m:
+            if m.group(1) not in sends:
+                report("interfaces", it.origin, f"{name}: {m.group(1)} is no send of an outbound.md")
             continue
         if t in ("arrival", "start") or t.startswith("every ") or OUTCOME.match(t):
             continue
         e = ELEMENT.search(t)
         if not e:
             report("interfaces", it.origin, f'{name}: trigger "{t}" is arrival, start, every <duration>, '
-                   "an action on ./<element>, an outcome, or an operation and its cases")
+                   "an action on ./<element>, an outcome, a call or an operation and its cases, or a message")
             continue
         el = e.group(1)
         if el not in elements:
@@ -1873,17 +2028,21 @@ def check_ui_event(sec, event, ops, general_tags, sources, elements, dialogs, ho
             listed |= raises.get(holding.get(el), {}).get(tag_slug(t.split()[0]), set())
     run = None
     for b in does:
-        r = RUN.search(b.text)
-        if r:
+        for r in [*RUN.finditer(b.text), *CALLS.finditer(b.text)]:
             if run:
-                report("interfaces", b.origin, f"{name}: an event runs at most one operation; a "
-                       "follow-up runs the next")
+                report("interfaces", b.origin, f"{name}: an event makes at most one call or run; a "
+                       "follow-up makes the next")
             run = r.group(1)
             listed |= {slug(x) for x in BOUND.findall(b.text)}
+            if r.re is RUN:
+                border.check_run(name, run, b.origin)
+            else:
+                border.called(name, run, b.origin)
         check_closes(name, sec, b, dialogs)
     for path, origin in followed:
         if path == run:
-            report("interfaces", origin, f"{name}: runs {path}, which triggers it: each answer would send it again")
+            report("interfaces", origin, f"{name}: {path} triggers it, and it makes it: each answer would send "
+                   "it again")
     present = {}       # clause -> {tag: origin}
     conditions = {}    # tag of Invalid: -> what follows it on its line
     for c, outs in clauses.items():
@@ -1897,8 +2056,8 @@ def check_ui_event(sec, event, ops, general_tags, sources, elements, dialogs, ho
                         conditions[tag_slug(r)] = b.text
                 groups.append((b, []))
             elif b.indent > level:
-                if RUN.search(b.text):
-                    report("interfaces", b.origin, f"{name}: an outcome runs no operation: a follow-up does")
+                if RUN.search(b.text) or CALLS.search(b.text):
+                    report("interfaces", b.origin, f"{name}: an outcome calls and runs nothing: a follow-up does")
                 if groups:
                     groups[-1][1].append(b)
                 check_closes(name, sec, b, dialogs)
@@ -1910,15 +2069,16 @@ def check_ui_event(sec, event, ops, general_tags, sources, elements, dialogs, ho
     at_clause = {w: o for w, o, _ in event.clauses}
     if clauses and not run:
         word = next(iter(clauses))
-        report("interfaces", at_clause[word], f"{name}: {word}: follows an event that runs an operation")
+        report("interfaces", at_clause[word], f"{name}: {word}: follows an event that calls or runs something")
     if len(present.get("No answer", {})) > 1:
         report("interfaces", at_clause["No answer"], f"{name}: No answer: holds one outcome")
-    if run in remote and "No answer" not in present:
-        report("interfaces", event.origin, f"{name}: {run} runs on another part: its run has No answer:, "
-               "its own or a default")
-    if run not in ops:
+    call = border.calls.get(run)
+    if call and not default_no_answer and "No answer" not in present:
+        report("interfaces", event.origin, f"{name}: a call has No answer:, its own or a default")
+    op = border.cases(run)
+    if not op:
         return
-    op = ops[run]
+    given = call.given if call else set()
     for tag, at in present.get("Invalid", {}).items():
         if tag in {slug(n) for n in op.inputs}:
             if conditions[tag]:
@@ -1930,9 +2090,10 @@ def check_ui_event(sec, event, ops, general_tags, sources, elements, dialogs, ho
     answers(lambda tag: f"{name}/{tag}", event.origin, present.get("Outcomes", {}),
             contents(clauses.get("Outcomes", [])), [op], general_tags)
     for n in op.inputs:
-        if slug(n) not in sources | listed:
+        if slug(n) not in sources | listed | given:
             report("interfaces", event.origin, f"{name}: input {n} of {run} has no source: an element, "
-                   "a given value, a value of the route, a raised value, Default inputs: or with")
+                   "a given value, a value of the route, a raised value, Default inputs: or with"
+                   + (", nor does the call give it" if call else ""))
 
 
 CLOSES = re.compile(r"^closes\b(.*)$")
@@ -1970,10 +2131,14 @@ def check_refusals(sec):
             report("interfaces", sec.origin, f"{sec.path}: {word}: holds one tagged item")
 
 
-def check_api_section(sec, ops, general_tags, default_failure, remote):
-    """default_failure: whether the calls have a default; remote: the
-    operations whose calls need a Failure: of their own."""
-    if not (sec.has("Call") or sec.has("Trigger")):
+def check_api_section(sec, border, general_tags, default_failure, several):
+    """default_failure: whether the calls have a default; several:
+    whether the software has several parts, which may call each other."""
+    internal = several and sec.has("Runs") and not (sec.has("Call") or sec.has("Trigger"))
+    if internal and sec.has("Answers"):
+        report("interfaces", sec.origin, f"{sec.path}: a call without Call: nor Trigger:, which only the parts "
+               "make, has no Answers:")
+    if not (internal or sec.has("Call") or sec.has("Trigger")):
         report("interfaces", sec.origin, f"{sec.path}: a call starts with Call:, or Trigger: for a call "
                "by the system")
     if not (sec.has("Failure") or default_failure) and any(
@@ -1988,15 +2153,14 @@ def check_api_section(sec, ops, general_tags, default_failure, remote):
             report("interfaces", sec.origin, f"{sec.path}: a call has Runs:, the operation it runs, or "
                    "is a static file, with only Call: and one answer")
         return
-    if sec.has("Trigger") and not tagged(sec.clause("Trigger")):
-        report("interfaces", sec.origin, f"{sec.path}: the trigger of a call by the system is tagged")
-    if runs[0] in remote and not sec.has("Failure"):
-        report("interfaces", sec.origin, f"{sec.path}: {runs[0]} runs on another part: its call has "
-               "Failure:, its own or a default")
-    if runs[0] not in ops:
+    for it in items(sec.clause("Trigger")):
+        if it.indent == 0 and not it.raw:
+            report("interfaces", it.origin, f"{sec.path}: the trigger of a call by the system is tagged")
+    border.check_run(sec.path, runs[0], sec.origin)
+    if runs[0] not in border.ops or internal:
         return
     answers(lambda tag: f"{sec.path}/{tag}", sec.origin, tagged(sec.clause("Answers")),
-            contents(items(sec.clause("Answers"))), [ops[runs[0]]], general_tags)
+            contents(items(sec.clause("Answers"))), [border.ops[runs[0]]], general_tags)
 
 
 def check_send_clauses(sec, default_failure):
@@ -2016,9 +2180,14 @@ def check_send_clauses(sec, default_failure):
         report("interfaces", sec.origin, f"{sec.path}: a call has Failure:, its one tagged item")
 
 
-def check_outbound_section(sec, ops):
+# An input a call to another part is given: "`order` from `order.id`", or "`product`"
+BINDING = re.compile(r"`([\w-]+)`(?:\s+from\s+(?:`[^`]*`|[^,`])+)?")
+
+
+def check_outbound_section(sec, border):
     """A send follows cases of operations; no call runs an operation; a
-    call has its request."""
+    call has its request, which may call another part."""
+    ops = border.ops
     for it in items(sec.lines):
         if RUN.search(it.text):
             report("interfaces", it.origin, f"{sec.path}: outbound.md runs no operation: an answer "
@@ -2030,6 +2199,17 @@ def check_outbound_section(sec, ops):
                 report("interfaces", origin, f"{sec.path}: After: cites {path}, no case of an operation")
     if not tagged(sec.clause("Request")):
         report("interfaces", sec.origin, f"{sec.path}: a call has Request:, its one tagged item")
+    for it in items(sec.clause("Request")):
+        m = CALLS.match(it.text)
+        call = m and border.called(sec.path, m.group(1), it.origin)
+        if not call or call.runs not in ops:
+            continue
+        bound = {slug(n) for n in BINDING.findall(it.text[m.end():])}
+        for n in ops[call.runs].inputs:
+            if slug(n) not in bound | call.given:
+                report("interfaces", it.origin, f"{sec.path}: input {n} of {m.group(1)} is given neither by the "
+                       "request nor by the call")
+        answers(lambda tag: f"{sec.path}/{tag}", sec.origin, tagged(sec.clause("Answers")), {}, [ops[call.runs]], {})
 
 
 def check_interfaces(index):
@@ -2037,7 +2217,9 @@ def check_interfaces(index):
     answering each case of the operations they run."""
     ops = parse_operations(index.tree)
     all_secs = interface_sections(index.tree)
-    homes = op_homes(ops, placements(index))
+    calls, homes, several = api_calls(all_secs), operation_homes(index, ops), bool(software_parts(index))
+    parts = {document: found[0][0] for document, found in index.parts.items() if found}
+    sends = {s.path for (_, kind), secs in all_secs.items() if kind == "outbound" for s in secs if s.has("After")}
     for (document, kind), secs in all_secs.items():
         general_tags, general_inputs = general_of(secs)
         # the defaults of common, unless the document gives its own; not its inputs
@@ -2046,11 +2228,7 @@ def check_interfaces(index):
         raises = raised(secs) if kind == "ui" else {}
         defaults = {word: default_texts(secs, word) or default_texts(common, word)
                     for word in ("Failure", "Delivery", "No answer")}
-        # an operation its own part does not run may give no answer
-        own = [c for c, _ in index.parts.get(document, [])]
-        remote = {p for p, home in homes.items() if own and own[0] not in home}
-        if defaults["Failure"] or defaults["No answer"]:
-            remote = set()
+        border = Border(document, parts, ops, homes, calls)
         for sec in secs:
             if kind == "api":
                 check_refusals(sec)
@@ -2067,11 +2245,11 @@ def check_interfaces(index):
                 for s in [sec, *sec.events] if kind != "outbound" or sec.has("After") else []:
                     check_replaces(s, word, default)
             if kind == "ui":
-                check_ui_section(sec, ops, general_tags, general_inputs, raises, remote)
+                check_ui_section(sec, border, general_tags, general_inputs, raises, bool(defaults["No answer"]), sends)
             elif kind == "api":
-                check_api_section(sec, ops, general_tags, bool(defaults["Failure"]), remote)
+                check_api_section(sec, border, general_tags, bool(defaults["Failure"]), several)
             else:
-                check_outbound_section(sec, ops)
+                check_outbound_section(sec, border)
     uis = [s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs]
     check_holders([s for s in uis if not s.general])
     check_routes(uis)
@@ -2208,57 +2386,29 @@ def software_parts(index):
             if document == TECHNICAL for s in secs if not s.general}
 
 
-def placements(index):
-    """The items of Runs on: of each technical.md: [(domain, the
-    operation it names or None, its parts, origin)]."""
-    out = []
-    for rel, lines in sorted(index.tree.items()):
-        domain, kind, _ = doc_parts(rel)
-        if kind != "technical":
-            continue
-        for sec in doc_sections(rel, lines):
-            for it in items(sec.clause("Runs on")):
-                m = NAMED_OPERATION.match(it.text)
-                out.append((domain, m and m.group(1), CITE.findall(m.group(2) if m else it.text), it.origin))
-    return out
-
-
-def op_homes(ops, placed):
-    """Each operation placed on a part -> its parts: those of the item
-    naming it, else those of its domain."""
-    out = {}
-    for path, op in ops.items():
-        named = {p for _, name, parts, _ in placed if name == path for p in parts}
-        whole = {p for domain, name, parts, _ in placed if name is None and domain == op.domain for p in parts}
-        if named or whole:
-            out[path] = named or whole
-    return out
-
-
 def check_technical(index):
     """Each technical.md: its tags, and in common its clauses and the
-    parts; that of a domain or of the top level says where its operations
-    run, and its conventions."""
+    parts; that of a domain or of the top level has only its conventions."""
     parts = software_parts(index)
     for (document, _), secs in interface_sections(index.tree, {"technical"}).items():
         for sec in secs:
-            citable = {o for word in ("Stack", "Conventions") for _, o in sec.clause(word)}
+            citable = {o for word in ("Stack", "Channels", "Conventions") for _, o in sec.clause(word)}
             for text, origin in sec.lines:
                 m = TAG.match(text)
                 if m and not m.group(1):
                     report("technical", origin, f"[{m.group(2)}]: a tag of technical.md starts with !")
                 elif m and origin not in citable:
                     report("technical", origin, f"[!{m.group(2)}]: a tag is under Conventions:, a rule of the "
-                           "code, or Stack:, a fact of the environment")
+                           "code, Stack: or Channels:, a fact of the environment")
         if document != TECHNICAL:
             for sec in secs:
                 if not sec.general:
                     report("technical", sec.origin, f"{sec.path}: a part is in the technical.md of {COMMON}")
                     continue
                 for word, origin, _ in sec.clauses:
-                    if word not in ("Runs on", "Conventions"):
+                    if word != "Conventions":
                         report("technical", origin, f"{document}: {word}: is in the technical.md of {COMMON}; "
-                               "any other has only Runs on: and Conventions:")
+                               "any other has only Conventions:")
             continue
         general = next((s for s in secs if s.general), None)
         lines = index.tree[(general or secs[0]).rel]
@@ -2274,60 +2424,35 @@ def check_technical(index):
             report("technical", origin, f"{document} has no Stack:, in the anonymous section or in every part")
         if has("Checks") and not any(FULL_CHECK.match(t) for t, _ in general.clause("Checks")):
             report("technical", origin, f"{document}: Checks: has no Full: item")
-        if parts and not has("Architecture"):
-            report("technical", origin, f"{document} has no Architecture:, how its parts talk")
+        if len(parts) == 1 and not has("Channels"):
+            report("technical", origin, f"{document}: software in one part has no section for it, unless its "
+                   "instances exchange messages, over Channels:")
+        for need in ("Architecture", "Channels") if len(parts) > 1 or parts and has("Channels") else ():
+            if not has(need):
+                report("technical", origin, f"{document} has no {need}:, with several parts")
     check_parts(index, parts)
 
 
 def check_parts(index, parts):
-    """With several parts: each has its description, each operation runs on
-    one or more, the same as those of its transition, and each interface
-    is of one. With one part, nothing names it."""
+    """With parts: each has its description and its instances, and each
+    interface is of one, but one of common that holds only defaults.
+    Without, nothing names one."""
     for path, sec in parts.items():
-        if len(parts) == 1:
-            report("technical", sec.origin, f"{path}: software in one part has no section for it")
         if not sec.prose:
-            report("technical", sec.origin, f"{path}: a part has a description, what it is for")
-    ops = parse_operations(index.tree)
-    placed, seen = placements(index), set()
-    for domain, name, on, origin in placed:
-        if not parts:
-            report("technical", origin, "Runs on: is for software in several parts")
-            continue
-        if not on or (name is None and len(on) != 1):
-            report("technical", origin, "an item of Runs on: is the path of a part, or "
-                   "<operation>: <part>, <part>")
-        if name and (name not in ops or ops[name].domain != domain):
-            report("technical", origin, f"{name}: Runs on: names an operation of its own domain")
-        for key in [name] if name else [(domain, p) for p in on]:
-            if key in seen:
-                report("technical", origin, f"{name or on[0]}: twice under Runs on:")
-            seen.add(key)
-        for p in on:
-            if p in index.targets and p not in parts:
-                report("technical", origin, f"{p} is no part of technical.md")
-    homes = op_homes(ops, placed)
-    if parts:
-        for path, op in sorted(ops.items()):
-            if path not in homes:
-                report("technical", op.origin, f"{path}: no Runs on: of the technical.md of its domain, or of "
-                       "the top level for its own, says where it runs")
-    together = [(own, path, origin) for _, path, own, origin in index.refines]
-    together += [(op.path, m.group(1).rstrip(".,;"), case.origin) for op in ops.values() for case in op.cases
-                 for text in [case.head] + case.items for m in RUNS.finditer(text)]
-    for own, path, origin in together:
-        if own in homes and path in homes and homes[own] != homes[path]:
-            report("technical", origin, f"{own} runs on {', '.join(sorted(homes[own]))}, and {path} on "
-                   f"{', '.join(sorted(homes[path]))}: operations of the same transition run on the same parts")
-    for (document, _), secs in interface_sections(index.tree).items():
-        cited = index.parts.get(document, [])
-        if not parts:
-            for path, origin in cited:
+            report("technical", sec.origin, f"{path}: a part has a description, the data it carries")
+        if len(clause_items(sec.clause("Instances"))) != 1:
+            report("technical", sec.origin, f"{path}: a part has Instances:, one item: one, or one per what")
+    for (document, kind), secs in interface_sections(index.tree, INTERFACES | {"model", "operations",
+                                                                               "migrations"}).items():
+        cited = [item for s in secs for word in ("Part", "Default part") for item in part_items(s, word)]
+        for path, origin in cited:
+            if not parts:
                 report("technical", origin, f"{document}: Part: is for software in several parts")
-        elif len(cited) != 1:
+            elif path in index.targets and path not in parts:
+                report("technical", origin, f"{path} is no part of technical.md")
+        only_defaults = common_of(document) is None and all(s.general for s in secs)
+        if parts and kind in INTERFACES and len(cited) != 1 and (cited or not only_defaults):
             report("technical", secs[0].origin, f"{document}: an interface has Part:, its one part")
-        elif cited[0][0] in index.targets and cited[0][0] not in parts:
-            report("technical", cited[0][1], f"{cited[0][0]} is no part of technical.md")
 
 
 # A nested path item of a ruling: `    - /accounts/operations/member-request/not-member`
@@ -2437,8 +2562,10 @@ TOP_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s")
 
 def check_performance(index):
     """performance.md at the top level only; sizes untagged; each limit
-    of `Response times:` tagged, on paths of ui.md or api.md, each in one
-    limit."""
+    of `Response times:` tagged; the paths of the limits and of `Load:`
+    are of pages or calls, each in one limit."""
+    timed = {path for _, stem, name, _, _, path in index.sections
+             if stem == "api" or (stem == "ui" and name.startswith("Page "))}
     for rel, lines in sorted(index.tree.items()):
         domain, kind, base = doc_parts(rel)
         if kind != "performance":
@@ -2454,18 +2581,32 @@ def check_performance(index):
                 report("performance", origin, f"[{m.group(2)}]: only a limit of Response times: is tagged")
             elif not m and origin in limits and TOP_ITEM.match(text):
                 report("performance", origin, "a limit of Response times: is tagged")
-        seen = set()
-        for text, origin in clause_items(sec.clause("Response times")):
-            for path in CITE.findall(INLINE_CODE.sub("", text)):
-                file = path.strip("/")[len(index.domain_of(path)):].strip("/").split("/")[0]
-                if path in index.targets and file.split("-")[0] not in ("ui", "api"):
-                    report("performance", origin, f"{path}: a limit is on a page, a run or a call")
-                elif path in seen:
-                    report("performance", origin, f"{path} is in two limits")
-                seen.add(path)
+        for word in ("Load", "Response times"):
+            seen = set()
+            for text, origin in clause_items(sec.clause(word)):
+                for path in CITE.findall(INLINE_CODE.sub("", text)):
+                    if path in index.targets and path not in timed:
+                        report("performance", origin, f"{path}: an item of {word}: is on a page or a call")
+                    elif path in seen and word == "Response times":
+                        report("performance", origin, f"{path} is in two limits")
+                    seen.add(path)
 
 
-SHAPES = ("Fields", "Entity", "One of", "Subset of")
+def check_protocols(index):
+    """Each protocol has Goal: and How:; only a break is tagged."""
+    for secs in interface_sections(index.tree, {"protocols"}).values():
+        for sec in secs:
+            breaks = {o for _, o in sec.clause("Breaks")}
+            for text, origin in sec.lines:
+                m = TAG.match(text)
+                if m and origin not in breaks:
+                    report("protocols", origin, f"[{m.group(2)}]: only a break, an item of Breaks:, is tagged")
+            for word in () if sec.general else ("Goal", "How"):
+                if not sec.has(word):
+                    report("protocols", sec.origin, f"{sec.path}: a protocol has {word}:")
+
+
+SHAPES = ("State", "Fields", "Entity", "One of", "Subset of")
 BASE_TYPES = {"integer", "decimal", "string", "boolean", "date", "time"}
 NAME = r"[^\W\d_][\w-]*"
 ENUMERATION = re.compile(rf"one of {NAME}(?:, {NAME})*$")
@@ -2511,7 +2652,7 @@ def clause_items(lines):
 
 
 def check_shape(sec):
-    """The shape of a type: its fields, its variants or the type it is a
+    """The shape of a state or a type: its fields, its variants or the type it is a
     subset of, written as the grammar of model.md says, and a tag on
     each invariant."""
     if not any(sec.has(w) for w in SHAPES):
@@ -2533,6 +2674,8 @@ def check_shape(sec):
                        "`optional T`, `set of T`, `list of T` or `map from T to U`")
         if word == "Subset of" and len(found) > 1:
             report("model", found[1][1], "Subset of: names one type")
+    if sec.has("Part") and not sec.has("State"):
+        report("model", sec.origin, f"{sec.path}: only a state has Part:")
     for text, origin in clause_items(sec.clause("Invariants")):
         if not TAG.match(text):
             report("model", origin, "an invariant without a tag")
@@ -2540,18 +2683,16 @@ def check_shape(sec):
 
 def check_model(index):
     """The form of model.md: tags in its Invariants: and Definitions:
-    clauses, each type in its shape; the first section is the state, named
-    after the domain, or State at the top level, with its fields, or the
-    description that it stores nothing; entities are held in the state;
-    types are sections of a model.md."""
+    clauses, each type in its shape; a domain has a state, or a first
+    section with the description that it stores nothing; entities are held
+    in a state; types are sections of a model.md."""
     for path, origin in index.types:
         if not re.search(r"(?:^|/)model/[a-z0-9-]+$", path):
             report("model", origin, f"{path} is used as a type, but is no section of a model.md")
-    for rel, lines in index.tree.items():
-        domain, kind, base = doc_parts(rel)
-        if kind != "model" or section_file(rel) == "map":
-            continue
-        sections = [sec for sec in doc_sections(rel, lines) if not sec.general]
+    states = model_states(index)
+    for (document, _), secs in interface_sections(index.tree, {"model"}).items():
+        domain = doc_parts(secs[0].rel)[0]
+        sections = [sec for sec in secs if not sec.general]
         for sec in sections:
             allowed = {o for w in ("Invariants", "Definitions") for _, o in sec.clause(w)}
             for text, origin in sec.lines:
@@ -2560,25 +2701,41 @@ def check_model(index):
                     report("model", origin, f"tag [{t.group(2)}] outside the Invariants: and Definitions: clauses")
             if sec.description != STATELESS or sec.clauses:
                 check_shape(sec)
-        if section_file(rel):
-            continue   # a file of _model/: the state is checked in model.md alone
-        if not sections or slug(sections[0].name) != slug(domain.split("/")[-1] or "State"):
-            named = f"named after the domain /{domain}" if domain else "named State at the top level"
-            origin = sections[0].origin if sections else (rel, 1)
-            report("model", origin, f"the first section, the state, is {named}; a domain that stores nothing "
-                   f"says `{STATELESS}` there")
-            continue
-        state = sections[0]
-        entities = [sec for sec in sections[1:] if sec.has("Entity")]
-        if state.has("Fields") == (state.description == STATELESS):
-            report("model", state.origin, f"{state.path}: the state has Fields:, or says `{STATELESS}`")
+        # the files of _model/ have no first one
+        first = sections if section_file(secs[0].rel) else sections[:1]
+        stateless = [sec for sec in first if sec.description == STATELESS]
+        if bool(states[domain]) == bool(stateless) or any(sec.clauses for sec in stateless):
+            report("model", (sections or secs)[0].origin, f"{document}: a domain has a section with State:, what it "
+                   f"stores, or its first section says only `{STATELESS}`")
+        check_states(index, domain, states)
         held = set()
-        for text, _ in clause_items(state.clause("Fields")):
+        for text, _ in (it for state in states[domain] for it in clause_items(state.clause("State"))):
             m = CODE_ITEM.match(text)
             held |= held_types(m.group(1).partition(": ")[2]) if m else set()
-        for sec in entities:
-            if sec.path not in held:
-                report("model", sec.origin, f"entity {sec.path} is held in no field of the state {state.path}")
+        for sec in sections:
+            if sec.has("Entity") and sec.path not in held:
+                report("model", sec.origin, f"entity {sec.path} is held in no field of a state of its domain")
+
+
+def check_states(index, domain, states):
+    """The name of a state is unique among its domain and those it depends
+    on; with several parts, each has its own, one state per part."""
+    near = {}   # name -> the first state that has it
+    for d in index.deps(domain) if domain else [d for d in states if d]:
+        for state in states.get(d, []):
+            near.setdefault(slug(state.name), state)
+    several, seen = software_parts(index), {}
+    for state in states[domain]:
+        other = near.setdefault(slug(state.name), state)
+        if other is not state:
+            report("model", state.origin, f"the state {state.path} has the name of {other.path}")
+        on = part_items(state)
+        if several and len(on) != 1:
+            report("model", state.origin, f"{state.path}: with several parts, a state has Part:, its one part")
+        for part, origin in on:
+            if part in seen:
+                report("model", origin, f"{state.path} and {seen[part].path}: one state per part in a domain")
+            seen[part] = state
 
 
 def definitions(lines):
@@ -2798,6 +2955,7 @@ def spec_checks(tree):
         check_security(index)
         check_performance(index)
         check_migrations(index)
+        check_protocols(index)
         check_local_names(index)
     found = capture(run)
     return held["index"], found

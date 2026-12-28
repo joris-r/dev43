@@ -416,7 +416,7 @@ Index document:
 Functional documents:
 
 - `model.md` xor `_model/*.md`
-  - data types, states, invariants and definitions
+  - the states, the types of the data, invariants and definitions
 - `operations.md` xor `_operations/*.md`
   - initial state, operations on data
 - `ui.md` xor `_ui/*.md`
@@ -425,18 +425,21 @@ Functional documents:
   - calls into the software and their answers
 - `outbound.md` xor `_outbound/*.md`
   - calls the software makes and their answers
+- `protocols.md` xor `_protocols/*.md`
+  - the study of an algorithm whose actions may overlap or fail
 - `migrations.md` xor `_migrations/*.md`
   - migration of the stored data of earlier versions
 
 Non-functional documents:
 
 - `technical.md` xor `_technical/*.md`
-  - in `common`, how the software is built and tested
-  - elsewhere, where the operations of the domain run
+  - in `common`, how the software is built and tested, its parts and what
+    passes between them
+  - elsewhere, the conventions of the domain
 - `security.md` xor `_security/*.md`
   - the threat model with mitigation
 - `performance.md` xor `_performance/*.md`
-  - the sizes and the response times
+  - the sizes, the load and the response times
 - `design.md` xor `_design/*`
   - the mockups and the look rules.
 - `contents.md` xor `_contents/*.md`
@@ -496,8 +499,9 @@ written in, inside an event also: `./title` is an element of the page.
 
 ### Every document
 
-- Each statement always holds, in whatever document and domain: a
-  document adds to the others and never overrides one.
+- Each statement always holds, in whatever document and domain, and in
+  each instance of the part it is about: a document adds to the others and
+  never overrides one.
 - The change of an increment is its diff of the specification:
   `git diff <base> -- docs docs_future`, where `<base>` is the last
   commit before the increment.
@@ -525,8 +529,9 @@ written in, inside an event also: `./title` is an element of the page.
   `common` holds also for the document of the same name in every domain and
   at the top level, `common/ui.md` for each `ui.md`, but for its `Part:` and
   `Default inputs:`: read it with them.
-- A clause named `Default ...:`, in the anonymous section of an interface,
-  holds for each run, call or send that does not say otherwise. The closest
+- A clause named `Default ...:`, in the anonymous section of a document,
+  holds for each run, call or send that does not say otherwise, and
+  `Default part:`, for each operation without its own `Part:`. The closest
   applies: of the run, the call or the send, of its document, of `common`.
   The others, `Rules:`, `Format:`, `Invalid:`, always hold, with what the
   section adds.
@@ -536,19 +541,42 @@ written in, inside an event also: `./title` is an element of the page.
 - A definition, under `Definitions:`, is a pure function: a tag, its
   signature, its rule. It reads only its arguments, and has one value
   whatever they are, `none` included when its type is `optional`. A use
-  is a call in backticks, `expired(visitor.session, now)`.
-- A dot reaches a field: `visitor.session.user`. A field of the state
-  is reached from the name of the domain, `accounts.users`, or `state`
-  at the top level.
+  is a call in backticks, `expired(session, now)`.
+- A dot reaches a field: `session.user`. A field of the state is reached
+  from the name of the state, in lower case, with hyphens for spaces:
+  `accounts.users`, `kept-session.token`.
+
+### The parts
+
+Software may be in several parts: named places, each with its own data,
+that work together only by messages, e.g. a server, a browser, a tab. The
+sections of `common/technical.md` name them; without any, the software is
+one part, and no document has `Part:`.
+
+- A part names one place or many, its instances, e.g. `one per browser`.
+  Each instance has its own data, and knows of the others only what a
+  message told it: what it has of theirs is a copy, already old.
+- `Part:` says which part a state, an operation or an interface is on. An
+  operation reads and changes the state of the one instance that runs it.
+- An interface runs only the operations of its own part. To use another
+  part, it calls its `api.md`: `ui.md` by `calls /api/book`, `outbound.md`
+  by `Calls /stock/api/reserve`.
+- A call is three actions, each at once: the caller sends, the other part
+  runs its operation, the caller receives the answer. Anything may happen
+  between two of them.
+- `Channels:` says what may happen to a message. When no answer comes, the
+  operation may have run or not.
 
 ### model.md
 
-The data model: the types of all the data, stored or flowing. Its first
-section, named after the domain, or `State` at the top level, is the
-type of the state: everything the domain stores, or `Stores nothing.` A
-domain without `model.md` stores nothing and defines no type.
+The data model: the states, and the types of all the data, stored or
+flowing. A domain without `model.md` stores nothing and defines no type.
 
-- A section is a named type, by its clause: `Fields:`, a product;
+- A section with `State:` is a state: what the domain stores, on the part
+  its `Part:` names, one per part. It is usually named after the domain, or
+  `State` at the top level. A domain that stores nothing says so in its
+  first section, `Stores nothing.`
+- Any other section is a named type, by its clause: `Fields:`, a product;
   `Entity:`, a product with an identity of its own; `One of:`, a sum,
   one of its variants, each a name, alone or with a type for its data;
   `Subset of:`, the values of a type that meet the invariants.
@@ -556,12 +584,14 @@ domain without `model.md` stores nothing and defines no type.
   `integer`, or in place: `one of a, b, c`, `optional T`, `set of T`,
   `list of T`, `map from T to U`. A `time` is a point in time.
 - An invariant is part of its type: a value that breaks one is not of
-  the type. One of the state, or of an entity, is true at all times.
+  the type. One of a state, or of an entity, is true at all times, in each
+  instance. What relates two parts is no invariant: see `protocols.md`.
 - A value of an entity type is an identity, not a copy: the entity stays
   the same one while its fields change. It exists while the state of its
   domain contains it. Once it is deleted, its fields cannot be read; the
   model says what may become of the fields that designate it, and the
-  effect that deletes it names their change.
+  effect that deletes it names their change. On another part, it is a copy:
+  the identity, and the fields as they were when the message left.
 - A value is written in prose or in a notation: `{weight: 2.5}`, a
   product; `letter` or `box: {weight: 2.5}`, a sum; `none`; `[a, b]`, a
   list; `{a, b}`, a set; `{eu: 5, world: 12}`, a map, read by
@@ -572,7 +602,10 @@ domain without `model.md` stores nothing and defines no type.
 
 An operation is the only way to read or change the state, besides a
 migration. It holds however it is called, and is atomic.
-`Initial state:` is the state before the first one.
+`Initial state:` is the state before the first one, of each instance when
+it starts. With several parts, `Part:` or `Default part:`, in the anonymous
+section, gives the part of the operations; one on another has its own
+`Part:`. One that uses no state is a computation, and may be on several.
 
 - `Cases:` are read in order: the first whose guard holds applies,
   whole. `Otherwise` always holds. Outside all the guards, there is no
@@ -581,6 +614,8 @@ migration. It holds however it is called, and is atomic.
   No `Effect:` means no change; no `Result:`, nothing returned.
 - An effect and a result read the state before the operation. An entity
   given in a result is as the effect leaves it.
+- An input from another part is already old: a guard compares it with the
+  state when it matters. `now` is the clock of the instance.
 - "any value such that": the human does not care which; tests
   accept every fitting value, and the invariants still hold.
 - `runs <operation>`: applies the effect of that operation's matching
@@ -591,27 +626,26 @@ migration. It holds however it is called, and is atomic.
 
 ### Interfaces: ui.md, api.md, outbound.md
 
-How information and actions flow between the software and the outside.
+An interface is the border of one part: the messages and the acts of
+people it takes, the operations they run, and the messages it sends.
 `ui.md` and `api.md` run operations; they bind the inputs and answer
 each case, and hold no condition on the state.
 
 - An input comes by its name from what is at hand, e.g. an element or
   the route, from the source the run or the call gives, or else from
-  `Default inputs:`.
+  `Default inputs:`. The caller of an `api.md` does not send what that
+  `api.md` gives itself, by `Default inputs:` or `With:`.
 - A value not of its input's type reaches no operation: the interface
   answers it. `Invalid:` also answers the values no guard accepts, by a
   condition on the inputs, once the types are checked.
-- Each outcome or answer has the tag of the case it answers.
+- Each outcome or answer has the tag of the case it answers, also for a
+  call to another part: the case of the operation that call runs.
   `Default outcomes:` and `Default answers:` answer the cases they list,
   by their tag, for every run or call without its own line for that tag.
-- `Part:` names the part of the software the interface belongs to. A
-  part may have several interfaces, and so may a domain: each is then a
+- A part may have several interfaces, and so may a domain: each is then a
   document with a name after its kind, e.g. `api-worker.md` or
   `_ui-admin/`, cited as `/api-worker/<section>/<tag>`. It reads as any
   document of its kind.
-- An interface may run an operation its own part does not run. No answer
-  may come then: `No answer:` in `ui.md`, `Failure:` in `api.md`. The change may
-  have happened or not.
 
 ### ui.md
 
@@ -626,9 +660,9 @@ several sections.
 - `Rules:` are the rules on what the elements show and how they react.
 - Each event is a `###`, its heading the last segment of its path:
   `/ui/page-board/save-click`. `On:` lists its triggers, any of which fires
-  it; `Does:`, what it does: change elements, run an operation, raise an
-  event, open or close a dialog, go to a page, given by its name, its path
-  or its route.
+  it; `Does:`, what it does: change elements, call another part (`calls`) or
+  run an operation of its own (`runs`), raise an event, open or close a
+  dialog, go to a page, given by its name, its path or its route.
 - `raises <event>`, in a dialog or a component, sends an event with its
   values to the section holding it, where it is a trigger:
   `<event> from <element>`. The holder may also read the values it gave
@@ -642,17 +676,20 @@ several sections.
   ./list, ./name` shows these children and hides its others. An element
   is visible when it and every element holding it are shown. A component
   in a hidden element lives on.
-- An event changes only the elements it names, at once: a run is sent
+- An event changes only the elements it names, at once: a call is sent
   and nothing waits. Its answer is a step of its own: its outcome
   changes the section that sent it, if still on display, and its
   follow-ups fire in any case.
-- The outcomes of a run follow three clauses: `Invalid:`, one per
+- The outcomes of a call or a run follow three clauses: `Invalid:`, one per
   input whose value is not of its type, then one per condition on the
-  inputs, the first that applies, nothing runs; `Outcomes:`, one
-  per case; `No answer:`, no answer came, e.g. a network failure.
-- A trigger may be an outcome, by its path, or a run of an operation sent
-  from anywhere in the same UI: `<operation>: <case>, <case>`, by the cases
-  that count, or `<operation>: any answer or none`. The event follows it.
+  inputs, the first that applies, nothing is sent; `Outcomes:`, one
+  per case; `No answer:`, no answer came, e.g. a network failure: the
+  operation may have run or not.
+- A trigger may be an outcome, by its path, or a call sent from any section
+  of the same instance, e.g. the same tab: `<call>: <case>, <case>`, by the
+  cases that count, or `<call>: any answer or none`. The event follows it.
+  An operation of its own part stands there the same way.
+- `message <path of a send>` is a message from another part, on its arrival.
 
 ### api.md
 
@@ -660,7 +697,10 @@ Each section is a call into the software: `Call:`, what the caller
 sends, or `Trigger:`, when the system calls itself, at a time or on an
 event. `Runs:` gives its operation, `With:` the sources of its inputs,
 `Answers:` the answer to each case. A call without `Runs:` is a static
-file.
+file. With several parts, the `api.md` of a part lists every call it
+accepts; one without `Call:` nor `Trigger:` is made only by the other
+parts, answers the name of its case and its result, and its route and its
+format are free.
 
 - `Format:` says how the values are read from the calls and written in the
   answers.
@@ -668,14 +708,16 @@ file.
   condition that holds gives the answer, those of `common`, those of the
   anonymous section,
   e.g. an input not of its type, then those of the call.
-- `Failure:` answers a call whose fetch fails, or whose operation runs on
-  another part and gives no answer; `Default failure:`, one without its own.
+- `Failure:` answers a call whose fetch fails; `Default failure:`, one
+  without its own.
 - The answer reads the state right after the transition of its operation.
-- Each occurrence of a trigger makes one call.
+- Each occurrence of a trigger makes one call; with several triggers, any of
+  them does.
 
 ### outbound.md
 
-Each section is a call the software makes:
+Each section is a call the software makes, to the outside or, by
+`Calls <path>`, to the `api.md` of another part:
 
 - a send, `After:` a case of an operation, leaves once the change is
   stored, with the values read right after it. `For each:` makes one send
@@ -691,6 +733,19 @@ Each section is a call the software makes:
   sends without their own.
 - An answer that changes the state is the trigger of a call of `api.md`.
 
+### protocols.md
+
+Optional: the study of an algorithm whose actions may overlap or fail,
+between parts or between two requests on one.
+
+- `Goal:` always holds, or always happens in the end, but for what an
+  accepted break says.
+- `How:` cites the operations, the events and the calls that reach it. It
+  adds nothing a person or a caller sees; a technique it gives, e.g. a lock,
+  binds the code.
+- `Breaks:` is what may go wrong: the goal is still reached, and by what,
+  or `Accepted:`, and what happens. One with a tag has a test.
+
 ### migrations.md
 
 Each section brings stored data of an earlier form to the model it was
@@ -702,6 +757,8 @@ written for, once, before any operation.
   means nothing.
 - `Cases:` read as in `operations.md`, each guard on the stored data as
   a whole. Data outside all the guards stays as it is.
+- With `Part:`, each instance of that part runs it for itself: until then,
+  the others may still send the earlier form.
 - A released migration and its tests are never edited.
 
 ### security.md
@@ -724,35 +781,34 @@ written for, once, before any operation.
 
 - Review checks its statements, not tests. A `!` tag there only lets a
   document cite one: under `Conventions:`, a rule an agent checks in the
-  code; under `Stack:`, a fact of the environment the human guarantees.
+  code; under `Stack:` or `Channels:`, a fact of the environment, which the
+  human guarantees.
 - What it says binds the code everywhere. What it does not say is free when
   easy to undo; costly to undo, e.g. a new service or storage, it goes to
   the human.
 - That of `common` is for the whole software, and every domain may cite it.
-  Each of its sections is a part of the software: something that runs on its
-  own, and that the others reach only through an interface. Without sections,
-  the software is one part.
+  Each of its sections is a part (see The parts): the data it carries, and
+  `Instances:`, how many places it names. `Channels:` says over what the
+  parts talk, and what may happen to a message there.
 - That of a domain, or of the top level, adds `Conventions:` that hold there
-  alone, and `Runs on:`, the parts that run its operations; an item naming
-  an operation wins for that one. When several parts run it, an interface
-  runs it on its own part if that part does, else on another.
+  alone.
 - `Test levels:`, from the cheapest, `Test budget:` and `Test rules:`
   constrain the tests; a suite over its budget is a failure;
   `Checks:` gives the commands to run.
 
 ### performance.md
 
-`Sizes:` are how large the data grows, `Measured:` how a time is taken,
-and `Response times:` the limits at those sizes. How to meet them is
-left to the agent.
+`Sizes:` are how large the data grows, `Load:` the requests that come
+together, `Measured:` how a time is taken, and `Response times:` the limits
+at those sizes, under that load. How to meet them is left to the agent.
 
 - All the sizes hold at once. `50 per association` is 50 in each; `400 in
   the largest`, at least one has 400, the same owner for every size.
 - A limit is on the median time of the heaviest request the software
-  accepts, repeated alone. Fetches answer at once, and sends are not
-  counted.
-- A run that goes through a call of `api.md` is timed as that call. A page
-  is timed without its runs, unless `Measured:` is in the browser.
+  accepts, repeated under `Load:`, alone without it. Fetches answer at once,
+  and sends are not counted.
+- An event of `ui.md` is timed by the call it makes. A page is timed without
+  its calls, unless `Measured:` is in the browser.
 
 ### design.md, contents.md
 

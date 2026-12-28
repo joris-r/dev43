@@ -19,7 +19,6 @@ Depends on:
 - [/common](common/README.md): how the software is built and tested.
 
 Documents:
-- [technical.md](technical.md): where its operations run.
 - [security.md](security.md): what is defended, from whom.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
@@ -47,6 +46,10 @@ Architecture:
 - A local server and a single web page, which calls it over HTTP and
   updates without a reload.
 
+Channels:
+- [!page-server] Page to Server, over HTTP on the loopback: an answer is
+  lost when the server stops; two requests may arrive in another order.
+
 Test levels:
 - HTTP: pytest and Flask's test client; it observes the operations,
   their results and the state, and cannot observe the browser.
@@ -61,7 +64,10 @@ Checks:
 
 ## Server
 
-The state, the calls of the page, and its files.
+Carries the cards.
+
+Instances:
+- one
 
 Stack:
 - Python 3.12, Flask, SQLite in `kanban.db` in the working directory.
@@ -71,19 +77,13 @@ Conventions:
 
 ## Page
 
-The board, in the browser.
+Carries what the board shows, in the browser.
+
+Instances:
+- one per page open
 
 Stack:
 - Plain HTML, CSS and JavaScript.
-````
-
-## `technical.md`
-
-````markdown
-# Kanban: technical
-
-Runs on:
-- /common/technical/server
 ````
 
 ## `security.md`
@@ -132,7 +132,10 @@ Threats:
 
 Everything the application stores.
 
-Fields:
+Part:
+- /common/technical/server
+
+State:
 - `cards: set of /model/card`, all the cards.
 
 Invariants:
@@ -175,6 +178,9 @@ Definitions:
 
 ````markdown
 # Kanban: operations
+
+Part:
+- /common/technical/server
 
 Initial state:
 - [empty] The board holds no card.
@@ -365,12 +371,12 @@ Rules:
 
 On:
 - arrival
-- /operations/add-card: accepted
-- /operations/delete-card: missing, removed
-- /operations/move-card: missing, up, down, left, right
+- /api/add-card: accepted
+- /api/delete-card: missing, removed
+- /api/move-card: missing, up, down, left, right
 
 Does:
-- runs /operations/show-board
+- calls /api/show-board
 
 Outcomes:
 - [result]
@@ -386,7 +392,7 @@ On:
 - change of ./title
 
 Does:
-- runs /operations/add-card
+- calls /api/add-card
 
 Outcomes:
 - [empty]
@@ -421,7 +427,7 @@ On:
 - click on a ./delete
 
 Does:
-- runs /operations/delete-card with `card` from the card of
+- calls /api/delete-card with `card` from the card of
   ./delete
 
 Outcomes:
@@ -441,7 +447,7 @@ On:
 - change of ./direction
 
 Does:
-- runs /operations/move-card with `card` from the card ./pad is
+- calls /api/move-card with `card` from the card ./pad is
   open on
 
 Outcomes:

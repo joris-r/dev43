@@ -99,9 +99,11 @@ its file, next to this skill:
 - [ui.md](ui.md): what a person sees and does;
 - [api.md](api.md): calls into the software;
 - [outbound.md](outbound.md): calls the software makes;
-- [technical.md](technical.md): how it is built and tested;
+- [protocols.md](protocols.md): the study of an algorithm whose actions may
+  overlap or fail;
+- [technical.md](technical.md): how it is built and tested, and its parts;
 - [security.md](security.md): the threats and their ruling;
-- [performance.md](performance.md): sizes and response times;
+- [performance.md](performance.md): sizes, load and response times;
 - [contents.md](contents.md): the goals of the texts;
 - [design.md](design.md): mockups and look rules;
 - [scenarios.md](scenarios.md): user journeys and attacks, as end-to-end
@@ -193,7 +195,7 @@ or that a reader must check by itself.
   key, the first or the greatest item, the data of a variant, the value
   of an `optional`, the fields of an entity.
 - A use is a call alone in its backticks, with each argument:
-  ``When not `expired(visitor.session, now)`.``
+  ``When not `expired(session, now)`.``
 - A value left open within limits is not a definition: define whether a
   value fits, and let the effect take any that does.
 
@@ -204,7 +206,7 @@ the outside and the operations, and decides nothing: a condition on the
 state, a change of it or a computed input belongs to an operation.
 
 - It gives every input of the operation it runs, also the caller, e.g.
-  `visitor`, and `now`.
+  `session`, and `now`.
 - It checks what it receives by type alone, and says what it answers to
   a value not of its type or to a failed fetch: no operation runs then.
 - It answers under `Invalid:` the values that no guard of the operation
@@ -224,14 +226,24 @@ state, a change of it or a computed input belongs to an operation.
   replaces it. What all the
   domains share goes to that of `common`. Do not repeat a default.
 - It runs a refinement by the path of the operation it refines.
-- When `technical.md` has several parts, each document of an interface has
-  `Part:`, its one part; otherwise none has. Several interfaces of a kind
-  in one domain are one document each, named after the kind:
-  `api-public.md` and `api-worker.md`, titled `# <domain>: api-worker`.
-- When its operation runs on another part, no answer may come: it says so
-  under `No answer:` in `ui.md`, `Failure:` in `api.md`. The part called
-  has the call in its own `api.md` when something else than the parts of
-  the software can reach it, or when the human cares.
+- Several interfaces of a kind in one domain are one document each, named
+  after the kind: `api-public.md` and `api-worker.md`, titled
+  `# <domain>: api-worker`.
+- With several parts (see [technical.md](technical.md)), each document of an
+  interface has `Part:`, its one part, but one of `common` that holds only
+  defaults. With one, none has. Then:
+  - it runs only operations of its part. To use another part, it calls the
+    `api.md` of that part, `calls /api/book` in `ui.md`, `Calls /api/book`
+    in `outbound.md`, and answers each case of the operation that call runs;
+  - it gives the inputs that the call does not give itself. Each side gives
+    only what it has: the page the fields, the server its clock and the
+    session of the token received;
+  - no answer may come, the change having happened or not: `No answer:` in
+    `ui.md`, `Failure:` in `outbound.md`, never says that nothing was done;
+  - an answer that changes the state of its own part runs an operation of
+    that part, by a call by the system of its `api.md`;
+  - a message to a part with many instances says which ones, from the state
+    of the sender, e.g. "the phones of `booking.user`".
 - An operation never cites an interface. One that no interface runs is
   allowed.
 
@@ -253,7 +265,7 @@ In this order, fixing what fails before the next:
    --base <base>`, `<base>` being the last commit before the increment.
    Each finding says what is wrong and where; it also checks the patches
    of every feature. The notice [reach] lists the operations nothing
-   runs: confirm each is intended.
+   runs, and the calls no part makes: confirm each is intended.
 2. Your own review of the change:
    - [placement] Every statement is in its document.
    - [closed] Every value used is declared; every behavior the change
@@ -272,8 +284,8 @@ In this order, fixing what fails before the next:
    - [why] No line gives a reason.
 3. [soundness] The `dev43:soundness` check, in a fresh context (see
    `dev43:core`, Agent checks), gate or not, unless the change touches
-   only `README.md` or `technical.md`, and does not move where an
-   operation runs. Give it the changed operations the script lists, with
+   only `README.md` or `technical.md`, and neither its parts nor its
+   channels. Give it the changed operations the script lists, with
    their dependent domains and refinements.
 4. At a gate, the human's review. Hand over the check results and the
    marks. The human reads `git diff`, stages each file or hunk once

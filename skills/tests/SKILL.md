@@ -50,9 +50,14 @@ Work without interrupting.
     or by the tests of the statements that use it, which then also
     cite its path;
   - a display: what is shown in that state or after that outcome;
-  - a trigger: it runs its operation, each input from its source;
+  - a trigger: it makes its call or runs its operation, each input from its
+    source;
+  - no answer: the answer lost once the operation has run;
+  - a tagged break of `protocols.md`: the test makes it happen, and checks
+    what follows;
   - a response time: the median of its heaviest request, repeated, on data
-    seeded to the sizes; one test per page, run and call it holds for;
+    seeded to the sizes, while the level produces `Load:` if there is one;
+    one test per page and call it holds for;
   - a migration: from stored data of the earlier form, the state
     after it, before any later migration runs; one test per case of
     `migrations.md`, never edited once the migration is released.

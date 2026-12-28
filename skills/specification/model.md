@@ -3,15 +3,22 @@
 ## Logic
 
 The model is the types of all the data, stored or flowing, and their
-invariants. An invariant of a type is true of all its values; one of the
-state type, of the state at all times.
+invariants. An invariant of a type is true of all its values; one of a
+state, of that state at all times.
+
+With several parts (see [technical.md](technical.md)), a state is what the
+domain stores on one of them. Decide first where each piece of data is: what
+one part has of another's data is a copy, already old.
 
 ## Form
 
 ```
 ## <Domain>
 
-Fields:
+Part:
+- /common/technical/<part>
+
+State:
 - `<field>: <type>`, <meaning>.
 
 ## <Type>
@@ -28,9 +35,12 @@ Definitions:
 - [<name>] `<name>(<argument>: <type>, ...): <type>`: <rule>.
 ```
 
-The first section is the state, named after the domain, `State` at the top
-level: one type holding everything the domain stores. When it stores nothing,
-its description says so, `Stores nothing.`, in place of `Fields:`. The
+A section with `State:` holds what the domain stores. The project names it,
+usually after the domain, `State` at the top level, and puts it first. With
+several parts, there is one per part where the domain keeps data, e.g.
+`Accounts` on the server and `Kept session` on the browser, each with its
+`Part:`; with one part, there is no `Part:`. A domain that stores nothing
+says so in the description of its first section, `Stores nothing.` The
 clauses keep this order, each only when needed.
 
 In place of `Fields:`, one of:
@@ -63,15 +73,24 @@ for each.
 
 ## Constraints
 
-- A type outside the state, e.g. a result, is declared too.
-- A field of the state holds each entity; any other field of that type, in
+- A type outside the states, e.g. a result, is declared too.
+- What a screen holds, e.g. a text being typed, is in the `View:` of `ui.md`.
+  The model has only what outlives the screen, or follows a rule of the
+  domain.
+- The name of a state is unique among the domain and those it depends on. A
+  field of it is read from that name, in lower case, with hyphens for
+  spaces: `accounts.users`, `kept-session.token`.
+- A field of a state holds each entity; any other field of that type, in
   this domain or one depending on it, designates it: `optional` when there
   may be none.
 - When an entity can be deleted, the model says what becomes of each
   field that designates it, by an invariant, an `optional` or its meaning,
   e.g. "may be deleted". The operation names the change, within that.
+- On another part, a value of an entity type is a copy: its identity, and
+  its fields as they were when the message left.
 - An invariant reads one state alone, never a change from one state to
-  the next.
+  the next, and only data of one instance of one part. What relates two
+  parts is the goal of a protocol (see [protocols.md](protocols.md)).
 - A field or a variant states its meaning, unless its name makes it obvious.
 - The data of a variant is read only where the value is known to be that
   variant; the value of an `optional`, only where there is one; the

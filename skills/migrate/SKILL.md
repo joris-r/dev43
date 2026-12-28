@@ -83,8 +83,9 @@ for one session and one review by the human:
    depend on first;
 2. `operations.md` and `migrations.md`, one patch per domain when they
    are large;
-3. `ui.md`, `api.md` and `outbound.md`: `common`, then the smallest domain, to
-   try the form, then one patch per domain, or more for a large one;
+3. `api.md`, `outbound.md` and `ui.md`, which calls them: `common`, then the
+   smallest domain, to try the form, then one patch per domain, or more for a
+   large one;
 4. `security.md`, `contents.md`, the design and `scenarios.md`.
 
 Each is an increment of shape `specify-future`, in a session of its own.
@@ -199,9 +200,14 @@ Every document:
 - It moves to `docs/common/`, with a `README.md` if `common` is new; every
   domain and the top level list `common` under `Depends on:`.
 - With one part, no `##`: their content goes to the clauses of the
-  anonymous section. With several, one `##` per part, `Runs on:` in each
-  domain in place of `The operations run on …`, and `Part:` in each
-  interface.
+  anonymous section. With several, one `##` per part, a place that carries
+  data, with that data as its description and its `Instances:`. A web
+  application has at least a server and the tab of a page; a browser that
+  keeps a token is a part too. Programs that share a database are one part.
+- `The operations run on …`, or `Runs on:`, goes: `Part:` in each state, each
+  `operations.md` and each interface says it.
+- `Channels:` is new: per channel, what may happen to a message. Look in the
+  code for what the libraries do by default, e.g. a request sent again.
 - The test and quality policy goes to `Test levels:`, `Test budget:`,
   `Test rules:` and `Checks:`. `Audit:` goes to `Checks:`.
 - `Messages:` goes: the interfaces give the messages.
@@ -211,8 +217,18 @@ Every document:
 
 `model.md`:
 
-- The state comes first, named after the domain, `State` at the top
-  level, `Stores nothing.` when it is empty.
+- The state has `State:` in place of `Fields:`, usually named after the
+  domain, `State` at the top level, `Stores nothing.` when it is empty. In a
+  specification already in a form of 5.0, this turns the first section of
+  each `model.md`, and leaves one that stores nothing:
+
+  ```
+  perl -0pi -e 's/\A((?:(?!^## ).)*^## (?:(?!^## ).)*?)^Fields:$/$1State:/ms' docs/model.md docs/*/model.md
+  ```
+
+- With several parts, one state per part, each with its `Part:`. A field of
+  the state that is in the browser, e.g. the token of the session, goes to a
+  state of the browser. An entity made only to stand for a browser goes.
 - A thing with an identity of its own takes `Entity:` in place of
   `Fields:`, and loses its `id` unless something shows or receives it.
   `Values:` becomes `One of:`.
@@ -231,6 +247,13 @@ Every document:
   goes: a case without effect refuses, and its message is in the
   interfaces.
 - The caller and `now` become inputs.
+- With several parts, `Part:` or `Default part:` in the anonymous section. An
+  operation that changes the data of two parts is split: one operation per
+  part, the second run by an interface of its part on the answer, or on a
+  time. One that speaks of every browser no longer does: the token a browser
+  keeps names nothing any more, and its next call says so.
+- An operation whose answer may be lost, called again, answers something
+  true: propose a case, e.g. `[held]`, where it would refuse.
 - What a `ui.md` shows of the state without an operation reading it needs
   one, its cases saying who may; several sections may share it. Look for
   these in the current `ui.md` now: [kept] does not see them.
@@ -255,8 +278,13 @@ Every document:
 
 - Each `##` is a `Page`, a `Dialog` or a `Component`, and its path takes
   that word. The rest is rewritten, not converted: `Shows:` to `View:`
-  and `Rules:`, each of `Actions:` to an event, a `###`, `Reads:` to a run
+  and `Rules:`, each of `Actions:` to an event, a `###`, `Reads:` to a call
   on arrival.
+- With several parts, `runs <operation>` of another part becomes `calls`, the
+  call of its `api.md`, in the triggers too, and gives only what the page
+  has: the session and `now` come from the `Default inputs:` of `api.md`.
+  A run of its own part has no `No answer:`. Each `disabled while a run of`
+  becomes `a call of`.
 - What holds for every section goes to the anonymous section: `Rules:`,
   `Default outcomes:` and `Default no answer:`. With a `ui.md` per domain,
   what holds in all of them, e.g. the generic error, goes to that of
@@ -265,15 +293,24 @@ Every document:
 - `Mockup:` goes: a mockup takes the name of its section.
 - `<area> shows ./<element>` becomes `shows only`, naming the children
   shown, without those that wait for a value, e.g. an error message.
-- A refresh on `close of <dialog>`, after a run of the dialog, becomes a
-  follow-up of its operation.
-- When the server renders the pages and their calls serve them only, no
-  `api.md` describes each call. What holds for every call, e.g. one from
-  another site is refused, goes to an `api.md` with only its anonymous
-  section; the status of a page, to its `Rules:`.
+- A refresh on `close of <dialog>`, after a call of the dialog, becomes a
+  follow-up of that call.
+- When the server renders the pages and their calls serve them only, `api.md`
+  lists each call by its `Runs:` alone, its route and its format left free.
+  What holds for every call, e.g. one from another site is refused, goes to
+  its anonymous section; the status of a page, to the `Rules:` of `ui.md`.
 
 `api.md` and `outbound.md`: what holds for every call goes to the anonymous
-section, `Format:`, `Invalid:` or a clause `Default ...:`.
+section, `Format:`, `Invalid:` or a clause `Default ...:`. With several
+parts, the `api.md` of a part has every call the others make, and a call from
+a part without a screen to another is a send or a fetch of `outbound.md`.
+
+`performance.md`: a limit is on pages and calls, no longer on runs; `Load:`
+is optional.
+
+`protocols.md` is new and optional. A rule the migration would drop because
+no document had a place for it, e.g. how the code keeps an invariant under
+requests at the same moment, goes there if the human wants it kept.
 
 `security.md`:
 

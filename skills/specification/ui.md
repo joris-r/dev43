@@ -4,21 +4,26 @@ Follow also Interfaces, in [SKILL.md](SKILL.md).
 
 ## Logic
 
-The screen is a tree of elements, and events that change them or run an
-operation. An element either follows something, and is then always up to
-date, or keeps its value until an event changes it.
+The screen is a tree of elements, and events that change them, call another
+part or run an operation of their own. An element either follows something,
+and is then always up to date, or keeps its value until an event changes it.
+
+What is said here of a call holds for a run too, but that a run is answered
+at once, always.
 
 The UI is event-driven:
 
-- An event acts at once: it changes elements and sends its run, and
+- An event acts at once: it changes elements and sends its call, and
   nothing waits for the answer.
 - The answer is a step of its own: its outcome changes the section
-  that sent the run, if still on display, and its follow-ups fire in
+  that sent the call, if still on display, and its follow-ups fire in
   any case.
-- Answers arrive in any order, and a second click sends a second run.
+- Answers arrive in any order, and a second click sends a second call.
 - `the last ./show/result` is the last answer to arrive. Where another
   order matters, the section says how, with its own elements and
   events.
+- After no answer, the person tries again: the second call may find the
+  change of the first.
 - A page arrived on again or a dialog opened again is a new display: a
   late answer sent from the earlier one changes nothing in it.
 
@@ -33,8 +38,8 @@ Part:
 - /common/technical/<part>
 
 Default inputs:
-- `<input>`: <what every run gives it, e.g. the visitor of this
-  browser>.
+- `<input>`: <what every call or run gives it, e.g. the board of the
+  route>.
 
 Rules:
 - [<tag>] <Rule on every section.>
@@ -59,7 +64,7 @@ View:
    1. [<tag>] <Element inside it.>
 2. [<tag>] <Element>: <what it follows>, e.g. the day of the last
    ./show/day.
-3. [<tag>] Button "<label>"; disabled while a run of ./<tag>-click
+3. [<tag>] Button "<label>"; disabled while a call of ./<tag>-click
    waits.
 4. [<tag>] Dialog <name>, closed.
 5. [message] Message; initially hidden.
@@ -73,11 +78,12 @@ On:
 - arrival
 - close of ./<dialog>
 - <event> from ./<dialog or component>
-- <operation>: <case>, <case>
-- <operation>: any answer or none
+- <call>: <case>, <case>
+- <call>: any answer or none
+- message <path of a send>
 
 Does:
-- runs <operation>
+- calls <call of an api.md>
 
 Outcomes:
 - [<case>]
@@ -89,7 +95,7 @@ On:
 - <action> on ./<control>
 
 Does:
-- runs <operation> with `<input>` from <source>, `<input>` from <source>
+- calls <call> with `<input>` from <source>, `<input>` from <source>
 
 Invalid:
 1. [<input>]
@@ -148,15 +154,18 @@ Events:
   `<action> on ./<control>`, `<event> from ./<dialog or component>`,
   `close of ./<dialog>`, or a follow-up:
   - the path of an outcome, to follow that event alone;
-  - an operation and the cases that count, whichever section of the same UI
-    runs it, `/operations/rename: renamed`, to refresh what it changes;
+  - a call and the cases that count, whichever section of the same
+    instance, e.g. the same tab, sent it, `/api/rename: renamed`, to refresh
+    what it changes; an operation of its own part, the same way;
   - `any answer or none`, which also takes the cases added later, when the
     event does no harm.
 
-  An event never follows the operation it runs: each answer would send it
-  again.
-- An event, in order: changes elements of its section, runs at most
-  one operation, raises an event to the section holding it
+  An event never follows the call it makes: each answer would send it
+  again. A message from another part is `message /outbound/day-changed`, by
+  the path of its send.
+- An event, in order: changes elements of its section, makes at most
+  one call, `calls <call>`, or one run, `runs <operation>`, raises an event
+  to the section holding it
   (`raises submit with ./login`), opens a dialog, closes its own
   (`closes`) or one it holds (`closes ./<dialog>`), goes to a page:
   `goes to Page <name>` in the same document; `goes to <path of the page>`
@@ -182,8 +191,12 @@ Events:
   timers and follow-ups fire. Its `arrival` is the one of its holder, not
   the moment it is shown.
 
-Runs:
+Calls and runs:
 
+- An event calls the `api.md` of another part, and runs an operation of its
+  own part. With one part, it only runs.
+- It gives each input that the call does not give itself: a page has neither
+  the session nor the clock of the server to give.
 - An input is taken by its name from an element, a given value, the route or
   the trigger's values, or else from `Default inputs:`. Any other is bound
   by `with`, which replaces the default; its source may be a fetch of
@@ -192,20 +205,21 @@ Runs:
   - `Invalid:`, one per input whose source can hold a value not of its
     type, e.g. a text field, tagged with the input's name. They are
     checked in the order of the operation's inputs; the first that
-    fails answers, and nothing runs. Then one per condition on the
+    fails answers, and nothing is sent. Then one per condition on the
     inputs that no guard accepts, e.g. `` [by-zero] When `b` is 0: ``, its
     tag neither an input nor a case; the first that holds answers. They
     are numbered when there are several.
   - `Outcomes:`, exactly the cases, but for those a default answers. A case
     that cannot happen is `[!<case>]`, its one item `nothing: <why>`.
   - `No answer:`, one outcome, its tag chosen by the project, for every
-    run whose operation runs on another part, as `technical.md` says, or
-    of a page the server renders, unless `Default no answer:` answers it.
-- A default outcome does the same for every run, its text included, and the
+    call, unless `Default no answer:` answers it; for a run, only when an
+    input comes from a fetch. It says that the answer is not known, never
+    that nothing was done.
+- A default outcome does the same for every call, its text included, and the
   elements it names, e.g. `./message`, are in every section holding such a
-  run. It is cited per run: `./<event>/<tag>`.
+  call. It is cited per call: `./<event>/<tag>`.
 - Every case is named: no outcome stands for "all other cases".
-- An outcome runs no operation: a follow-up does.
+- An outcome calls and runs nothing: a follow-up does.
 
 Place: one `ui.md` per domain, or one at the top level, as the project
 chooses; with several interfaces, one document each, e.g. `ui-admin.md`.
@@ -219,17 +233,17 @@ then the components.
 
 ## Advice
 
-- A dialog that must close its holder once its run succeeds raises an
+- A dialog that must close its holder once its call succeeds raises an
   event, `raises done`, then `closes`; the holder closes on
   `done from ./<dialog>`. A follow-up would also close a holder opened
   again since. If the dialog can be dismissed before the answer, the
   holder also reloads on a follow-up of the success.
-- A control that must run once says so: `disabled while a run of
+- A control that must act once says so: `disabled while a call of
   ./save-click waits`.
-- A page that must refresh after a run of its dialog follows the operation,
-  not the dialog's closing: a new dialog running it then refreshes it too.
-- A shared component that would run an operation of a domain holding it
-  makes a cycle: it receives its values by `Given:` and `raises` an
-  event, and its holder runs the operation.
+- A page that must refresh after a call of its dialog follows the call,
+  not the dialog's closing: a new dialog making it then refreshes it too.
+- A shared component that would use a domain holding it makes a cycle: it
+  receives its values by `Given:` and `raises` an event, and its holder
+  makes the call.
 - A component that must load its data only once shown follows the outcome
   that shows it, not `arrival`.

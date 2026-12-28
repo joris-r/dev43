@@ -4,8 +4,8 @@ Follow also Interfaces, in [SKILL.md](SKILL.md).
 
 ## Logic
 
-The outside can be slow, down or wrong, and the state must stay right
-anyway. So a call is one of two kinds:
+The outside, or another part, can be slow, down or wrong, and the state must
+stay right anyway. So a call is one of two kinds:
 
 - a send carries out a change already stored: if it fails, the change
   stays;
@@ -89,8 +89,13 @@ Failure:
 - A delivery is tagged `!`, unless the project tests it.
 - An answer that triggers a call of `api.md` names the values it
   carries: ``[accepted] An answer 200 with `payment`: sent.``
-- A call to another part of the software is not here: the interface runs
-  its operation, and `technical.md` says where it runs.
+- A part without a screen calls another part here; the calls of a screen are
+  in `ui.md`. The request cites the call of the `api.md` of that part, then
+  each input that call does not give itself:
+  `` - [call] Calls /stock/api/reserve with `order` from `order.id`, `product`. ``
+  `Answers:` has the cases of the operation it runs, those with the same
+  answer on one line, `- [reserved], [held]`. Any other answer, or none, is
+  for `Failure:`: the operation may have run or not.
 
 Place: one `outbound.md` per domain, or one at the top level, as the
 project chooses; with several interfaces, one document each, e.g.

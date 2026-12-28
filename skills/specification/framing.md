@@ -43,7 +43,8 @@ or conventions is a later increment.
 ## Production
 
 - When `docs/common/technical.md` is empty, the change writes it in
-  full: the stack, the parts when there are several, the conventions, and
+  full: the stack, the parts and their channels when there are several, the
+  conventions, and
   the tests: their levels, a budget per suite, and the Full check, with
   the dependency audit of the stack when the software is exposed. Decide
   only what is costly to change later.

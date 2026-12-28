@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the performance, the test levels, a tagged rule of `technical.md` or where an operation runs; the human may also call it on the whole of docs/.
+description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the protocols, the performance, the test levels, a tagged rule, a part or a channel of `technical.md`; the human may also call it on the whole of docs/.
 ---
 
 # Soundness
@@ -26,8 +26,9 @@ that the specification is proved.
   - Migrations: the migrations it adds, and the changes of the model
     a released state may break.
   - Interfaces: the pages, runs and calls the change touches, those
-    that run the operations above, and those whose operation moves to
-    another part in `technical.md`.
+    that run the operations above, and the calls to them from another part.
+  - Protocols: those the change touches, and those that cite an operation
+    or an interface above.
   - Mockups and texts: the mockups and the sections of `contents.md`
     the change touches, and those of the interfaces above.
   - Scenarios: the scenarios the change touches, and those that use
@@ -37,7 +38,7 @@ that the specification is proved.
   - Technical: the kinds of statement the change adds, the levels and the
     `!` statements of `technical.md` it touches.
   - Performance: the sizes and limits the change touches, and the
-    sections of `model.md`, the pages, runs and calls it adds.
+    sections of `model.md`, the pages and calls it adds.
 
   For a future version, check `docs/` with the feature applied up to
   each patch the change touches, as
@@ -59,7 +60,12 @@ unchecked.
 
 `operations.md` against `model.md`:
 
-- [initial] The initial state meets every invariant.
+- [initial] The initial state of each instance meets every invariant.
+- [one-part] With several parts, an operation reads and changes only the
+  state of the instance that runs it: neither its cases nor an invariant
+  speaks of another part, nor of every instance. What it needs from another
+  is an input, and a guard compares with the state one that must still be
+  true. An identifier from another part that names nothing has its case.
 - [invariants] Under the invariants and the case's condition, the
   state after a case meets every invariant of its domain.
 - [dependents] After the operation and all its refinements together,
@@ -127,38 +133,42 @@ changed by its `Earlier:`:
 `ui.md`, `api.md` and `outbound.md` against `operations.md`,
 `model.md` and `technical.md`:
 
-- [display] Every outcome of an operation the UI runs has a display;
+- [display] Every outcome of an operation the UI calls or runs has a display;
   every value shown is a given value, a value of the route, a result of
   an operation, or a field or a definition of those; the UI changes only
   what is on display. So a value of the state comes from the result of an
   operation, run by the section or by the one that gives it the value: a
   finding is a value no operation reads.
-- [outcomes] A run of `ui.md` has `No answer:`, its own or the default,
-  when no answer may come: its operation runs on another part than the
-  page, as `technical.md` says, the server renders the page, or one of its
-  sources is a fetch. Every element a default names is in the section of
-  each run it answers. A run has an outcome under `Invalid:` for each input
-  whose source can hold a value outside its type.
-- [refused] For each run of `ui.md` and each call of `api.md`, every call
+- [outcomes] What `No answer:` shows, its own or the default, never says
+  that nothing was done: the operation may have run. A run with a fetch among
+  its sources has one. Every element a default names is in the section of
+  each call it answers. A call or a run has an outcome under `Invalid:` for
+  each input whose source can hold a value outside its type.
+- [refused] For each call and run of `ui.md` and each call of `api.md`, every call
   outside all the guards of the operation meets a condition under
   its own `Invalid:`, and none that a guard accepts does. The condition reads
   only the values of the inputs: no state, no field of an entity, no
   input a fetch gives. A refusal that depends on these lacks its case.
-- [double-run] A control whose run changes the state, as the
-  `Effect:` of its operation says, is `disabled while a run of` its
-  event `waits`, unless a second run leaves the state as one run does:
-  nothing waits for an answer, and a second action sends a second run.
-- [refresh] A section stays right after each operation the same UI may run
-  while it is on display, itself, in a dialog or in a component, when that
+- [double-call] A control whose call changes the state, as the
+  `Effect:` of its operation says, is `disabled while a call of` its
+  event `waits`, unless a second call leaves the state as one does:
+  nothing waits for an answer, and a second action sends a second call.
+- [again] After no answer, the same call made again finds the change of the
+  first: the case it meets tells the caller something true, e.g. `[held]`,
+  not `[taken]`.
+- [refresh] A section stays right after each call the same instance may make
+  while it is on display, itself, in a dialog or in a component, when its
   operation changes what it shows: the outcome changes the elements, or a
   follow-up refreshes them, never `close of` a dialog, which may close
-  before the answer. A trigger by operation lists every case that changes
+  before the answer. A trigger by call lists every case that changes
   what is shown.
 - [loop] No chain of follow-ups comes back to its first event without an
   action of the person.
-- [parts] No request of `outbound.md` calls a part of the software. When
-  something outside the software can reach a part, each operation it can
-  run there has its call in an `api.md` of that part.
+- [parts] The caller has what it gives: each source of a call is data of its
+  own part, e.g. a page has neither the session nor the clock of the server.
+  Each call goes over a channel of `Channels:`, and each call that something
+  can make to a part is in an `api.md` of that part. A message to a part with
+  many instances says which ones, from the state of the sender.
 - [answers] Every value an answer of `api.md` gives is of the result
   of its case or of the state after it, or is an input. Once the
   conditions of `Invalid:` of the anonymous section are checked, every
@@ -175,6 +185,16 @@ changed by its `Earlier:`:
   a mark. The answers of a fetch yield a value of the type of the input it
   is the source of; an answer that changes the state is the trigger of a
   call of `api.md`.
+
+### Protocols against the operations and the interfaces
+
+`protocols.md`, when there is one, against all:
+
+- [protocol-agreement] The operations, the events and the calls it cites do
+  what it says of them.
+- [protocol-goal] The steps reach the goal, whatever the order and the losses
+  `Channels:` allows, and whatever listed break happens. A finding is a run
+  that misses it: the steps, in order, with the state of each part.
 
 ### Mockups and texts against the interfaces
 
@@ -256,10 +276,9 @@ With a `performance.md`, against `model.md`, `ui.md`, `api.md` and
 
 - [performance-limits] Every section of `model.md` whose values the
   state holds with no maximum number, and every input that can be
-  large, has its size; every page and run of `ui.md` and every call of
-  `api.md` is under exactly one limit, a run that goes through a call of
-  `api.md` under the limit of that call; `technical.md` has a level
-  observing the response times, on data seeded to the sizes.
+  large, has its size; every page of `ui.md` and every call of `api.md`
+  is under exactly one limit; `technical.md` has a level observing the
+  response times, on data seeded to the sizes, under `Load:` if any.
 - [performance-sizes] A state with all the sizes at once meets the
   invariants.
 

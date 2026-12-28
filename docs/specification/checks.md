@@ -92,7 +92,7 @@ and its refinements: they are the input of the soundness check.
   `Definitions:`.
 - A path used as a type is a section of a `model.md`.
 - A domain has a section with `State:`, or a first section with only the
-  description `Stores nothing.`
+  description `Stores nothing.`, any section in `_model/`.
 - The name of a state is unique among its domain and those it depends on.
 - `Part:` is only on a state, and names a part. With several parts, each state
   has it, and no two states of a domain have the same.
@@ -145,6 +145,7 @@ A refinement:
   the form of `operations.md`.
 - It has no `Inputs:`, `Definitions:`, `Refines:` or `Result:`, and no
   `unspecified` case.
+- It has `Part:` when its domain has states on several parts.
 - It calls nothing, i.e. has no `name(...)` alone in its backticks, whether
   or not a definition has this name: a released migration is frozen, and a
   later definition must not make it fail. It runs no operation.
@@ -190,7 +191,8 @@ In `ui.md`, on the events:
   an operation, a `message` of an `outbound.md`, or ends with an element of the section, a dialog for
   `close of`.
 - A trigger by call gives cases of its operation, or `any answer or
-  none`. The event does not make that call.
+  none`. The event does not make that call. An operation there is of the
+  part of the document.
 - An event makes at most one call or run, and an outcome none.
 - `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
   section.
@@ -263,8 +265,8 @@ In each `technical.md`:
 - That of `common` has `Test levels:`, `Test budget:` and `Checks:`, with
   a `Full:` item, and `Stack:`, in its anonymous section or in every part.
 
-With one part, there is no section for it and no `Part:` anywhere. With
-sections of parts:
+With one part, there is no section for it, unless `Channels:` says how its
+instances exchange messages, and no `Part:` anywhere. With sections of parts:
 
 - The `technical.md` of `common` has `Architecture:` and `Channels:`, and each
   part has a description and `Instances:`, with one item.

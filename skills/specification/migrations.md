@@ -14,6 +14,9 @@ break needs one: the specification is open without it.
 ```
 ## <Change>
 
+Part:
+- /common/technical/<part>
+
 After:
 - <path of a migration>
 
@@ -32,6 +35,9 @@ Cases:
 
 - It is next to the `model.md` whose stored data it changes, and changes
   only the data of that domain.
+- `Part:` is there when the domain has states on several parts. Each instance
+  runs the migration for itself, when it is updated: until then, the others
+  may still hold and send the earlier form.
 - `Earlier:` is always there, and declares, with its type, every value
   the cases read that the model no longer has. What it does not name is
   as in the model.

@@ -4,9 +4,9 @@ Follow also Interfaces, in [SKILL.md](SKILL.md).
 
 ## Logic
 
-Each section is a way to call the software: by another software, a
-person at a command line, or the system itself, at a time or on an
-event. Anyone can call a server, not only its pages, so the routes its
+Each section is a way to call the software, or one of its parts: by another
+software, another part, a person at a command line, or the system itself, at
+a time or on an event. Anyone can call a server, not only its pages, so the routes its
 pages use are here too, and each call must be safe alone.
 
 ## Form
@@ -16,8 +16,8 @@ Part:
 - /common/technical/<part>
 
 Default inputs:
-- `<input>`: <what every call gives it, e.g. the visitor of the
-  browser, by its session cookie>.
+- `<input>`: <what every call gives it, e.g. the session of the
+  token received>.
 
 Format:
 - [<tag>] <How a value is written in the calls and the answers.>
@@ -27,8 +27,7 @@ Invalid:
    of its type>: <answer>.
 
 Default failure:
-- [<tag>] <Answer to a call whose fetch fails, or whose operation runs
-  on another part and gives no answer.>
+- [<tag>] <Answer to a call whose fetch fails.>
 
 Default answers:
 - [<case>] <Answer to a case several operations share, for every call.>
@@ -49,10 +48,15 @@ Invalid:
   and exit code>.
 
 Failure:
-- [<tag>] <Answer when its fetch or its run fails, if not the default.>
+- [<tag>] <Answer when its fetch fails, if not the default.>
 
 Answers:
 - [<case>] <Status and body, or output and exit code.>
+
+## <Call only the parts of the software make>
+
+Runs:
+- <operation>
 
 ## <Call by the system>
 
@@ -83,7 +87,14 @@ Answers:
   `With:`, which replaces the default, e.g.
   `` `rate`: from /outbound/exchange-rate with `currency` ``.
 - A trigger may be an answer of `outbound.md`:
-  `- [paid] On /outbound/payment/accepted.`
+  `- [paid] On /outbound/payment/accepted.` With several triggers, any of
+  them makes the call.
+- With several parts, the `api.md` of a part lists every call it accepts,
+  those of the other parts included. One that only the parts make may leave
+  its route and its format free: it has neither `Call:` nor `Answers:`, and
+  `Format:` says once, "A call without `Call:` is answered by the name of
+  its case and its result; its route and its format are left free."
+- What `Default inputs:` or `With:` gives, another part does not send.
 - An answer cites the result by its names:
   `` 201 with `{"login": "<login>"}` ``. It reads the state after the
   operation.

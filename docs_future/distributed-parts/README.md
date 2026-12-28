@@ -127,13 +127,12 @@ part without a screen had no place to call another: `outbound.md` does it.
 - Gilda: about 44 operations run by its pages, each a call to add to
   `api.md`; and the protocols it chooses to write.
 - Every project in several parts migrates. Those in one part only change
-  `Fields:` to `State:` in the state of each domain, which a script can do.
+  `Fields:` to `State:` in the state of each domain, which one command does.
 
 ## Next
 
 1. Done: `docs/specification/`, `process_principles.md` and the examples.
-2. The skills, `check.py` with its tests, and the step of `dev43:migrate`, with
-   the script that turns `Fields:` into `State:`. Until then, `check.py` fails on
-   the examples.
+2. Done: the skills, `check.py` with its tests, and the step To 5.0 of
+   `dev43:migrate`.
 
 Left for later: how `api.md` answers with HTML without restating `ui.md`.

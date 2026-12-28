@@ -352,7 +352,7 @@ TASKS_MODEL = """# Tasks: model
 
 ## Tasks
 
-Fields:
+State:
 - `tasks: set of /tasks/model/task`
 
 ## Task
@@ -381,7 +381,7 @@ USERS_MODEL = """# Users: model
 
 ## Users
 
-Fields:
+State:
 - `users: set of /users/model/user`
 
 ## User
@@ -432,24 +432,32 @@ class Model(Project):
         out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\nInvariants:\n- [more] More.\n")
         self.assertIn("Invariants: twice in this section", out)
         out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("Subset of:", "Fields:\n- `x: string`\n\nSubset of:"))
-        self.assertIn("Subset of: one of Fields, Entity, One of, Subset of per section, not with Fields:", out)
+        self.assertIn("Subset of: one of State, Fields, Entity, One of, Subset of per section, not with Fields:", out)
 
-    def test_the_state_is_named_after_the_domain(self):
-        out = self.findings("docs/users/model.md", USERS_MODEL.replace("## Users", "## People"))
-        self.assertIn("named after the domain /users", out)
+    def test_the_project_names_a_state(self):
+        self.write("docs/users/model.md", USERS_MODEL.replace("## Users", "## People"))
+        self.assertIn("All checks pass.", self.check("spec"))
+        out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace("## Tasks", "## People"))
+        self.assertIn("the state /tasks/model/people has the name of /users/model/people", out)
 
-    def test_the_top_level_state_is_named_state(self):
-        model = USERS_MODEL.replace("/users/model", "/model").replace("# Users:", "# App:")
-        out = self.findings("docs/model.md", model.replace("## Users", "## Installation"))
-        self.assertIn("named State at the top level", out)
-        self.write("docs/model.md", model.replace("## Users", "## State"))
+    def test_a_state_may_come_after_a_type(self):
+        head, state, rest = USERS_MODEL.partition("## Users\n\nState:\n- `users: set of /users/model/user`\n\n")
+        self.write("docs/users/model.md", head + rest + "\n" + state.rstrip() + "\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_the_states_of_a_folder(self):
+        head, users, user = USERS_MODEL.partition("## Users\n\nState:\n- `users: set of /users/model/user`\n\n")
+        (self.root / "docs/users/model.md").unlink()
+        self.write("docs/users/_model/user.md", "# Users: User\n" + user.split("## User\n")[1])
+        self.assertIn("/users/model: a domain has a section with State:", self.check("spec", code=1))
+        self.write("docs/users/_model/users.md", "# Users: Users\n" + users.split("## Users\n")[1].rstrip() + "\n")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_the_state_is_always_written(self):
         title = "## Title\n\nSubset of:\n- `string`\n"
         self.write("docs/notes/README.md", readme("notes"))
         for text in ("", "Only titles.\n\n", "## Notes\n\nOnly titles.\n\n",
-                     "## Notes\n\nStores nothing.\n\nFields:\n- `count: integer`\n\n"):
+                     "## Notes\n\nStores nothing.\n\nState:\n- `count: integer`\n\n"):
             self.assertIn("[model] docs/notes/model.md", self.findings("docs/notes/model.md", f"# Notes: model\n\n{text}{title}"))
         self.write("docs/notes/model.md", f"# Notes: model\n\n## Notes\n\nStores nothing.\n\n{title}")
         self.assertIn("All checks pass.", self.check("spec"))
@@ -457,19 +465,19 @@ class Model(Project):
     def test_an_entity_is_held_in_the_state(self):
         out = self.findings("docs/users/model.md", USERS_MODEL.replace(
             "- `users: set of /users/model/user`", "- `count: integer`"))
-        self.assertIn("entity /users/model/user is held in no field of the state", out)
+        self.assertIn("entity /users/model/user is held in no field of a state", out)
 
     def test_an_entity_is_held_by_a_field(self):
         for field in ("map from /users/model/user to integer", "integer`, for each `/users/model/user"):
             out = self.findings("docs/users/model.md", USERS_MODEL.replace("set of /users/model/user", field))
-            self.assertIn("entity /users/model/user is held in no field of the state", out)
+            self.assertIn("entity /users/model/user is held in no field of a state", out)
         for field in ("map from string to /users/model/user", "optional /users/model/user"):
             self.write("docs/users/model.md", USERS_MODEL.replace("set of /users/model/user", field))
             self.assertIn("All checks pass.", self.check("spec"))
 
     def test_a_type_has_a_shape(self):
         out = self.findings("docs/users/model.md", USERS_MODEL + "\n## Role\n\nWhat a user may do.\n")
-        self.assertIn("/users/model/role has no shape: one of Fields:, Entity:, One of:, Subset of:", out)
+        self.assertIn("/users/model/role has no shape: one of State:, Fields:, Entity:, One of:, Subset of:", out)
 
     def test_a_type_follows_the_grammar(self):
         for good in ("optional set of string", "map from date to list of integer", "one of on, off",
@@ -1253,15 +1261,15 @@ class Interfaces(Project):
             self.ui("- arrival\n", f"- arrival\n{rename}{good}\n", code=0)
         self.assertIn("/ui/page-board/show: gone is no case of /boards/operations/rename",
                       self.ui("- arrival\n", f"- arrival\n{rename}renamed, gone\n"))
-        self.assertIn('trigger "/boards/operations/rename" is not `<operation>: <case>, <case>`',
+        self.assertIn('trigger "/boards/operations/rename" is not `<call or operation>: <case>, <case>`',
                       self.ui("- arrival\n", "- arrival\n- /boards/operations/rename\n"))
-        self.assertIn('trigger "/ui/page-board: shown" is not `<operation>: <case>, <case>`',
+        self.assertIn('trigger "/ui/page-board: shown" is not `<call or operation>: <case>, <case>`',
                       self.ui("- arrival\n", "- arrival\n- /ui/page-board: shown\n"))
         self.assertIn("/boards/operations/gone does not resolve",
                       self.ui("- arrival\n", "- arrival\n- /boards/operations/gone: renamed\n"))
 
     def test_an_event_is_not_triggered_by_the_operation_it_runs(self):
-        self.assertIn("/ui/page-board/show: runs /boards/operations/show-board, which triggers it",
+        self.assertIn("/ui/page-board/show: /boards/operations/show-board triggers it, and it makes it",
                       self.ui("- arrival\n", "- arrival\n- /boards/operations/show-board: unknown\n"))
 
     def test_a_trigger_does_not_reach_its_operation(self):
@@ -1347,7 +1355,7 @@ class Interfaces(Project):
                               "- [shown]\n  - ./title and ./items show its result\n"))
 
     def test_outcomes_follow_a_run(self):
-        self.assertIn("/ui/dialog-rename/cancel-click: Outcomes: follows an event that runs an operation",
+        self.assertIn("/ui/dialog-rename/cancel-click: Outcomes: follows an event that calls or runs something",
                       self.ui("### cancel-click\n\nOn:\n- click on ./cancel\n\nDoes:\n- closes\n",
                               "### cancel-click\n\nOn:\n- click on ./cancel\n\nDoes:\n- closes\n\nOutcomes:\n"
                               "- [done]\n  - closes\n"))
@@ -1407,7 +1415,7 @@ class Interfaces(Project):
                       self.ui("- close of ./dialog\n", follow.replace("renamed", "gone")))
 
     def test_an_outcome_runs_no_operation(self):
-        self.assertIn("/ui/page-board/show: an outcome runs no operation: a follow-up does",
+        self.assertIn("/ui/page-board/show: an outcome calls and runs nothing: a follow-up does",
                       self.ui("  - ./title and ./items show its result\n",
                               "  - ./title and ./items show its result\n"
                               "  - runs /boards/operations/show-board\n"))
@@ -1491,7 +1499,7 @@ Does:
                       self.ui(owner, "- [!owner]\n  - nothing: never\n  - ./save disabled\n"))
 
     def test_an_event_runs_at_most_one_operation(self):
-        self.assertIn("/ui/page-board/show: an event runs at most one operation",
+        self.assertIn("/ui/page-board/show: an event makes at most one call or run",
                       self.ui("- runs /boards/operations/show-board\n",
                               "- runs /boards/operations/show-board\n- runs /boards/operations/show-board\n"))
 
@@ -1676,7 +1684,7 @@ Does:
         self.assertIn("/api/rename: a call that fetches has Failure:, its own or a default",
                       self.api(runs, fetch + "Answers:"))
         self.api(runs, fetch + own + "Answers:", code=0)
-        general = API_FAILURE
+        general = API.replace("Default answers:", "Default failure:\n- [down] 503.\n\nDefault answers:")
         self.write("docs/api.md", general.replace(runs, fetch + "Answers:"))
         self.check("spec")
         self.write("docs/api.md", general.replace(runs, fetch + own.replace("503", "504") + "Answers:"))
@@ -1809,10 +1817,10 @@ class Technical(Project):
 
     def test_a_tag_is_on_a_rule_or_a_fact(self):
         self.write("docs/common/technical.md", TECHNICAL.replace("Test levels:\n- ", "Test levels:\n- [!fast] ", 1))
-        self.assertIn("[!fast]: a tag is under Conventions:, a rule of the code, or Stack:, a fact of the environment",
+        self.assertIn("[!fast]: a tag is under Conventions:, a rule of the code, Stack: or Channels:, a fact of the environment",
                       self.check("spec", code=1))
 
-    def test_a_domain_has_only_its_places_and_conventions(self):
+    def test_a_domain_has_only_its_conventions(self):
         self.write("docs/tasks/README.md", readme("tasks"))
         self.write("docs/tasks/technical.md", "# Tasks: technical\n\nConventions:\n- Short names.\n")
         self.check("spec")
@@ -1822,54 +1830,77 @@ class Technical(Project):
         self.assertIn("/tasks/technical/worker: a part is in the technical.md of common", out)
 
 
-API_FAILURE = API.replace("Default answers:", "Default failure:\n- [down] 503.\n\nDefault answers:")
+# The page calls the api.md of the server; Show board is a call only the parts make.
+PART_API = API.replace("## Clean up sessions", """## Show board
+
+Runs:
+- /boards/operations/show-board
+
+## Clean up sessions""")
+PART_UI = UI.replace("runs /boards/operations/", "calls /api/").replace("""Default inputs:
+- `visitor`: the visitor of this browser.
+
+""", "")
 PARTS = TECHNICAL.replace("Test levels:", """Architecture:
-- The page calls the server over HTTP.
+- The server also serves the pages.
+
+Channels:
+- [!page-server] Page to Server, over HTTP: a request or its answer may be lost.
 
 Test levels:""") + """
 ## Server
 
-The state.
+Carries the accounts and the boards.
+
+Instances:
+- one
 
 ## Page
 
-The pages, in the browser.
+Carries what is shown.
+
+Instances:
+- one per page open
 """
+SERVER, PAGE = "/common/technical/server", "/common/technical/page"
 
 
 class Parts(Project):
-    """The parts of technical.md, what each runs, and the interfaces of
-    each."""
+    """The parts of technical.md, what is on each, and what passes
+    between them."""
 
     def setUp(self):
         super().setUp()
         (self.root / "docs/operations.md").unlink()
         self.write("docs/accounts/README.md", readme("accounts"))
-        self.write("docs/accounts/operations.md", IF_ACCOUNTS)
         self.write("docs/boards/README.md", readme("boards", "accounts"))
-        self.write("docs/boards/operations.md", IF_BOARDS)
         self.write("docs/common/technical.md", PARTS)
-        self.runs_on("accounts", "/common/technical/server")
-        self.runs_on("boards", "/common/technical/server")
-        self.interface("ui", UI, "page")
-        self.interface("api", API_FAILURE)
-        self.interface("outbound", OUTBOUND)
+        self.part("accounts/operations", IF_ACCOUNTS)
+        self.part("boards/operations", IF_BOARDS)
+        self.part("ui", PART_UI, PAGE)
+        self.part("api", PART_API)
+        self.part("outbound", OUTBOUND)
 
-    def interface(self, name, text, part="server", folder="docs"):
+    def part(self, name, text, part=SERVER, word="Part"):
+        """Writes docs/<name>.md, its anonymous section starting with its part."""
         title, rest = text.split("\n\n", 1)
-        self.write(f"{folder}/{name}.md", f"{title}\n\nPart:\n- /common/technical/{part}\n\n{rest}")
-
-    def runs_on(self, domain, *placed):
-        self.write(f"docs/{domain}/technical.md", f"# {domain.capitalize()}: technical\n\nRuns on:\n"
-                   + "".join(f"- {p}\n" for p in placed))
+        self.write(f"docs/{name}.md", f"{title}\n\n{word}:\n- {part}\n\n{rest}")
 
     def technical(self, old, new, code=1):
         self.assertIn(old, PARTS)
         self.write("docs/common/technical.md", PARTS.replace(old, new))
         return self.check("spec", code=code)
 
-    def test_parts_in_their_form_pass(self):
+    def finds(self, message):
+        self.assertIn(message, self.check("spec", code=1))
+
+    def passes(self):
         self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_parts_in_their_form_pass(self):
+        out = self.check("spec")
+        self.assertIn("All checks pass.", out)
+        self.assertNotIn("Notice", out)
 
     def test_a_folder_of_parts(self):
         general, server, page = PARTS.split("\n## ")
@@ -1878,165 +1909,320 @@ class Parts(Project):
         for text in (server, page):
             name, rest = text.split("\n", 1)
             self.write(f"docs/common/_technical/{name.lower()}.md", f"# Common: {name}\n{rest}")
-        self.assertIn("All checks pass.", self.check("spec"))
+        self.passes()
 
-    def test_a_part_has_its_role_and_a_stack(self):
-        self.assertIn("/common/technical/page: a part has a description",
-                      self.technical("The pages, in the browser.", "Stack:\n- React."))
-        out = self.technical("Stack:\n- Python 3.13.\n\n", "")
-        self.assertIn("/common/technical has no Stack:, in the anonymous section or in every part", out)
+    def test_a_part_has_its_data_its_instances_and_a_stack(self):
+        self.assertIn(f"{PAGE}: a part has a description", self.technical("Carries what is shown.\n\n", ""))
+        self.assertIn(f"{PAGE}: a part has Instances:, one item",
+                      self.technical("Instances:\n- one per page open\n", "Stack:\n- React.\n"))
+        self.assertIn(f"{PAGE}: a part has Instances:, one item",
+                      self.technical("- one per page open\n", "- one per page open\n- one\n"))
+        self.assertIn("/common/technical has no Stack:, in the anonymous section or in every part",
+                      self.technical("Stack:\n- Python 3.13.\n\n", ""))
         self.write("docs/common/technical.md", PARTS.replace("Stack:\n- Python 3.13.\n\n", "").replace(
-            "The state.\n", "The state.\n\nStack:\n- Python.\n").replace(
-            "in the browser.\n", "in the browser.\n\nStack:\n- React.\n"))
-        self.check("spec")
+            "- one\n", "- one\n\nStack:\n- Python.\n").replace("page open\n", "page open\n\nStack:\n- React.\n"))
+        self.passes()
 
-    def test_the_parts_say_how_they_talk(self):
-        self.assertIn("/common/technical has no Architecture:, how its parts talk",
-                      self.technical("Architecture:\n- The page calls the server over HTTP.\n\n", ""))
+    def test_several_parts_have_their_architecture_and_channels(self):
+        self.assertIn("/common/technical has no Architecture:, with several parts",
+                      self.technical("Architecture:\n- The server also serves the pages.\n\n", ""))
+        channels = PARTS[PARTS.index("Channels:"):PARTS.index("Test levels:")]
+        self.assertIn("/common/technical has no Channels:, with several parts", self.technical(channels, ""))
 
-    def test_one_part_has_no_section(self):
-        self.assertIn("/common/technical/server: software in one part has no section for it",
-                      self.technical(PARTS[PARTS.index("\n## Page"):], ""))
+    def test_one_part_has_a_section_only_when_its_instances_talk(self):
+        for name in ("ui", "outbound", "api"):
+            (self.root / f"docs/{name}.md").unlink()
+        page = PARTS[PARTS.index("\n## Page"):]
+        self.write("docs/common/technical.md", PARTS.replace(page, "").replace("- one\n", "- one per phone\n"))
+        self.passes()
+        channels = PARTS[PARTS.index("Channels:"):PARTS.index("Test levels:")]
+        self.write("docs/common/technical.md", PARTS.replace(page, "").replace(channels, ""))
+        self.finds("/common/technical: software in one part has no section for it")
 
-    def test_without_parts_an_interface_names_none(self):
+    def test_without_parts_nothing_names_one(self):
         self.write("docs/common/technical.md", TECHNICAL)
-        out = self.check("spec", code=1)
-        self.assertIn("/api: Part: is for software in several parts", out)
-        self.assertIn("docs/boards/technical.md:4: Runs on: is for software in several parts", out)
+        self.finds("/api: Part: is for software in several parts")
+        self.finds("docs/boards/operations.md:4: /boards/operations: Part: is for software in several parts")
 
-    def test_each_operation_runs_on_a_part(self):
-        (self.root / "docs/boards/technical.md").unlink()
-        self.assertIn("/boards/operations/rename: no Runs on: of the technical.md of its domain",
-                      self.check("spec", code=1))
-        for placed, message in (
-                (["/common/technical/server", "/common/technical/server"], "/common/technical/server: twice under Runs on:"),
-                (["/common/technical/general"], "/common/technical/general is no part of technical.md"),
-                (["the server"], "an item of Runs on: is the path of a part"),
-                (["/common/technical/server, /common/technical/page"], "an item of Runs on: is the path of a part"),
-                (["/common/technical/server", "/accounts/operations/clean-up: /common/technical/page"],
-                 "/accounts/operations/clean-up: Runs on: names an operation of its own domain"),
-                (["/common/technical/server", "/boards/operations/gone: /common/technical/page"],
-                 "/boards/operations/gone: Runs on: names an operation of its own domain")):
-            self.runs_on("boards", *placed)
-            self.assertIn(message, self.check("spec", code=1))
-
-    def test_an_item_naming_an_operation_wins(self):
-        self.interface("api", API)
-        self.runs_on("accounts", "/common/technical/server", "/accounts/operations/clean-up: /common/technical/page")
-        self.assertIn("/api/clean-up-sessions: /accounts/operations/clean-up runs on another part",
-                      self.check("spec", code=1))
-        self.runs_on("accounts", "/common/technical/server",
-                     "/accounts/operations/clean-up: /common/technical/page, /common/technical/server")
-        self.check("spec")
-
-    def test_several_parts_run_the_same_operation(self):
-        self.interface("api", API, "page")
-        self.assertIn("/api/rename: /boards/operations/rename runs on another part", self.check("spec", code=1))
-        for domain in ("accounts", "boards"):
-            self.runs_on(domain, "/common/technical/server", "/common/technical/page")
-        self.check("spec")
-        self.interface("api", API)
-        self.check("spec")
-
-    def test_the_operations_of_the_top_level(self):
-        self.write("docs/operations.md", OPERATIONS)
-        self.assertIn("/operations/add: no Runs on:", self.check("spec", code=1))
-        self.write("docs/technical.md", "# App: technical\n\nRuns on:\n- /common/technical/server\n\n"
-                   "Conventions:\n- One transaction for /accounts/operations/clean-up.\n")
-        self.check("spec")
-
-    def test_every_domain_cites_the_technical_of_common_which_cites_none(self):
-        self.write("docs/boards/technical.md", "# Boards: technical\n\nRuns on:\n- /common/technical/server\n\n"
-                   "Conventions:\n- As /common/technical/general says.\n")
-        self.check("spec")
-        self.write("docs/boards/technical.md", "# Boards: technical\n\nRuns on:\n- /common/technical/server\n\n"
-                   "Conventions:\n- As /api/rename says.\n")
-        self.assertIn("/api/rename: no domain depends on the top level", self.check("spec", code=1))
-        self.runs_on("boards", "/common/technical/server")
-        self.assertIn("/boards/operations: /common holds for every domain, and cites no other",
-                      self.technical("The state.\n", "The state of /boards/operations.\n"))
-
-    def test_operations_of_one_transition_run_on_the_same_parts(self):
-        self.write("docs/base/README.md", readme("base"))
-        self.write("docs/base/operations.md", "# Base: operations\n\n## Grow\n\nCases:\n- [grown] Effect: it grows.\n")
-        self.write("docs/more/README.md", readme("more", "base"))
-        self.runs_on("base", "/common/technical/server")
-        for more in ("## Grow\n\nRefines:\n- /base/operations/grow\n\nCases:\n- [grown] /base/operations/grow/grown applies.\n",
-                     "## Double\n\nCases:\n- [doubled] Effect: runs /base/operations/grow.\n"):
-            self.write("docs/more/operations.md", "# More: operations\n\n" + more)
-            self.runs_on("more", "/common/technical/server")
-            self.check("spec")
-            self.runs_on("more", "/common/technical/page")
-            self.assertIn("operations of the same transition run on the same parts", self.check("spec", code=1))
+    def test_a_part_is_a_section_of_technical(self):
+        for name, text in (("boards/operations", IF_BOARDS), ("api", PART_API)):
+            self.part(name, text, "/common/technical/general")
+            self.finds("/common/technical/general is no part of technical.md")
+            self.part(name, text, "/common/technical/gone")
+            self.finds("/common/technical/gone does not resolve")
+            self.part(name, text)
 
     def test_an_interface_has_its_part(self):
-        self.write("docs/api.md", API_FAILURE)
-        self.assertIn("/api: an interface has Part:, its one part", self.check("spec", code=1))
-        self.interface("api", API_FAILURE, "general")
-        self.assertIn("/common/technical/general is no part of technical.md", self.check("spec", code=1))
-        self.interface("api", API_FAILURE, "gone")
-        self.assertIn("/common/technical/gone does not resolve", self.check("spec", code=1))
+        self.write("docs/api.md", PART_API)
+        self.finds("/api: an interface has Part:, its one part")
+
+    def test_an_interface_of_common_with_only_defaults_has_no_part(self):
+        self.write("docs/common/api.md", "# Common: api\n\nFormat:\n- JSON.\n")
+        self.passes()
+        self.write("docs/common/api.md", "# Common: api\n\n## Robots\n\nCall:\n- `GET /robots.txt`\n\n"
+                   "Answers:\n- [robots] 200.\n")
+        self.finds("/common/api: an interface has Part:, its one part")
 
     def test_the_interface_of_a_domain_names_a_part(self):
         (self.root / "docs/outbound.md").unlink()
         send = "# Boards: outbound\n\n## Notice" + OUTBOUND.split("## Notice")[1].split("\n## Mirror")[0]
-        self.interface("outbound", send, folder="docs/boards")
-        self.check("spec")
+        self.part("boards/outbound", send)
+        self.passes()
 
-    def test_a_run_on_another_part_may_get_no_answer(self):
+    # the state and the operations
+
+    def model(self, *states):
+        """The model of boards, a state per (name, part, field)."""
+        self.write("docs/boards/model.md", "# Boards: model\n" + "".join(
+            f"\n## {name}\n\nPart:\n- {part}\n\nState:\n- `{field}: string`\n" for name, part, field in states))
+
+    def test_a_state_per_part(self):
+        self.model(("Boards", SERVER, "title"), ("Draft", PAGE, "text"))
+        self.passes()
+        self.model(("Boards", SERVER, "title"), ("Draft", SERVER, "text"))
+        self.finds("/boards/model/draft and /boards/model/boards: one state per part in a domain")
+        self.write("docs/boards/model.md", "# Boards: model\n\n## Boards\n\nState:\n- `title: string`\n")
+        self.finds("/boards/model/boards: with several parts, a state has Part:, its one part")
+
+    def test_only_a_state_has_a_part(self):
+        self.model(("Boards", SERVER, "title"))
+        self.write("docs/boards/model.md", self.read("docs/boards/model.md")
+                   + f"\n## Size\n\nPart:\n- {SERVER}\n\nFields:\n- `x: integer`\n")
+        self.finds("/boards/model/size: only a state has Part:")
+
+    def test_the_operations_of_a_domain_have_their_part(self):
+        self.write("docs/boards/operations.md", IF_BOARDS)
+        self.finds("/boards/operations: with several parts, it has Part:, or Default part:")
+
+    def test_an_operation_has_its_own_part_only_beside_a_default(self):
+        note = IF_BOARDS + f"\n## Note\n\nPart:\n- {PAGE}\n\nCases:\n- [noted] Effect: a note.\n"
+        self.part("boards/operations", note, word="Default part")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.part("boards/operations", note)
+        self.finds("/boards/operations/note: an operation has its Part: only when the document has Default part:")
+        self.part("boards/operations", note.replace(PAGE, SERVER), word="Default part")
+        self.finds("/boards/operations/note: its Part: is the default one")
+        self.part("boards/operations", note, f"{SERVER}\n- {PAGE}", word="Default part")
+        self.finds("/boards/operations: Default part: names one part")
+
+    def test_an_operation_uses_the_state_of_its_part(self):
+        self.model(("Boards", SERVER, "title"), ("Kept draft", PAGE, "text"))
+
+        def note(guard, *parts, inputs="text: string"):
+            own = "Part:\n" + "".join(f"- {p}\n" for p in parts) + "\n" if parts else ""
+            self.part("boards/operations", IF_BOARDS + f"\n## Note\n\n{own}Inputs:\n- `{inputs}`\n\nCases:\n"
+                      f"- [noted] When `{guard}` is empty.\n", word="Default part")
+        for guard, parts in (("boards.title", ()), ("kept-draft.text", (PAGE,)), ("text", (PAGE, SERVER)),
+                             ("<kept-draft>.text", ()), ("item.kept-draft.text", ())):
+            note(guard, *parts)
+            self.passes()
+        note("kept-draft.text")
+        self.finds(f"/boards/operations/note is on {SERVER}, and the state /boards/model/kept-draft on {PAGE}")
+        note("boards.title", PAGE, SERVER)
+        self.finds("/boards/operations/note names the state /boards/model/boards: an operation on several parts")
+        note("kept-draft.text", inputs="kept-draft: string")   # an input hides the state
+        self.passes()
+
+    def test_operations_of_one_transition_are_on_the_same_part(self):
+        self.write("docs/base/README.md", readme("base"))
+        self.part("base/operations", "# Base: operations\n\n## Grow\n\nCases:\n- [grown] Effect: it grows.\n")
+        self.write("docs/more/README.md", readme("more", "base"))
+        for more in ("## Grow\n\nRefines:\n- /base/operations/grow\n\nCases:\n- [grown] /base/operations/grow/grown applies.\n",
+                     "## Double\n\nCases:\n- [doubled] Effect: runs /base/operations/grow.\n"):
+            self.part("more/operations", "# More: operations\n\n" + more)
+            self.passes()
+            self.part("more/operations", "# More: operations\n\n" + more, PAGE)
+            self.finds("operations of the same transition are on the same part")
+
+    def test_a_migration_says_its_part(self):
+        self.model(("Boards", SERVER, "title"), ("Draft", PAGE, "text"))
+        migration = "# Boards: migrations\n\n## Trim\n\nEarlier:\n- `title` untrimmed.\n\nCases:\n- [!t] Effect: trimmed.\n"
+        self.write("docs/boards/migrations.md", migration)
+        self.finds("/boards/migrations/trim: /boards has states on several parts: a migration has Part:")
+        self.write("docs/boards/migrations.md", migration.replace("Earlier:", f"Part:\n- {SERVER}\n\nEarlier:"))
+        self.passes()
+
+    # between the parts
+
+    def ui(self, old, new):
+        self.assertIn(old, PART_UI)
+        self.part("ui", PART_UI.replace(old, new), PAGE)
+
+    def test_an_interface_runs_the_operations_of_its_part(self):
+        self.ui("calls /api/rename", "runs /boards/operations/rename")
+        self.finds(f"/ui/dialog-rename/save-click: /boards/operations/rename is on {SERVER}: an interface runs")
+        self.part("api", PART_API, PAGE)
+        self.finds(f"/api/rename: /boards/operations/rename is on {SERVER}: an interface runs")
+
+    def test_a_ui_calls_an_api_of_another_part(self):
+        self.ui("calls /api/rename", "calls /boards/operations/rename")
+        self.finds("/ui/dialog-rename/save-click: /boards/operations/rename is no call of an api.md")
+        self.ui("calls /api/rename", "calls /api/gone")
+        self.finds("/api/gone does not resolve")
+        self.part("ui", PART_UI, SERVER)
+        self.finds("/ui/dialog-rename/save-click: /api/rename is a call of its own part: it runs "
+                   "/boards/operations/rename")
+
+    def test_a_call_answers_each_case_of_its_operation(self):
+        self.ui("- [renamed]\n  - closes\n", "")
+        self.finds("/ui/dialog-rename/save-click/renamed is missing: each case of /boards/operations/rename")
+
+    def test_a_call_gives_the_inputs_the_api_does_not(self):
+        self.ui(" with `id` from `item`", "")
+        self.finds("/ui/dialog-rename/save-click: input id of /api/rename has no source")
+        self.part("api", PART_API.replace("## Rename\n\nCall:\n- `PATCH /api/items/<id>` with `{\"title\": \"Groceries\"}`\n\n"
+                                          "Runs:\n- /boards/operations/rename\n",
+                                          "## Rename\n\nRuns:\n- /boards/operations/rename\n\nWith:\n- `id`: the last item.\n"
+                                          ).replace("Answers:\n- [unknown] 404, error `unknown`.\n"
+                                                    "- [owner] 403, error `not-yours`.\n- [renamed] 200.\n\n", ""))
+        self.passes()
+
+    def test_a_call_may_get_no_answer(self):
         lost = "\nNo answer:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
-        self.assertIn(lost, UI)
-        self.interface("ui", UI.replace(lost, ""), "page")
-        self.assertIn("/ui/dialog-rename/save-click: /boards/operations/rename runs on another part",
-                      self.check("spec", code=1))
-        self.interface("ui", UI.replace(lost, "").replace(
-            "## Page Board", "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), "page")
-        self.assertNotIn("runs on another part", self.check("spec", code=None))
-        self.interface("ui", UI.replace(lost, ""), "server")
-        self.assertNotIn("runs on another part", self.check("spec", code=None))
+        self.ui(lost, "")
+        self.finds("/ui/dialog-rename/save-click: a call has No answer:, its own or a default")
+        self.part("ui", PART_UI.replace(lost, "").replace(
+            "## Page Board", "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), PAGE)
+        self.passes()
 
-    def test_a_call_on_another_part_has_its_failure(self):
-        self.interface("api", API)
-        self.check("spec")
-        self.interface("api", API, "page")
-        self.assertIn("/api/rename: /boards/operations/rename runs on another part: its call has Failure:",
-                      self.check("spec", code=1))
-        self.interface("api", API_FAILURE, "page")
-        self.check("spec")
+    def test_a_default_outcome_is_cited_per_call(self):
+        self.write("tests/test_ui.py", "# /ui/page-board/show/unauthenticated\n")
+        self.assertNotIn("does not resolve", self.check("tests", code=1))
+
+    def test_a_trigger_by_call(self):
+        for good in ("renamed", "unknown, owner", "any answer or none"):
+            self.ui("- close of ./dialog\n", f"- /api/rename: {good}\n")
+            self.passes()
+        self.ui("- close of ./dialog\n", "- /api/rename: gone\n")
+        self.finds("/ui/page-board/show: gone is no case of /boards/operations/rename")
+        self.ui("- close of ./dialog\n", "- /api/rename\n")
+        self.finds('trigger "/api/rename" is not `<call or operation>: <case>, <case>`')
+        self.ui("- close of ./dialog\n", "- /api/show-board: shown\n")
+        self.finds("/ui/page-board/show: /api/show-board triggers it, and it makes it")
+        self.ui("- close of ./dialog\n", "- /boards/operations/rename: renamed\n")
+        self.finds("/ui/page-board/show: /boards/operations/rename is on another part: a trigger gives the call")
+
+    def test_a_trigger_by_message(self):
+        self.ui("- close of ./dialog\n", "- message /outbound/notice\n")
+        self.passes()
+        for bad in ("/outbound/rate", "/api/rename"):
+            self.ui("- close of ./dialog\n", f"- message {bad}\n")
+            self.finds(f"/ui/page-board/show: {bad} is no send of an outbound.md")
+
+    def test_a_call_only_the_parts_make(self):
+        answers = "Runs:\n- /boards/operations/show-board\n"
+        self.part("api", PART_API.replace(answers, answers + "\nAnswers:\n- [unknown] 404.\n- [shown] 200.\n"))
+        self.finds("/api/show-board: a call without Call: nor Trigger:, which only the parts make, has no Answers:")
+        self.part("api", PART_API)
+        self.ui("calls /api/show-board", "./title empty")
+        self.assertIn("/api/show-board has no Call: nor Trigger:, and no part makes it", self.check("spec", code=None))
+
+    def test_a_send_to_another_part(self):
+        self.write("docs/mail/README.md", readme("mail"))
+        self.write("docs/mail/operations.md", f"# Mail: operations\n\nPart:\n- {PAGE}\n\n## Post\n\nInputs:\n- `to: string`\n"
+                   "- `text: string`\n- `now: time`\n\nCases:\n1. [held] When it is there.\n2. [posted] Otherwise:\n"
+                   "   - Effect: it is there.\n")
+        api = (f"# Mail: api\n\nPart:\n- {PAGE}\n\nDefault inputs:\n- `now`: the clock.\n\n"
+               "## Post\n\nRuns:\n- /mail/operations/post\n")
+        self.write("docs/mail/api.md", api)
+        send = ("\n## Post\n\nAfter:\n- /boards/operations/rename/renamed\n\nRequest:\n- [call] Calls /mail/api/post with "
+                "`to` from `f(a, b)`,\n  `text`.\n\nAnswers:\n- [held], [posted] It is there.\n\nFailure:\n- [failed] Dropped.\n")
+        self.part("outbound", OUTBOUND + send.replace("`f(a, b)`", "`item, owner`"))
+        self.passes()
+        self.assertNotIn("Notice", self.check("spec"))
+        self.part("outbound", OUTBOUND + send.replace("`to` from `f(a, b)`,\n  `text`", "`to` from `text`"))
+        self.finds("/outbound/post: input text of /mail/api/post is given neither by the request nor by the call")
+        self.part("outbound", OUTBOUND + send.replace("`f(a, b)`", "`x`").replace("[held], ", ""))
+        self.finds("/outbound/post/held is missing: each case of /mail/operations/post")
+        self.part("outbound", OUTBOUND + send.replace("`f(a, b)`", "`x`").replace("[held]", "[gone]"))
+        self.finds("/outbound/post/gone is no case of /mail/operations/post")
+        self.part("outbound", OUTBOUND + send.replace("`f(a, b)`", "`x`"), PAGE)
+        self.finds("/outbound/post: /mail/api/post is a call of its own part: it runs /mail/operations/post")
+
+    # the places
+
+    def test_every_domain_cites_the_technical_of_common_which_cites_none(self):
+        self.write("docs/boards/technical.md", "# Boards: technical\n\nConventions:\n- As /common/technical/general says.\n")
+        self.passes()
+        self.write("docs/boards/technical.md", "# Boards: technical\n\nConventions:\n- As /api/rename says.\n")
+        self.finds("/api/rename: no domain depends on the top level")
+        self.write("docs/boards/technical.md", f"# Boards: technical\n\nRuns on:\n- {SERVER}\n")
+        self.finds("Runs on: is no clause of the anonymous section of technical")
+        self.assertIn("/boards/operations: /common holds for every domain, and cites no other",
+                      self.technical("Carries what is shown.\n", "Carries what /boards/operations gives.\n"))
 
     def test_several_interfaces_of_a_kind(self):
-        (self.root / "docs/api.md").unlink()
-        first, second = API_FAILURE.split("## Clean up")
-        self.interface("api-public", first.replace("App: api", "App: api-public"))
+        for name in ("api", "ui"):
+            (self.root / f"docs/{name}.md").unlink()
+        first, second = API.split("## Clean up")
+        self.part("api-public", first.replace("App: api", "App: api-public"))
         head = "# App: api-job\n\nFormat:\n- Exit codes.\n\n"
-        self.interface("api-job", head + "## Clean up" + second)
+        self.part("api-job", head + "## Clean up" + second)
         self.check("spec")
         self.write("tests/test_api.py", "# /api-public/rename/owner\n# /api-job/clean-up-sessions/cleaned\n")
         self.assertNotIn("does not resolve", self.check("tests", code=1))
         # the anonymous section of one does not answer for the other
-        self.interface("api-job", head + "## Clean up" + second + "\n## Rename" + first.split("## Rename")[1])
+        self.part("api-job", head + "## Clean up" + second + "\n## Rename" + first.split("## Rename")[1])
         self.assertIn("/api-job/rename/unauthenticated is missing", self.check("spec", code=1))
-        self.interface("api-job", head.replace("api-job", "api") + "## Clean up" + second)
+        self.part("api-job", head.replace("api-job", "api") + "## Clean up" + second)
         self.assertIn("the title is not `# App: api-job`", self.check("spec", code=1).replace("<software>", "App"))
         (self.root / "docs/api-job.md").unlink()
-        self.interface("api", head.replace("api-job", "api") + "## Clean up" + second)
+        self.part("api", head.replace("api-job", "api") + "## Clean up" + second)
         self.assertIn("/api and /api-public: with several interfaces of a kind", self.check("spec", code=1))
 
     def test_an_operation_cites_no_named_interface(self):
-        self.interface("api-public", API_FAILURE.replace("App: api", "App: api-public"))
+        self.part("api-public", API.replace("App: api", "App: api-public"))
         self.write("docs/boards/operations.md", IF_BOARDS.replace(
             "When no item has `id`.", "When no item has `id`, as /api-public/rename/unknown says."))
         self.assertIn("/api-public/rename/unknown: an operation never cites an interface", self.check("spec", code=1))
 
     def test_a_named_folder(self):
-        (self.root / "docs/api.md").unlink()
-        head, rest = API_FAILURE.split("## Rename\n")
+        for name in ("api", "ui"):
+            (self.root / f"docs/{name}.md").unlink()
+        head, rest = API.split("## Rename\n")
         rename, clean = rest.split("## Clean up sessions\n")
-        self.interface("_api-web/general", head.replace("App: api", "App: general"))
+        self.part("_api-web/general", head.replace("App: api", "App: general"))
         self.write("docs/_api-web/rename.md", "# App: Rename\n" + rename)
         self.write("docs/_api-web/clean-up-sessions.md", "# App: Clean up sessions\n" + clean)
         self.write("docs/_api-web/README.md", "# App: api-web index\n\nSections:\n- [Rename](rename.md)\n")
         self.assertIn("All checks pass.", self.check("spec"))
+
+
+PROTOCOLS = """# App: protocols
+
+## Keep tasks
+
+Two requests at once.
+
+Goal:
+- Both tasks are kept.
+
+How:
+- /operations/add waits for the others.
+
+Breaks:
+- [both-read] Two read before either writes: the wait prevents it.
+- The server stops. Accepted: the task is typed again.
+"""
+
+
+class Protocols(Project):
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/protocols.md", PROTOCOLS)
+
+    def test_a_protocol_in_its_form_passes(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("/protocols/keep-tasks/both-read has no test", self.check("tests", code=1))
+
+    def test_a_protocol_has_its_goal_and_how(self):
+        self.write("docs/protocols.md", PROTOCOLS.replace("How:\n- /operations/add waits for the others.\n\n", ""))
+        self.assertIn("/protocols/keep-tasks: a protocol has How:", self.check("spec", code=1))
+
+    def test_only_a_break_is_tagged(self):
+        self.write("docs/protocols.md", PROTOCOLS.replace("- Both", "- [both] Both"))
+        self.assertIn("[both]: only a break, an item of Breaks:, is tagged", self.check("spec", code=1))
 
 
 SECURITY = """# App: security
@@ -2267,7 +2453,7 @@ Measured:
 
 Response times:
 - [!export] The export of the tasks: at most 5 s.
-- [!pages] Every other page, run and call: at most 300 ms.
+- [!pages] Every other page and call: at most 300 ms.
 """
 
 
@@ -2276,7 +2462,7 @@ class Performance(Project):
 
     def setUp(self):
         super().setUp()
-        self.write("docs/model.md", "# App: model\n\n## State\n\nFields:\n- `tasks: set of /model/task`\n\n"
+        self.write("docs/model.md", "# App: model\n\n## State\n\nState:\n- `tasks: set of /model/task`\n\n"
                    "## Task\n\nEntity:\n- `title: string`\n")
         self.write("docs/performance.md", PERFORMANCE)
 
@@ -2298,9 +2484,9 @@ class Performance(Project):
         self.assertIn("[tasks]: only a limit of Response times: is tagged", out)
         self.assertIn("a limit of Response times: is tagged", out)
 
-    def test_a_limit_is_on_a_page_a_run_or_a_call(self):
+    def test_a_limit_is_on_a_page_or_a_call(self):
         self.write("docs/performance.md", PERFORMANCE.replace("The export of the tasks", "/model/task"))
-        self.assertIn("/model/task: a limit is on a page, a run or a call", self.check("spec", code=1))
+        self.assertIn("/model/task: an item of Response times: is on a page or a call", self.check("spec", code=1))
 
     def test_a_path_is_in_one_limit(self):
         self.write("docs/ui.md", "# App: ui\n\n## Page List\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n")
@@ -2309,6 +2495,17 @@ class Performance(Project):
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/performance.md", once + "- [!list] /ui/page-list: at most 1 s.\n")
         self.assertIn("/ui/page-list is in two limits", self.check("spec", code=1))
+
+    def test_the_load_is_on_pages_and_calls(self):
+        self.write("docs/ui.md", "# App: ui\n\n## Page List\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n\n"
+                   "### show\n\nOn:\n- arrival\n\nDoes:\n- ./title empty\n")
+        load = PERFORMANCE.replace("Measured:", "Load:\n- /ui/page-list: 5 at the same moment.\n\nMeasured:")
+        self.write("docs/performance.md", load)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/performance.md", load.replace("page-list:", "page-list/show:"))
+        self.assertIn("/ui/page-list/show: an item of Load: is on a page or a call", self.check("spec", code=1))
+        self.write("docs/performance.md", load.replace("- /ui/page-list:", "- [load] /ui/page-list:"))
+        self.assertIn("[load]: only a limit of Response times: is tagged", self.check("spec", code=1))
 
     def test_a_limit_follows_the_rule_of_the_tests(self):
         self.write("docs/performance.md", PERFORMANCE.replace("[!pages]", "[pages]"))
@@ -2491,7 +2688,7 @@ class Form(Project):
 
     def test_no_document_has_statements(self):
         self.write("docs/operations.md", OPERATIONS + "\nStatements:\n- Y.\n")
-        self.assertIn("Statements: is no clause of a section of operations; its clauses: Refines",
+        self.assertIn("Statements: is no clause of a section of operations; its clauses: Part, Refines",
                       self.check("spec", code=1))
         self.write("docs/operations.md", OPERATIONS)
         self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] In English.\n")
@@ -2634,7 +2831,7 @@ class Migrations(Project):
 
     def test_after_cites_its_domain_or_one_it_depends_on(self):
         self.write("docs/tasks/README.md", readme("tasks"))
-        self.write("docs/tasks/model.md", "# Tasks: model\n\n## Tasks\n\nFields:\n- `tasks: set of /tasks/model/task`\n\n"
+        self.write("docs/tasks/model.md", "# Tasks: model\n\n## Tasks\n\nState:\n- `tasks: set of /tasks/model/task`\n\n"
                    "## Task\n\nEntity:\n- `title: string`\n")
         self.write("docs/tasks/migrations.md", "# Tasks: migrations\n\n## Titles\n\n"
                    "After:\n- /users/migrations/name-trim\n\nEarlier:\n- titles may be blank.\n\n"

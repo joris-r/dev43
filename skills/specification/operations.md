@@ -13,6 +13,9 @@ guards, an operation has no transition: the interfaces answer.
 Look for every way a call can turn out: refused, without effect, done.
 What changes the effect, the result or, by the state, the answer is a case
 of its own.
+
+It acts on one instance of one part, at once: what it needs from another is
+an input, already old when it arrives.
 Then check each case against the invariants of the model: an effect that
 could break one needs a guard, or a wider effect.
 
@@ -29,6 +32,9 @@ Sharing between operations:
 ## Form
 
 ```
+Part:
+- /common/technical/<part>
+
 Initial state:
 - [<tag>] <State before the first operation.>
 
@@ -63,6 +69,21 @@ Cases:
 
 ## Constraints
 
+Parts, only when the software has several:
+
+- `Part:`, in the anonymous section, is that of all the operations of the
+  document. When some are on another, `Default part:` takes its place, and
+  each of these has its own `Part:`, first in its section.
+- An operation reads and changes only the state of the instance that runs
+  it: never "every browser". One that uses no state is a computation, and
+  its `Part:` may have several items.
+- A refinement, or an operation run by an effect, is on the part of the
+  operation it is with.
+- `Initial state:` gives that of each instance when it starts, for each
+  state of the domain.
+- When it matters that a value from another part is still true, a guard
+  compares it with the state. An identifier received may name nothing.
+
 Cases:
 
 - Numbered, read in order. `Otherwise`, a guard that always holds, is
@@ -74,8 +95,8 @@ Cases:
 - An input typed as an entity may name none: a case that uses the
   entity has a guard, or a case before it, that excludes this.
 - What may have no value is read only where a guard gives it one, that of
-  the case or of one above: `visitor.session.user` after a case for a
-  visitor with no session. In `all of:`, a condition may rely on those
+  the case or of one above: `session.user` after a case for no
+  session. In `all of:`, a condition may rely on those
   above it; in `any of:`, on their being false.
 - A deleted entity has no field left to read: a result gives the values
   themselves, e.g. the text of the removed task.
@@ -103,12 +124,16 @@ Cases:
 Calls:
 
 - An operation reads the time only from an input `now`, and knows its
-  caller only from an input, e.g. `visitor`.
+  caller only from an input, e.g. `session`. `now` is the clock of the
+  instance.
 - One that an actor of `security.md` can reach has a case saying who may
   run it.
 - Calls at the same time act one after the other, and the last write
   wins. If the human cares, the operation takes the version seen as an
   input, with a case for a thing changed since.
+- An operation called again, because the answer to its first run was lost,
+  answers something true: e.g. a case `[held]` when the caller already has
+  the slot, in place of `[taken]`.
 
 Running an operation in an `Effect:` applies the effect of its matching
 case; its result is not used. The operation run keeps the invariants
