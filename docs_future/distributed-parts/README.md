@@ -537,6 +537,7 @@ checked.
 | The page shows a state changed since | `taken-menu-past-failed` | 5, old copy |
 | The page leaves before the answer: is the change kept? | `e2e-connection-leak`, `whole-answers` | 5, stopped |
 | A request sent again by the library runs twice | `datastar-retry-*` | 1, channels; 5, twice |
+| The answer is lost, the person tries again, and reads that someone else took the slot | none: found by reading | 5, lost answer |
 | A notice shows in another tab | `polish-notices` | 1, parts |
 | A tab acts on something renamed elsewhere | `polish-changed-identifier` | 5, old copy |
 | A message of an earlier try stays on screen | `menu-message-cleared`, `failed-cleared-on-close` | nothing: inside one tab |
@@ -551,7 +552,29 @@ checked.
 
 ## Next
 
-1. Go through the cases of Gilda.
+1. Go through the cases of Gilda, one at a time, with the human. Gilda is in
+   `/home/joris/DEV/perso/gilda`: read it, never change it. For each line of
+   the table:
+   - read its commits: `git log --all --grep='\[<name>'`;
+   - write here, in short, the statements of the new form that cover it;
+   - check that writing them leads to the problem without knowing it before;
+     if not, change the form, or say that it does not cover the case;
+   - correct the last column of the table.
+
+   Start with a request that runs twice, and the lost answer, which is the
+   same break seen from the person. Known so far:
+   - The commits `datastar-retry-*` are notes for Datastar, not a fix of
+     Gilda. After a network error, Datastar sends a request again by default,
+     even a POST. Gilda stops it with `retryMaxCount: 0` on every action,
+     checked by its lint.
+   - The first note already names the effect: "a create that comes back as
+     already taken".
+   - A person who tries again still meets it: [taken] of
+     `/planning/operations/register`, shown by `register-click` in
+     `docs/planning/ui.md`.
+   - To settle: where the form says that a channel never sends again by
+     itself, and whether the Change shape is enough or `register` needs a case
+     for a slot already held by the member.
 2. Try it on paper on one screen of Gilda, the occurrence menu, with its
    protocol.
 3. Try it on software without a web page, e.g. two services, each with
