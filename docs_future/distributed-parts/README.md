@@ -126,7 +126,7 @@ Instances:
   token:
   - a request or its answer may be lost, or late without limit;
   - two requests may arrive in another order;
-  - a request is never sent again by itself.
+  - the library may send a request again, after a network error.
 ```
 
 Classical channels, and what may happen to a message:
@@ -142,9 +142,11 @@ Classical channels, and what may happen to a message:
 - Any of them may be late, without limit.
 - TCP does not settle the doubt: when the connection breaks, the sender does
   not know what the other part received, nor what it did with it.
-- What a library adds counts as the channel: Datastar sends a request again by
-  default, after a network error. The last item of the example is thus a
-  choice, to be made in the code.
+- What a library does by default counts as the channel: Datastar sends a
+  request again after a network error, up to 10 times.
+- A channel states only facts. What the project chooses against them is a
+  behavior, in the documents of today: e.g. in `ui.md`, "[once] A request is
+  sent once: only a new act of the person sends it again."
 - Naming the tab and the browser apart shows cases of Gilda: a notice kept in
   the session appeared in another tab (`polish-notices`); a tab acted on an
   association renamed elsewhere (`polish-changed-identifier`). And one to
@@ -343,7 +345,7 @@ Guarantees:
 | old copy | the state changed since the sender read it |
 | lost request | nothing happened, and the sender does not know |
 | lost answer | it happened, and the sender does not know |
-| twice | a person or a library sends it again |
+| twice | a person or a library sends it again: what stops it, and does the operation, run a second time, answer something true? |
 | crossed | two requests of one sender arrive, or are answered, in another order |
 | stopped | a part stops between two steps, e.g. a tab closed, a server restarted |
 
@@ -357,9 +359,16 @@ patterns:
 - **Load:** a part takes a copy from another. An answer to an older request
   than the one held is dropped. Without an answer, it keeps its copy and
   tells that it may be old.
-- **Change:** a part asks another for a change. It sends one at a time.
-  Without an answer, it does not know: it says so, and loads again before a
-  new try.
+- **Change:** a part asks another for a change. It sends one at a time, and
+  each once. Without an answer, it does not know: it says so, and loads again
+  before a new try.
+
+A shape adds no behavior either: these rules are written in `ui.md`, once for
+many screens, and the shape cites them, e.g. `[once]` for the break [twice].
+
+A Change is not enough by itself: a request only late may arrive after the
+load, and be followed by a second one. So its operation must also answer
+something true when run a second time.
 
 Only a protocol with something of its own gets a section: several calls, an
 email in the middle, a timer, a conflict between users. In Gilda: sign-in by
@@ -389,8 +398,11 @@ Breaks:
   is booked.
 - [lost-request] Between 2 and 3: nothing is booked.
 - [lost-answer] Between 3 and 4: the slot is booked, and the tab cannot tell
-  it from [lost-request]. It loads the day again, and shows what is true.
-- [twice] The second request finds the slot taken by the first.
+  it from [lost-request]. /ui/dialog-booking/book-click/lost says so, and
+  /ui/page-day/show loads the day again.
+- [twice] The library sends nothing again: /ui/general/once. When the person
+  does, the second request finds the booking of the first:
+  /bookings/operations/book/held, and the dialog closes.
 - [crossed] ./book is disabled while a call waits.
 - [stopped] The tab closes: the slot is booked or not, never in part. The
   server stops: as [lost-request] before 3, as [lost-answer] after.
@@ -404,7 +416,16 @@ Guarantees:
 Writing it shows a flaw of today's example. After a lost answer, the dialog
 says "The booking cannot be saved now. Try again."; it was saved. The user
 tries again and reads "This slot was just booked. Choose another.": by
-themselves. Nothing in the present form leads the writer to see it.
+themselves. Nothing in the present form leads the writer to see it. The fix, in
+the documents of today:
+
+- `operations.md`, in Book, before [taken]: "[held] When a booking of the room
+  has the user of `visitor.session`, `start` and `end`: Result: `booking`, that
+  booking." Nothing changes, and its title stays that of the first try.
+- `ui.md`: [held] closes the dialog, as [booked]; [lost] shows "No answer from
+  the server. Try again.", a new try being safe with [held]; and `show` of the
+  day runs also on [lost].
+- `ui.md`, in the general rules: `[once]`, which the example does not have.
 
 ### A case to write: a failed send on screen
 
@@ -528,7 +549,7 @@ action over two places needs both at once, which a network cannot give.
 ## Cases from Gilda
 
 To go through, to test the proposal. The last column is what I expect, not yet
-checked.
+checked, except where it says "checked".
 
 | Problem | Commits | Seen by |
 |---|---|---|
@@ -536,11 +557,28 @@ checked.
 | A request writes back an old copy, undoing a sign-out | `session-stale-save` | 3, atomic |
 | The page shows a state changed since | `taken-menu-past-failed` | 5, old copy |
 | The page leaves before the answer: is the change kept? | `e2e-connection-leak`, `whole-answers` | 5, stopped |
-| A request sent again by the library runs twice | `datastar-retry-*` | 1, channels; 5, twice |
-| The answer is lost, the person tries again, and reads that someone else took the slot | none: found by reading | 5, lost answer |
+| A request sent again by the library runs twice | `datastar-retry-*` | checked: 1, channels; 5, twice |
+| The answer is lost, the person tries again, and reads that someone else took the slot | none: found by reading | checked: 5, lost answer and twice |
 | A notice shows in another tab | `polish-notices` | 1, parts |
 | A tab acts on something renamed elsewhere | `polish-changed-identifier` | 5, old copy |
 | A message of an earlier try stays on screen | `menu-message-cleared`, `failed-cleared-on-close` | nothing: inside one tab |
+
+### Sent again, and the lost answer
+
+- Channel: "the library may send a request again, after a network error". The
+  writer has to look up what the library does by default.
+- [twice], by the library: `[once]` of `docs/common/ui.md`, already written.
+- [lost-answer]: `show` of the occurrence menu runs also on
+  `./register-click/failed`. The person sees their registration, and "Sign up"
+  is gone.
+- [twice], by the person: a new case of `register`, before [taken]: "[held]
+  When the registration of the slot, not `cancelled`, has `member`." No effect;
+  the menu loads again, without a message. In the dialog that replaces a
+  registration, it closes the dialog, and the menu loads again.
+- [held] also covers an old copy: a manager proposes the slot to a volunteer
+  whose menu is open; they click "Sign up", and read that someone took it.
+
+The form leads to both. The fix is an increment of Gilda, not made here.
 
 ## Cost
 
@@ -561,20 +599,8 @@ checked.
      if not, change the form, or say that it does not cover the case;
    - correct the last column of the table.
 
-   Start with a request that runs twice, and the lost answer, which is the
-   same break seen from the person. Known so far:
-   - The commits `datastar-retry-*` are notes for Datastar, not a fix of
-     Gilda. After a network error, Datastar sends a request again by default,
-     even a POST. Gilda stops it with `retryMaxCount: 0` on every action,
-     checked by its lint.
-   - The first note already names the effect: "a create that comes back as
-     already taken".
-   - A person who tries again still meets it: [taken] of
-     `/planning/operations/register`, shown by `register-click` in
-     `docs/planning/ui.md`.
-   - To settle: where the form says that a channel never sends again by
-     itself, and whether the Change shape is enough or `register` needs a case
-     for a slot already held by the member.
+   Done: a request sent again, and the lost answer. Next: two requests at once
+   that break an invariant, `names-race-lock`.
 2. Try it on paper on one screen of Gilda, the occurrence menu, with its
    protocol.
 3. Try it on software without a web page, e.g. two services, each with
