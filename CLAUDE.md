@@ -29,6 +29,20 @@ future feature.
 `python3 -m unittest discover tests`. A change of the script comes
 with its tests, and they pass before a commit.
 
+## Reasoning
+
+This is a computer science project, so its notions are mathematical.
+Ground every definition and every argument:
+
+- define a notion only with notions already defined, down to ones taken
+  as given, and say which are;
+- a recursive definition has a base case;
+- an argument starts from what is established, never from its own
+  conclusion.
+
+Before proposing a definition, name the notions it uses and check that
+none of them depends on it.
+
 ## Working with the human
 
 Each piece of work follows three steps:

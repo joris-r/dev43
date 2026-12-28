@@ -65,6 +65,17 @@ never bends a more authoritative one. When a later step reveals an
 error in an earlier one, the work returns to it.
 
 
+### An explicit description
+
+To specify is to describe the object explicitly. A reader learns from the
+text alone what the software is and does: what matters is written, not
+left to be deduced, assumed, or found in the code. A rule may be stated
+once for many cases, when it says which.
+
+By the silver rule, what does not matter is left free. Leaving it free is
+a choice, not an omission.
+
+
 ### A closed, minimal specification
 
 The specification is the only artifact the human reviews, and agents
