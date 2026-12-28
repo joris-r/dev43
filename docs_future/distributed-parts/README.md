@@ -3,9 +3,11 @@
 How a specification describes a
 [distributed system](https://en.wikipedia.org/wiki/Distributed_computing):
 software in several parts, each with its own data, that work together only by
-messages, e.g. a page and its server. Its three problems are to be seen in the
-specification, not found as bugs: each part acts on its own, they have no
+messages, e.g. a page and its server. Each part acts on its own, they have no
 common clock, and each may fail alone.
+
+Dev43 does not solve these problems in general: finding and solving them is
+the project's work. It makes them possible to write down and to study.
 
 Done before 5.0.0: no release with a known fundamental gap. Gilda works on
 the beta meanwhile.
@@ -13,7 +15,8 @@ the beta meanwhile.
 This is a proposal. Decided so far: the semantics come first, in the order
 model, operations, interfaces; the model says where the data of the state
 is; an operation is atomic, so it reads and writes the state of one instance.
-Dev43 gives the notions and the questions; each project names its own parts.
+Dev43 gives the notions and the places; each project names its own parts, and
+chooses what it studies.
 The web, its tabs and its browsers are only the examples here.
 
 ## Why
@@ -37,7 +40,7 @@ The web, its tabs and its browsers are only the examples here.
 | State | the data each part carries | `model.md` |
 | Operation | an atomic action on the state of one instance | `operations.md` |
 | Interface | what enters and leaves one part | `ui.md`, `api.md`, `outbound.md` |
-| Protocol | an analysis: how several parts reach one goal, whatever breaks | `protocols.md`, new |
+| Protocol | a study of an algorithm, where the project finds it worth it | `protocols.md`, new, optional |
 
 Each level uses only those above it, down to what is taken as given.
 
@@ -60,11 +63,10 @@ Then, in order:
    and a result, at once.
 7. **Interface:** for one part, the messages and the acts of people an instance
    takes, the operations they run on it, and the messages it sends.
-8. **Protocol:** a goal over several instances, and the operations and messages
-   that reach it.
+8. **Protocol:** a goal over actions that may cross or fail, on several
+   instances or on one, and how it is still reached.
 
-Software in one part, of one instance, writes nothing of this: no `Part:`, no
-`protocols.md`.
+Software in one part, of one instance, has no `Part:`.
 
 ## 1. Parts
 
@@ -129,24 +131,10 @@ Instances:
   - the library may send a request again, after a network error.
 ```
 
-Classical channels, and what may happen to a message:
-
-| Channel | Lost | Twice | Another order |
-|---|---|---|---|
-| UDP | yes | yes | yes |
-| TCP, or a WebSocket over it | only when the connection breaks | no | no |
-| HTTP, one request and its answer | when the connection breaks | if the client sends again | between two requests |
-| Queue of messages, delivery at least once | no | yes | often |
-| Email | yes, sometimes without notice | rarely | yes |
-
-- Any of them may be late, without limit.
-- TCP does not settle the doubt: when the connection breaks, the sender does
-  not know what the other part received, nor what it did with it.
-- What a library does by default counts as the channel: Datastar sends a
-  request again after a network error, up to 10 times.
-- A channel states only facts. What the project chooses against them is a
-  behavior, in the documents of today: e.g. in `ui.md`, "[once] A request is
-  sent once: only a new act of the person sends it again."
+- `Channels` states facts, what a library does by default included. What the
+  project chooses against them is a behavior, in the documents of today: e.g.
+  in `ui.md`, "[once] A request is sent once: only a new act of the person
+  sends it again."
 - Naming the tab and the browser apart shows cases of Gilda: a notice kept in
   the session appeared in another tab (`polish-notices`); a tab acted on an
   association renamed elsewhere (`polish-changed-identifier`). And one to
@@ -196,7 +184,7 @@ State:
   its identifier, or a copy of its fields: the entity may have changed, or be
   gone.
 - An invariant is about the state of one instance. What relates two parts, or
-  two instances, is a guarantee of a protocol (5).
+  two instances, can be the goal of a protocol (5).
 - What a screen holds, e.g. a text being typed, is also data of its part. It
   stays in the `View:` of `ui.md`: the model has only what outlives the
   screen, or follows a rule of the domain (4).
@@ -225,8 +213,8 @@ guard, a change of the state of that instance, and a result, at once.
 - A refinement, or an operation run by an effect, is on the same part and
   the same instance.
 
-At once is what the specification says; the code has to make it true, and
-`technical.md` says how, e.g. one transaction each. In Gilda, `names-race-lock` and
+At once is what the specification says; the code has to make it true. Where
+that is hard, a protocol can study it (5). In Gilda, `names-race-lock` and
 `session-stale-save` were code that did not.
 
 Log out, in `03_room_booking`:
@@ -294,130 +282,88 @@ cannot say "it failed", only "I do not know".
 
 `Runs on:` goes: `Part:` in `operations.md` replaces it.
 
-## 5. Protocols: the distributed algorithm
+## 5. Protocols: a place to study an algorithm
 
-Today, no document says how the parts work together. This is the hard part,
-and the new one.
+Today, no document has a place for how several actions work together, when they
+may cross or fail: between parts, or between two requests on one server.
 
-**A protocol is a joint action, and how it is carried out.** The joint action
-is the goal, over several parts, as if it happened at once. No network can do
-that, so the protocol gives the local actions and the messages that reach it,
-what may go wrong between them, and what is guaranteed anyway.
+`protocols.md` is that place. It is optional: the project writes a protocol
+when it finds a problem worth studying.
 
 ```
 ## <Protocol>
 
 <What it is for.>
 
-Parts:
-- <part>
-
 Goal:
-- <The change of the parts, as if at once.>
+- <What is to hold, or to happen.>
 
-Steps:
-1. <part>: <event, call or operation, by its path>.
+How:
+- <The steps, or the technique, citing the operations, events and calls.>
 
 Breaks:
-- [<tag>] <What happens between two steps>: <what follows>.
-
-Guarantees:
-- [<tag>] Always: <what holds at every moment>.
-- [<tag>] In the end: <what holds once the messages get through>.
+- <What may go wrong>: <what follows>.
+- [<tag>] <The same, for one that a test checks.>
 ```
 
-### Meaning
+- It adds no behavior: what a person or a caller can see is in the operations
+  and the interfaces, and the protocol cites it. How the code reaches the goal,
+  e.g. a wait, is in the protocol itself.
+- `Breaks:` holds those the project chose to study. One may be accepted:
+  `Accepted: <what happens, and why it is fine>`.
+- A tag on a break is optional: the project gives one to a break it wants
+  tested, and a test then cites it. Without a tag, it is only studied.
+- It is in the domain that may cite all it needs, else at the top level.
+- `security.md` may cite one, e.g. "a code works only once".
+- `scenarios.md` tells one run, as an example. A protocol speaks of all runs.
 
-- The whole is the data of every instance of every part, and the messages on
-  their way. Nobody can read it: only the specification speaks of it.
-- One thing happens at a time: a part takes a message or an event from
-  outside, makes one action, and sends messages; or a channel loses a message.
-- `Always:` holds in every whole that can be reached, whatever is lost, late
-  or crossed.
-- `In the end:` holds after a time without loss, when nothing new starts.
+### Advice: what may go wrong
 
-### Questions each protocol answers
+Examples to think with, not a list to go through:
 
-`Breaks:` goes through the same list; one that cannot happen says why.
+- The state changed since the sender read it.
+- A request is lost, or its answer: the sender cannot tell which.
+- A request is sent twice, by a person or a library.
+- Two requests arrive, or are answered, in another order.
+- A part stops halfway, e.g. a tab closed, a server restarted.
+- Two runs read the same state before either writes.
 
-| Break | Question |
-|---|---|
-| old copy | the state changed since the sender read it |
-| lost request | nothing happened, and the sender does not know |
-| lost answer | it happened, and the sender does not know |
-| twice | a person or a library sends it again: what stops it, and does the operation, run a second time, answer something true? |
-| crossed | two requests of one sender arrive, or are answered, in another order |
-| stopped | a part stops between two steps, e.g. a tab closed, a server restarted |
+What a channel may do to a message, for some of them:
 
-### Routine protocols
+| Channel | Lost | Twice | Another order |
+|---|---|---|---|
+| TCP, or a WebSocket over it | only when the connection breaks | no | no |
+| HTTP, one request and its answer | when the connection breaks | if the client sends again | between two requests |
+| Queue of messages, delivery at least once | no | yes | often |
+| Email | yes, sometimes without notice | rarely | yes |
 
-Most calls follow one of a few shapes. The project writes each shape it needs
-once, and each call names the one it follows, so nothing is implied:
-`calls /api-http/show-day as /common/protocols/load`. Dev43 offers two as
-patterns:
-
-- **Load:** a part takes a copy from another. An answer to an older request
-  than the one held is dropped. Without an answer, it keeps its copy and
-  tells that it may be old.
-- **Change:** a part asks another for a change. It sends one at a time, and
-  each once. Without an answer, it does not know: it says so, and loads again
-  before a new try.
-
-A shape adds no behavior either: these rules are written in `ui.md`, once for
-many screens, and the shape cites them, e.g. `[once]` for the break [twice].
-
-A Change is not enough by itself: a request only late may arrive after the
-load, and be followed by a second one. So its operation must also answer
-something true when run a second time.
-
-Only a protocol with something of its own gets a section: several calls, an
-email in the middle, a timer, a conflict between users. In Gilda: sign-in by
-code, replacing a registration, the shared link.
+Any of them may be late, without limit.
 
 ### Example: Book a slot
 
 ```
 ## Book a slot
 
-Parts:
-- /common/technical/tab
-- /common/technical/server
-
 Goal:
 - The server holds a new booking of the slot, and the tab shows it.
 
-Steps:
-1. Tab: /ui/page-day/slot-click, on its copy of the day.
-2. Tab: /ui/dialog-booking/book-click sends /api-http/book.
-3. Server: /bookings/operations/book.
-4. Tab: /ui/dialog-booking/book-click/booked closes the dialog.
-5. Tab: /ui/page-day/show loads the day again.
+How:
+- /ui/dialog-booking/book-click calls /api-http/book, which runs
+  /bookings/operations/book; then the dialog closes, and
+  /ui/page-day/show loads the day again.
 
 Breaks:
-- [old-copy] Another books the slot between 1 and 3: `taken`, and nothing
-  is booked.
-- [lost-request] Between 2 and 3: nothing is booked.
-- [lost-answer] Between 3 and 4: the slot is booked, and the tab cannot tell
-  it from [lost-request]. /ui/dialog-booking/book-click/lost says so, and
-  /ui/page-day/show loads the day again.
-- [twice] The library sends nothing again: /ui/general/once. When the person
-  does, the second request finds the booking of the first:
+- [lost-answer] The slot is booked, and the tab cannot know it.
+  /ui/dialog-booking/book-click/lost asks for a new try, and the day loads
+  again.
+- [twice] The new try finds the booking of the first:
   /bookings/operations/book/held, and the dialog closes.
-- [crossed] ./book is disabled while a call waits.
-- [stopped] The tab closes: the slot is booked or not, never in part. The
-  server stops: as [lost-request] before 3, as [lost-answer] after.
-
-Guarantees:
-- [once] Always: one click makes at most one booking.
-- [true] In the end: a tab showing that day shows the booking if and only if
-  the server holds it.
 ```
 
-Writing it shows a flaw of today's example. After a lost answer, the dialog
+Studying it shows a flaw of today's example. After a lost answer, the dialog
 says "The booking cannot be saved now. Try again."; it was saved. The user
 tries again and reads "This slot was just booked. Choose another.": by
-themselves. Nothing in the present form leads the writer to see it. The fix, in
-the documents of today:
+themselves. The fix, in the documents of today:
 
 - `operations.md`, in Book, before [taken]: "[held] When a booking of the room
   has the user of `visitor.session`, `start` and `end`: Result: `booking`, that
@@ -425,14 +371,34 @@ the documents of today:
 - `ui.md`: [held] closes the dialog, as [booked]; [lost] shows "No answer from
   the server. Try again.", a new try being safe with [held]; and `show` of the
   day runs also on [lost].
-- `ui.md`, in the general rules: `[once]`, which the example does not have.
+
+### Example: Keep names distinct
+
+On one part, from Gilda, in `core/protocols.md`:
+
+```
+## Keep names distinct
+
+Goal:
+- /core/model/membership/distinct-names holds when several requests give
+  names at the same time.
+
+How:
+- /core/operations/add-member, /core/operations/set-local-name and
+  /core/operations/change-display-name each wait for the others on the same
+  association or the same user, before they read.
+
+Breaks:
+- [both-read] Two requests read the members before either writes: the wait
+  prevents it.
+```
 
 ### A case to write: a failed send on screen
 
 A person asks for a code by email, and the email cannot be sent. The screen
 should say "We couldn't send the code.", but the server has answered already:
 the send comes after the operation, and its failure later still. Nothing in the
-present form can bring it to the screen. A protocol chooses how:
+present form can bring it to the screen. A protocol is the place to choose how:
 
 - **Ask again:** the failure is written in the state of the server, by an
   operation; the tab loads it, e.g. every 5 seconds while it waits.
@@ -443,47 +409,6 @@ present form can bring it to the screen. A protocol chooses how:
 
 None tells that the email arrived: accepted by the relay is all the server
 knows. Gilda's sign-in by code is the case to try.
-
-### An analysis, as `security.md`
-
-`security.md` goes from each threat to the statement that stops it. In the same
-way, `protocols.md` goes from each break to the statement that handles it.
-
-- It adds no behavior. A break that nothing handles is a hole: it is fixed in
-  the operations or the interfaces, by a new case or outcome, which the
-  protocol then cites.
-- It alone states the goal and the guarantees: no single part can promise them.
-- As for a threat, the human may accept a break instead: `Accepted: <what
-  happens, and why it is fine>`.
-- The other documents do not cite it, but for `security.md`: a guarantee may
-  mitigate a threat, e.g. "a code works only once".
-- The script reports the protocols that a change touches, by their steps, and
-  the soundness check goes through them again.
-
-Found this way in Gilda, by reading: a volunteer signs up for a slot and the
-answer is lost. They try again, and `register` answers `taken`, since the slot
-is held, by themselves: "Someone took this slot in the meantime." The fix is a
-case of `register`, the slot already held by the member, and its outcome.
-
-### Where they live
-
-- The shapes: `common/protocols.md`. A shape cites no screen and no call, so
-  every domain may use it.
-- A protocol of its own: `protocols.md` of the domain that may cite all its
-  steps, e.g. `core` for Gilda's sign-in by code; else at the top level, e.g.
-  Book a slot, or an order both paid and in stock.
-- An interface names only a shape. A protocol of its own cites the events, the
-  calls and the operations of its steps, and none cites it back. It is built on
-  the shapes: Book a slot is a Change, then a Load, and what is particular to
-  it.
-
-### Beside the other documents
-
-- `scenarios.md` tells one run, as an example. A protocol speaks of all runs.
-- `outbound.md` stays the border with outside services; a protocol may have an
-  email among its steps.
-- A break or a guarantee has a tag, so a test cites it: the end-to-end level
-  can cut a request or its answer. One no test can reach has `!`.
 
 ## Performance: the load
 
@@ -507,16 +432,12 @@ By `check.py`:
 - each operation has its `Part:`, and names only the state of that part, as
   far as the script can tell;
 - an interface runs only operations of its part, and calls only others;
-- each event has an outcome for every answer of its call, and names
-  the shape the call follows;
-- each step of a protocol cites something of the part it names.
+- each event has an outcome for every answer of its call;
+- the paths a protocol cites resolve, as in any document.
 
 By the soundness check:
 
-- no operation speaks of the data of another instance, of its part or not;
-- each protocol answers the six breaks, by a statement cited or `Accepted:`;
-- each guarantee follows from the steps, the breaks and the facts of the
-  channels.
+- no operation speaks of the data of another instance, of its part or not.
 
 ## Theory
 
@@ -548,65 +469,44 @@ action over two places needs both at once, which a network cannot give.
 
 ## Cases from Gilda
 
-To go through, to test the proposal. The last column is what I expect, not yet
-checked, except where it says "checked".
+Is there a place to write each problem, and its solution? Yes for all, from
+their commits.
 
-| Problem | Commits | Seen by |
+| Problem | Commits | Place |
 |---|---|---|
-| Two requests at once break an invariant | `names-race-lock` | 3, atomic |
-| A request writes back an old copy, undoing a sign-out | `session-stale-save` | 3, atomic |
-| The page shows a state changed since | `taken-menu-past-failed` | 5, old copy |
-| The page leaves before the answer: is the change kept? | `e2e-connection-leak`, `whole-answers` | 5, stopped |
-| A request sent again by the library runs twice | `datastar-retry-*` | checked: 1, channels; 5, twice |
-| The answer is lost, the person tries again, and reads that someone else took the slot | none: found by reading | checked: 5, lost answer and twice |
-| A notice shows in another tab | `polish-notices` | 1, parts |
-| A tab acts on something renamed elsewhere | `polish-changed-identifier` | 5, old copy |
-| A message of an earlier try stays on screen | `menu-message-cleared`, `failed-cleared-on-close` | nothing: inside one tab |
+| Two requests at once break an invariant | `names-race-lock` | `protocols.md`: Keep names distinct |
+| A request writes back an old copy, undoing a sign-out | `session-stale-save` | `operations.md`: Sign out is at once; `protocols.md` for how the code stores a session |
+| The menu loads again after "taken", and the day is past or the load fails | `taken-menu-past-failed` | `ui.md`: the outcomes of the call |
+| The page leaves before the answer: is the change kept? | `e2e-connection-leak`, `whole-answers` | `operations.md`: the operation is at once, whoever waits; `protocols.md` for how the code ensures it |
+| A request sent again by the library runs twice | `datastar-retry-*` | `Channels` for the fact, `ui.md` for the choice |
+| The answer is lost, the person tries again, and reads that someone else took the slot | none: found by reading | `operations.md` and `ui.md`: a case [held] of `register`; `protocols.md` for the study |
+| A notice shows in another tab | `polish-notices` | the data of the part Tab |
+| A tab acts on something renamed elsewhere | `polish-changed-identifier` | `api.md`: the call gives the identity of the association, not its name in the URL |
+| A message of an earlier try stays on screen | `menu-message-cleared`, `failed-cleared-on-close` | `ui.md`: inside one tab |
 
-### Sent again, and the lost answer
+Two are still open in Gilda, each for an increment of its own there:
 
-- Channel: "the library may send a request again, after a network error". The
-  writer has to look up what the library does by default.
-- [twice], by the library: `[once]` of `docs/common/ui.md`, already written.
-- [lost-answer]: `show` of the occurrence menu runs also on
-  `./register-click/failed`. The person sees their registration, and "Sign up"
-  is gone.
-- [twice], by the person: a new case of `register`, before [taken]: "[held]
-  When the registration of the slot, not `cancelled`, has `member`." No effect;
-  the menu loads again, without a message. In the dialog that replaces a
-  registration, it closes the dialog, and the menu loads again.
-- [held] also covers an old copy: a manager proposes the slot to a volunteer
-  whose menu is open; they click "Sign up", and read that someone took it.
-
-The form leads to both. The fix is an increment of Gilda, not made here.
+- The lost answer: `register` gets a case [held], when `member` already has
+  the slot, with no effect, and the menu loads again; `show` of the menu also
+  runs after `./register-click/failed`.
+- The locks on names are only in the code, since the migration to 5.0 dropped
+  the rule `[one-at-a-time]`: the protocol above would hold them.
 
 ## Cost
 
 - Gilda: about 44 operations run by its pages, each a call to add to
-  `api.md`; a name of protocol on each event; the routine protocols; a few of
-  its own.
+  `api.md`; and the protocols it chooses to write.
 - Every project in several parts migrates. Those in one part only change
   `Fields:` to `State:` in the state of each domain, which a script can do.
 
 ## Next
 
-1. Go through the cases of Gilda, one at a time, with the human. Gilda is in
-   `/home/joris/DEV/perso/gilda`: read it, never change it. For each line of
-   the table:
-   - read its commits: `git log --all --grep='\[<name>'`;
-   - write here, in short, the statements of the new form that cover it;
-   - check that writing them leads to the problem without knowing it before;
-     if not, change the form, or say that it does not cover the case;
-   - correct the last column of the table.
-
-   Done: a request sent again, and the lost answer. Next: two requests at once
-   that break an invariant, `names-race-lock`.
-2. Try it on paper on one screen of Gilda, the occurrence menu, with its
-   protocol.
-3. Try it on software without a web page, e.g. two services, each with
+1. Try it on paper on one screen of Gilda, the occurrence menu. Gilda is in
+   `/home/joris/DEV/perso/gilda`: read it, never change it.
+2. Try it on software without a web page, e.g. two services, each with
    its database, where an order must be both paid and in stock: a small new
    example, since `04_shipping` becomes one part.
-4. Carry it to the docs, the skills, `check.py` and the examples; and to
+3. Carry it to the docs, the skills, `check.py` and the examples; and to
    `process_principles.md`, which says today that the model and the operations
    hold whatever the parts.
    In `03_room_booking`, the dialog disables ./book while a call waits.
