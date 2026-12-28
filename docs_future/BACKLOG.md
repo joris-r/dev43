@@ -5,11 +5,7 @@ Real-world feedback: see the
 
 ## Before 5.0
 
-### Migration
-
-- **Gilda and tool-lending to the form of beta 91**, by the human, with the
-  step From a beta of `dev43:migrate`; fix what it shows.
-- **Then 5.0.0**: delete `scripts/migrate_beta.py` and that step.
+Nothing left: release 5.0.0.
 
 ## Later
 

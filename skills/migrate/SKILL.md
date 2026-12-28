@@ -22,8 +22,8 @@ form is not: propose a simpler behavior (see
   4.17 with the Dev43 4 plugin, whose `dev43:migrate` holds those
   steps.
 - Read the [steps](#steps) after the project's version. From a beta of
-  the plugin's version, start with [From a beta](#from-a-beta), then take
-  the points of To 5.0 whose earlier form is still in `docs/`.
+  the plugin's version, take the points of To 5.0 whose earlier form is
+  still in `docs/`.
 - When no step applies, tell the human what changed and record the new
   version in your next commit, without an increment.
 - Measure the gap: the findings of `check.py spec`, the documents to
@@ -174,27 +174,6 @@ Each step brings `docs/` to the form of the `dev43:specification` skill:
 read its file for each document you rewrite. The steps say only where the
 earlier form goes. A rule they do not name is unchanged. Changes of the
 process alone (gates, the scope of an increment, the checks) need no step.
-
-### From a beta
-
-For a project on 5.0.0-beta.90 or earlier, in one increment, phases
-Specification and Tests:
-
-1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/migrate_beta.py" .` rewrites the
-   forms in `docs/` and the paths the tests cite. It adds no behavior and
-   drops none.
-2. Do what it lists as left, then the findings of `check.py spec` and
-   `check.py tests`.
-3. Read `docs/common/technical.md`: a convention that cites a domain goes to
-   the `technical.md` of that domain, or of the top level. Correct the files
-   outside `docs/` that name `docs/technical.md`, e.g. `README.md`.
-4. Optional, on the human's word: an event that lists the outcomes of
-   several dialogs to refresh its page follows their operations instead,
-   `/operations/rename: renamed`. It then also follows the runs of the
-   operation the list left out: a change of behavior when there is one.
-
-The script keeps every statement: the check [kept](#kept) reads only what
-you wrote in steps 2 to 4.
 
 ### To 5.0
 
