@@ -80,7 +80,11 @@ Parts, only when the software has several:
 - A refinement, or an operation run by an effect, is on the part of the
   operation it is with.
 - `Initial state:` gives that of each instance when it starts, for each
-  state of the domain.
+  state of the domain. It may use a value of another instance only when a
+  channel gives it at the start: say whose it is, and cover its absence, e.g.
+  "A tab starts with `display-language(<language>)` as its
+  `display.language`, `<language>` being the `kept.language` of its browser as
+  the page loads." A value that comes later is asked by a call at `start`.
 - When it matters that a value from another part is still true, a guard
   compares it with the state. An identifier received may name nothing.
 

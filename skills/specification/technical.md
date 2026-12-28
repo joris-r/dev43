@@ -94,6 +94,9 @@ Conventions:
   late, received twice, or overtaken by another, by what a library does by
   default too. What the project does about it is a behavior, in the
   interface. Without a channel, two parts cannot tell each other anything.
+  A channel may give a value as an instance starts, before it does or shows
+  anything, e.g. a page reading the storage of its browser as it loads: it
+  says so, and `Initial state:` may use the value.
 - A statement has a tag only when another document cites it; the tag
   starts with `!`:
   - a rule of the code, under `Conventions:`, which reading the repository

@@ -565,7 +565,9 @@ one part, and no document has `Part:`.
   runs its operation, the caller receives the answer. Anything may happen
   between two of them.
 - `Channels:` says what may happen to a message. When no answer comes, the
-  operation may have run or not.
+  operation may have run or not. A channel may also give a value as an
+  instance starts, e.g. what the browser keeps, as a page loads: a copy, that
+  `Initial state:` may use.
 
 ### model.md
 

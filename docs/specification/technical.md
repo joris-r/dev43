@@ -131,6 +131,12 @@ Examples:
   to them: lost, late, received twice, or in another order.
 - Without a channel, two parts cannot tell each other anything, e.g. two
   tabs. An answer comes back on the channel of its call.
+- The first message of an instance may come with its start: a value of
+  another instance, received before it does or shows anything. Its channel
+  says so, e.g. "[!browser-tab] Browser to Tab, as the page loads: what the
+  browser keeps, read at once, before anything is shown". The value is a copy,
+  already old, that the [initial state](operations.md#on-one-instance) may
+  use.
 - What the project does about it is a behavior, in the document of its
   interface, e.g. in `ui.md`: "[once] A call is sent once: only a new act of
   the person sends it again."

@@ -60,7 +60,10 @@ unchecked.
 
 `operations.md` against `model.md`:
 
-- [initial] The initial state of each instance meets every invariant.
+- [initial] The initial state of each instance meets every invariant. A value
+  it takes from another instance is given at the start by a channel of
+  `Channels:`, which says so, and the state is valid for each value it may
+  have, `none` included.
 - [one-part] With several parts, an operation reads and changes only the
   state of the instance that runs it: neither its cases nor an invariant
   speaks of another part, nor of every instance. What it needs from another

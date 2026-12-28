@@ -80,6 +80,20 @@ With several parts:
 - What it needs from another instance is an input: a value, already old. If it
   matters that the value is still true, the guard compares it with the state.
 - An identifier given as an input may name nothing: a case covers it.
+- The initial state of an instance may use a value of another one, when a
+  [channel](technical.md#channels) gives it at the start. It says whose value
+  it is, and covers its absence:
+
+  ```
+  Initial state:
+  - [page-language] A tab starts with `display-language(<language>)` as its
+    `display.language`, `<language>` being the `kept.language` of its browser
+    as the page loads.
+  ```
+
+  Here `display-language` gives a language for `none` too. A value that comes
+  later, e.g. from a server, is asked by a call, at `start` in
+  [ui.md](ui.md): the initial state is that of an instance still waiting.
 - `now` is the clock of its instance. A time from another instance is an input
   like any other.
 - Its result is a copy, true at the moment of the transition.
@@ -490,7 +504,7 @@ The transitions of an `unspecified` case are those of the existing code.
 
 The guards, the effects and the results are free choices, provided that:
 
-- **Initial state:** it is valid.
+- **Initial state:** it is valid, whatever the values given at the start.
 - **Invariants:** from a valid state, every transition of an operation,
   with all its refinements, leads to a valid state.
 - **Well-definedness:** each part of a guard, an effect or a result has a
