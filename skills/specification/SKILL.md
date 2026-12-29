@@ -223,8 +223,9 @@ state, a change of it or a computed input belongs to an operation.
   `Default answers:` in `api.md`; `Default failure:` and
   `Default delivery:` in `outbound.md`. One that differs gives its own line
   under the clause without `Default`, or its own source for an input, which
-  replaces it. What all the
-  domains share goes to that of `common`. Do not repeat a default.
+  replaces it. What all the domains share goes to that of `common`, and is
+  not repeated, but for `Default inputs:`: each document gives its own, since
+  the source of an input depends on the part.
 - It runs a refinement by the path of the operation it refines.
 - Several interfaces of a kind in one domain are one document each, named
   after the kind: `api-public.md` and `api-worker.md`, titled
