@@ -299,6 +299,14 @@ Every document:
   lists each call by its `Runs:` alone, its route and its format left free.
   What holds for every call, e.g. one from another site is refused, goes to
   its anonymous section; the status of a page, to the `Rules:` of `ui.md`.
+- For such pages, a channel says that the answers to the calls of `arrival`
+  come with the page, and, if so in the code, that the answer to a change
+  brings the refresh that follows it. The events concerned take
+  `No answer:`, `[!<tag>]`, `nothing: the answer comes with the page`.
+- There, each page loaded is a new instance. Look for an event that follows an
+  outcome of the page before, a `the last …` or an `across pages`: what
+  carries it in the code, e.g. the session on the server, goes to a state of
+  `model.md`, read by an operation the new page calls; or to the route.
 
 `api.md` and `outbound.md`: what holds for every call goes to the anonymous
 section, `Format:`, `Invalid:` or a clause `Default ...:`. With several

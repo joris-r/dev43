@@ -300,6 +300,8 @@ comes from a fetch.
   is required for every call, unless `Default no answer:` answers it. The
   operation may have run or not: it says that the answer is not known, never
   that nothing was done.
+- `No answer:` is `[!<tag>]` when it cannot happen, as
+  [below](#an-answer-that-comes-with-another).
 - A default outcome applies in the section that
   sent the call, and is cited per call: `./<event>/<tag>`. It does the
   same for every call, its text included, so one test covers it; a call
@@ -316,6 +318,32 @@ comes from a fetch.
   its section, which [check.py](../../scripts/check.py) can produce.
   Every case is named: an outcome covering "all other cases" would
   answer a case added later without anyone choosing it.
+
+### An answer that comes with another
+
+A [channel](technical.md#channels) may say that an answer comes in the same
+message as another:
+
+- **With the page,** when the server renders it: the calls of the `arrival` of
+  the page, and of the components it holds, are answered before anything is
+  shown. Nobody sees the initial values. If the page does not come, there is
+  no display: the browser shows its own error.
+- **With the answer it follows,** e.g. a change whose answer brings the list
+  as it now is: the refresh stays an event of its own, with its follow-up. If
+  the message is lost, the change has no answer, and the refresh is not
+  called.
+
+Such a call never lacks an answer alone. When this holds for every trigger of
+its event, the event says so, in place of any `Default no answer:`:
+
+```
+No answer:
+- [!failed]
+  - nothing: the answer comes with the page
+```
+
+When one of its triggers makes a call of its own, e.g. `every <duration>`, the
+outcome is written as usual, for that one.
 
 A page and its dialog:
 
@@ -511,7 +539,7 @@ section-path
   `call-path` and `outbound-path` are those of
   [outbound.md](outbound.md#grammar) and [api.md](api.md#grammar), of
   another part. `nothing:` is under a `[!<case>]`,
-  alone.
+  or the `[!<tag>]` of `No answer:`, alone.
 - In `shows only`, each `child` is directly under the element in `View:`.
 - `closes` alone, or `closes the dialog`, is in a dialog;
   `closes ./<dialog>` is in its holder.
@@ -571,7 +599,11 @@ elements are computed again.
   it go too. Then `close of <element>` occurs in the holder. Closing
   a closed dialog does nothing.
 - **Go:** replaces the page display, and all under it, with the new
-  page's.
+  page's. When the server renders the pages, each one loaded is a new
+  instance, and a new run of the UI: `start` occurs again, and the record
+  and the pending calls of the former page are gone, `across pages` included.
+  What the new page must know comes by its route, or from the state of the
+  browser or of the server.
 
 **Answer step.** An answer arrives for a pending call, naming a case,
 or no answer comes. The call leaves pending, and:

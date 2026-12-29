@@ -144,7 +144,9 @@ changed by its `Earlier:`:
   finding is a value no operation reads.
 - [outcomes] What `No answer:` shows, its own or the default, never says
   that nothing was done: the operation may have run. A run with a fetch among
-  its sources has one. Every element a default names is in the section of
+  its sources has one. One tagged `!` has a channel that says the answer comes
+  with the page or with another answer, and this holds for every trigger of
+  its event. Every element a default names is in the section of
   each call it answers. A call or a run has an outcome under `Invalid:` for
   each input whose source can hold a value outside its type.
 - [refused] For each call and run of `ui.md` and each call of `api.md`, every call
@@ -171,7 +173,9 @@ changed by its `Earlier:`:
   own part, e.g. a page has neither the session nor the clock of the server.
   Each call goes over a channel of `Channels:`, and each call that something
   can make to a part is in an `api.md` of that part. A message to a part with
-  many instances says which ones, from the state of the sender.
+  many instances says which ones, from the state of the sender. When the
+  server renders the pages, nothing follows an outcome of a page loaded
+  before.
 - [answers] Every value an answer of `api.md` gives is of the result
   of its case or of the state after it, or is an input. Once the
   conditions of `Invalid:` of the anonymous section are checked, every

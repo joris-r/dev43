@@ -97,6 +97,10 @@ Conventions:
   A channel may give a value as an instance starts, before it does or shows
   anything, e.g. a page reading the storage of its browser as it loads: it
   says so, and `Initial state:` may use the value.
+  It also says when an answer comes in the same message as another: with the
+  page, when the server renders it, for the calls of its `arrival`; or with
+  the answer it follows, e.g. a change that brings the refreshed list. The
+  calls stay separate in the specification.
 - A statement has a tag only when another document cites it; the tag
   starts with `!`:
   - a rule of the code, under `Conventions:`, which reading the repository

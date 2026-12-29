@@ -567,7 +567,10 @@ one part, and no document has `Part:`.
 - `Channels:` says what may happen to a message. When no answer comes, the
   operation may have run or not. A channel may also give a value as an
   instance starts, e.g. what the browser keeps, as a page loads: a copy, that
-  `Initial state:` may use.
+  `Initial state:` may use. Or an answer may come in the same message as
+  another, never lost alone: with a page its server renders, before anything
+  is shown, or with the answer it follows. One request then carries several
+  calls.
 
 ### model.md
 
@@ -670,7 +673,8 @@ several sections.
   `<event> from <element>`. The holder may also read the values it gave
   to an open dialog.
 - `arrival` is each time a section comes on display; `start`, only the
-  first arrival of a run of the UI.
+  first arrival of a run of the UI. A page its server renders is a new
+  instance, and a new run, each time it loads.
 - Opening a dialog already open replaces it by a new one, at its initial
   values, without a `close of`.
 - `./message shows <value>` gives a value and makes the element

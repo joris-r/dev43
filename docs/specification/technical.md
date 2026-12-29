@@ -137,6 +137,17 @@ Examples:
   browser keeps, read at once, before anything is shown". The value is a copy,
   already old, that the [initial state](operations.md#on-one-instance) may
   use.
+- An answer may come in the same message as another, so it is never lost
+  alone. The calls stay separate in the specification: the server still runs
+  one operation, then the other. The channel says when:
+  - with the start of an instance, e.g. a page rendered by its server:
+    "[!server-page] Server to Page, as the page loads: the answers to the
+    calls of its `arrival`, received before anything is shown";
+  - with the answer it follows, e.g. "[!page-server] Page to Server, over
+    HTTP: ...; the answer to a change brings the one to the refresh that
+    follows it".
+
+  What the interface then says is in [ui.md](ui.md#an-answer-that-comes-with-another).
 - What the project does about it is a behavior, in the document of its
   interface, e.g. in `ui.md`: "[once] A call is sent once: only a new act of
   the person sends it again."

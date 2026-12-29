@@ -135,4 +135,8 @@ part without a screen had no place to call another: `outbound.md` does it.
 2. Done: the skills, `check.py` with its tests, and the step To 5.0 of
    `dev43:migrate`.
 
-Left for later: how `api.md` answers with HTML without restating `ui.md`.
+3. Done: a page rendered by its server, as in Gilda: its answers come with it,
+   and `api.md` leaves the format of its calls free, so it does not restate
+   `ui.md`.
+
+Next: the human migrates Gilda, then 5.0.0.

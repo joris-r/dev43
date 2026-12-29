@@ -187,6 +187,10 @@ Events:
     `empty` has its children hidden, their values kept.
 - It changes only what is on display, and only the elements it names, or
   that its `shows only` hides. Undoing a change takes an event of its own.
+- When the server renders the pages, each one loaded is a new instance: no
+  follow-up, `the last …` nor `across pages` reaches it from the former. What
+  it must know comes by its route, or from the state of the browser or of the
+  server.
 - A component in a hidden element lives on: it keeps its values, and its
   timers and follow-ups fire. Its `arrival` is the one of its holder, not
   the moment it is shown.
@@ -214,7 +218,10 @@ Calls and runs:
   - `No answer:`, one outcome, its tag chosen by the project, for every
     call, unless `Default no answer:` answers it; for a run, only when an
     input comes from a fetch. It says that the answer is not known, never
-    that nothing was done.
+    that nothing was done. When a channel says that the answer comes with
+    the page, or with the answer it follows, for every trigger of the event,
+    it is `[!<tag>]`, `nothing: the answer comes with the page`, in place of
+    the default. With another trigger, e.g. a timer, it is written as usual.
 - A default outcome does the same for every call, its text included, and the
   elements it names, e.g. `./message`, are in every section holding such a
   call. It is cited per call: `./<event>/<tag>`.
