@@ -289,10 +289,10 @@ Every document:
 - With several parts, `runs <operation>` of another part becomes `calls`, the
   call of its `api.md`, in the triggers too, and gives only what the page
   has: the session and `now` come from the `Default inputs:` of `api.md`.
-  A run of its own part has no `No answer:`. Each `disabled while a run of`
+  A run of its own part has no `Failure:`. Each `disabled while a run of`
   becomes `a call of`.
 - What holds for every section goes to the anonymous section: `Rules:`,
-  `Default outcomes:` and `Default no answer:`. With a `ui.md` per domain,
+  `Default outcomes:` and `Default failure:`. With a `ui.md` per domain,
   what holds in all of them, e.g. the generic error, goes to that of
   `common/ui.md`.
 - An outcome takes the tag of the case it answers.
@@ -308,7 +308,7 @@ Every document:
 - For such pages, a channel says that the answers to the calls of `arrival`
   come with the page, and, if so in the code, that the answer to a change
   brings the refresh that follows it. The events concerned take
-  `No answer:`, `[!<tag>]`, `nothing: the answer comes with the page`.
+  `Failure:`, `[!<tag>]`, `nothing: the answer comes with the page`.
 - There, each page loaded is a new instance. Look for an event that follows an
   outcome of the page before, a `the last …` or an `across pages`: what
   carries it in the code, e.g. the session on the server, goes to a state of
@@ -355,15 +355,19 @@ requests at the same moment, goes there if the human wants it kept.
 
 `ui.md`:
 
-- A call whose `No answer:` is `nothing: ...`, and whose section of `api.md`
+- `No answer:` becomes `Failure:`, and `Default no answer:` becomes
+  `Default failure:`. The rules, the tags and the paths stay, so no test
+  changes.
+- A call whose `Failure:` is `nothing: ...`, and whose section of `api.md`
   has a fetch, gets the outcome of its failed fetch, tagged with the
-  `Failure:` of that section: in the event, or once in `Default no answer:`.
+  `Failure:` of that section: in the event, or once in the
+  `Default failure:` of `ui.md`.
   `check.py spec` lists them. What the page then shows is a decision of the
   human, and has its test.
 - Optional: a failure turned into a value only so that the page could show it
   becomes this outcome. So does a case that only refuses a value the page
   cannot check, e.g. an unreadable file: it becomes an item of `Invalid:` in
-  `api.md`, and an outcome of `No answer:` with its tag.
+  `api.md`, and an outcome of `Failure:` in `ui.md` with its tag.
 - Optional: a trigger or an effect bent to a usual wording, or marked for
   having none, is written in plain words.
 

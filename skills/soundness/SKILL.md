@@ -146,16 +146,16 @@ changed by its `Earlier:`:
   says, e.g. `click on save` for `click on ./save`, and hides no call, no
   run, no change of the state nor condition on it. Being in plain words is no
   finding.
-- [outcomes] What `No answer:` shows, its own or the default, never says
+- [outcomes] What `Failure:` of `ui.md` shows, its own or the default, never says
   that nothing was done: the operation may have run; only an outcome tagged
-  with the `Failure:` of the call, or with an `Invalid:` of its `api.md`, may.
+  with the `Failure:` of the call in `api.md`, or with an `Invalid:` there, may.
   A run with a fetch among its sources has one. One tagged `!` has a channel that says the answer comes
   with the page or with another answer, and this holds for every trigger of
   its event. Every element a default names is in the section of
   each call it answers. A call or a run has an outcome under `Invalid:` for
   each input whose source can hold a value outside its type, unless the page
   cannot check it, e.g. the content of a file: then the `api.md` refuses it,
-  and `No answer:` answers.
+  and the `Failure:` of `ui.md` answers.
 - [refused] For each call and run of `ui.md` and each call of `api.md`, every call
   outside all the guards of the operation meets a condition under
   its own `Invalid:`, or, for a value the page cannot check, under the one of

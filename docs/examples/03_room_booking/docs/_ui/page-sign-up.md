@@ -40,7 +40,7 @@ Outcomes:
 - [created]
   - goes to Page Day
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "You cannot sign up now. Try again."
   - ./login hidden

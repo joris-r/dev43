@@ -28,7 +28,7 @@ Outcomes:
   - ./message shows "This booking has started."
   - ./confirm hidden
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "No answer from the server. Try again."
 

@@ -282,7 +282,7 @@ and `outbound.md` are the interfaces.
   |---|---|---|---|
   | the source of the inputs | `Default inputs:` | `Default inputs:` | — |
   | the answers to a case | `Default outcomes:` | `Default answers:` | — |
-  | no answer, or a failure | `Default no answer:` | `Default failure:` | `Default failure:` |
+  | a failure, or no answer | `Default failure:` | `Default failure:` | `Default failure:` |
   | a send not finished | — | — | `Default delivery:` |
 
   The others always hold: `Rules:`, `Format:` and `Invalid:` add up with
@@ -304,13 +304,13 @@ and `outbound.md` are the interfaces.
     answer. A definition of `model.md` that both call keeps them alike.
 - A page may be unable to check a value it sends to another part, e.g. the
   content of a file: it leaves that to the `Invalid:` of the `api.md`, and
-  answers the refusal under `No answer:`.
+  answers the refusal under its own `Failure:`.
 - An input may come from a fetch of `outbound.md`, made once the
   other inputs are checked, their types and the conditions of
   `Invalid:`. A failed fetch reaches no operation: the interface says
-  what it answers, under `Failure:` in `api.md`, `No answer:` in `ui.md`.
-  A page that calls the `api.md` answers it there too, under the tag of that
-  `Failure:` when it tells it apart, as it does for a refusal of `Invalid:`.
+  what it answers, under `Failure:`. A page that calls the `api.md` answers
+  it under its own `Failure:` too, with the tag of the `Failure:` of the
+  `api.md` when it tells it apart, as it does for a refusal of `Invalid:`.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a call without `Runs:`.
@@ -356,9 +356,9 @@ and `outbound.md` are the interfaces.
   itself gives, by its `Default inputs:` or its `With:`. Each side gives
   only what it has: e.g. a page the fields, the server its clock.
 - The answer to a call from another part tells apart the cases of its
-  operation whose outcomes differ. No answer may come, and the caller says what it does: `No answer:` in
-  `ui.md`, `Failure:` in `outbound.md`. The transition may have happened
-  or not.
+  operation whose outcomes differ. No answer may come, and the caller says
+  what it does, under `Failure:` in `ui.md` and `outbound.md`. The
+  transition may have happened or not.
 - One call is three actions, each at once, on one instance: the caller
   sends, the part called runs its operation, the caller receives the
   answer. Other things happen between two of them. An algorithm that
@@ -379,7 +379,7 @@ and `outbound.md` are the interfaces.
   `common/ui.md` for each `ui.md`, `common/ui-admin.md` for each
   `ui-admin.md`.
 - It gives:
-  - in `ui.md`: `Rules:`, `Default outcomes:` and `Default no answer:`;
+  - in `ui.md`: `Rules:`, `Default outcomes:` and `Default failure:`;
   - in `api.md`: `Format:`, `Invalid:`, `Default failure:` and
     `Default answers:`;
   - in `outbound.md`: `Format:`, `Default failure:` and

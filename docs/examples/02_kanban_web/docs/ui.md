@@ -44,7 +44,7 @@ Outcomes:
 - [result]
   - ./cards show its cards
 
-No answer:
+Failure:
 - [unreachable]
   - ./banner shows "Server unreachable."
 
@@ -63,7 +63,7 @@ Outcomes:
   - ./title empty
   - ./banner hidden
 
-No answer:
+Failure:
 - [unreachable]
   - ./banner shows "Server unreachable."
 
@@ -99,7 +99,7 @@ Outcomes:
   - ./banner hidden
   - ./pad hidden, if open on that card
 
-No answer:
+Failure:
 - [unreachable]
   - ./banner shows "Server unreachable."
 
@@ -122,7 +122,7 @@ Outcomes:
 - [edge]
   - ./banner shows "Cannot move there."
 
-No answer:
+Failure:
 - [unreachable]
   - ./banner shows "Server unreachable."
 

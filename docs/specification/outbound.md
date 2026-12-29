@@ -166,7 +166,7 @@ Failure:
 - `Failure:` covers any answer it cannot read as a value, or none
   within a delay.
 - A failed fetch reaches no operation; the calling interface answers
-  it, under `Failure:` in `api.md`, `No answer:` in `ui.md`.
+  it, under its own `Failure:`, in `api.md` or `ui.md`.
 - An answer may end with `cached <duration>`: for that long, a fetch
   with the same values of its `For:` yields the same value and sends
   no request.

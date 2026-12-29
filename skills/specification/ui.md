@@ -47,7 +47,7 @@ Rules:
 Default outcomes:
 - [<case>] <Outcome of a case several operations share, for every section.>
 
-Default no answer:
+Default failure:
 - [<tag>]
   - ./message shows <what failed>
 - [<failure of the call>]
@@ -112,7 +112,7 @@ Outcomes:
 - [!<case>]
   - nothing: <why it cannot happen>
 
-No answer:
+Failure:
 - [<tag>]
   - <change>
 - [<failure of the call>]
@@ -229,17 +229,17 @@ Calls and runs:
     tag neither an input nor a case; the first that holds answers. They
     are numbered when there are several. A value of a call that the page
     cannot check, e.g. the content of a file, has none: the `Invalid:` of the
-    `api.md` refuses it, before any fetch, and `No answer:` answers.
+    `api.md` refuses it, before any fetch, and `Failure:` answers.
   - `Outcomes:`, exactly the cases, but for those a default answers. A case
     that cannot happen is `[!<case>]`, its one item `nothing: <why>`.
-  - `No answer:`, one outcome, its tag chosen by the project, for every
-    call, unless `Default no answer:` answers it; for a run, only when an
+  - `Failure:`, one outcome, its tag chosen by the project, for every
+    call, unless `Default failure:` answers it; for a run, only when an
     input comes from a fetch. It says that the answer is not known, never
     that nothing was done. It covers a call that `api.md` refuses, or whose
     fetch fails there; to tell one apart, another outcome has the tag of the
-    item of `Invalid:`, or of the `Failure:` of the call or its
-    `Default failure:`, and may say that nothing was done.
-    `Default no answer:` may hold one per failure or refusal of its calls. An
+    item of `Invalid:`, or of the `Failure:` of the call in `api.md` or the
+    `Default failure:` there, and may say that nothing was done.
+    `Default failure:` of `ui.md` may hold one per failure or refusal of its calls. An
     event replaces the default one by one: the general outcome by its own,
     whatever their tags, each other by the same tag;
     what it does not write, the default says. When a channel says that the

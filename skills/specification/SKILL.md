@@ -227,7 +227,7 @@ state, a change of it or a computed input belongs to an operation.
   an `unspecified` case by `Unspecified.`
 - What several runs, calls or sends share is written once, in the anonymous
   section, as a default: `Default inputs:`, `Default outcomes:` and
-  `Default no answer:` in `ui.md`; `Default inputs:`, `Default failure:` and
+  `Default failure:` in `ui.md`; `Default inputs:`, `Default failure:` and
   `Default answers:` in `api.md`; `Default failure:` and
   `Default delivery:` in `outbound.md`. One that differs gives its own line
   under the clause without `Default`, or its own source for an input, which
@@ -247,9 +247,10 @@ state, a change of it or a computed input belongs to an operation.
   - it gives the inputs that the call does not give itself. Each side gives
     only what it has: the page the fields, the server its clock and the
     session of the token received;
-  - no answer may come, the change having happened or not: `No answer:` in
-    `ui.md`, `Failure:` in `outbound.md`, never says that nothing was done,
-    but in the outcome of `No answer:` tagged with the `Failure:` of the call;
+  - no answer may come, the change having happened or not: `Failure:`,
+    in `ui.md` and `outbound.md`, never says that nothing was done, but in
+    an outcome of `ui.md` tagged with the `Failure:` of the call in `api.md`,
+    or with an `Invalid:` of it;
   - an answer that changes the state of its own part runs an operation of
     that part, by a call by the system of its `api.md`;
   - a message to a part with many instances says which ones, from the state

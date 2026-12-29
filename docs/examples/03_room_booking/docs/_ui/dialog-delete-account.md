@@ -18,7 +18,7 @@ Outcomes:
 - [deleted]
   - goes to Page Sign up
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "No answer from the server. Try again."
 

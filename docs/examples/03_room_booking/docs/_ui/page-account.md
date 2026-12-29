@@ -24,7 +24,7 @@ Outcomes:
 - [shown]
   - ./identity shows its result
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "The account cannot be shown now."
 
@@ -40,7 +40,7 @@ Outcomes:
 - [ended]
   - goes to Page Log in
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "You cannot log out now. Try again."
 

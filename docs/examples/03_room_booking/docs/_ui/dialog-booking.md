@@ -49,7 +49,7 @@ Outcomes:
 - [taken]
   - ./message shows "This slot was just booked. Choose another."
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "No answer from the server. Try again."
 

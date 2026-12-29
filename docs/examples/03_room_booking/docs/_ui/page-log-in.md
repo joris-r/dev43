@@ -29,7 +29,7 @@ Outcomes:
 - [logged-in]
   - goes to the page left, or else to Page Day
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "You cannot log in now. Try again."
 

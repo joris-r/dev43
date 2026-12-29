@@ -45,7 +45,7 @@ Outcomes:
   - ./grid shows its result
   - ./message hidden
 
-No answer:
+Failure:
 - [lost]
   - ./message shows "The day cannot be updated now."
 

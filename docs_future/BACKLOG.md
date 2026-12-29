@@ -5,10 +5,6 @@ Real-world feedback: see the
 
 ## Later
 
-- **Rename `No answer:` into `Failure:`** in `ui.md`, and
-  `Default no answer:` into `Default failure:`: the clause also answers a
-  failed fetch, which is an answer, and the two other interfaces already say
-  `Failure:`. Every `ui.md` changes: a step of `dev43:migrate`.
 - **A failed send on screen**: an example of a protocol, from the
   distributed parts: see
   [distributed-parts/](distributed-parts/README.md#a-case-to-write-a-failed-send-on-screen).

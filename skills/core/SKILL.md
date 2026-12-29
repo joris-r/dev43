@@ -695,12 +695,12 @@ several sections.
 - The outcomes of a call or a run follow three clauses: `Invalid:`, one per
   input whose value is not of its type, then one per condition on the
   inputs, the first that applies, nothing is sent; `Outcomes:`, one
-  per case; `No answer:`, no answer naming a case came, e.g. a network
+  per case; `Failure:`, no answer naming a case came, e.g. a network
   failure, a refusal or a failed fetch of the call: the operation may have run
-  or not. Another outcome there, with the tag of the `Failure:` of the call in
+  or not. Another outcome under it, with the tag of the `Failure:` of the call in
   `api.md`, or of an `Invalid:` that holds for it, is for that failure or
   refusal alone: no operation ran. An event replaces the outcomes of
-  `Default no answer:` one by one: the general one, whatever its tag, and
+  `Default failure:` one by one: the general one, whatever its tag, and
   the others by their tag.
 - A trigger may be an outcome, by its path, or a call sent from any section
   of the same instance, e.g. the same tab: `<call>: <case>, <case>`, by the

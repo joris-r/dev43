@@ -203,17 +203,17 @@ In `ui.md`, on the calls and the runs:
 
 - Each input that the call does not give itself has a source: an element, a given value, a value of the route,
   a value raised by the trigger, `Default inputs:`, or `with`.
-- `Invalid:`, `Outcomes:` and `No answer:` are in this order, under an event
+- `Invalid:`, `Outcomes:` and `Failure:` are in this order, under an event
   that calls or runs something.
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
   another tag and `When <condition>:`.
-- `No answer:` holds one outcome, and may hold others, each with the tag of an
-  item of `Invalid:` that holds for the call, or of its `Failure:`, its own or
-  a default, when it has a fetch. A call has `No answer:`, its own or a
-  default.
-- `Default no answer:` holds one outcome, and may hold others, each with the
-  tag of a failure or a refusal of a call of its documents.
-- When the general outcome of `No answer:` is `nothing:` and the call has a
+- `Failure:` holds one outcome, and may hold others, each with the tag of an
+  item of `Invalid:` that holds for the call in `api.md`, or of its `Failure:`
+  there, its own or a default, when it has a fetch. An event that calls has
+  `Failure:`, its own or a default.
+- `Default failure:` holds one outcome, and may hold others, each with the
+  tag of a failure or a refusal, in `api.md`, of a call of its documents.
+- When the general outcome of `Failure:` is `nothing:` and the call has a
   fetch, its failure has an outcome, of the event or a default.
 - `nothing:` is the one item of an outcome tagged `[!<case>]`.
 

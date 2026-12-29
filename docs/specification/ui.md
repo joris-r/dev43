@@ -30,7 +30,7 @@ Rules:
 Default outcomes:
 - [<case>] <Outcome of a case several operations share, for every page.>
 
-Default no answer:
+Default failure:
 - [<tag>]
   - ./message shows <what failed>
 - [<failure or refusal of the call>]
@@ -79,7 +79,7 @@ Outcomes:
 - [!<case>]
   - nothing: <why it cannot happen>
 
-No answer:
+Failure:
 - [<tag>]
   - <change>
 - [<failure or refusal of the call>]
@@ -105,7 +105,7 @@ Does:
 ## Sections
 
 - The anonymous section, when needed, holds `Part:`, `Default inputs:`,
-  `Rules:`, `Default outcomes:` and `Default no answer:`, in this order.
+  `Rules:`, `Default outcomes:` and `Default failure:`, in this order.
   Then one section per page, dialog or component, named after its kind,
   then its name: `Page <name>`, `Dialog <name>` or `Component <name>`.
 - A page starts with `Route:`; a dialog or a component with `Given:`,
@@ -188,7 +188,7 @@ something and is always up to date.
   outcome.
 - Its clauses are `On:`, its triggers, one item each: any of them triggers
   it; then `Does:`, what it does, one item each; then, when it calls or runs
-  something, `Invalid:`, `Outcomes:` and `No answer:`, each only when
+  something, `Invalid:`, `Outcomes:` and `Failure:`, each only when
   needed.
 - A trigger is usually one of:
   - `arrival`: each time its section comes on display: a page on its
@@ -259,7 +259,7 @@ something and is always up to date.
   `closes if ./title is empty`, then `./title empty otherwise`, `otherwise`
   being when the condition of the item before does not hold.
 - An item of what an event does carries no punctuation at its end.
-- The outcomes of a call or a run, under `Invalid:`, `Outcomes:` and `No answer:`,
+- The outcomes of a call or a run, under `Invalid:`, `Outcomes:` and `Failure:`,
   are each tagged, then say what they do, one item each. An outcome's tag is
   unique under its event, and its path follows it: `./<event>/<outcome>`.
 - An outcome calls and runs nothing: a follow-up does.
@@ -287,7 +287,7 @@ something and is always up to date.
 ## Calling, or running an operation
 
 What this document says of a call holds for a run too, but that a run is
-answered at once, always, and has no `No answer:`, unless an input of it
+answered at once, always, and has no `Failure:`, unless an input of it
 comes from a fetch.
 
 - An event gives each input that the call does not give itself, by its
@@ -315,25 +315,25 @@ comes from a fetch.
   does not run.
 - A value of a call that the page cannot check, e.g. the content of a file, has
   no outcome under `Invalid:`: the `Invalid:` of the `api.md` refuses it, and
-  the page answers under `No answer:`.
+  the page answers under `Failure:`.
 - `Outcomes:` holds one outcome per case of the operation, tagged
   with the case's tag, unless a default outcome answers it.
-- `No answer:` holds the one outcome of a call that gets no answer
+- `Failure:` holds the one outcome of a call that gets no answer
   naming a case, e.g. a network failure, a server error, a refusal, a failed
   fetch, or no answer within a delay; the project names its tag. It
-  is required for every call, unless `Default no answer:` answers it. The
+  is required for every call, unless `Default failure:` answers it. The
   operation may have run or not: it says that the answer is not known, never
   that nothing was done.
-- `No answer:` may hold other outcomes, to tell apart what the `api.md`
+- `Failure:` may hold other outcomes, to tell apart what the `api.md`
   answers without running the operation:
-  - a failed fetch of the call, by the tag of its `Failure:` there, or of its
-    `Default failure:`;
+  - a failed fetch of the call, by the tag of its `Failure:` in `api.md`, or of
+    the `Default failure:` there;
   - a refusal, by the tag of an item of `Invalid:` that holds for the call: its
     own, or one of an anonymous section.
 
   No operation ran, so such an outcome may say that nothing was done. The one
   left is the general one.
-  - `Default no answer:` may hold one per failure or refusal of the calls it
+  - `Default failure:` may hold one per failure or refusal of the calls it
     answers. Each is only for the calls that have it.
   - An event replaces the outcomes of the default one by one: its general
     outcome replaces the general one, whatever their tags; its outcome for
@@ -346,7 +346,7 @@ comes from a fetch.
   A page sending a file that the server reads, then completes from outside:
 
   ```
-  No answer:
+  Failure:
   - [failed]
     - ./message shows "No answer: see the list before trying again."
   - [unreadable]
@@ -355,12 +355,12 @@ comes from a fetch.
 
   In the `api.md`, `[unreadable]` is an item of `Invalid:`, checked before any
   fetch.
-- `No answer:` is `[!<tag>]` when it cannot happen, as
+- `Failure:` is `[!<tag>]` when it cannot happen, as
   [below](#an-answer-that-comes-with-another).
 - A default outcome applies in the section that
   sent the call, and is cited per call: `./<event>/<tag>`. It does the
   same for every call, its text included, so one test covers it; a call
-  needing another gives its own, under `Outcomes:` or `No answer:`, which
+  needing another gives its own, under `Outcomes:` or `Failure:`, which
   replaces it. The elements
   it names are in every section holding such a call, e.g. `./message`.
 - Cases with the same outcome share its line, in any order:
@@ -390,10 +390,10 @@ message as another:
 
 Such a call never lacks an answer alone. When this holds for every trigger of
 its event, the event says so, in place of the general outcome of any
-`Default no answer:`:
+`Default failure:`:
 
 ```
-No answer:
+Failure:
 - [!failed]
   - nothing: the answer comes with the page
 ```
@@ -438,7 +438,7 @@ Outcomes:
 - [shown]
   - ./title and ./items show its result
 
-No answer:
+Failure:
 - [offline]
   - ./message shows "The board cannot be shown now."
 
@@ -483,7 +483,7 @@ Outcomes:
 - [renamed]
   - closes
 
-No answer:
+Failure:
 - [offline]
   - ./message shows "No answer. Try again."
 
@@ -509,7 +509,7 @@ section is a file, its title in place of the heading.
 ```
 document    ::= [ anonymous ] { section }
 anonymous   ::= [ part ] [ default-inputs ] [ rules ]
-                [ default-outcomes ] [ default-no-answer ]
+                [ default-outcomes ] [ default-failure ]
 section     ::= "## " kind " " <name>
                 [ route | given ] [ text ] [ view ] [ rules ]
                 { event }
@@ -523,9 +523,9 @@ rules       ::= "Rules:"       { "- [" tag "] " <rule> }
 default-outcomes
             ::= "Default outcomes:"
                                { "- " tags ( <outcome> | outcome-items ) }
-default-no-answer
-            ::= "Default no answer:"
-                               no-answers
+default-failure
+            ::= "Default failure:"
+                               failures
 route       ::= "Route:"       "- `" <route> "`"
 given       ::= "Given:"       { "- `" <name> ": " type "`"
                                  [ ", " <meaning> ] }
@@ -574,14 +574,14 @@ close       ::= "closes" [ " the dialog" | " " element-ref ]
 go          ::= "goes to " ( "Page " <name> | page-path | "`" <route> "`" )
                 [ <what the page receives> ]
 
-answers     ::= [ invalid ] [ outcomes ] [ no-answer ]
+answers     ::= [ invalid ] [ outcomes ] [ failure ]
 invalid     ::= "Invalid:"     ( "- " refusal
                                | number ". " refusal { number ". " refusal } )
 refusal     ::= tags outcome-items
               | "[" tag "] When " <condition> ":" outcome-items
 outcomes    ::= "Outcomes:"    { "- " tags outcome-items }
-no-answer   ::= "No answer:"   no-answers
-no-answers  ::= "- " tags outcome-items { "- " tags outcome-items }
+failure     ::= "Failure:"     failures
+failures    ::= "- " tags outcome-items { "- " tags outcome-items }
 tags        ::= "[" tag "]" { ", [" tag "]" }
 outcome-items
             ::= { "  - " action }
@@ -599,14 +599,14 @@ section-path
 - In `invalid`, the inputs come first, in the order of the operation's
   `Inputs:`, then the conditions.
 - In `_ui/`, an event is a `##`.
-- `answers` follow a `call` or a `run`; `no-answer`, a `call`, or a
+- `answers` follow a `call` or a `run`; `failure`, a `call`, or a
   `run` with a fetch.
   `call-path` and `outbound-path` are those of
   [outbound.md](outbound.md#grammar) and [api.md](api.md#grammar), of
   another part. `nothing:` is under a `[!<case>]`,
-  or the `[!<tag>]` of `No answer:`, alone.
+  or the `[!<tag>]` of `Failure:`, alone.
 - In `outcome-items`, an `action` is neither a `call` nor a `run`.
-- In `no-answers`, one tag is for any answer that names no case; each other is
+- In `failures`, one tag is for any answer that names no case; each other is
   the tag of a `Failure:` or of an item of `Invalid:` of `api.md`.
 - In `shows only`, each `child` is directly under the element in `View:`.
 - `closes` alone, or `closes the dialog`, is in a dialog;
@@ -678,7 +678,7 @@ as the step finds it. The actions that apply do so to the display, in order:
 
 **Answer step.** An answer arrives for a pending call, naming a case,
 or no answer comes. The answer to a failed fetch or to a refused call takes the
-outcome of `No answer:` with its tag, if there is one, or else the general one.
+outcome of `Failure:` with its tag, if there is one, or else the general one.
 The call leaves pending, and:
 
 1. the record keeps the outcome and its result;

@@ -900,7 +900,7 @@ Outcomes:
 - [shown]
   - ./title and ./items show its result
 
-No answer:
+Failure:
 - [offline]
   - ./message shows "The board cannot be shown now."
 
@@ -945,7 +945,7 @@ Outcomes:
 - [renamed]
   - closes
 
-No answer:
+Failure:
 - [offline]
   - ./message shows "Not saved, try again."
 
@@ -1216,7 +1216,7 @@ class Interfaces(Project):
 
     def test_an_outcome_is_a_case(self):
         self.assertIn("/ui/dialog-rename/save-click/no-answer is no case of /boards/operations/rename",
-                      self.ui("No answer:\n- [offline]\n  - ./message shows \"Not saved",
+                      self.ui("Failure:\n- [offline]\n  - ./message shows \"Not saved",
                               "- [no-answer]\n  - ./message shows \"Not saved"))
         self.assertIn("/ui/page-board/show/gone is no case of /boards/operations/show-board",
                       self.ui("- [shown]\n", "- [gone]\n  - closes\n- [shown]\n"))
@@ -1349,18 +1349,18 @@ class Interfaces(Project):
                           self.api(old, new(item)))
         self.assertIn("tag [owner] already used in this section", self.api(old, new("[owner] When `id` is 0: 422.")))
 
-    def test_no_answer_holds_one_outcome(self):
-        self.assertIn("/ui/dialog-rename/save-click: No answer: holds one outcome",
+    def test_a_failure_holds_one_outcome(self):
+        self.assertIn("/ui/dialog-rename/save-click: Failure: holds one outcome",
                       self.ui("- [offline]\n  - ./message shows \"Not saved, try again.\"\n",
                               "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
                               "- [late]\n  - ./message shows \"Too slow.\"\n"))
 
     def test_the_outcome_clauses_in_order(self):
-        self.assertIn("Outcomes: comes before No answer:",
+        self.assertIn("Outcomes: comes before Failure:",
                       self.ui("Outcomes:\n- [unknown]\n  - ./message shows \"This board no longer exists.\"\n"
                               "- [shown]\n  - ./title and ./items show its result\n\n"
-                              "No answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n",
-                              "No answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n\n"
+                              "Failure:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n",
+                              "Failure:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n\n"
                               "Outcomes:\n- [unknown]\n  - ./message shows \"This board no longer exists.\"\n"
                               "- [shown]\n  - ./title and ./items show its result\n"))
 
@@ -1456,7 +1456,7 @@ Outcomes:
 - [renamed]
   - closes
 
-No answer:
+Failure:
 - [offline]
   - ./message shows "Not saved, try again."
 
@@ -1530,7 +1530,7 @@ Does:
                                  "Outcomes:\n- [unknown]\n  - ./message shows \"Gone.\"\n"
                                  "- [owner]\n  - ./message shows \"Not yours.\"\n"
                                  "- [renamed]\n  - closes ./dialog\n\n"
-                                 "No answer:\n- [late]\n  - ./message shows \"Not saved.\"\n").replace(
+                                 "Failure:\n- [late]\n  - ./message shows \"Not saved.\"\n").replace(
             "[title] The board's title", "[heading] The board's title").replace("./title and", "./heading and")
         rename = UI_RENAME.replace("### title-escape\n\nOn:\n- escape on ./title\n\nDoes:\n- ./title empty\n",
                                    "### title-escape\n\nOn:\n- escape on ./title\n\nDoes:\n"
@@ -1542,9 +1542,9 @@ Does:
         self.assertIn("/ui/page-board/dialog-done: input title of /boards/operations/rename has no source",
                       self.check("spec", code=1))
 
-    def test_a_shared_no_answer(self):
-        general = UI_GENERAL + "\nDefault no answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n"
-        own = "\nNo answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n"
+    def test_a_shared_failure(self):
+        general = UI_GENERAL + "\nDefault failure:\n- [offline]\n  - ./message shows \"Not available now.\"\n"
+        own = "\nFailure:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n"
         board = UI_BOARD.replace(own, "")
         self.write("docs/ui.md", "# App: ui\n\n" + general + "\n" + board + "\n" + UI_RENAME)
         self.assertIn("All checks pass.", self.check("spec"))
@@ -1559,13 +1559,13 @@ Does:
 
 
     def test_common_answers_for_the_ui_of_every_domain(self):
-        offline = "\nNo answer:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n"
+        offline = "\nFailure:\n- [offline]\n  - ./message shows \"The board cannot be shown now.\"\n"
         shared = "Default outcomes:\n- [unauthenticated] Goes to the page Sign in.\n"
         self.write("docs/ui.md", UI.replace("\n" + shared, "").replace(offline, ""))
         self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
         self.common("ui-admin", shared)
         self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
-        self.common("ui", shared + "\nDefault no answer:\n- [offline]\n  - ./message shows \"Not available now.\"\n")
+        self.common("ui", shared + "\nDefault failure:\n- [offline]\n  - ./message shows \"Not available now.\"\n")
         (self.root / "docs/common/ui-admin.md").unlink()
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("tests/test_ui.py", "# /ui/page-board/show/offline\n# /ui/page-board/show/unauthenticated\n")
@@ -2087,12 +2087,12 @@ class Parts(Project):
                                                     "- [owner] 403, error `not-yours`.\n- [renamed] 200.\n\n", ""))
         self.passes()
 
-    def test_a_call_may_get_no_answer(self):
-        lost = "\nNo answer:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+    def test_a_call_has_a_failure(self):
+        lost = "\nFailure:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         self.ui(lost, "")
-        self.finds("/ui/dialog-rename/save-click: a call has No answer:, its own or a default")
+        self.finds("/ui/dialog-rename/save-click: a call has Failure:, its own or a default")
         self.part("ui", PART_UI.replace(lost, "").replace(
-            "## Page Board", "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), PAGE)
+            "## Page Board", "Default failure:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), PAGE)
         self.passes()
 
     def fetching(self, failure="Failure:\n- [unfetched] 503.\n\n", general=""):
@@ -2102,10 +2102,10 @@ class Parts(Project):
         text = PART_API.replace(runs, runs + "With:\n- `title`: from /outbound/rate with `id`\n\n" + failure)
         self.part("api", text.replace("Default answers:", general + "Default answers:", 1))
 
-    def test_no_answer_tells_apart_a_failed_fetch(self):
+    def test_a_failure_tells_apart_a_failed_fetch(self):
         lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         failed = "- [unfetched]\n  - ./message shows \"No rate: nothing was changed.\"\n"
-        wrong = "/ui/dialog-rename/save-click: No answer: holds one outcome, and may hold others"
+        wrong = "/ui/dialog-rename/save-click: Failure: holds one outcome, and may hold others"
         self.ui(lost, lost + failed)
         self.finds(wrong)
         self.fetching()
@@ -2120,10 +2120,10 @@ class Parts(Project):
         self.ui(lost, failed)
         self.passes()
 
-    def test_no_answer_tells_apart_a_refusal(self):
+    def test_a_failure_tells_apart_a_refusal(self):
         lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         refused = "- [unreadable]\n  - ./message shows \"Unreadable: nothing was changed.\"\n"
-        wrong = "/ui/dialog-rename/save-click: No answer: holds one outcome, and may hold others"
+        wrong = "/ui/dialog-rename/save-click: Failure: holds one outcome, and may hold others"
         runs = "Runs:\n- /boards/operations/rename\n\n"
         invalid = "Invalid:\n- [unreadable] When `title` cannot be read: 422.\n\n"
         self.ui(lost, lost + refused)
@@ -2135,17 +2135,17 @@ class Parts(Project):
         self.part("api", PART_API.replace(shared, "1. " + shared[2:] + "2. " + invalid.split("- ")[1].strip() + "\n"))
         self.passes()
         # the default holds it too, for the calls that have it
-        default = "Default no answer:\n" + lost + refused + "\n## Page Board"
-        self.part("ui", PART_UI.replace("\nNo answer:\n" + lost, "").replace("## Page Board", default, 1), PAGE)
+        default = "Default failure:\n" + lost + refused + "\n## Page Board"
+        self.part("ui", PART_UI.replace("\nFailure:\n" + lost, "").replace("## Page Board", default, 1), PAGE)
         self.passes()
         self.part("api", PART_API)
-        self.finds("/ui/general: Default no answer: holds one outcome, and may hold others")
+        self.finds("/ui/general: Default failure: holds one outcome, and may hold others")
 
-    def test_a_default_no_answer_tells_apart_the_failures_of_its_calls(self):
-        lost = "\nNo answer:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+    def test_a_default_failure_tells_apart_the_failures_of_its_calls(self):
+        lost = "\nFailure:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         failed = "- [unfetched]\n  - ./message shows \"No rate.\"\n"
-        default = "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n" + failed + "\n## Page Board"
-        wrong = "/ui/general: Default no answer: holds one outcome, and may hold others"
+        default = "Default failure:\n- [offline]\n  - ./message shows \"Try again.\"\n" + failed + "\n## Page Board"
+        wrong = "/ui/general: Default failure: holds one outcome, and may hold others"
         self.part("ui", PART_UI.replace(lost, "").replace("## Page Board", default, 1), PAGE)
         self.finds(wrong)
         self.fetching()
@@ -2155,7 +2155,7 @@ class Parts(Project):
         lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         never = "- [!offline]\n  - nothing: the answer comes with the page\n"
         failed = "- [unfetched]\n  - ./message shows \"No rate.\"\n"
-        wrong = "/ui/dialog-rename/save-click: No answer: cannot happen, but the fetch of /api/rename may fail"
+        wrong = "/ui/dialog-rename/save-click: Failure: cannot happen, but the fetch of /api/rename may fail"
         self.ui(lost, never)
         self.passes()
         self.fetching()
@@ -2164,7 +2164,7 @@ class Parts(Project):
         self.finds(wrong)
         self.ui(lost, never + failed)
         self.passes()
-        default = "Default no answer:\n- [late]\n  - ./message shows \"Try again.\"\n"
+        default = "Default failure:\n- [late]\n  - ./message shows \"Try again.\"\n"
         text = PART_UI.replace(lost, never)
         self.part("ui", text.replace("## Page Board", default + "\n## Page Board", 1), PAGE)
         self.finds(wrong)
@@ -2174,7 +2174,7 @@ class Parts(Project):
     def test_an_event_replaces_one_outcome_of_the_default(self):
         lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         failed = "- [unfetched]\n  - ./message shows \"No rate.\"\n"
-        default = "Default no answer:\n- [late]\n  - ./message shows \"Try again.\"\n" + failed + "\n## Page Board"
+        default = "Default failure:\n- [late]\n  - ./message shows \"Try again.\"\n" + failed + "\n## Page Board"
         text = PART_UI.replace("## Page Board", default, 1)
         self.assertIn(lost, text)
         self.fetching()
@@ -2184,7 +2184,7 @@ class Parts(Project):
         self.passes()
         for same in (lost + failed, failed, lost.replace("Not saved, try", "Try")):
             self.part("ui", text.replace(lost, same), PAGE)
-            self.finds("/ui/dialog-rename/save-click: No answer: is the same as its default")
+            self.finds("/ui/dialog-rename/save-click: Failure: is the same as its default")
 
     def test_a_default_outcome_is_cited_per_call(self):
         self.write("tests/test_ui.py", "# /ui/page-board/show/unauthenticated\n")
