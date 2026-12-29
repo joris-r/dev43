@@ -50,9 +50,6 @@ Below, docs/ and docs_future/ name these folders.
                                   with --write, once the patches are
                                   integrated, rewrites the citations
                                   with one new path and lists the others
-  check.py render-legacy <feature> [<out dir>]   a feature in the
-                                  `×`/`…` form of Dev43 4.12 applied,
-                                  for the migration to 4.13
 
 A feature is docs_future/<feature>/: its BACKLOG.md, and <n>.patch for
 each increment n of its outline that changes docs/, each applying to
@@ -830,81 +827,6 @@ def new_out(out, feature):
             sys.exit(f"{out} is not empty.")
         return out
     return Path(tempfile.mkdtemp(prefix=f"dev43-{feature.name}-"))
-
-
-# A feature in the `×`/`…` form of 4.12, applied to docs/, for the
-# migration to 4.13.
-
-def section_end(lines, pos):
-    for k in range(pos + 1, len(lines)):
-        if H2.match(lines[k][0]):
-            return k
-    return len(lines)
-
-
-def find(lines, pos, pred):
-    for k in range(pos + 1, section_end(lines, pos)):
-        if pred(lines[k][0]):
-            return k
-    return None
-
-
-def apply_feature(base, feature_dir):
-    tree = {k: list(v) for k, v in base.items()}
-    for path in md_files(feature_dir):
-        rel = path.relative_to(feature_dir).as_posix()
-        if rel == "BACKLOG.md" or "_design" in path.relative_to(feature_dir).parts:   # copied whole
-            continue
-        cur = tree.setdefault(rel, [])
-        pos, fence = -1, False   # fence: inside a code block the patch adds
-        blank = None   # a blank line is added only before an added line
-        for raw, origin in read_lines(path):
-            text = raw.rstrip()
-            if not text and not fence:
-                blank = blank or (raw, origin)
-                continue
-            pending, blank = blank, None
-            if text.startswith("×") and H2.match(text[1:].strip()):
-                content = text[1:].strip()
-                k = next((k for k, (t, _) in enumerate(cur) if t.rstrip() == content), None)
-                if k is None:
-                    report("overlap", origin, f"removed section not found in {DOCS}/")
-                    continue
-                del cur[k:section_end(cur, k)]
-                pos = k - 1
-            elif text.startswith("×"):
-                content = text[1:].strip()
-                k = find(cur, pos, lambda t: t.strip() == content)
-                if k is None:
-                    report("overlap", origin, f"removed line not found in {DOCS}/")
-                    continue
-                del cur[k]
-                pos = k - 1
-            elif text.endswith("…") and not fence:
-                prefix = text[:-1].strip()
-                k = find(cur, pos, lambda t: t.strip().startswith(prefix))
-                if k is None:
-                    report("overlap", origin, f"context line not found in {DOCS}/")
-                    continue
-                pos = k
-            elif H1.match(text) and any(t.strip() == text for t, _ in cur):
-                pos = next(k for k, (t, _) in enumerate(cur) if t.strip() == text)
-            elif H2.match(text):
-                k = next((k for k, (t, _) in enumerate(cur) if t.rstrip() == text), None)
-                if k is None:
-                    k = section_end(cur, pos)
-                    cur.insert(k, (raw, origin))
-                pos = k
-            elif not fence and SUBHEAD.match(text) and find(cur, pos, lambda t: t.rstrip() == text) is not None:
-                pos = find(cur, pos, lambda t: t.rstrip() == text)
-            else:
-                if pending and not fence:
-                    cur.insert(pos + 1, pending)
-                    pos += 1
-                fence ^= is_fence(text)
-                cur.insert(pos + 1, (raw, origin))
-                pos += 1
-    return tree
 
 
 # Indexing a tree.
@@ -3032,42 +2954,6 @@ def key(finding):
     return finding[0], finding[1], finding[3]
 
 
-def tidy(lines):
-    """One blank line before a heading and between paragraphs, outside code."""
-    out, fence = [], False
-    for t in lines:
-        if not fence and not t.strip() and (not out or not out[-1].strip()):
-            continue
-        if not fence and t.startswith("#") and out and out[-1].strip():
-            out.append("")
-        fence ^= is_fence(t)
-        out.append(t.rstrip())
-    while out and not out[-1].strip():
-        out.pop()
-    return "".join(t + "\n" for t in out)
-
-
-def cmd_render_legacy(args):
-    feature = feature_dir(args.feature)
-    if not feature.is_dir():
-        sys.exit(f"No feature {args.feature} in {FUTURE}/.")
-    out = new_out(args.out, feature)
-    if DOCS.is_dir():
-        shutil.copytree(DOCS, out, dirs_exist_ok=True)
-    for rel in load_tree(DOCS):
-        (out / rel).unlink()
-    for rel, lines in apply_feature(load_tree(DOCS), feature).items():
-        if lines:
-            (out / rel).parent.mkdir(parents=True, exist_ok=True)
-            (out / rel).write_text(tidy([t for t, _ in lines]), encoding="utf-8")
-    for p in sorted(feature.rglob("*")):   # a mockup of the feature replaces the whole file
-        rel = p.relative_to(feature)
-        if p.is_file() and "_design" in rel.parts[:-1]:
-            (out / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(p, out / rel)
-    print(f"Rendered {feature.as_posix()} in {out}")
-
-
 # tests
 
 def default_test_files():
@@ -3450,16 +3336,13 @@ def main():
     recite.add_argument("feature")
     recite.add_argument("--write", action="store_true")
     recite.add_argument("files", nargs="*")
-    legacy = sub.add_parser("render-legacy")
-    legacy.add_argument("feature")
-    legacy.add_argument("out", nargs="?")
     args = parser.parse_args()
     global TOP, DOCS_GIT, PREFIX, DOCS, FUTURE
     root, DOCS, FUTURE = project_root()
     # the paths given are read from where the script runs, before moving to the root
     if args.cmd in ("tests", "impacted", "recite"):
         args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
-    if args.cmd in ("open", "integrate", "render", "recite", "render-legacy"):
+    if args.cmd in ("open", "integrate", "render", "recite"):
         if Path(args.feature).is_dir():
             args.feature = os.path.relpath(Path(args.feature).resolve(), root)
         if getattr(args, "out", None):
@@ -3472,8 +3355,7 @@ def main():
         rel = root.relative_to(TOP).as_posix()
         PREFIX = "" if rel == "." else rel + "/"
     {"spec": cmd_spec, "tests": cmd_tests, "impacted": cmd_impacted, "open": cmd_open, "save": cmd_save,
-     "close": cmd_close, "integrate": cmd_integrate, "render": cmd_render, "recite": cmd_recite,
-     "render-legacy": cmd_render_legacy}[args.cmd](args)
+     "close": cmd_close, "integrate": cmd_integrate, "render": cmd_render, "recite": cmd_recite}[args.cmd](args)
     for check, file, line, message in notices:
         print(f"Notice [{check}] {file}:{line}: {message}")
     for check, file, line, message in findings:

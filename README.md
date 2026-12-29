@@ -40,6 +40,18 @@ From a Claude Code panel in VSCode:
   - choose "Install for you" (or any other option)
   - "dev43@dev43" should appear with a green dot
 
+### From Dev43 4
+
+A project on 4.17 migrates to 5 by itself: the agent proposes it at the
+start of its next session.
+
+A project on an earlier version goes through 4.17 first:
+
+1. in the "Marketplaces" tab, remove `dev43`, which also uninstalls the
+   plugin, then add `joris-r/dev43#v4.17.0` and install the plugin again
+2. in the project, let the agent migrate to 4.17
+3. remove `dev43` again, add `joris-r/dev43` and install the plugin: the
+   agent migrates to 5
 
 ## Usage
 

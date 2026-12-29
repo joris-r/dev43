@@ -20,7 +20,8 @@ form is not: propose a simpler behavior (see
   migration ends.
 - A project on Dev43 3, or on Dev43 4 before 4.17, first updates to
   4.17 with the Dev43 4 plugin, whose `dev43:migrate` holds those
-  steps.
+  steps. How the human installs it, then comes back to the current
+  plugin: https://github.com/joris-r/dev43#from-dev43-4.
 - Read the [steps](#steps) after the project's version. From a beta of
   the plugin's version, take the points of To 5.0 whose earlier form is
   still in `docs/`.

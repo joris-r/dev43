@@ -3,10 +3,6 @@
 Real-world feedback: see the
 [GitHub issues](https://github.com/joris-r/dev43/issues).
 
-## Before 5.0
-
-Nothing left but the release.
-
 ## Later
 
 - **A failed send on screen**: an example of a protocol, from the

@@ -9,8 +9,8 @@ common clock, and each may fail alone.
 Dev43 does not solve these problems in general: finding and solving them is
 the project's work. It makes them possible to write down and to study.
 
-Done before 5.0.0: no release with a known fundamental gap. Gilda works on
-the beta meanwhile.
+Released in 5.0.0, but for the
+[failed send on screen](#a-case-to-write-a-failed-send-on-screen).
 
 The form is described in [docs/specification/](../../docs/specification/README.md):
 the parts and the channels in `technical.md`, the states in `model.md`, then

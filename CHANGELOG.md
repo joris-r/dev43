@@ -5,6 +5,75 @@ version changes what a project following Dev43 looks like; the
 versions under it refine the rules. The commit of each release holds
 the details.
 
+## 5: a precise form for every document, and software in several parts
+
+Impact: every document of the specification is rewritten to a form with
+its own clauses and a stated meaning; the software may be described as
+several parts, e.g. a page and its server, that work together only by
+messages. The human reviews the specification and tries the software;
+Tests and Implementation run in agents with a fresh context. Projects on
+4.17 migrate with `dev43:migrate`, in one increment or by patches; an
+earlier project first goes to 4.17, see
+[From Dev43 4](README.md#from-dev43-4).
+
+### 5.0: the first version of the form
+
+- 5.0.0 (2026-12-29): the form of the specification is described in
+  [docs/specification/](docs/specification/README.md), and every document
+  follows it. Run the migration step To 5.0.
+  - every document: `Statements:` goes, each statement has a clause that
+    fits it; a section may start with a description; a definition is a
+    function with a signature, used by a call; what the specification
+    does not say is either free or a defect, by stated rules.
+  - `README.md` takes the content of `overview.md`, which goes.
+  - the domain `common`, always there: every domain depends on it, it holds
+    `technical.md`, and its interfaces hold for all.
+  - `technical.md`: the parts of the software, their `Instances:` and the
+    `Channels:` between them; test levels, budget and checks.
+  - `model.md`: `State:`, one per part, `Entity:` and `One of:`; what
+    becomes of a field that designates a deleted entity.
+  - `operations.md`: numbered cases, each with its guard, `Effect:` and
+    `Result:`, in place of `All operations:`, `Shared rules:` and
+    `Then:`; `Refines:` in place of `Extends:`; the caller and `now` are
+    inputs; an operation is of one part.
+  - new documents: `migrations.md` for stored data, `api.md` for the calls
+    into the software, `outbound.md` for those it makes, `performance.md`
+    and `protocols.md`, both optional.
+  - `ui.md`: pages, dialogs and components, their elements, then their
+    events, each with its trigger, its outcomes and what happens without
+    an answer.
+  - `security.md`: a closed threat model, `Exposes:` pairs assets and
+    actors, and each pair has a threat or trust.
+  - `scenarios.md`: numbered steps; `Plays:` cites the threats an attack
+    plays.
+  - `contents.md` and the design: `Constraints:` and `Look:`; one mockup
+    per section of `ui.md`, that binds what an eye sees.
+  - core: how to read each document; Tests and Implementation each run in
+    a phase agent, whose messages are relayed word for word; an agent
+    check judges by reading and writes no code; the phase Direct and the
+    shape `direct` go, `code-only` covers them; the shape `migrate`; the
+    first increment has every gate; the final review ends with `points`
+    and `next`.
+  - specification: one file per document, read before writing it.
+  - soundness: the checks grouped by document, with new ones on
+    migrations, calls between parts, protocols, scenarios, threats,
+    technical rules and performance.
+  - tests: [passing], a new test that passes already is not vacuous.
+  - implementation: [added], [texts] and [look], no behavior beyond the
+    specification, the texts and the look as specified.
+  - supervise: the run pauses only to change a decision the human
+    approved; the human reviews the other rulings at the end.
+  - `/dev43:close` closes an open patch without saving it; `open` stages
+    the patches before the opened one, so that `git diff` shows it alone.
+  - `check.py`: checks the form of every document; `impacted` lists the
+    tests a change touches, `recite` moves their citations in a
+    migration, `close` is new; `render-legacy` goes.
+  - `/dev43:init` asks the name of the software and creates
+    `docs/common/`.
+  - migrate: step To 5.0; the steps before 4.17 go.
+  - `docs/examples/`: the two examples rewritten, and three new: room
+    booking, shipping, and a canteen in three services.
+
 ## 4: a closed specification, checked by agents
 
 Impact: the specification moves from `spec/` to `docs/`, organized by
