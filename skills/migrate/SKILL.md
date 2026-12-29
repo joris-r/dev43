@@ -88,6 +88,11 @@ for one session and one review by the human:
    large one;
 4. `security.md`, `contents.md`, the design and `scenarios.md`.
 
+From a form of 5.0, one patch per domain may suit better, the smallest first,
+to try the form: a page shows which operations and cases it lacks, so its
+`ui.md`, its `api.md` and its `operations.md` are written together. The first
+patch then also has `common`, the last one what the top level holds.
+
 Each is an increment of shape `specify-future`, in a session of its own.
 Its gates: Specification Exploration and Specification Verification.
 
@@ -356,6 +361,9 @@ As in `dev43:tests`, but for this:
 - A test changes only its citations, unless it checks a changed
   behavior: then it follows the new statement. A test whose statement is
   gone, and that checks nothing else, is deleted.
+- When a refusal becomes a success, search the tests by its message and by
+  the route of its call too: one may use it to set up its state, without
+  citing it.
 - Each tag without a test gets one. On a changed behavior, it fails
   before Implementation. On any other, it passes on the current code; one
   that fails is a counterexample, to raise to the human.

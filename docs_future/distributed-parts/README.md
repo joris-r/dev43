@@ -139,4 +139,7 @@ part without a screen had no place to call another: `outbound.md` does it.
    and `api.md` leaves the format of its calls free, so it does not restate
    `ui.md`.
 
-Next: the human migrates Gilda, then 5.0.0.
+Done: Gilda is migrated, on 2026-12-29, in three patches, one per domain. No
+subject lacked a place. Its `docs/` grew by 13%.
+
+Left: the [failed send on screen](#a-case-to-write-a-failed-send-on-screen).

@@ -5,12 +5,13 @@ Real-world feedback: see the
 
 ## Before 5.0
 
-- **Distributed parts**: how a specification describes a page and its
-  server, or two servers: see
-  [distributed-parts/](distributed-parts/README.md).
+Nothing left but the release.
 
 ## Later
 
+- **A failed send on screen**: an example of a protocol, from the
+  distributed parts: see
+  [distributed-parts/](distributed-parts/README.md#a-case-to-write-a-failed-send-on-screen).
 - **Agent safety**: secrets in context and commits, commands run, trust
   in added dependencies.
 - **Automated review as a means of coverage**: an agent check that
