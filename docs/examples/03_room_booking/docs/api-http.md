@@ -99,9 +99,10 @@ Runs:
 Answers:
 - [day] 200 with `{"rooms": [{"id": "<id>", "name": "<name>",
   "capacity": <capacity>}], "own": [{"id": "<id>", "room": "<id>",
-  "start": "<start>", "end": "<end>", "title": "<title>"}], "busy":
-  [{"room": "<id>", "start": "<start>", "end": "<end>"}]}`, one object
-  per item of `rooms`, `own` and `busy`, in their order.
+  "start": "<start>", "end": "<end>", "title": "<title>",
+  "email_failed": <email_failed>}], "busy": [{"room": "<id>",
+  "start": "<start>", "end": "<end>"}]}`, one object per item of
+  `rooms`, `own` and `busy`, in their order.
 
 ## Book
 

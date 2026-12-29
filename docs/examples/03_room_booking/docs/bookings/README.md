@@ -8,5 +8,6 @@ Depends on:
 Documents:
 - [model.md](model.md): rooms and bookings.
 - [operations.md](operations.md): book, cancel, show a day.
+- [api.md](api.md): what follows a failed email.
 - [outbound.md](outbound.md): the confirmation email.
 - [contents.md](contents.md): the goal of its text.

@@ -32,8 +32,8 @@ Test levels:
   nightly job runs.
 - Black box: Playwright on Chromium, driving the pages of the running
   server and calling its API over HTTP, with a fake clock and an SMTP
-  sink; the command `booking` runs as a process. It observes the
-  display, the answers, the emails and the exit codes.
+  sink that can refuse an email; the command `booking` runs as a process.
+  It observes the display, the answers, the emails and the exit codes.
 - Performance: pytest against SQLite seeded to the sizes of
   `performance.md`; it observes the response times of the pages and
   the calls, and cannot observe the browser.

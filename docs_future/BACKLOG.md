@@ -5,9 +5,6 @@ Real-world feedback: see the
 
 ## Later
 
-- **A failed send on screen**: an example of a protocol, from the
-  distributed parts: see
-  [distributed-parts/](distributed-parts/README.md#a-case-to-write-a-failed-send-on-screen).
 - **Agent safety**: secrets in context and commits, commands run, trust
   in added dependencies.
 - **Automated review as a means of coverage**: an agent check that

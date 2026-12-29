@@ -9,8 +9,8 @@ common clock, and each may fail alone.
 Dev43 does not solve these problems in general: finding and solving them is
 the project's work. It makes them possible to write down and to study.
 
-Released in 5.0.0, but for the
-[failed send on screen](#a-case-to-write-a-failed-send-on-screen).
+Released in 5.0.0; the example of a
+[failed send on screen](#a-failed-send-on-screen) came after.
 
 The form is described in [docs/specification/](../../docs/specification/README.md):
 the parts and the channels in `technical.md`, the states in `model.md`, then
@@ -32,22 +32,19 @@ The web, its tabs and its browsers are only the examples here.
   - Nothing says what happens between two parts: it is implicit, spread
     over `No answer:`, `disabled while`, follow-ups and timers.
 
-## A case to write: a failed send on screen
+## A failed send on screen
 
-A person asks for a code by email, and the email cannot be sent. The screen
-should say "We couldn't send the code.", but the server has answered already:
-the send comes after the operation, and its failure later still. Nothing in the
-present form can bring it to the screen. A protocol is the place to choose how:
+An email fails after the server has answered the page. The form can bring it
+to the screen: the `Failure:` of the send triggers a call of `api.md`, whose
+operation records it, and the page loads it. Written in
+[03_room_booking](../../docs/examples/03_room_booking/docs/protocols.md),
+"Report a failed email".
 
-- **Ask again:** the failure is written in the state of the server, by an
-  operation; the tab loads it, e.g. every 5 seconds while it waits.
-- **Wait:** the server answers only once the email is accepted or refused. The
-  person waits longer, and the answer may be lost as any other.
-- **Say it beforehand:** "If no email comes, ask for another code." Nothing is
-  sent back.
-
-None tells that the email arrived: accepted by the relay is all the server
-knows. Gilda's sign-in by code is the case to try.
+- **Wait**, answering the page only once the email is accepted or refused, has
+  no place in the form: a send comes after its operation.
+- **Say it beforehand**, "Nothing received? Send a new code.", needs no
+  protocol. It suits Gilda: its local `sendmail` normally queues an email at
+  once, so the server rarely learns of a failure.
 
 ## Theory
 
@@ -142,4 +139,12 @@ part without a screen had no place to call another: `outbound.md` does it.
 Done: Gilda is migrated, on 2026-12-29, in three patches, one per domain. No
 subject lacked a place. Its `docs/` grew by 13%.
 
-Left: the [failed send on screen](#a-case-to-write-a-failed-send-on-screen).
+Done: the [failed send on screen](#a-failed-send-on-screen).
+
+Left: Gilda and tool-lending have no `protocols.md`. Candidates, for them to
+choose:
+
+- Gilda: keep names distinct, and at most 5 codes an hour, both held by locks
+  that only the code states; keep a manager, when two demote each other
+  (suspected bug).
+- tool-lending: registering a member again after a lost answer.

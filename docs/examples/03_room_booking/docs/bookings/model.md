@@ -52,6 +52,7 @@ Entity:
 - `start: /time/model/instant`
 - `end: /time/model/instant`
 - `title: /bookings/model/title`
+- `email_failed: boolean`, whether the send of its confirmation email failed.
 
 Invariants:
 - [slot] `valid-slot(start, end)`.

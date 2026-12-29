@@ -63,8 +63,19 @@ Cases:
    `overlap(<booking>.start, <booking>.end, start, end)`.
 7. [booked] Otherwise:
    - Effect: a new booking `<booking>` of the room, for
-     `session.user`, from `start` to `end`, with `title`.
+     `session.user`, from `start` to `end`, with `title`, `email_failed`
+     `false`.
    - Result: `booking: /bookings/model/booking`, `<booking>`.
+
+## Record email failure
+
+Inputs:
+- `booking: /bookings/model/booking`
+
+Cases:
+1. [gone] When `booking` names no booking.
+2. [recorded] Otherwise:
+   - Effect: `booking.email_failed` is `true`.
 
 ## Cancel
 

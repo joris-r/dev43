@@ -96,6 +96,11 @@ Breaks:
   /bookings/operations/book/held, and the dialog closes.
 ```
 
+Between a send and the screen, when the send fails after the page was
+answered: the failure is recorded in the state, and the page loads it. See
+"Report a failed email" in
+[03_room_booking](../examples/03_room_booking/docs/protocols.md).
+
 ## Grammar
 
 The notation is the one of [README.md](README.md#grammar), as is `tag`. In

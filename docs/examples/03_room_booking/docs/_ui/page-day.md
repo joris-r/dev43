@@ -17,6 +17,8 @@ View:
    2. [slot] A free quarter hour; greyed and inert once started.
    3. [own] Each booking of `own`, over its quarter hours: its title.
       1. [cancel] Button "Cancel", if not started.
+      2. [email-failed] "The confirmation email may not have been sent.",
+         if its `email_failed`.
    4. [busy] Each slot of `busy`, over its quarter hours: "Booked".
 4. [form] Dialog Booking, closed.
 5. [message] Initially hidden.
