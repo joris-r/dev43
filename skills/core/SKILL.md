@@ -535,6 +535,8 @@ written in, inside an event also: `./title` is an element of the page.
   applies: of the run, the call or the send, of its document, of `common`.
   The others, `Rules:`, `Format:`, `Invalid:`, always hold, with what the
   section adds.
+- A sentence in plain words, in place of a usual wording of its clause, holds
+  as it is written: do what it says, no more, and test it as any other.
 - A local name, `<word>`, names a value within one case or one
   statement, which says what it stands for: a new thing, e.g.
   `<session>`, or a value a displayed text shows.
@@ -667,7 +669,11 @@ several sections.
   `/ui/page-board/save-click`. `On:` lists its triggers, any of which fires
   it; `Does:`, what it does: change elements, call another part (`calls`) or
   run an operation of its own (`runs`), raise an event, open or close a
-  dialog, go to a page, given by its name, its path or its route.
+  dialog, go to a page, given by its name, its path or its route. A trigger or
+  an effect may be another, in plain words, e.g. `saves the file ...`.
+- An item may have a condition, `closes if ./title is empty`, then
+  `./title empty otherwise`, when the one before does not hold: all are read
+  on the display as the event finds it.
 - `raises <event>`, in a dialog or a component, sends an event with its
   values to the section holding it, where it is a trigger:
   `<event> from <element>`. The holder may also read the values it gave
@@ -690,11 +696,12 @@ several sections.
   input whose value is not of its type, then one per condition on the
   inputs, the first that applies, nothing is sent; `Outcomes:`, one
   per case; `No answer:`, no answer naming a case came, e.g. a network
-  failure or a failed fetch of the call: the operation may have run or not.
-  A second outcome there, with the tag of the `Failure:` of the call in
-  `api.md`, is for that failure alone: no operation ran. An event replaces
-  the outcomes of `Default no answer:` one by one: the general one, whatever
-  its tag, and the one of the failure.
+  failure, a refusal or a failed fetch of the call: the operation may have run
+  or not. Another outcome there, with the tag of the `Failure:` of the call in
+  `api.md`, or of an `Invalid:` that holds for it, is for that failure or
+  refusal alone: no operation ran. An event replaces the outcomes of
+  `Default no answer:` one by one: the general one, whatever its tag, and
+  the others by their tag.
 - A trigger may be an outcome, by its path, or a call sent from any section
   of the same instance, e.g. the same tab: `<call>: <case>, <case>`, by the
   cases that count, or `<call>: any answer or none`. The event follows it.

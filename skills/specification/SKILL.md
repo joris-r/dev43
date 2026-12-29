@@ -81,11 +81,18 @@ ask: what it does not say is lost, and what it says binds them.
   example only where a statement is ambiguous without it.
 
 The forms below and in the files of the documents carry the meaning
-`dev43:core` gives them, and the script checks them. Within them, you
-are free: choose what suits the subject. When the subject does not fit
-a form, do not bend it: state it in plain words in the nearest clause,
-and mark it. It is also a plugin point for the retrospective (see
-`dev43:core`, Final review): a form may be missing.
+`dev43:core` gives them. They help say things, and do not limit what may be
+said:
+
+- the clauses, the tags, the paths, the types and the cases are fixed;
+- the wordings a clause proposes are the usual ones: use one when it says
+  what you mean, do not bend the subject to it;
+- anything else that has its place in the clause goes there in plain words,
+  precise enough to test, without a mark.
+
+What has its place in no clause goes in plain words in the nearest one, with
+a mark. It is also a plugin point for the retrospective (see `dev43:core`,
+Final review): a clause may be missing.
 
 ### Documents
 
@@ -213,7 +220,8 @@ state, a change of it or a computed input belongs to an operation.
   accepts, each by a condition on the values of the inputs alone: no
   state, no field of an entity, no input a fetch gives. Together they
   cover every call outside the guards; a refusal that depends on anything
-  else is a case of the operation.
+  else is a case of the operation. A page that cannot check a value it sends,
+  e.g. the content of a file, leaves it to the `Invalid:` of the `api.md`.
 - It answers each case of the operation, tagged with the case's tag;
   cases with the same answer share its line, `- [member], [other]`;
   an `unspecified` case by `Unspecified.`

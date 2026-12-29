@@ -152,7 +152,9 @@ It holds:
     guard of the operation accepts, as
     [the interfaces](README.md#interfaces) say:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
-  - Its tag is no case.
+  - Its tag is no case. A page that calls it may
+    [answer this tag](ui.md#calling-or-running-an-operation), as that of
+    `Failure:`.
 - `Failure:` answers, by one item, a call whose fetch fails. `Default
   failure:` answers the calls that have no `Failure:` of their own. A page
   that calls it may [answer this tag](ui.md#calling-or-running-an-operation).
@@ -294,7 +296,7 @@ A call goes through these steps. The first that gives an answer ends it.
    `Default answers:`, gives the answer, written as `Format:` says. It
    reads the inputs, the result and the state after this transition,
    before any other. A call without `Call:` nor `Trigger:` answers the name of
-   the case and the result, or the tag of its `Failure:`.
+   the case and the result, or the tag of its `Invalid:` or its `Failure:`.
 
 A call that ends before step 4 leaves the state as it was. A call without
 `Runs:` goes from step 2 to step 5.

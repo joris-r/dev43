@@ -143,8 +143,11 @@ Elements:
   `initially empty` when they all start hidden.
 - The title of the document, when the human cares, is the first element
   of its page.
-- Each value shown is a given value, a value of the route, a result of
-  an operation, or a definition of those. It has a value whenever its
+- Each value shown says where it comes from: a given value, a value of the
+  route, a result of an operation, another element, a definition of those, or
+  something else the page has at hand, e.g. the name of the chosen file. A
+  value of the state comes from the result of an operation. It has a value
+  whenever its
   element is shown: say what is shown when there is none, e.g. for the
   borrower of a tool nobody has.
 
@@ -154,7 +157,7 @@ Events:
   Its heading is the last segment of its path, without `!`: the control
   then the action, `### save-click`, or what it does, `### show`. A test
   cites its path, also when it has no outcome.
-- A trigger is `arrival`, `start`, `every <duration>`,
+- A trigger is usually `arrival`, `start`, `every <duration>`,
   `<action> on ./<control>`, `<event> from ./<dialog or component>`,
   `close of ./<dialog>`, or a follow-up:
   - the path of an outcome, to follow that event alone;
@@ -166,8 +169,10 @@ Events:
 
   An event never follows the call it makes: each answer would send it
   again. A message from another part is `message /outbound/day-changed`, by
-  the path of its send.
-- An event, in order: changes elements of its section, makes at most
+  the path of its send. Any other occurrence the page can notice is in plain
+  words: `Ctrl+S, wherever the focus is`, `the network comes back`. The
+  script does not check these: write an action on an element with its `./`.
+- An event, in order, usually: changes elements of its section, makes at most
   one call, `calls <call>`, or one run, `runs <operation>`, raises an event
   to the section holding it
   (`raises submit with ./login`), opens a dialog, closes its own
@@ -176,7 +181,13 @@ Events:
   in another; `` goes to `<route>` `` when this domain may not cite it, or
   when several pages share the route. What the page receives follows, and
   what each `<value>` of the route stands for.
+  Any other effect a test can observe is in plain words, there or in an
+  outcome: ``saves the file `members.csv`, containing the rows of ./members``.
+  It stands for no call, no run and no change of the state.
   These items have no final punctuation.
+- An item may have a condition on what the display shows or was given, read
+  before the event changes anything: `closes if ./title is empty`, then
+  `./title empty otherwise`. A condition on the state is an operation's.
 - Opening a dialog or arriving on a page starts its elements from
   their initial values. Opening a dialog already open replaces it, without
   a `close of`.
@@ -216,23 +227,28 @@ Calls and runs:
     fails answers, and nothing is sent. Then one per condition on the
     inputs that no guard accepts, e.g. `` [by-zero] When `b` is 0: ``, its
     tag neither an input nor a case; the first that holds answers. They
-    are numbered when there are several.
+    are numbered when there are several. A value of a call that the page
+    cannot check, e.g. the content of a file, has none: the `Invalid:` of the
+    `api.md` refuses it, before any fetch, and `No answer:` answers.
   - `Outcomes:`, exactly the cases, but for those a default answers. A case
     that cannot happen is `[!<case>]`, its one item `nothing: <why>`.
   - `No answer:`, one outcome, its tag chosen by the project, for every
     call, unless `Default no answer:` answers it; for a run, only when an
     input comes from a fetch. It says that the answer is not known, never
-    that nothing was done. It covers a fetch of the call that fails in
-    `api.md`; to tell it apart, a second outcome has the tag of the
-    `Failure:` of the call, or of its `Default failure:`, and may say that
-    nothing was done. `Default no answer:` may hold one per failure of its
-    calls. An event replaces the default one by one: the general outcome by
-    its own, whatever their tags, the one of the failure by the same tag;
+    that nothing was done. It covers a call that `api.md` refuses, or whose
+    fetch fails there; to tell one apart, another outcome has the tag of the
+    item of `Invalid:`, or of the `Failure:` of the call or its
+    `Default failure:`, and may say that nothing was done.
+    `Default no answer:` may hold one per failure or refusal of its calls. An
+    event replaces the default one by one: the general outcome by its own,
+    whatever their tags, each other by the same tag;
     what it does not write, the default says. When a channel says that the
     answer comes with the page, or with the answer it follows, for every
     trigger of the event, it is `[!<tag>]`, `nothing: the answer comes with
     the page`, in place of the general default, with the outcome of the
-    failure beside it, its own or a default, when the call has a fetch. With another trigger, e.g. a timer, it is written as usual.
+    failure beside it, its own or a default, when the call has a fetch, and
+    of each refusal the page may meet. With another trigger, e.g. a timer, it is
+    written as usual.
 - A default outcome does the same for every call, its text included, and the
   elements it names, e.g. `./message`, are in every section holding such a
   call. It is cited per call: `./<event>/<tag>`.

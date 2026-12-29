@@ -137,22 +137,29 @@ changed by its `Earlier:`:
 `model.md` and `technical.md`:
 
 - [display] Every outcome of an operation the UI calls or runs has a display;
-  every value shown is a given value, a value of the route, a result of
-  an operation, or a field or a definition of those; the UI changes only
-  what is on display. So a value of the state comes from the result of an
-  operation, run by the section or by the one that gives it the value: a
+  every value shown says where it comes from; of the elements and the
+  state, the UI changes only what is on display. A value of the state comes
+  from the result of an operation, run by the section or by the one that gives it the value: a
   finding is a value no operation reads.
+- [plain] A trigger, an effect or a value in plain words, in place of a usual
+  wording, is precise enough to test, says nothing a usual wording already
+  says, e.g. `click on save` for `click on ./save`, and hides no call, no
+  run, no change of the state nor condition on it. Being in plain words is no
+  finding.
 - [outcomes] What `No answer:` shows, its own or the default, never says
-  that nothing was done: the operation may have run; only the outcome tagged
-  with the `Failure:` of the call may. A run with a fetch among
-  its sources has one. One tagged `!` has a channel that says the answer comes
+  that nothing was done: the operation may have run; only an outcome tagged
+  with the `Failure:` of the call, or with an `Invalid:` of its `api.md`, may.
+  A run with a fetch among its sources has one. One tagged `!` has a channel that says the answer comes
   with the page or with another answer, and this holds for every trigger of
   its event. Every element a default names is in the section of
   each call it answers. A call or a run has an outcome under `Invalid:` for
-  each input whose source can hold a value outside its type.
+  each input whose source can hold a value outside its type, unless the page
+  cannot check it, e.g. the content of a file: then the `api.md` refuses it,
+  and `No answer:` answers.
 - [refused] For each call and run of `ui.md` and each call of `api.md`, every call
   outside all the guards of the operation meets a condition under
-  its own `Invalid:`, and none that a guard accepts does. The condition reads
+  its own `Invalid:`, or, for a value the page cannot check, under the one of
+  the `api.md` it calls, and none that a guard accepts does. The condition reads
   only the values of the inputs: no state, no field of an entity, no
   input a fetch gives. A refusal that depends on these lacks its case.
 - [double-call] A control whose call changes the state, as the

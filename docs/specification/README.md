@@ -146,9 +146,18 @@ Every document has one form:
 
   A clause of one value is still a list. The words of each document
   are in its file, in their order, each at most once per section.
-- What fits no clause is written in plain words in the nearest one, and
-  marked for the human. A form may be missing: the final review of the
-  increment reports it as a point on the plugin.
+- The form is there to help say things, not to limit what may be said:
+  - the clauses, the tags, the paths, the types and the cases are fixed:
+    the other documents, the tests and the script rely on them;
+  - the wordings a clause proposes, e.g. `./message shows <value>`, are the
+    usual ones. Each has a precise meaning: it is used when it says what is
+    meant;
+  - anything else that has its place in the clause is written there in plain
+    words, precise enough to test, without a mark. It says what it means,
+    and nothing more.
+- What has its place in no clause is written in plain words in the nearest
+  one, and marked for the human. A clause may be missing: the final review of
+  the increment reports it as a point on the plugin.
 - A `###` is an [event of `ui.md`](ui.md#events), the one sub-section with
   clauses of its own. There is no other, and no table.
 
@@ -293,12 +302,15 @@ and `outbound.md` are the interfaces.
   - Together, the types and these conditions cover every such call.
   - The guard still protects the state: the condition only gives the
     answer. A definition of `model.md` that both call keeps them alike.
+- A page may be unable to check a value it sends to another part, e.g. the
+  content of a file: it leaves that to the `Invalid:` of the `api.md`, and
+  answers the refusal under `No answer:`.
 - An input may come from a fetch of `outbound.md`, made once the
   other inputs are checked, their types and the conditions of
   `Invalid:`. A failed fetch reaches no operation: the interface says
   what it answers, under `Failure:` in `api.md`, `No answer:` in `ui.md`.
   A page that calls the `api.md` answers it there too, under the tag of that
-  `Failure:` when it tells it apart.
+  `Failure:` when it tells it apart, as it does for a refusal of `Invalid:`.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a call without `Runs:`.

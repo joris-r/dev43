@@ -1761,21 +1761,21 @@ def fetches(sec):
 
 
 def check_default_no_answer(all_secs, calls):
-    """Default no answer: holds one outcome, and one per failure of the
-    calls of its documents: its own, and for common, every one it gives
-    its defaults to."""
+    """Default no answer: holds one outcome, and one per failure or refusal
+    of the calls of its documents: its own, and for common, every one it
+    gives its defaults to."""
     uis = {document: secs for (document, kind), secs in all_secs.items() if kind == "ui"}
     for document, secs in uis.items():
         tags = default_tags(secs, "No answer")
         if len(tags) < 2:
             continue
-        failures = {tag for d, others in uis.items() if document in (d, common_of(d))
-                    for s in others for e in s.events for it in items(e.clause("Does"))
-                    for path in CALLS.findall(it.text) if path in calls for tag in calls[path].failures}
-        if len(tags - failures) != 1:
+        told = {tag for d, others in uis.items() if document in (d, common_of(d))
+                for s in others for e in s.events for it in items(e.clause("Does"))
+                for path in CALLS.findall(it.text) if path in calls for tag in calls[path].told}
+        if len(tags - told) != 1:
             sec = next(s for s in secs if s.general and s.has("Default no answer"))
             report("interfaces", sec.origin, f"{sec.path}: Default no answer: holds one outcome, and may hold "
-                   "others, each with the tag of the Failure: of a call of its documents")
+                   "others, each with the tag of the Failure: or of an Invalid: of a call of its documents")
 
 
 def check_replaces(sec, word, default):
@@ -1810,6 +1810,8 @@ def answers(name, origin, present, own, ran, general_tags):
             report("interfaces", at, f"{name(tag)} is no case of {names}")
 
 
+# The condition of an item of an event: `closes if ./title is empty`
+ITEM_CONDITION = re.compile(r",?\s+(?:if\s.*|otherwise)$", re.DOTALL)
 RAISES = re.compile(r"\b[Rr]aises\s+([^\W_][\w-]*)\s+with\s+(.*)$")
 
 
@@ -1824,21 +1826,23 @@ def raised(secs):
                 m = RAISES.search(it.text)
                 if m:
                     comp.setdefault(tag_slug(m.group(1)), set()).update(
-                        c.rsplit("/", 1)[-1] for c in RELATIVE.findall(m.group(2)))
+                        c.rsplit("/", 1)[-1] for c in RELATIVE.findall(ITEM_CONDITION.sub("", m.group(2))))
     return out
 
 
 class ApiCall:
     """A call of an api.md: its section, the operation it runs, the
     inputs it gives itself, by Default inputs: or With:, the tags of its
-    Failure:, its own or default_failures, when it fetches, and whether only
-    the parts of the software make it, without Call: nor Trigger:."""
-    def __init__(self, sec, document, given, default_failures):
+    Failure:, its own or default_failures, when it fetches, these and the
+    tags of its refusals, the shared ones included, and whether only the
+    parts of the software make it, without Call: nor Trigger:."""
+    def __init__(self, sec, document, given, default_failures, shared_refusals):
         self.sec, self.document = sec, document
         self.runs = next((p for t, _ in sec.clause("Runs") for p in PATH.findall(t)), None)
         self.given = given | {slug(m.group(1)) for it in items(sec.clause("With"))
                               if it.indent == 0 and (m := NAMED_INPUT.match(it.text))}
         self.failures = (set(tagged(sec.clause("Failure"))) or default_failures) if fetches(sec) else set()
+        self.told = self.failures | set(tagged(sec.clause("Invalid"))) | shared_refusals
         self.internal = not (sec.has("Call") or sec.has("Trigger"))
 
 
@@ -1848,8 +1852,10 @@ def api_calls(all_secs):
             for given in [general_of(secs)[1]]
             for failures in [default_tags(secs, "Failure")
                              or default_tags(all_secs.get((common_of(document), kind), []), "Failure")]
+            for refusals in [{tag for s in [*secs, *all_secs.get((common_of(document), kind), [])] if s.general
+                              for tag in tagged(s.clause("Invalid"))}]
             for sec in secs if not sec.general
-            for call in [ApiCall(sec, document, given, failures)] if call.runs}
+            for call in [ApiCall(sec, document, given, failures, refusals)] if call.runs}
 
 
 class Border:
@@ -1972,9 +1978,9 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
             continue
         e = ELEMENT.search(t)
         if not e:
-            report("interfaces", it.origin, f'{name}: trigger "{t}" is arrival, start, every <duration>, '
-                   "an action on ./<element>, an outcome, a call or an operation and its cases, or a message")
-            continue
+            if t.startswith("close of "):
+                report("interfaces", it.origin, f'{name}: trigger "{t}" is not `close of ./<dialog>`')
+            continue    # in plain words: left to the agents
         el = e.group(1)
         if el not in elements:
             report("interfaces", it.origin, f"{name}: ./{el} is no element of {sec.path}")
@@ -2028,16 +2034,16 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
         report("interfaces", at_clause[word], f"{name}: {word}: follows an event that calls or runs something")
     call = border.calls.get(run)
     lost = set(present.get("No answer", {}))
-    if len(lost) > 1 and len(lost - (call.failures if call else set())) != 1:
+    if len(lost) > 1 and len(lost - (call.told if call else set())) != 1:
         report("interfaces", at_clause["No answer"], f"{name}: No answer: holds one outcome, and may hold "
-               "a second, with the tag of the Failure: of the call when it fetches")
+               "others, each with the tag of an Invalid: of the call, or of its Failure: when it fetches")
     if call and not default_no_answer and "No answer" not in present:
         report("interfaces", event.origin, f"{name}: a call has No answer:, its own or a default")
     if call and call.failures:
         own = contents(clauses.get("No answer", []))
         # the general outcome of the event replaces the one of the default
         said = {t: texts for t, texts in default_no_answer.items()
-                if t in call.failures or not own.keys() - call.failures}
+                if t in call.told or not own.keys() - call.told}
         said.update(own)
         never = {t for t, texts in said.items() if any(x.startswith("nothing:") for x in texts)}
         if never and not (said.keys() - never) & call.failures:
@@ -2070,7 +2076,7 @@ CLOSES = re.compile(r"^closes\b(.*)$")
 def check_closes(name, sec, b, dialogs):
     """closes, or closes the dialog, in a dialog: it closes itself;
     closes ./<dialog>, in its holder."""
-    m = CLOSES.match(b.text)
+    m = CLOSES.match(ITEM_CONDITION.sub("", b.text))
     if not m:
         return
     e = ELEMENT.search(m.group(1))

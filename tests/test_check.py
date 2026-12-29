@@ -1280,16 +1280,26 @@ class Interfaces(Project):
 
     def test_a_trigger_names_its_kind(self):
         self.ui("- arrival\n", "- start\n- every 60 seconds\n- /ui/dialog-rename/save-click/renamed\n", code=0)
-        self.assertIn('/ui/page-board/show: trigger "a click" is arrival, start, every <duration>',
-                      self.ui("- arrival\n", "- a click\n"))
+        self.assertIn('/ui/page-board/show: trigger "close of dialog" is not `close of ./<dialog>`',
+                      self.ui("- arrival\n", "- close of dialog\n"))
         self.assertIn("/ui/page-board/rename-click: ./edit is no element of /ui/page-board",
                       self.ui("click on a ./rename\n", "click on a ./edit\n"))
         self.assertIn("/ui/page-board/show: ./items is no dialog of /ui/page-board",
                       self.ui("close of ./dialog", "close of ./items"))
 
-    def test_change_of_page_is_no_trigger(self):
-        self.assertIn('/ui/page-board/show: trigger "change of page" is arrival, start',
-                      self.ui("- arrival\n", "- change of page\n"))
+    def test_a_trigger_in_plain_words(self):
+        self.ui("- arrival\n", "- Ctrl+S, wherever the focus is\n- the network comes back\n"
+                "- 5 seconds after ./message was last shown\n", code=0)
+        self.assertIn("/ui/page-board/show: ./gone is no element of /ui/page-board",
+                      self.ui("- arrival\n", "- 5 seconds after ./gone was last shown\n"))
+
+    def test_an_effect_in_plain_words(self):
+        self.ui("Does:\n- closes\n", "Does:\n- saves the file `board.csv`, containing ./title\n- closes\n", code=0)
+
+    def test_an_item_with_a_condition(self):
+        self.ui("Does:\n- closes\n", "Does:\n- closes if ./title is empty\n- ./title empty otherwise\n", code=0)
+        self.assertIn("./gone is no dialog of /ui/dialog-rename",
+                      self.ui("Does:\n- closes\n", "Does:\n- closes ./gone if ./title is empty\n"))
 
     def test_the_clauses_of_a_section(self):
         self.assertIn("View: is no clause of an event of ui",
@@ -2095,7 +2105,7 @@ class Parts(Project):
     def test_no_answer_tells_apart_a_failed_fetch(self):
         lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
         failed = "- [unfetched]\n  - ./message shows \"No rate: nothing was changed.\"\n"
-        wrong = "/ui/dialog-rename/save-click: No answer: holds one outcome, and may hold a second"
+        wrong = "/ui/dialog-rename/save-click: No answer: holds one outcome, and may hold others"
         self.ui(lost, lost + failed)
         self.finds(wrong)
         self.fetching()
@@ -2109,6 +2119,27 @@ class Parts(Project):
         self.finds(wrong)
         self.ui(lost, failed)
         self.passes()
+
+    def test_no_answer_tells_apart_a_refusal(self):
+        lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+        refused = "- [unreadable]\n  - ./message shows \"Unreadable: nothing was changed.\"\n"
+        wrong = "/ui/dialog-rename/save-click: No answer: holds one outcome, and may hold others"
+        runs = "Runs:\n- /boards/operations/rename\n\n"
+        invalid = "Invalid:\n- [unreadable] When `title` cannot be read: 422.\n\n"
+        self.ui(lost, lost + refused)
+        self.finds(wrong)
+        self.part("api", PART_API.replace(runs, runs + invalid))
+        self.passes()
+        shared = "- [malformed] When an input is missing or not of its type: 422.\n"
+        self.assertIn(shared, PART_API)
+        self.part("api", PART_API.replace(shared, "1. " + shared[2:] + "2. " + invalid.split("- ")[1].strip() + "\n"))
+        self.passes()
+        # the default holds it too, for the calls that have it
+        default = "Default no answer:\n" + lost + refused + "\n## Page Board"
+        self.part("ui", PART_UI.replace("\nNo answer:\n" + lost, "").replace("## Page Board", default, 1), PAGE)
+        self.passes()
+        self.part("api", PART_API)
+        self.finds("/ui/general: Default no answer: holds one outcome, and may hold others")
 
     def test_a_default_no_answer_tells_apart_the_failures_of_its_calls(self):
         lost = "\nNo answer:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"

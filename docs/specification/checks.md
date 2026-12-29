@@ -187,9 +187,9 @@ In `ui.md`, on the events:
 - The heading of an event is the last segment of a path, without `!`: lower
   case letters, digits and hyphens.
 - An event has `On:`, then `Does:`.
-- A trigger is `arrival`, `start`, `every <duration>`, an outcome, a call or
-  an operation, a `message` of an `outbound.md`, or ends with an element of the section, a dialog for
-  `close of`.
+- An element a trigger names is one of the section, a dialog for `close of`;
+  a `message` is a send of an `outbound.md`. A trigger in plain words is left
+  to the agents.
 - A trigger by call gives cases of its operation, or `any answer or
   none`. The event does not make that call. An operation there is of the
   part of the document.
@@ -207,11 +207,12 @@ In `ui.md`, on the calls and the runs:
   that calls or runs something.
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
   another tag and `When <condition>:`.
-- `No answer:` holds one outcome, and may hold a second, with the tag of the
-  `Failure:` of the call, its own or a default, when the call has a fetch. A
-  call has `No answer:`, its own or a default.
+- `No answer:` holds one outcome, and may hold others, each with the tag of an
+  item of `Invalid:` that holds for the call, or of its `Failure:`, its own or
+  a default, when it has a fetch. A call has `No answer:`, its own or a
+  default.
 - `Default no answer:` holds one outcome, and may hold others, each with the
-  tag of the failure of a call of its documents.
+  tag of a failure or a refusal of a call of its documents.
 - When the general outcome of `No answer:` is `nothing:` and the call has a
   fetch, its failure has an outcome, of the event or a default.
 - `nothing:` is the one item of an outcome tagged `[!<case>]`.

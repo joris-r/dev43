@@ -361,7 +361,11 @@ requests at the same moment, goes there if the human wants it kept.
   `check.py spec` lists them. What the page then shows is a decision of the
   human, and has its test.
 - Optional: a failure turned into a value only so that the page could show it
-  becomes this outcome.
+  becomes this outcome. So does a case that only refuses a value the page
+  cannot check, e.g. an unreadable file: it becomes an item of `Invalid:` in
+  `api.md`, and an outcome of `No answer:` with its tag.
+- Optional: a trigger or an effect bent to a usual wording, or marked for
+  having none, is written in plain words.
 
 ## Tests
 
