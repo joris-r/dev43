@@ -2085,6 +2085,76 @@ class Parts(Project):
             "## Page Board", "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n\n## Page Board", 1), PAGE)
         self.passes()
 
+    def fetching(self, failure="Failure:\n- [unfetched] 503.\n\n", general=""):
+        """The call Rename of api.md fetches its title."""
+        runs = "Runs:\n- /boards/operations/rename\n\n"
+        self.assertIn(runs, PART_API)
+        text = PART_API.replace(runs, runs + "With:\n- `title`: from /outbound/rate with `id`\n\n" + failure)
+        self.part("api", text.replace("Default answers:", general + "Default answers:", 1))
+
+    def test_no_answer_tells_apart_a_failed_fetch(self):
+        lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+        failed = "- [unfetched]\n  - ./message shows \"No rate: nothing was changed.\"\n"
+        wrong = "/ui/dialog-rename/save-click: No answer: holds one outcome, and may hold a second"
+        self.ui(lost, lost + failed)
+        self.finds(wrong)
+        self.fetching()
+        self.passes()
+        self.fetching("", "Default failure:\n- [unfetched] 503.\n\n")
+        self.passes()
+        self.fetching("Failure:\n- [down] 503.\n\n")
+        self.finds(wrong)
+        self.fetching()
+        self.ui(lost, lost + failed + failed.replace("unfetched", "late"))
+        self.finds(wrong)
+        self.ui(lost, failed)
+        self.passes()
+
+    def test_a_default_no_answer_tells_apart_the_failures_of_its_calls(self):
+        lost = "\nNo answer:\n- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+        failed = "- [unfetched]\n  - ./message shows \"No rate.\"\n"
+        default = "Default no answer:\n- [offline]\n  - ./message shows \"Try again.\"\n" + failed + "\n## Page Board"
+        wrong = "/ui/general: Default no answer: holds one outcome, and may hold others"
+        self.part("ui", PART_UI.replace(lost, "").replace("## Page Board", default, 1), PAGE)
+        self.finds(wrong)
+        self.fetching()
+        self.passes()
+
+    def test_a_failed_fetch_has_its_outcome_when_the_answer_always_comes(self):
+        lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+        never = "- [!offline]\n  - nothing: the answer comes with the page\n"
+        failed = "- [unfetched]\n  - ./message shows \"No rate.\"\n"
+        wrong = "/ui/dialog-rename/save-click: No answer: cannot happen, but the fetch of /api/rename may fail"
+        self.ui(lost, never)
+        self.passes()
+        self.fetching()
+        self.finds(wrong)
+        self.ui(lost, never.replace("offline", "unfetched"))
+        self.finds(wrong)
+        self.ui(lost, never + failed)
+        self.passes()
+        default = "Default no answer:\n- [late]\n  - ./message shows \"Try again.\"\n"
+        text = PART_UI.replace(lost, never)
+        self.part("ui", text.replace("## Page Board", default + "\n## Page Board", 1), PAGE)
+        self.finds(wrong)
+        self.part("ui", text.replace("## Page Board", default + failed + "\n## Page Board", 1), PAGE)
+        self.passes()
+
+    def test_an_event_replaces_one_outcome_of_the_default(self):
+        lost = "- [offline]\n  - ./message shows \"Not saved, try again.\"\n"
+        failed = "- [unfetched]\n  - ./message shows \"No rate.\"\n"
+        default = "Default no answer:\n- [late]\n  - ./message shows \"Try again.\"\n" + failed + "\n## Page Board"
+        text = PART_UI.replace("## Page Board", default, 1)
+        self.assertIn(lost, text)
+        self.fetching()
+        self.part("ui", text, PAGE)
+        self.passes()
+        self.part("ui", text.replace(lost, failed.replace("No rate.", "No title.")), PAGE)
+        self.passes()
+        for same in (lost + failed, failed, lost.replace("Not saved, try", "Try")):
+            self.part("ui", text.replace(lost, same), PAGE)
+            self.finds("/ui/dialog-rename/save-click: No answer: is the same as its default")
+
     def test_a_default_outcome_is_cited_per_call(self):
         self.write("tests/test_ui.py", "# /ui/page-board/show/unauthenticated\n")
         self.assertNotIn("does not resolve", self.check("tests", code=1))

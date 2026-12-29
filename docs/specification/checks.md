@@ -207,7 +207,13 @@ In `ui.md`, on the calls and the runs:
   that calls or runs something.
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
   another tag and `When <condition>:`.
-- `No answer:` holds one outcome. A call has it, its own or a default.
+- `No answer:` holds one outcome, and may hold a second, with the tag of the
+  `Failure:` of the call, its own or a default, when the call has a fetch. A
+  call has `No answer:`, its own or a default.
+- `Default no answer:` holds one outcome, and may hold others, each with the
+  tag of the failure of a call of its documents.
+- When the general outcome of `No answer:` is `nothing:` and the call has a
+  fetch, its failure has an outcome, of the event or a default.
 - `nothing:` is the one item of an outcome tagged `[!<case>]`.
 
 In `api.md`:

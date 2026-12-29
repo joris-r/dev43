@@ -143,7 +143,8 @@ changed by its `Earlier:`:
   operation, run by the section or by the one that gives it the value: a
   finding is a value no operation reads.
 - [outcomes] What `No answer:` shows, its own or the default, never says
-  that nothing was done: the operation may have run. A run with a fetch among
+  that nothing was done: the operation may have run; only the outcome tagged
+  with the `Failure:` of the call may. A run with a fetch among
   its sources has one. One tagged `!` has a channel that says the answer comes
   with the page or with another answer, and this holds for every trigger of
   its event. Every element a default names is in the section of

@@ -351,6 +351,18 @@ requests at the same moment, goes there if the human wants it kept.
   Before the landing, `check.py render` it in a temporary folder; after
   it, write each patch again from there.
 
+### To 5.1
+
+`ui.md`:
+
+- A call whose `No answer:` is `nothing: ...`, and whose section of `api.md`
+  has a fetch, gets the outcome of its failed fetch, tagged with the
+  `Failure:` of that section: in the event, or once in `Default no answer:`.
+  `check.py spec` lists them. What the page then shows is a decision of the
+  human, and has its test.
+- Optional: a failure turned into a value only so that the page could show it
+  becomes this outcome.
+
 ## Tests
 
 As in `dev43:tests`, but for this:

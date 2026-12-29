@@ -1743,19 +1743,48 @@ def general_of(secs):
     return tags, inputs
 
 
-def default_texts(secs, word):
-    """What a default of the anonymous sections says, its tag left out:
-    [] without it."""
-    return [t for s in secs if s.general for texts in contents(items(s.clause(f"Default {word.lower()}"))).values()
-            for t in texts]
+def default_contents(secs, word):
+    """What a default of the anonymous sections says, by tag: {} without
+    it."""
+    return {tag: texts for s in secs if s.general
+            for tag, texts in contents(items(s.clause(f"Default {word.lower()}"))).items()}
+
+
+def default_tags(secs, word):
+    """The tags of a default of the anonymous sections."""
+    return {tag for s in secs if s.general for tag in tagged(s.clause(f"Default {word.lower()}"))}
+
+
+def fetches(sec):
+    """Whether a call of an api.md has a fetch under With:."""
+    return any("outbound" in map(kind_of, p.split("/")) for t, _ in sec.clause("With") for p in PATH.findall(t))
+
+
+def check_default_no_answer(all_secs, calls):
+    """Default no answer: holds one outcome, and one per failure of the
+    calls of its documents: its own, and for common, every one it gives
+    its defaults to."""
+    uis = {document: secs for (document, kind), secs in all_secs.items() if kind == "ui"}
+    for document, secs in uis.items():
+        tags = default_tags(secs, "No answer")
+        if len(tags) < 2:
+            continue
+        failures = {tag for d, others in uis.items() if document in (d, common_of(d))
+                    for s in others for e in s.events for it in items(e.clause("Does"))
+                    for path in CALLS.findall(it.text) if path in calls for tag in calls[path].failures}
+        if len(tags - failures) != 1:
+            sec = next(s for s in secs if s.general and s.has("Default no answer"))
+            report("interfaces", sec.origin, f"{sec.path}: Default no answer: holds one outcome, and may hold "
+                   "others, each with the tag of the Failure: of a call of its documents")
 
 
 def check_replaces(sec, word, default):
-    """A clause that replaces a default says something else."""
-    own = [t for texts in contents(items(sec.clause(word))).values() for t in texts]
-    if own and own == default:
-        origin = next(o for w, o, _ in sec.clauses if w == word)
-        report("interfaces", origin, f"{sec.path}: {word}: is the same as its default")
+    """A clause that replaces a default, or one outcome of it, says
+    something else: than the one of its tag, or else than any."""
+    for tag, texts in contents(items(sec.clause(word))).items():
+        if texts and texts in ([default[tag]] if tag in default else default.values()):
+            origin = next(o for w, o, _ in sec.clauses if w == word)
+            report("interfaces", origin, f"{sec.path}: {word}: is the same as its default")
 
 
 def answers(name, origin, present, own, ran, general_tags):
@@ -1801,21 +1830,26 @@ def raised(secs):
 
 class ApiCall:
     """A call of an api.md: its section, the operation it runs, the
-    inputs it gives itself, by Default inputs: or With:, and whether only
+    inputs it gives itself, by Default inputs: or With:, the tags of its
+    Failure:, its own or default_failures, when it fetches, and whether only
     the parts of the software make it, without Call: nor Trigger:."""
-    def __init__(self, sec, document, given):
+    def __init__(self, sec, document, given, default_failures):
         self.sec, self.document = sec, document
         self.runs = next((p for t, _ in sec.clause("Runs") for p in PATH.findall(t)), None)
         self.given = given | {slug(m.group(1)) for it in items(sec.clause("With"))
                               if it.indent == 0 and (m := NAMED_INPUT.match(it.text))}
+        self.failures = (set(tagged(sec.clause("Failure"))) or default_failures) if fetches(sec) else set()
         self.internal = not (sec.has("Call") or sec.has("Trigger"))
 
 
 def api_calls(all_secs):
     """The calls of every api.md that run an operation, by path."""
     return {sec.path: call for (document, kind), secs in all_secs.items() if kind == "api"
-            for given in [general_of(secs)[1]] for sec in secs if not sec.general
-            for call in [ApiCall(sec, document, given)] if call.runs}
+            for given in [general_of(secs)[1]]
+            for failures in [default_tags(secs, "Failure")
+                             or default_tags(all_secs.get((common_of(document), kind), []), "Failure")]
+            for sec in secs if not sec.general
+            for call in [ApiCall(sec, document, given, failures)] if call.runs}
 
 
 class Border:
@@ -1861,8 +1895,8 @@ MESSAGE = re.compile(r"^message\s+(/\S+)$")
 
 
 def check_ui_section(sec, border, general_tags, general_inputs, raises, default_no_answer, sends):
-    """default_no_answer: whether the calls have a default; sends: the
-    paths of the sends of outbound.md."""
+    """default_no_answer: the outcomes of the default, by tag; sends:
+    the paths of the sends of outbound.md."""
     if not UI_KIND.match(sec.name):
         report("interfaces", sec.origin, f'section "{sec.name}" is Page <name>, Dialog <name> '
                "or Component <name>")
@@ -1992,11 +2026,23 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
     if clauses and not run:
         word = next(iter(clauses))
         report("interfaces", at_clause[word], f"{name}: {word}: follows an event that calls or runs something")
-    if len(present.get("No answer", {})) > 1:
-        report("interfaces", at_clause["No answer"], f"{name}: No answer: holds one outcome")
     call = border.calls.get(run)
+    lost = set(present.get("No answer", {}))
+    if len(lost) > 1 and len(lost - (call.failures if call else set())) != 1:
+        report("interfaces", at_clause["No answer"], f"{name}: No answer: holds one outcome, and may hold "
+               "a second, with the tag of the Failure: of the call when it fetches")
     if call and not default_no_answer and "No answer" not in present:
         report("interfaces", event.origin, f"{name}: a call has No answer:, its own or a default")
+    if call and call.failures:
+        own = contents(clauses.get("No answer", []))
+        # the general outcome of the event replaces the one of the default
+        said = {t: texts for t, texts in default_no_answer.items()
+                if t in call.failures or not own.keys() - call.failures}
+        said.update(own)
+        never = {t for t, texts in said.items() if any(x.startswith("nothing:") for x in texts)}
+        if never and not (said.keys() - never) & call.failures:
+            report("interfaces", event.origin, f"{name}: No answer: cannot happen, but the fetch of {run} may fail: "
+                   f"an outcome [{', '.join(sorted(call.failures))}] says what is shown then")
     op = border.cases(run)
     if not op:
         return
@@ -2063,8 +2109,7 @@ def check_api_section(sec, border, general_tags, default_failure, several):
     if not (internal or sec.has("Call") or sec.has("Trigger")):
         report("interfaces", sec.origin, f"{sec.path}: a call starts with Call:, or Trigger: for a call "
                "by the system")
-    if not (sec.has("Failure") or default_failure) and any(
-            "outbound" in map(kind_of, p.split("/")) for t, _ in sec.clause("With") for p in PATH.findall(t)):
+    if fetches(sec) and not (sec.has("Failure") or default_failure):
         report("interfaces", sec.origin, f"{sec.path}: a call that fetches has Failure:, its own or "
                "a default")
     runs = [p for t, _ in sec.clause("Runs") for p in PATH.findall(t)]
@@ -2148,7 +2193,8 @@ def check_interfaces(index):
         common = all_secs.get((common_of(document), kind), [])
         general_tags = {**general_of(common)[0], **general_tags}
         raises = raised(secs) if kind == "ui" else {}
-        defaults = {word: default_texts(secs, word) or default_texts(common, word)
+        defaults = {word: {**default_contents(common, word), **default_contents(secs, word)} if word == "No answer"
+                    else default_contents(secs, word) or default_contents(common, word)
                     for word in ("Failure", "Delivery", "No answer")}
         border = Border(document, parts, ops, homes, calls)
         for sec in secs:
@@ -2167,7 +2213,7 @@ def check_interfaces(index):
                 for s in [sec, *sec.events] if kind != "outbound" or sec.has("After") else []:
                     check_replaces(s, word, default)
             if kind == "ui":
-                check_ui_section(sec, border, general_tags, general_inputs, raises, bool(defaults["No answer"]), sends)
+                check_ui_section(sec, border, general_tags, general_inputs, raises, defaults["No answer"], sends)
             elif kind == "api":
                 check_api_section(sec, border, general_tags, bool(defaults["Failure"]), several)
             else:
@@ -2175,6 +2221,7 @@ def check_interfaces(index):
     uis = [s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs]
     check_holders([s for s in uis if not s.general])
     check_routes(uis)
+    check_default_no_answer(all_secs, calls)
     refined = {own: path for _, path, own, _ in index.refines}
     for c, origin, rel in index.cites:
         if doc_parts(rel)[1] not in INTERFACES:

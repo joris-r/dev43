@@ -50,6 +50,8 @@ Default outcomes:
 Default no answer:
 - [<tag>]
   - ./message shows <what failed>
+- [<failure of the call>]
+  - ./message shows <what is not available>
 
 ## Page <name>
 
@@ -112,6 +114,8 @@ Outcomes:
 
 No answer:
 - [<tag>]
+  - <change>
+- [<failure of the call>]
   - <change>
 ```
 
@@ -218,10 +222,17 @@ Calls and runs:
   - `No answer:`, one outcome, its tag chosen by the project, for every
     call, unless `Default no answer:` answers it; for a run, only when an
     input comes from a fetch. It says that the answer is not known, never
-    that nothing was done. When a channel says that the answer comes with
-    the page, or with the answer it follows, for every trigger of the event,
-    it is `[!<tag>]`, `nothing: the answer comes with the page`, in place of
-    the default. With another trigger, e.g. a timer, it is written as usual.
+    that nothing was done. It covers a fetch of the call that fails in
+    `api.md`; to tell it apart, a second outcome has the tag of the
+    `Failure:` of the call, or of its `Default failure:`, and may say that
+    nothing was done. `Default no answer:` may hold one per failure of its
+    calls. An event replaces the default one by one: the general outcome by
+    its own, whatever their tags, the one of the failure by the same tag;
+    what it does not write, the default says. When a channel says that the
+    answer comes with the page, or with the answer it follows, for every
+    trigger of the event, it is `[!<tag>]`, `nothing: the answer comes with
+    the page`, in place of the general default, with the outcome of the
+    failure beside it, its own or a default, when the call has a fetch. With another trigger, e.g. a timer, it is written as usual.
 - A default outcome does the same for every call, its text included, and the
   elements it names, e.g. `./message`, are in every section holding such a
   call. It is cited per call: `./<event>/<tag>`.

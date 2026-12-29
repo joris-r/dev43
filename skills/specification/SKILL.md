@@ -240,7 +240,8 @@ state, a change of it or a computed input belongs to an operation.
     only what it has: the page the fields, the server its clock and the
     session of the token received;
   - no answer may come, the change having happened or not: `No answer:` in
-    `ui.md`, `Failure:` in `outbound.md`, never says that nothing was done;
+    `ui.md`, `Failure:` in `outbound.md`, never says that nothing was done,
+    but in the outcome of `No answer:` tagged with the `Failure:` of the call;
   - an answer that changes the state of its own part runs an operation of
     that part, by a call by the system of its `api.md`;
   - a message to a part with many instances says which ones, from the state

@@ -33,6 +33,8 @@ Default outcomes:
 Default no answer:
 - [<tag>]
   - ./message shows <what failed>
+- [<failure of the call>]
+  - ./message shows <what is not available>
 
 ## Page <name>
 
@@ -79,6 +81,8 @@ Outcomes:
 
 No answer:
 - [<tag>]
+  - <change>
+- [<failure of the call>]
   - <change>
 
 ### <what it does>
@@ -300,6 +304,19 @@ comes from a fetch.
   is required for every call, unless `Default no answer:` answers it. The
   operation may have run or not: it says that the answer is not known, never
   that nothing was done.
+- `No answer:` may hold a second outcome, when the call has a fetch in
+  `api.md`: the answer to its failed fetch, tagged with the tag of its
+  `Failure:` there, or of its `Default failure:`. No operation ran, so it
+  may say that nothing was done. The other outcome is the general one.
+  - `Default no answer:` may hold one per failure of the calls it answers.
+    Each is only for the calls with this failure.
+  - An event replaces the outcomes of the default one by one: its general
+    outcome replaces the general one, whatever their tags; its outcome for
+    the failure, the one of the same tag. What it does not write, the default
+    says.
+  - When neither the event nor a default has an outcome for the failure, the
+    general one covers it. One outcome alone, the default included, is the
+    general one, whatever its tag.
 - `No answer:` is `[!<tag>]` when it cannot happen, as
   [below](#an-answer-that-comes-with-another).
 - A default outcome applies in the section that
@@ -334,7 +351,8 @@ message as another:
   called.
 
 Such a call never lacks an answer alone. When this holds for every trigger of
-its event, the event says so, in place of any `Default no answer:`:
+its event, the event says so, in place of the general outcome of any
+`Default no answer:`:
 
 ```
 No answer:
@@ -344,6 +362,10 @@ No answer:
 
 When one of its triggers makes a call of its own, e.g. `every <duration>`, the
 outcome is written as usual, for that one.
+
+A failed fetch is an answer, and comes with the page or with the other answer:
+a call with a fetch has the outcome of its failure beside `[!failed]`, its own
+or a default.
 
 A page and its dialog:
 
@@ -464,7 +486,7 @@ default-outcomes
                                { "- " tags ( <outcome> | outcome-items ) }
 default-no-answer
             ::= "Default no answer:"
-                               "- [" tag "]" outcome-items
+                               no-answers
 route       ::= "Route:"       "- `" <route> "`"
 given       ::= "Given:"       { "- `" <name> ": " type "`"
                                  [ ", " <meaning> ] }
@@ -516,7 +538,8 @@ invalid     ::= "Invalid:"     ( "- " refusal
 refusal     ::= tags outcome-items
               | "[" tag "] When " <condition> ":" outcome-items
 outcomes    ::= "Outcomes:"    { "- " tags outcome-items }
-no-answer   ::= "No answer:"   "- [" tag "]" outcome-items
+no-answer   ::= "No answer:"   no-answers
+no-answers  ::= "- " tags outcome-items { "- " tags outcome-items }
 tags        ::= "[" tag "]" { ", [" tag "]" }
 outcome-items
             ::= { "  - " ( change | raise | open | close | go ) }
@@ -540,6 +563,8 @@ section-path
   [outbound.md](outbound.md#grammar) and [api.md](api.md#grammar), of
   another part. `nothing:` is under a `[!<case>]`,
   or the `[!<tag>]` of `No answer:`, alone.
+- In `no-answers`, one tag is for any answer that names no case; each other is
+  the tag of a `Failure:` of `api.md`: at most one under an event.
 - In `shows only`, each `child` is directly under the element in `View:`.
 - `closes` alone, or `closes the dialog`, is in a dialog;
   `closes ./<dialog>` is in its holder.
@@ -606,7 +631,9 @@ elements are computed again.
   browser or of the server.
 
 **Answer step.** An answer arrives for a pending call, naming a case,
-or no answer comes. The call leaves pending, and:
+or no answer comes. The answer to a failed fetch takes the outcome of
+`No answer:` with its tag, if there is one, or else the general one. The call
+leaves pending, and:
 
 1. the record keeps the outcome and its result;
 2. if the display that sent the call is on screen, the outcome's items

@@ -297,6 +297,8 @@ and `outbound.md` are the interfaces.
   other inputs are checked, their types and the conditions of
   `Invalid:`. A failed fetch reaches no operation: the interface says
   what it answers, under `Failure:` in `api.md`, `No answer:` in `ui.md`.
+  A page that calls the `api.md` answers it there too, under the tag of that
+  `Failure:` when it tells it apart.
 - Serving a static page or asset runs no operation. In `ui.md`, the
   route of a page says it; in `api.md`, a static file something
   outside relies on is a call without `Runs:`.
