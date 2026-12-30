@@ -97,7 +97,7 @@ do: in each step, an author takes a role.
 
 - [state.md](state.md): the state of the process, as data, and where
   it is kept.
-- `transitions.md`: the moves between states, who decides each, and
-  what enforces it.
+- [transitions.md](transitions.md): the moves between states, each with its
+  guard, its input, its effect and its output.
 - `engineering.md`: how the specification, the tests and the code are
   written and checked.

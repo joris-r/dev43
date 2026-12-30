@@ -49,25 +49,21 @@ docs/
   fixed form:
 
   ```markdown
-  ## Return
+  ### End Exploration
 
-  From:
-  - A step of a phase, when a later step shows an earlier phase was wrong.
+  Guard:
+  - The step is Exploration, with no point open.
 
-  To:
-  - The Exploration of that phase.
+  Input:
+  - At a gate, from the human: `next`.
 
-  Decided by:
-  - The human, for a return to Specification; an agent check, for a
-    return to Tests.
-
-  Commits:
-  - The work in progress, as `[<increment>] <Phase> (wip)`.
-  - Each phase done again, as `[<increment>] <Phase> (return)`.
-
-  Enforced by:
-  - git: the wip commit and its trailers. Skill: dev43:core.
+  Effect:
+  - The step is Production.
   ```
+
+  and `Output:`, what is shown to the human. A move is atomic: a wait in the
+  middle makes two moves. What enforces them is said once,
+  before the moves.
 
   The marks, the agent checks, the gates and the final review are
   moves, or parts of moves: they are here, with the backlog and the
@@ -108,7 +104,7 @@ tags, paths, clauses, domains, descriptions.
 2. Process, state: `docs/process/README.md` and `state.md`, from the
    principles, `skills/core` and `docs/future.md`.
 3. Process, transitions: `docs/process/transitions.md`; `docs/future.md`
-   goes.
+   goes, its layout to `state.md`.
 4. Process, engineering: `docs/process/engineering.md`.
 5. Principles: `process_principles.md` follows the two halves.
 6. How to specify, shared: `docs/specification/README.md` in four parts.
@@ -135,26 +131,30 @@ carry to them later:
 - An abandon keeps only what Pause may change, the entries of the
   backlogs; the skills say "what the human chooses", with backlog edits
   as an example.
+- Stopping a supervised run within an increment keeps `Dev43-Feature`
+  until that increment ends; the skills drop it at once.
+- A small late point found in Tests, with its one or two tests, joins the
+  phase and makes its Review a gate; the skills only give the amendment,
+  for Implementation.
+- A plan proposed during an increment names the step where the work goes
+  on: the Exploration of the phase, or the same step when the work still
+  fits; the skills say nothing of it.
+- The index belongs to the human only while they review; elsewhere the
+  agent stages freely. The skills give it to the human at all times.
 
 ## Next
 
-Pass 3, transitions, needs from pass 2:
+Pass 4, engineering, needs from pass 3:
 
-- `docs/process/README.md` names the step Review (formerly Verification),
-  and the roles decider, producer, validator, verifier, orchestrator;
-  human and agent are authors, not roles.
-- `docs/process/state.md` drops the shape as a piece of the state: the
-  plan is scope, phases, gates, feature, supervised. The ten shapes of
-  `skills/core` become typical plans, under Planning in
-  `transitions.md`.
-- Return and Amendment are changes of the plan, Abandon a move to Pause
-  (see Lessons).
-- `transitions.md` gets the change of the plan during an increment.
-- Check the invariants of `state.md`, What always holds, against each
-  move: every move keeps them; then remove its mark.
-- The coverage becomes partial only at `dev43:init` on existing
-  software, and never from complete: a rule on the moves, not an
-  invariant of the state.
-- Left out of `state.md`, for `transitions.md`: each message of the agent
-  shows the phase and the step, `[<Phase> · <Step>]`; after a `/clear`,
-  with work uncommitted, the human says the step.
+- `docs/process/transitions.md` holds the guard, the input, the effect and
+  the output of each move, not how the work between two moves is done, e.g.
+  the analysis of the impact in Planning (skill `planning`).
+  `engineering.md` only says how the specification, the tests and the code
+  are written and checked: it links to the moves.
+- To read: the skills `specification` (Exploration, Verification),
+  `tests` and `implementation`, and Main principles of `core`.
+- Of the specification, only what holds for any language: the rest waits
+  for passes 6 and 7.
+- The content of each agent check, e.g. [faithful], [general], is for
+  `engineering.md`; the move Report the findings of an agent check
+  says how one goes.

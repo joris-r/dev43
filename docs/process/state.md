@@ -2,9 +2,9 @@
 
 The state of the process, as data: first each piece, with its meaning
 and its values, then where each is kept. The moves that change it are in
-`transitions.md`.
+[transitions.md](transitions.md).
 
-Taken as given, besides those of the [README](README.md): a commit, a
+Taken as given, besides those of [the process](README.md): a commit, a
 file, the context of an agent (lost on a `/clear`).
 
 ## The pieces
@@ -18,6 +18,14 @@ Where the process is.
   (e.g. its second Specification); Pause when there is no increment.
 - **Step**: Exploration, Production or Review; none in Planning and in
   Pause.
+
+### Waiting
+
+What the process expects from the human, or nothing: a `next`, at a gate or
+to go on; the approval of a plan or of a run; an answer; a ruling; the step;
+the choice of what to keep; the final review; the review of a run. While
+something is awaited, only its answer, or another input of the human, makes
+the process move.
 
 ### Plan
 
@@ -36,10 +44,10 @@ The plan of the increment.
 - **Supervised**: whether an orchestrator decides in place of the
   human.
 
-Planning decides it, starting from a typical plan (see
-`transitions.md`, Planning). Any later step may challenge it; when it no
-longer fits, it changes, and the new plan holds from then on. Two
-changes are not forward:
+Planning decides it, starting from a
+[typical plan](transitions.md#typical-plans). Any later step may
+challenge it; when it no longer fits, it changes, and the new plan holds
+from then on. Two changes are not forward:
 
 - a **return** appends the earlier phase that a later step shows was
   wrong, then the later phases that build on it, e.g. Specification,
@@ -58,6 +66,10 @@ process is in Pause.
 The specification, the tests and the code, each as last committed and as
 being changed by the current step.
 
+The specification is in `docs/`, and its future versions in
+`docs_future/`; `.dev43.toml`, at the project root, may declare other
+folders.
+
 ### Reading
 
 The parts of the change of the specification that the human has read:
@@ -73,8 +85,8 @@ the reviewer rules on it: accepted, or rejected and the content changed.
 
 What a step or a phase hands to the next ones.
 
-- **Findings**: those of the agent checks, each open, fixed or disputed;
-  a disputed one waits for the human.
+- **Findings**: those of the agent checks, each open until it is fixed or,
+  when the producer disputes it, until the human rules on it.
 - **Rulings**: the human's, on marks and disputed findings.
 - **Retrospective points**: on the project, the feature or the process,
   gathered along the increment and ruled on at the final review.
@@ -106,16 +118,14 @@ until the human reopens it.
 
 ## What always holds
 
-- In Pause, there is no increment, no plan, and no open mark.
+- In Pause, there is no increment, no plan, and no open mark; between two
+  increments of a supervised run, only the feature and the supervision stay.
 - At a commit, no patch is open.
 - An open mark at a commit is a late point waiting for the human's next
-  gate.
+  gate, or belongs to a `(wip)` commit, whose phase will raise it again.
 - At the exit commit of a phase, no finding is open.
 - A supervised increment carries out a feature.
 - A done increment of an outline has no patch.
-
-> UNSURE: the list is to be checked against the moves of
-> `transitions.md`: each move keeps every invariant.
 
 ## Where it is kept
 
@@ -140,7 +150,8 @@ increments of a supervised run.
 
 ### The context of the agent, and the mind of the human
 
-- The step.
+- The step, and what is awaited.
+- The increment and its plan, until its first commit: Planning has none.
 - The feedback of the current step, until a commit.
 
 ### The files and git
@@ -155,9 +166,31 @@ increments of a supervised run.
 
 ### `docs_future/`
 
-- The backlog: `docs_future/BACKLOG.md`.
-- The features: `docs_future/<feature>/`, its `BACKLOG.md` and its
-  `<n>.patch`; the lessons under `## Lessons`, the items for the human
-  under `## For the human`.
+```
+docs_future/
+  BACKLOG.md            the project backlog
+  <feature>/
+    BACKLOG.md          description, ## Outline, ## Lessons, ## For the human
+    <n>.patch           the change of docs/ by the increment n
+```
+
+- The project backlog: one short line per candidate increment, that the human
+  reads in seconds.
+- In every `BACKLOG.md`, an empty section holds one item,
+  `Nothing To Report`.
+- A feature, in its `BACKLOG.md`:
+  - its description, in a few lines;
+  - `## Outline`: its increments, in order, each `<n>. <Name>: <its goal>`,
+    in a line or two. One that does not change `docs/` gives its typical plan
+    and its work instead. A done one keeps its number and reads
+    `<Name> done`;
+  - `## Lessons`: one line each, starting with the increments it serves; a
+    lesson leaves with the last of them;
+  - `## For the human`: one line each.
+
+  A path in it resolves against `docs/` with the feature applied.
+- Its patches: `<n>.patch`, a git patch of `docs/`, applying to `docs/` with
+  the patches before it. A feature whose increments leave `docs/` unchanged is
+  its `BACKLOG.md` alone.
 - The open patch: `docs/` with the patches applied, those before it
   staged, and the marker `dev43-open` in the git directory.
