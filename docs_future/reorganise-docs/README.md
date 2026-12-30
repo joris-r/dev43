@@ -68,16 +68,17 @@ docs/
   The marks, the agent checks, the gates and the final review are
   moves, or parts of moves: they are here, with the backlog and the
   future features of `docs/future.md`, which goes.
-- `engineering.md`: how each artifact is written and checked, the
-  specification, the tests and the code, and the good practice of the
-  methods Dev43 draws on. Of the specification, only what holds for any
-  language: its form is the other half.
+- `engineering.md`: how each artifact is written, verified and validated, the
+  specification, the tests and the code. Only what would survive a
+  change of the specification language: the rest is the other half.
 
 The interface with the specification, what the process relies on:
 
 - a folder of documents, which the human reviews;
 - statements with paths;
 - tests that cite those paths;
+- the test levels, and the budget of each suite;
+- a threat model: what to protect, and from whom;
 - a script that checks the form and the coverage;
 - an agent check of soundness;
 - a future version, written as patches of that folder.
@@ -141,20 +142,27 @@ carry to them later:
   fits; the skills say nothing of it.
 - The index belongs to the human only while they review; elsewhere the
   agent stages freely. The skills give it to the human at all times.
+- The methods named in Main principles of `core` (V-model, TDD, BDD, B
+  method) only frame the agent: a writing trick, not rules. What Dev43 takes
+  from them is already in its rules.
 
 ## Next
 
-Pass 4, engineering, needs from pass 3:
+Pass 5, principles: `process_principles.md` follows the two halves.
 
-- `docs/process/transitions.md` holds the guard, the input, the effect and
-  the output of each move, not how the work between two moves is done, e.g.
-  the analysis of the impact in Planning (skill `planning`).
-  `engineering.md` only says how the specification, the tests and the code
-  are written and checked: it links to the moves.
-- To read: the skills `specification` (Exploration, Verification),
-  `tests` and `implementation`, and Main principles of `core`.
-- Of the specification, only what holds for any language: the rest waits
-  for passes 6 and 7.
-- The content of each agent check, e.g. [faithful], [general], is for
-  `engineering.md`; the move Report the findings of an agent check
-  says how one goes.
+- To read: `docs/process/`, whose `engineering.md` now says in full what
+  the principles say of the specification, the tests and the checks.
+
+Passes 6 and 7 take what `engineering.md` leaves out, as it depends on the
+specification language:
+
+- For every document (pass 6), from the skill `specification`: the checks
+  [placement], [meaning], [index], [description] and [tags].
+- In the semantics of each document (pass 7):
+  - what a test establishes for each kind of statement: skill `tests`,
+    Production;
+  - what [soundness] establishes: skill `soundness`;
+  - the checks of the code: [protocols], [texts], [look], and the part of
+    [technical] on `!` rules: skill `implementation`, Verification;
+  - `Test levels:`, `Test budget:`, `Test rules:` and `Checks:`, in
+    `technical.md`.

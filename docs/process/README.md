@@ -65,11 +65,13 @@ the specification, and agents do the rest:
   - verification: the script, and the soundness check.
 - **Tests**
   - validation: an agent, that each test checks what its path says;
-  - verification: the script, for the coverage, and the tests run.
+  - verification: the script, for the coverage, the tests run, and an
+    agent, for what the run does not show.
 - **Implementation**
   - validation: an agent, that each statement is implemented in
     general, and no behavior added;
-  - verification: the tests pass.
+  - verification: the tests pass, and an agent, for the technical
+    decisions and the security.
 
 The increment ends with the **final review**, the validation of the whole
 by the human: they try the software and rule on what the increment
@@ -99,5 +101,5 @@ do: in each step, an author takes a role.
   it is kept.
 - [transitions.md](transitions.md): the moves between states, each with its
   guard, its input, its effect and its output.
-- `engineering.md`: how the specification, the tests and the code are
-  written and checked.
+- [engineering.md](engineering.md): how the specification, the tests and
+  the code are written, verified and validated.
