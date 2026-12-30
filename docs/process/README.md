@@ -1,0 +1,103 @@
+# The process
+
+Dev43 organises the work on a software into increments, carried out by
+authors: humans and LLM agents. This half of the documentation describes
+the process; the other half, [the specification](../specification/README.md),
+describes how to specify. The context and the principles are in
+[process_principles.md](../process_principles.md).
+
+Taken as given: a human, an agent, the software, its specification, its
+tests and its code, and a git repository holding them.
+
+## Drawn from the V-cycle
+
+Dev43 keeps the part of the V-cycle that goes from the specification down
+to the code, with the tests that face each level: the tests are written
+from the specification before the code is written to pass them.
+
+It leaves out the two ends of the V that face the user: capturing their
+needs comes before, and the validation with the user after. All tests
+are automatic: none is run by hand.
+
+The increments are short and many, far more than in the historic
+understanding of the V-cycle: agents write fast, so a cycle takes hours,
+not months, and the V is run again for each small change.
+
+## The increment
+
+An increment carries one coherent change. It starts with **Planning**,
+which decides its plan: its scope, the phases it goes through, and its
+gates. Then it goes through those phases, in order, each producing one
+artifact:
+
+1. **Specification**: the change of the specification.
+2. **Tests**: the tests that express it.
+3. **Implementation**: the code that makes them pass.
+
+Not every increment needs the three: a refactoring needs no new tests, a
+tooling update no specification. Any step may challenge the plan, and it
+changes when it no longer fits. Between two increments, the process is in
+**Pause**.
+
+## The steps of a phase
+
+Each phase but Planning goes through three steps:
+
+1. **Exploration**: the open points of the phase are settled, with the
+   human where they matter.
+2. **Production**: the artifact is written without interruption; each
+   choice its author is unsure of carries a mark.
+3. **Review** (formerly Verification; the skills still say so): the
+   artifact is validated and verified, and the marks are ruled on.
+
+Review is V&V:
+
+- **validation**: the artifact is the right one, against the intent:
+  the human's needs, or the artifact above;
+- **verification**: the artifact is made right, against the rules: its
+  form, its coverage, its consistency.
+
+Either may be done by a human or an agent. Mostly, the human validates
+the specification, and agents do the rest:
+
+- **Specification**
+  - validation: the human, against their needs;
+  - verification: the script, and the soundness check.
+- **Tests**
+  - validation: an agent, that each test checks what its path says;
+  - verification: the script, for the coverage, and the tests run.
+- **Implementation**
+  - validation: an agent, that each statement is implemented in
+    general, and no behavior added;
+  - verification: the tests pass.
+
+The increment ends with the **final review**, the validation of the whole
+by the human: they try the software and rule on what the increment
+taught. Most of what it raises becomes entries of the backlog; a
+rejection is a return.
+
+## Authors and roles
+
+An author is a human or an agent. That is what they are, not what they
+do: in each step, an author takes a role.
+
+- **Decider**: rules on a choice. By the golden rule, the human, for
+  every choice where the human matters.
+- **Producer**: writes the artifact of a phase. A phase agent is an
+  agent producing Tests or Implementation, in a fresh context.
+- **Validator** and **verifier**: the two halves of Review. An agent
+  check is an agent in one of these roles, in a fresh context, so that
+  it is independent of the producer.
+- **Orchestrator**: runs the increment: starts the phase agents, relays
+  their messages and runs their agent checks. Under supervision, it is
+  also the decider, in place of the human, except to change a decision
+  the human approved.
+
+## The documents
+
+- [state.md](state.md): the state of the process, as data, and where
+  it is kept.
+- `transitions.md`: the moves between states, who decides each, and
+  what enforces it.
+- `engineering.md`: how the specification, the tests and the code are
+  written and checked.

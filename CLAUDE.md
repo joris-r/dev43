@@ -50,6 +50,11 @@ Ground every definition and every argument:
 Before proposing a definition, name the notions it uses and check that
 none of them depends on it.
 
+## Writing
+
+The human reads the Markdown in source mode, where a table is hard to
+read: write a list, nested if needed, instead of a table.
+
 ## Working with the human
 
 Each piece of work follows three steps:

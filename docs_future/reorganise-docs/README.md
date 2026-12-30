@@ -116,3 +116,45 @@ tags, paths, clauses, domains, descriptions.
    migrations; the interfaces; the other documents. `checks.md` goes
    with the last.
 8. Prune: what is said twice in `docs/`.
+
+## Lessons
+
+Where the documentation draws away from the skills and the plugin, to
+carry to them later:
+
+- The third step of a phase is Review, formerly Verification.
+- Human and agent are authors; the roles are decider, producer,
+  validator, verifier and orchestrator. A phase agent is an agent
+  producing, an agent check an agent validating or verifying.
+- The plan is scope, phases, gates, feature and supervised; the ten
+  shapes are typical plans. `Dev43-Shape` is no piece of the state.
+- The phases of the plan are a sequence, not a subset in a fixed order.
+  Return and Amendment are changes of the plan that are not forward,
+  no longer exceptional phases; `Dev43-Phases` holds the forward list
+  only. Abandon is a move to Pause.
+- An abandon keeps only what Pause may change, the entries of the
+  backlogs; the skills say "what the human chooses", with backlog edits
+  as an example.
+
+## Next
+
+Pass 3, transitions, needs from pass 2:
+
+- `docs/process/README.md` names the step Review (formerly Verification),
+  and the roles decider, producer, validator, verifier, orchestrator;
+  human and agent are authors, not roles.
+- `docs/process/state.md` drops the shape as a piece of the state: the
+  plan is scope, phases, gates, feature, supervised. The ten shapes of
+  `skills/core` become typical plans, under Planning in
+  `transitions.md`.
+- Return and Amendment are changes of the plan, Abandon a move to Pause
+  (see Lessons).
+- `transitions.md` gets the change of the plan during an increment.
+- Check the invariants of `state.md`, What always holds, against each
+  move: every move keeps them; then remove its mark.
+- The coverage becomes partial only at `dev43:init` on existing
+  software, and never from complete: a rule on the moves, not an
+  invariant of the state.
+- Left out of `state.md`, for `transitions.md`: each message of the agent
+  shows the phase and the step, `[<Phase> · <Step>]`; after a `/clear`,
+  with work uncommitted, the human says the step.
