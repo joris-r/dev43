@@ -5,18 +5,14 @@ Real-world feedback: see the
 
 ## Later
 
-- **Reorganise the documentation**, and prune it, in three parts:
-  - Process: how the work is organised, in a form of its own (state, steps,
-    gates), each statement naming what enforces it, git or a skill.
-  - Software engineering: how the work is conducted (specification, tests,
-    good practice).
-  - How to specify, around an abstract syntax tree (AST): syntax (text to
-    AST), well-formedness (rules a script decides on the AST), semantics
-    (the meaning of a well-formed AST), advice.
-  - `check.py`, one file of 3,300 lines, split along the same lines, its
-    tests unchanged.
-  - Aim: the specification language and `check.py` specified with Dev43.
-    Open: the place of the semantics and the advice.
+- **Reorganise the documentation**, and prune it, in two independent
+  halves: the process (state, transitions, engineering) and the
+  specification language (syntax, well-formedness, semantics, advice).
+  Its outline is in [reorganise-docs/](reorganise-docs/README.md).
+- **Split `check.py`**, one file of 3,300 lines, along the lines of the
+  reorganised documentation, its tests unchanged; then the specification
+  language and `check.py` specified with Dev43. Open: the place of the
+  semantics and the advice. After the documentation.
 - **Formal text in backticks**: the form is there to allow, not to forbid.
   In every document, as for the types of `model.md`: text in backticks is
   formal, and the script reports what it cannot read; the rest is free

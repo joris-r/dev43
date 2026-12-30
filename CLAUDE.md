@@ -9,6 +9,13 @@ The operational rules live in [skills/](skills/).
 the principles. Amend it only for an important topic, such as a new or
 changed principle. Never copy skill details into it.
 
+[docs/](docs/) is the documentation, for a human, in two independent
+halves: the process ([docs/process/](docs/process/)) and the
+specification language ([docs/specification/](docs/specification/)).
+[skills/](skills/) are not documentation: they are instructions for
+the agents, organised by what an agent needs. A change of the
+documentation does not touch the skills, unless the human asks.
+
 The form of a project's specification is described in three places, each
 for its reader:
 
