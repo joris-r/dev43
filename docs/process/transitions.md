@@ -33,7 +33,8 @@ out:
 - Every commit writes the state in its trailers, and its decisions in its
   body: what was decided and why. None is made while a patch is open.
 - History only grows: a commit is never amended, squashed or rebased. What
-  is undone is reverted, what is wrong is redone in a new commit.
+  is undone is reverted, what is wrong is redone in a new commit. So the
+  reasons of what was abandoned stay, and one sees where the gates fell short.
 - While the human reviews, the index is theirs: they stage what they have
   read, and the agent leaves it as it is. Elsewhere, the agent stages
   freely.
@@ -60,6 +61,8 @@ Each is a starting point, by its goal:
 
 - **full**: change the behavior.
   - Specification, Tests, Implementation.
+  - The first increment of a new project is one: it sets the stack and the
+    conventions through a trivial feature.
 - **technical**: a technical change that needs a decision of the human, same
   behavior.
   - Specification, Implementation.
@@ -97,7 +100,8 @@ final review, always there:
 - the change holds a decision the human may not share, e.g. a new concept,
   a choice hard to reverse, a new asset or entry point: the Exploration of
   Specification;
-- the first increment of a project: all of them.
+- the first increment of a project: all of them, as everything is new: the
+  human discovers the process, and can review every choice.
 
 The human adds or removes a gate at any time.
 
@@ -207,7 +211,9 @@ Effect:
 
 Specification runs in the session with the human. Tests and Implementation
 each run in a phase agent, in a fresh context, from what is committed alone;
-the orchestrator relays its exchanges with the human word for word.
+the orchestrator relays its exchanges with the human word for word. So the
+tests come from the specification alone, and what was said but never written
+shows up as a gap.
 
 ### Reach a gate
 
@@ -483,6 +489,9 @@ limits:
 
 - to change a decision the human approved, it stops and waits for them;
 - only the human abandons an increment, or stops the run.
+
+It stops for nothing else: the human is not focused on a long run, and an
+approval given in passing protects nothing.
 
 Each of its rulings that the human would care about goes, in one line, under
 `## For the human` of the feature, in the last commit of the increment.

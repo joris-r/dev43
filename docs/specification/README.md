@@ -4,6 +4,16 @@ The specification of a Dev43 project lives in its `docs/`. This folder
 documents its form, for a human: one file per document, and here the
 rules they share, with the reasons behind them.
 
+To specify is to describe the software explicitly: a reader learns from the
+text alone what it is and does, and nothing that matters is left to be deduced,
+or found in the code.
+
+The language is semi-formal. Its structure is fixed, so that a script can check
+it and the tests can cite it: the clauses, the tags, the paths, the types, the
+cases. Within it, the statements are in plain words, precise enough to test, so
+that a human can read and validate them. It is neither executed nor proved: an
+agent checks by reasoning that it is sound.
+
 To read a specification, the agents have a summary in the
 [core skill](../../skills/core/SKILL.md). To write one, they work from a
 shorter version, in
@@ -547,8 +557,7 @@ documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
 
 ### What silence means
 
-By the silver rule of the
-[principles](../process_principles.md#context-and-goal), a choice is
+By the [two rules](../README.md#the-two-rules), a choice is
 written when it matters: a competent author could have chosen otherwise,
 and the human would care. What does not matter is left open, unless the
 specification would not be closed without it.

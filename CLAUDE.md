@@ -1,20 +1,22 @@
 # Dev43 plugin
 
-Start by reading [process_principles.md](docs/process_principles.md).
+Start by reading [docs/README.md](docs/README.md), then only the folder
+that the work touches.
 
 This repository is the Dev43 process itself, packaged as a Claude Code plugin.
 The operational rules live in [skills/](skills/).
 
-[process_principles.md](docs/process_principles.md) holds only the context and
-the principles. Amend it only for an important topic, such as a new or
-changed principle. Never copy skill details into it.
+[docs/README.md](docs/README.md) holds only the goal, the two rules, the
+rationale and the principles. Amend it only for an important topic. Never copy
+into it the details of another document or of a skill.
 
 [docs/](docs/) is the documentation, for a human, in two independent
-halves: the process ([docs/process/](docs/process/)) and the
+parts: the process ([docs/process/](docs/process/)) and the
 specification language ([docs/specification/](docs/specification/)).
 [skills/](skills/) are not documentation: they are instructions for
-the agents, organised by what an agent needs. A change of the
-documentation does not touch the skills, unless the human asks.
+the agents, organised by what an agent needs. A change of a rule is
+decided in the documentation first, then carried to the skills, in the
+same work or later, as the human chooses.
 
 The form of a project's specification is described in three places, each
 for its reader:

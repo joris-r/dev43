@@ -523,5 +523,6 @@ The guards, the effects and the results are free choices, provided that:
 - **Runs:** an operation run by another keeps the invariants alone, and one
   of its cases applies.
 
-`dev43:soundness` checks them by reasoning, as
-[process_principles.md](../process_principles.md#checks) says.
+`dev43:soundness` checks them, after the proof obligations of the B method. It
+reasons rather than proves: a counterexample, or an obligation it cannot decide,
+goes to the human as a mark.

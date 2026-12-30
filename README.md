@@ -1,10 +1,11 @@
 # Dev43
 
 A specification-driven development process for humans and LLM agents,
-packaged as a Claude Code plugin. The process itself is described in
-[process_principles.md](docs/process_principles.md), the form of the
-specification in [docs/specification/](docs/specification/README.md),
-and the released versions in [CHANGELOG.md](CHANGELOG.md).
+packaged as a Claude Code plugin. Its documentation starts in
+[docs/](docs/README.md), with the process in
+[docs/process/](docs/process/README.md) and the form of the
+specification in [docs/specification/](docs/specification/README.md);
+the released versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Why Dev43
 

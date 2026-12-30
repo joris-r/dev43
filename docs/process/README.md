@@ -1,10 +1,10 @@
 # The process
 
 Dev43 organises the work on a software into increments, carried out by
-authors: humans and LLM agents. This half of the documentation describes
-the process; the other half, [the specification](../specification/README.md),
-describes how to specify. The context and the principles are in
-[process_principles.md](../process_principles.md).
+authors: humans and LLM agents. This folder describes the process;
+[the specification](../specification/README.md) describes how to specify.
+The goal of Dev43, its two rules and its principles are in
+[the entry page](../README.md).
 
 Taken as given: a human, an agent, the software, its specification, its
 tests and its code, and a git repository holding them.
@@ -25,7 +25,8 @@ not months, and the V is run again for each small change.
 
 ## The increment
 
-An increment carries one coherent change. It starts with **Planning**,
+An increment carries one coherent change, small enough for a human to review
+properly and for an agent to hold in its context. It starts with **Planning**,
 which decides its plan: its scope, the phases it goes through, and its
 gates. Then it goes through those phases, in order, each producing one
 artifact:
@@ -50,6 +51,10 @@ Each phase but Planning goes through three steps:
 3. **Review** (formerly Verification; the skills still say so): the
    artifact is validated and verified, and the marks are ruled on.
 
+The steps regulate how the human and the agent work together: what matters is
+discussed first, then the agent works alone, and its marks keep the human aware
+of what it chose.
+
 Review is V&V:
 
 - **validation**: the artifact is the right one, against the intent:
@@ -57,7 +62,10 @@ Review is V&V:
 - **verification**: the artifact is made right, against the rules: its
   form, its coverage, its consistency.
 
-Either may be done by a human or an agent. Mostly, the human validates
+Either may be done by a human or an agent, and a script does what needs no
+judgment. Each covers what the one before cannot: the script the form, the
+agent the meaning, the human the decisions, so that their attention goes only
+there. Mostly, the human validates
 the specification, and agents do the rest:
 
 - **Specification**
@@ -87,7 +95,7 @@ do: in each step, an author takes a role.
   every choice where the human matters.
 - **Producer**: writes the artifact of a phase. A phase agent is an
   agent producing Tests or Implementation, in a fresh context.
-- **Validator** and **verifier**: the two halves of Review. An agent
+- **Validator** and **verifier**: the two sides of Review. An agent
   check is an agent in one of these roles, in a fresh context, so that
   it is independent of the producer.
 - **Orchestrator**: runs the increment: starts the phase agents, relays

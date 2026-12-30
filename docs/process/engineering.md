@@ -3,7 +3,7 @@
 How the three artifacts, the specification, the tests and the code, are
 written, verified and validated, whatever the language of the specification.
 What depends on its form is in
-[the other half](../specification/README.md): the documents and their
+[the specification language](../specification/README.md): the documents and their
 clauses, and how each kind of statement is verified and tested.
 
 Taken as given, besides those of [the process](README.md) and
@@ -71,6 +71,9 @@ not say is lost, and what it says binds them. So it is:
 
 A change rewrites the passages it touches, so that they read as one
 document. A statement that is reworded keeps its path, as tests cite it.
+
+The human decides the risks of security. The agent brings the expertise, and
+states each risk in plain words.
 
 When a point needs evidence, or the human wants to see something first, a
 throwaway preview is built outside the repository, and deleted at the end of
@@ -184,7 +187,8 @@ The agent checks, on the tests added or changed, against the specification:
 
 ### Writing it
 
-- The code is written until all the tests pass, disputed ones excepted. While
+- The code is written until all the tests pass, disputed ones excepted: they
+  tell the agent when it is done. While
   working, only the tests of the paths the increment touches are run; the
   whole suite runs once, before Review.
 - It implements each statement in general, beyond the values of its tests.

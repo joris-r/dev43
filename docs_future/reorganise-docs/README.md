@@ -22,7 +22,8 @@ they are. `check.py` stays as it is too; its split is in the
 
 ```
 docs/
-  process_principles.md     context and principles, as now
+  README.md                 the entry: goal, two rules, rationale,
+                            principles
   process/
     README.md               the process, its roles, the interface
     state.md                the state, as data
@@ -107,7 +108,8 @@ tags, paths, clauses, domains, descriptions.
 3. Process, transitions: `docs/process/transitions.md`; `docs/future.md`
    goes, its layout to `state.md`.
 4. Process, engineering: `docs/process/engineering.md`.
-5. Principles: `process_principles.md` follows the two halves.
+5. Principles: `docs/README.md` replaces `process_principles.md`, whose
+   reasons go next to what they explain.
 6. How to specify, shared: `docs/specification/README.md` in four parts.
 7. How to specify, each document, in groups: model and operations,
    migrations; the interfaces; the other documents. `checks.md` goes
@@ -145,13 +147,19 @@ carry to them later:
 - The methods named in Main principles of `core` (V-model, TDD, BDD, B
   method) only frame the agent: a writing trick, not rules. What Dev43 takes
   from them is already in its rules.
+- The golden and the silver rules say only who decides, each on its own; what
+  the specification records follows from them. In `core`, the golden rule also
+  says what is written.
 
 ## Next
 
-Pass 5, principles: `process_principles.md` follows the two halves.
+Pass 6, how to specify, shared: `docs/specification/README.md` in four parts.
 
-- To read: `docs/process/`, whose `engineering.md` now says in full what
-  the principles say of the specification, the tests and the checks.
+- To read: `docs/README.md`, `docs/specification/README.md`, and the skill
+  `specification` for the checks below. Of `docs/process/`, only
+  `engineering.md`, "The specification": what is said there is not said again.
+- The introduction of `docs/specification/README.md`, what specifying is and
+  why the language is semi-formal, stays before the four parts.
 
 Passes 6 and 7 take what `engineering.md` leaves out, as it depends on the
 specification language:
