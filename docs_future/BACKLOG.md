@@ -41,8 +41,6 @@ Real-world feedback: see the
 - **Automated review as a means of coverage**: an agent check that
   cites paths, e.g. the running software against the `_design/`
   mockups.
-- **Patterns**: the shapes of `docs/specification/patterns.md` as a
-  plugin file the specification skill offers.
 - **Effect semantics**: study `Effect:` against B substitutions (frame,
   parallel effects, running an operation) on a case study.
 - **Soundness bench**, archived: a base project and one mutant per

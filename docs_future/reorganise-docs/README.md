@@ -32,6 +32,7 @@ docs/
                             code are written
   specification/
     README.md               what every document shares
+    interfaces.md           what ui.md, api.md and outbound.md share
     <document>.md           or a folder <document>/, if it splits well
   examples/                 as now
 ```
@@ -90,11 +91,13 @@ One file per document, as now, each in four parts, in this order; split
 into a folder of four files where it reads well:
 
 - **Syntax**: the skeleton and the grammar, text to tree.
-- **Well-formedness**: the rules a script decides on the tree, each
-  naming its check, e.g. `[interfaces]`; `checks.md` is dissolved into
+- **Well-formedness**: the rules a script can decide on the trees, each
+  under the name of its check, e.g. `[interfaces]`, or `[unchecked]` when
+  `check.py` does not check it yet; `checks.md` is dissolved into
   the documents. Kept apart from the syntax, so that both can later
   become the model of the language and its invariants.
-- **Semantics**: what each node binds, and the obligations.
+- **Semantics**: what each node binds, and the obligations: the conditions
+  that need the meaning, so that an agent or the human judges them.
 - **Advice**: the examples, the wordings, what to think of.
 
 `README.md` holds the same four parts for what every document shares:
@@ -151,27 +154,46 @@ carry to them later:
 - The golden and the silver rules say only who decides, each on its own; what
   the specification records follows from them. In `core`, the golden rule also
   says what is written.
+- A definition may call itself, on strictly smaller arguments: a new
+  obligation, for the skills `specification` and `soundness`. An invariant it
+  relies on does not call it.
+- An entity given to a definition comes with its fields, as they are where the
+  call is read: the skills do not say it.
+- `Statements:`, the last clause of any section, takes what has its place in
+  no clause; the skill `specification` says the nearest clause, with a mark.
+  To carry to `check.py`, which refuses it, to the tests that verify so, and
+  to the skill `migrate`, where `Statements:` goes.
+- `[unchecked]`, in `docs/specification/README.md`, lists the rules that
+  `check.py` could check.
 
 ## Next
 
-Pass 6, how to specify, shared: `docs/specification/README.md` in four parts.
+Pass 7, how to specify, each document, in three groups, one session each:
 
-- To read: `docs/README.md`, `docs/specification/README.md`, and the skill
-  `specification` for the checks below. Of `docs/process/`, only
-  `engineering.md`, "The specification": what is said there is not said again.
-- The introduction of `docs/specification/README.md`, what specifying is and
-  why the language is semi-formal, stays before the four parts.
+1. `model.md`, `operations.md`, `migrations.md`;
+2. `interfaces.md`, `ui.md`, `api.md`, `outbound.md`;
+3. the others; `checks.md` is then left with the features and the tests.
 
-Passes 6 and 7 take what `engineering.md` leaves out, as it depends on the
-specification language:
+- To read: `docs/specification/README.md`, whose four parts are the model to
+  follow; the documents of the group, and their sections of `checks.md`. Of
+  `docs/process/`, only `engineering.md`: what is said there is not said again.
+- A mark is a notion of the process: the specification language says that the
+  human is asked or told. Left to change: `operations.md`, end of Semantics.
+- `interfaces.md` is the former section of the README, moved unchanged: put it
+  in four parts, with `[interfaces]`, `[reach]` and the `[documents]` of the
+  interfaces. Its table becomes a list.
+- [checks.md](checks.md) is out of `docs/`: a list of all the checks is for the
+  work on the script. What is left of it after the documents, i.e. its
+  introduction, the features and the tests, goes to the split of `check.py`,
+  in the [backlog](../BACKLOG.md).
 
-- For every document (pass 6), from the skill `specification`: the checks
-  [placement], [meaning], [index], [description] and [tags].
-- In the semantics of each document (pass 7):
-  - what a test establishes for each kind of statement: skill `tests`,
-    Production;
-  - what [soundness] establishes: skill `soundness`;
-  - the checks of the code: [protocols], [texts], [look], and the part of
-    [technical] on `!` rules: skill `implementation`, Verification;
-  - `Test levels:`, `Test budget:`, `Test rules:` and `Checks:`, in
-    `technical.md`.
+The semantics of each document take what `engineering.md` leaves out, as it
+depends on the specification language:
+
+- what a test establishes for each kind of statement: skill `tests`,
+  Production;
+- what [soundness] establishes: skill `soundness`;
+- the checks of the code: [protocols], [texts], [look], and the part of
+  [technical] on `!` rules: skill `implementation`, Verification;
+- `Test levels:`, `Test budget:`, `Test rules:` and `Checks:`, in
+  `technical.md`.

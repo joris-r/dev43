@@ -253,7 +253,7 @@ document of its interface, with its test.
 
 ## Where it lives
 
-- The `technical.md` of [`common`](README.md#what-common-gives) is for the
+- The `technical.md` of [`common`](README.md#domains) is for the
   whole software. It alone names the parts. Every domain depends on
   `common`, so every domain may cite it, e.g. a part, or a rule that
   mitigates a threat. It cites no other domain.

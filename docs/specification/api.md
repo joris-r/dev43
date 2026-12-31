@@ -3,7 +3,7 @@
 The calls into the software, or into one of its
 [parts](technical.md#parts): by another software, another part, a person at a
 command line, or the system itself at a time or on an event. It
-follows the rules of [the interfaces](README.md#interfaces).
+follows the rules of [the interfaces](interfaces.md).
 
 With several parts, the `api.md` of a part lists every call it accepts, so
 that what can reach it is known.
@@ -90,12 +90,12 @@ Answers:
   `Format:`, `Invalid:`, `Default failure:` and `Default answers:`, in this
   order.
   `Part:` is there when the software has
-  [several parts](README.md#parts-and-interfaces). Then one section per
+  [several parts](interfaces.md#parts-and-interfaces). Then one section per
   call, with a name of its own. A call that is the only one running its
   operation takes the operation's name.
 - Two calls running the same operation are two sections, each tested on
   its own; by HTTP and by a command line, they are in two
-  [interfaces](README.md#parts-and-interfaces).
+  [interfaces](interfaces.md#parts-and-interfaces).
 - A call's clauses are in this order: `Call:` or `Trigger:`, `Runs:`,
   `With:`, `Invalid:` and `Failure:` when needed, `Answers:`.
 - `Call:` is its binding: what the caller sends.
@@ -150,7 +150,7 @@ It holds:
     command has ...".
   - In a call, it is on the values of the inputs, for those that no
     guard of the operation accepts, as
-    [the interfaces](README.md#interfaces) say:
+    [the interfaces](interfaces.md) say:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
   - Its tag is no case. A page that calls it may
     [answer this tag](ui.md#calling-or-running-an-operation), as that of
@@ -319,7 +319,8 @@ A call that ends before step 4 leaves the state as it was. A call without
   operation applies, whatever the state and the values fetched. A
   condition of the call holds for no call that a guard accepts.
 - **Well-definedness:** each part of a condition or an answer has a value
-  where it is read, as for a [definition](README.md#definitions). E.g. an
+  where it is read, as for a
+  [definition](README.md#obligations-of-a-definition). E.g. an
   answer reads no field of an entity its operation deleted.
 
 ### What follows
@@ -334,10 +335,10 @@ A call that ends before step 4 leaves the state as it was. A call without
 
 - The project chooses: one `api.md` per domain when its domains have
   calls of their own, or one top-level `api.md`. With several
-  [interfaces](README.md#parts-and-interfaces), each has its document,
+  [interfaces](interfaces.md#parts-and-interfaces), each has its document,
   e.g. `api-worker.md`.
 - What holds for the calls of every domain is in the anonymous section of
-  `common/api.md`, as [What common gives](README.md#what-common-gives) says;
+  `common/api.md`, as [What common gives](interfaces.md#what-common-gives) says;
   with one top-level `api.md`, in its own.
 - `_api/README.md`, the map of a large API, lists the calls under
   `Sections:`.

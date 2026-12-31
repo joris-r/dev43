@@ -161,8 +161,8 @@ change, as [operations.md](operations.md#cases) says.
   depends on, in one instance of one part. What relates two parts, or two
   instances, is no invariant: it can be the goal of a
   [protocol](protocols.md).
-- An invariant is well-defined, as a [definition](README.md#definitions)
-  is.
+- An invariant is well-defined, as a
+  [definition](README.md#obligations-of-a-definition) is.
 - An invariant goes in the `Invariants:` clause of its type, with a tag.
 
 ## Definitions

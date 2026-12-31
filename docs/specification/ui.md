@@ -3,7 +3,7 @@
 What a person sees and does: the pages, their elements, and the
 events that change them, call another [part](technical.md#parts), or run an
 operation of their own part. It follows the rules of
-[the interfaces](README.md#interfaces).
+[the interfaces](interfaces.md).
 
 `ui.md` or `_ui/` comes before `design.md` or `_design/`: it gives the
 structure of the screen, and the mockups are drawn from it.
@@ -308,7 +308,7 @@ comes from a fetch.
   fails gives the outcome.
 - Then `Invalid:` holds the outcomes of the values that no guard of the
   operation accepts, each with its condition, as
-  [the interfaces](README.md#interfaces) say, under a tag that is
+  [the interfaces](interfaces.md) say, under a tag that is
   neither an input nor a case:
   `` - [by-zero] When `b` is 0: ``. They are read in order, once the types
   are checked; the first that holds gives the outcome, and the operation
@@ -737,11 +737,11 @@ happens, in every display then on screen whose section has the event.
 
 - The project chooses: one `ui.md` per domain when its domains have
   screens of their own, or one top-level `ui.md`. With several
-  [interfaces](README.md#parts-and-interfaces), each has its document,
+  [interfaces](interfaces.md#parts-and-interfaces), each has its document,
   e.g. `ui-admin.md`.
 - What holds for the UI of every domain, e.g. how a dialog closes, is in the
   anonymous section of `common/ui.md`, as
-  [What common gives](README.md#what-common-gives) says.
+  [What common gives](interfaces.md#what-common-gives) says.
 - A component held by several domains goes in a domain they depend on: the
   one whose data it shows, `common` when it shows none, or one of its own,
   e.g. `/widgets`. The top-level `ui.md` has

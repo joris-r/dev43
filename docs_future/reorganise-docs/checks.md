@@ -1,84 +1,23 @@
 # Script checks
 
+Work in progress: pass 7 moves the conditions of each document into it. What is
+left goes to the split of `check.py`, in the [backlog](../BACKLOG.md).
+
 What `check.py` checks, for whoever changes the form or the script. The
 agents do not read this list: each finding says what is wrong, and where.
+The conditions on every document are in
+[README.md](../../docs/specification/README.md#well-formedness); here are those of one document, and
+those of the features and the tests.
 
 - `check.py spec` reads `docs/`, then `docs/` with the patches of each
-  feature applied one after the other. All the sections below but the last
-  are its checks. After a patch, it reports only what the patch brings.
+  feature applied one after the other. Its checks are those of the
+  README and all the sections below but the last. After a patch, it reports
+  only what the patch brings.
 - `check.py tests` reads the comments of the test files: [Tests](#tests).
 
 A finding starts with the name of its check, e.g. `[paths]`, and makes the
 script fail; a notice does not. A rule of the form that has no line here is
 left to the agents.
-
-## Every document
-
-### [paths]
-
-- Every path cited resolves, in `docs/` and in the `BACKLOG.md` of a
-  feature. Under its `## Changes of behavior`, a path of `docs/` before
-  the increment resolves too.
-- A tag is defined once in its section, or under its event in `ui.md`. The
-  heading of an event counts as a tag of its page, dialog or component.
-- Several tags share a line only in an interface.
-- `docs/` cites nothing in `docs_future/`.
-
-### [form]
-
-- The title is `# <domain>: <role>`, as the path of the file gives it; the
-  top level has one name in all its titles.
-- A section holds only clauses, each a word of its document, in their
-  order, once, and followed by a list. Before them, it may have a
-  description: one paragraph, without a tag.
-- A section has a clause, but for a part and for a state that stores
-  nothing.
-- The top-level `README.md` has a description.
-- There is no table, no code block outside a list, and no `##` named
-  `General`. A `###` is an event, only in `ui.md`.
-- A document with only its anonymous section has no `##`; neither has a
-  file of a folder of one kind, which is one section, but for the events of
-  `_ui/`.
-- Every operation has `Cases:`.
-- No domain has the name of a document, e.g. `model` or `api-worker`.
-- In `_design/`, only `general.md` is read: it has the form of `design.md`.
-
-### [names]
-
-- A type or an operation has its name written the same way in every
-  document.
-
-### [local-names]
-
-- A local name, `<word>`, stands in backticks or inside the quotes of a
-  displayed text.
-
-### [not-testable]
-
-- No statement keeps `(not testable)`, the mark of Dev43 4.11: a `!` tag
-  replaces it.
-
-## Domains
-
-### [documents]
-
-- The top level has `security.md`, and `common` has `technical.md`.
-- A document is a file or a folder of its kind, never both.
-- In a domain, several interfaces of a kind each have a name of their own.
-
-### [depends]
-
-- A domain cites only itself and the domains it declares, never the top
-  level.
-- Every domain and the top level declare `common`. `common` declares no
-  domain, and cites none.
-- The top level cites any domain.
-- Each domain declared exists, and the dependencies have no cycle.
-- Each path under `Refines:` is an operation of a declared domain.
-- An operation cites no interface.
-
-The script also lists each changed operation, with its dependent domains
-and its refinements: they are the input of the soundness check.
 
 ## Model and operations
 
@@ -87,7 +26,7 @@ and its refinements: they are the input of the soundness check.
 - Each type or state has its shape: `State:`, `Fields:`, `Entity:`, `One of:` or
   `Subset of:`, the last with one type.
 - Each field, variant and type is written as the
-  [grammar](model.md#grammar) says.
+  [grammar](../../docs/specification/model.md#grammar) says.
 - Each invariant has a tag, and a tag is only in `Invariants:` or
   `Definitions:`.
 - A path used as a type is a section of a `model.md`.
@@ -99,18 +38,19 @@ and its refinements: they are the input of the soundness check.
 - Each entity is held in one of the fields of a state, other than as the
   key of a map.
 
-### [definitions]
+### [depends]
 
-- A definition is a tag, then its signature, under the same name.
-- Its name is unique among its domain and those it depends on.
-- A call, alone in its backticks, names one of these definitions, at the
-  top level one of any domain, and gives each argument.
-- No name is in bold.
+- Each path under `Refines:` is an operation of a declared domain.
+- An operation cites no interface.
+
+The script also lists each changed operation, with its dependent domains
+and its refinements: they are the input of the soundness check.
 
 ### [operations]
 
 The cases:
 
+- Every operation has `Cases:`, a finding of `[form]`.
 - An operation has one unnumbered case, or numbered cases.
 - `Otherwise` is only the last of several cases.
 - A numbered case starts with its guard: on its line, or as its first
@@ -153,6 +93,10 @@ A refinement:
 - In a domain, only one migration, the first, cites none of its own domain.
 
 ## Interfaces
+
+### [documents]
+
+- In a domain, several interfaces of a kind each have a name of their own.
 
 ### [interfaces]
 
@@ -252,6 +196,10 @@ In `outbound.md`:
 
 ## Other documents
 
+### [form]
+
+- In `_design/`, only `general.md` is read: it has the form of `design.md`.
+
 ### [protocols]
 
 - A protocol has `Goal:` and `How:`.
@@ -306,6 +254,13 @@ instances exchange messages, and no `Part:` anywhere. With sections of parts:
 - A path under `Plays:` is a threat with `Mitigated:`, its tag without `!`.
 
 ## Features
+
+### [paths]
+
+- Every path cited in the `BACKLOG.md` of a feature resolves. Under its
+  `## Changes of behavior`, a path of `docs/` before the increment resolves
+  too.
+- `docs/` cites nothing in `docs_future/`.
 
 ### [overlap]
 

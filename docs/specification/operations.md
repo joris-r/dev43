@@ -112,7 +112,7 @@ names nothing any more, and its next call says so.
 - `Otherwise:` is a guard that always holds, for the last case only.
 - Outside all its guards, an operation has nothing to say: there is no
   transition. What the caller is told is a matter of
-  [the interfaces](README.md#interfaces).
+  [the interfaces](interfaces.md).
 - A case without effect nor result only gives a tag to a call, for an
   interface to answer or a test to cite. An interface needs it when what
   it answers depends on the state, e.g. `[taken]`. When it depends only
@@ -441,7 +441,7 @@ the state before.
 
 When no guard holds, there is no transition: the operation has nothing to
 say. An input not of its type has none either. In both, what the caller
-is told belongs to [the interfaces](README.md#interfaces).
+is told belongs to [the interfaces](interfaces.md).
 
 As a guarded command of the refinement calculus, with the guards G1 to Gn
 and the bodies S1 to Sn, an operation is the choice between:
@@ -508,7 +508,8 @@ The guards, the effects and the results are free choices, provided that:
 - **Invariants:** from a valid state, every transition of an operation,
   with all its refinements, leads to a valid state.
 - **Well-definedness:** each part of a guard, an effect or a result has a
-  value where it is read, as for a [definition](README.md#definitions).
+  value where it is read, as for a
+  [definition](README.md#obligations-of-a-definition).
   What gives it one may be:
   - for all of them, the types of the inputs and the invariants, as the
     state before is valid, e.g. a guard reads the `due_at` of a tool with a

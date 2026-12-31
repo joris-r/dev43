@@ -3,7 +3,7 @@
 What the software, or one of its [parts](technical.md#parts), sends out: to
 the outside, e.g. an email, a third-party API, a file; or to another part,
 e.g. the orders asking the stock. It follows the rules of
-[the interfaces](README.md#interfaces). The calls of a screen are in
+[the interfaces](interfaces.md). The calls of a screen are in
 [ui.md](ui.md): their answers change what it shows.
 
 A call is one of:
@@ -80,7 +80,7 @@ Failure:
 - The anonymous section, when needed, holds `Part:`, `Format:`,
   `Default failure:` and `Default delivery:`, in this order. `Part:`, the part that makes
   the calls, is there when the software has
-  [several parts](README.md#parts-and-interfaces). Then one section per
+  [several parts](interfaces.md#parts-and-interfaces). Then one section per
   call, named after what it sends or fetches.
 - A send starts with `After:`, the paths of the cases of operations
   it follows, one per item; then `For each:`, when it is made several
@@ -321,7 +321,8 @@ It changes nothing. The fetches of one call are made in any order.
 
 - **Answers:** an answer matches at most one item of `Answers:`.
 - **Values:** each value a request reads has a value where it is read, as
-  for a [definition](README.md#definitions). E.g. a send after a deletion
+  for a
+  [definition](README.md#obligations-of-a-definition). E.g. a send after a deletion
   reads no field of the deleted entity: the operation returns it.
 - **Types:** a fetch yields a value of the type of the input it gives.
 
@@ -340,7 +341,7 @@ It changes nothing. The fetches of one call are made in any order.
 
 - The project chooses: one `outbound.md` per domain when its domains
   have calls of their own, or one top-level `outbound.md`. With several
-  [interfaces](README.md#parts-and-interfaces), each has its document,
+  [interfaces](interfaces.md#parts-and-interfaces), each has its document,
   e.g. `outbound-worker.md`.
 - `_outbound/README.md`, the map of a large interface, lists the
   calls under `Sections:`.
