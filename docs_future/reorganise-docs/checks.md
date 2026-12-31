@@ -7,8 +7,8 @@ What `check.py` checks, for whoever changes the form or the script. The
 agents do not read this list: each finding says what is wrong, and where.
 The conditions on every document are in
 [README.md](../../docs/specification/README.md#well-formedness), those of the
-model, the operations and the migrations in their documents; here are those of
-the other documents, of the features and of the tests.
+model, the operations, the migrations and the interfaces in their documents;
+here are those of the other documents, of the features and of the tests.
 
 - `check.py spec` reads `docs/`, then `docs/` with the patches of each
   feature applied one after the other. Its checks are those of the
@@ -21,108 +21,6 @@ the other documents, of the features and of the tests.
 A finding starts with the name of its check, e.g. `[paths]`, and makes the
 script fail; a notice does not. A rule of the form that has no line here is
 left to the agents.
-
-## Interfaces
-
-### [documents]
-
-- In a domain, several interfaces of a kind each have a name of their own.
-
-### [interfaces]
-
-In `ui.md`, `api.md` and `outbound.md`:
-
-- A refinement is cited by the path of the operation it refines.
-- An interface runs only operations of its part, and calls only an `api.md` of
-  another part.
-
-On the clauses whose name starts with `Default`:
-
-- They are only in an anonymous section, which has no clause of the same
-  name without `Default`.
-- What replaces a default is not the same text.
-
-In `ui.md` and `api.md`, on the answers of a run or of a call, those of the
-operation it runs:
-
-- Each case of the operation has its line, unless a default of the document
-  or of `common` answers it, and no line has another tag.
-
-In `ui.md`, on the sections and their elements:
-
-- A section is `Page <name>`, `Dialog <name>` or `Component <name>`; a page
-  has `Route:`.
-- Each item of `Rules:` has a tag.
-- A dialog or a component cites no element of a section holding it.
-- Brackets only define a tag: a citation is a path.
-
-In `ui.md`, on the events:
-
-- The heading of an event is the last segment of a path, without `!`: lower
-  case letters, digits and hyphens.
-- An event has `On:`, then `Does:`.
-- An element a trigger names is one of the section, a dialog for `close of`;
-  a `message` is a send of an `outbound.md`. A trigger in plain words is left
-  to the agents.
-- A trigger by call gives cases of its operation, or `any answer or
-  none`. The event does not make that call. An operation there is of the
-  part of the document.
-- An event makes at most one call or run, and an outcome none.
-- `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
-  section.
-- `` goes to `<route>` `` gives the route of a page of a `ui.md`, whatever
-  the names of its values.
-
-In `ui.md`, on the calls and the runs:
-
-- Each input that the call does not give itself has a source: an element, a given value, a value of the route,
-  a value raised by the trigger, `Default inputs:`, or `with`.
-- `Invalid:`, `Outcomes:` and `Failure:` are in this order, under an event
-  that calls or runs something.
-- An outcome of `Invalid:` has the tag of an input, with no condition, or
-  another tag and `When <condition>:`.
-- `Failure:` holds one outcome, and may hold others, each with the tag of an
-  item of `Invalid:` that holds for the call in `api.md`, or of its `Failure:`
-  there, its own or a default, when it has a fetch. An event that calls has
-  `Failure:`, its own or a default.
-- `Default failure:` holds one outcome, and may hold others, each with the
-  tag of a failure or a refusal, in `api.md`, of a call of its documents.
-- When the general outcome of `Failure:` is `nothing:` and the call has a
-  fetch, its failure has an outcome, of the event or a default.
-- `nothing:` is the one item of an outcome tagged `[!<case>]`.
-
-In `api.md`:
-
-- A call has `Call:` or `Trigger:`, then `Runs:`. Each item of `Trigger:`
-  has a tag.
-- With several parts, a call may have only `Runs:`, without `Answers:`: another
-  part calls it.
-- Without `Runs:`, it is a static file: only `Call:` and `Answers:`, with
-  one answer.
-- An item of `Invalid:` has a tag, and says `When <condition>: <answer>`.
-- `Failure:` and `Default failure:` hold one tagged item. A call has
-  `Failure:`, or a default, when it has a fetch under `With:`.
-
-In `outbound.md`:
-
-- No line runs an operation.
-- `After:` cites cases of operations.
-- A call has a tagged item under `Request:`.
-- When it starts with `Calls <path>`, the path is a call of another part,
-  each input that the call does not give itself is given, and `Answers:` has
-  the cases of its operation, and no other tag.
-- A call has `Failure:`; for a send, it may be a default.
-- `Failure:` and `Delivery:`, and their defaults, hold one tagged item
-  each.
-- `For each:` and `Delivery:` are only in a send.
-
-### [reach], a notice
-
-- It lists the operations that no `ui.md` or `api.md` runs, no `Effect:`
-  runs and no operation refines. A refinement is not listed: it runs with
-  the operation it refines.
-- It lists the calls without `Call:` nor `Trigger:` that no part makes.
-- It lists nothing in a project with no `ui.md` and no `api.md`.
 
 ## Other documents
 

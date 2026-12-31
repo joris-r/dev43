@@ -174,14 +174,18 @@ carry to them later:
   skills and the output of `check.py` keep `[name]`. The skill `soundness` has
   [well-defined] for what is now [pure], [total] and [well-defined], and
   lacks [well-founded].
+- What a test establishes for the interfaces goes further than the skill
+  `tests`: the answers, refusals and `Format:` of `api.md`, the requests,
+  answers and `cached` of `outbound.md`, and a default tested once in all three.
 
 ## Next
 
 Pass 7, how to specify, each document, in three groups, one session each. The
-first, `model.md`, `operations.md` and `migrations.md`, is done; left are:
-
-- `interfaces.md`, `ui.md`, `api.md`, `outbound.md`;
-- the others; `checks.md` is then left with the features and the tests.
+first two are done: `model.md`, `operations.md` and `migrations.md`; then
+`interfaces.md`, `ui.md`, `api.md` and `outbound.md`. Left are the others:
+`protocols.md`, `contents.md`, `design.md`, `scenarios.md`, `technical.md`,
+`security.md` and `performance.md`. `checks.md` is then left with the features
+and the tests.
 
 - To read: `docs/specification/README.md`, whose four parts are the model to
   follow; the documents of the group, and their sections of `checks.md`. Of
@@ -196,9 +200,10 @@ first, `model.md`, `operations.md` and `migrations.md`, is done; left are:
   `/process/engineering/<name>`. A document that adds conditions to a check of
   the README says "`/specification/<name>` also requires:". So [form] and
   [documents], which `checks.md` repeats, are not defined again.
-- `interfaces.md` is the former section of the README, moved unchanged: put it
-  in four parts, with `[interfaces]`, `[reach]` and the `[documents]` of the
-  interfaces. Its table becomes a list.
+- `part-path` stays in the grammar of `technical.md`: `interfaces.md` and
+  `operations.md` use it. Its tables become lists.
+- `ui.md` links to `technical.md#channels`, and `technical.md` to
+  `ui.md#an-answer-that-comes-with-another`.
 - `technical.md` takes a sentence that left `operations.md`: review checks that
   the operations are atomic, unless a test level covers it.
 - [checks.md](checks.md) is out of `docs/`: a list of all the checks is for the
