@@ -32,6 +32,13 @@ needs:
 So the agents get a specification that a human validated, which is also their
 memory, and the human keeps the decisions that need the context.
 
+A specification also makes reasoning possible. It is short and leaves out the
+details of the code, so a human or an agent can consider the software as a
+whole, and find a contradiction, a missing case or a broken rule before any
+test or code is written. Some of these defects would otherwise stay hidden,
+e.g. two concurrent accesses that conflict: the tests rarely show them, as
+nobody thought of the case.
+
 Human attention is the scarce resource: each rule of Dev43 either protects a
 decision of the human or saves their effort.
 
