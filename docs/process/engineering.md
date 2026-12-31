@@ -20,7 +20,7 @@ Each check has a name in brackets, e.g. [faithful], as in the skills. They
 are given in their order: what one finds is fixed before the next. The agent
 checks of an artifact are made together, though some verify and others
 validate. They are made by
-[a validator or a verifier in a fresh context](README.md#authors-and-roles),
+[a reviewer in a fresh context](README.md#roles),
 which judges by reading and writes no code; the move
 [Report the findings of an agent check](transitions.md#report-the-findings-of-an-agent-check)
 says how one goes.
@@ -82,7 +82,7 @@ Exploration.
 ### Verifying the specification
 
 1. The script: the form, and the patches of every feature.
-2. The verifier, here the author who wrote the change, reads it again:
+2. The specifier reads the change again, a self-check before the review:
    - [closed] everything used is declared, every behavior asked for is there;
    - [silver] every line passes the test of **minimal**, above;
    - [duplicate] nothing is stated twice, or follows from another line;
@@ -133,7 +133,7 @@ While the [coverage](state.md#context) is partial:
   the human accepted it as not testable.
 - A test puts the software in a state where the statement applies, and checks
   all that it says, and nothing more: what is left free is not checked.
-- The specification gives the cases; the author of the test chooses the
+- The specification gives the cases; the tester chooses the
   values that exercise them, edges included.
 - A test reaches its starting state as a user of the software would, from its
   initial state. Data is written directly only when no use of the software

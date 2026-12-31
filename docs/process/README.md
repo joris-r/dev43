@@ -1,7 +1,7 @@
 # The process
 
 Dev43 organises the work on a software into increments, carried out by
-authors: humans and LLM agents. This folder describes the process;
+humans and LLM agents. This folder describes the process;
 [the specification](../specification/README.md) describes how to specify.
 The goal of Dev43, its two rules and its principles are in
 [the entry page](../README.md).
@@ -47,7 +47,7 @@ Each phase but Planning goes through three steps:
 1. **Exploration**: the open points of the phase are settled, with the
    human where they matter.
 2. **Production**: the artifact is written without interruption; each
-   choice its author is unsure of carries a mark.
+   choice in doubt carries a mark.
 3. **Review** (formerly Verification; the skills still say so): the
    artifact is validated and verified, and the marks are ruled on.
 
@@ -86,22 +86,40 @@ by the human: they try the software and rule on what the increment
 taught. Most of what it raises becomes entries of the backlog; a
 rejection is a return.
 
-## Authors and roles
+## Roles
 
-An author is a human or an agent. That is what they are, not what they
-do: in each step, an author takes a role.
+Four roles, each held by a human or an agent:
 
-- **Decider**: rules on a choice. By the golden rule, the human, for
-  every choice where the human matters.
-- **Producer**: writes the artifact of a phase. A phase agent is an
-  agent producing Tests or Implementation, in a fresh context.
-- **Validator** and **verifier**: the two sides of Review. An agent
-  check is an agent in one of these roles, in a fresh context, so that
-  it is independent of the producer.
-- **Orchestrator**: runs the increment: starts the phase agents, relays
-  their messages and runs their agent checks. Under supervision, it is
-  also the decider, in place of the human, except to change a decision
-  the human approved.
+- **Specifier**: writes the specification, from the needs of the human.
+- **Tester**: writes the tests, from the specification.
+- **Implementer**: writes the code, from the specification and the tests.
+- **Reviewer**: validates and verifies an artifact.
+
+What matters is their independence: each works from the artifacts, not
+from the reasoning of the one who wrote them, so that an error of one is
+not repeated by the next. An agent gets this independence from a fresh
+context.
+
+A small addition is the exception, as a
+[late point](transitions.md#add-a-late-point) or an
+[amendment](transitions.md#amend): the tester or the implementer writes
+it, and the human rules on it.
+
+## Agents
+
+Different roles go to different agents, each with its own context: this
+is what makes them independent. Two modes share the work out:
+
+- **Direct**: one increment, driven by the human. The agent of the
+  session is the specifier: it discusses with the human and writes the
+  specification. Then it starts a sub-agent for each other role, and
+  relays their exchanges with the human. The session ends with the
+  increment: `/clear` before the next one.
+- **Supervised**: several increments, the outline of a feature that the
+  human approved. The agent of the session is the **orchestrator**: it
+  holds none of the roles, starts a sub-agent for each, and decides in
+  place of the human. It escalates only to change a decision the human
+  approved. The human reviews the run at its end.
 
 ## The documents
 

@@ -78,7 +78,7 @@ only when the human says so.
 
 ### Marks
 
-Each choice an author is unsure of, on an artifact. A mark is open until
+Each choice in doubt, on an artifact. A mark is open until
 the reviewer rules on it: accepted, or rejected and the content changed.
 
 ### Feedback
@@ -86,7 +86,7 @@ the reviewer rules on it: accepted, or rejected and the content changed.
 What a step or a phase hands to the next ones.
 
 - **Findings**: those of the agent checks, each open until it is fixed or,
-  when the producer disputes it, until the human rules on it.
+  when the one who wrote the artifact disputes it, until the human rules on it.
 - **Rulings**: the human's, on marks and disputed findings.
 - **Retrospective points**: on the project, the feature or the process,
   gathered along the increment and ruled on at the final review.

@@ -1,11 +1,11 @@
 # The moves
 
 A move changes the [state](state.md) of the process, which changes in no
-other way. Between two moves, the authors work: they discuss, write, or
+other way. Between two moves, the human and the agents work: they discuss, write, or
 check.
 
 Taken as given, besides the state: the roles of
-[the process](README.md#authors-and-roles).
+[the process](README.md#roles).
 The **base** of an increment is the last commit before it, so its whole
 change is the diff since the base.
 
@@ -209,11 +209,12 @@ Effect:
 
 ## In a phase
 
-Specification runs in the session with the human. Tests and Implementation
-each run in a phase agent, in a fresh context, from what is committed alone;
-the orchestrator relays its exchanges with the human word for word. So the
-tests come from the specification alone, and what was said but never written
-shows up as a gap.
+Specification runs in the session with the human or, under supervision, in a
+sub-agent. Tests and Implementation each run in a sub-agent, the tester and the
+implementer, in a fresh context, from what is committed alone; the agent of the
+session relays its exchanges with the human word for word. So the tests come
+from the specification alone, and what was said but never written shows up as a
+gap.
 
 ### Reach a gate
 
@@ -257,10 +258,10 @@ Guard:
   at first, then only the fixes.
 
 Input:
-- From the validator or the verifier, an agent in a fresh context: its
+- From the reviewer, an agent in a fresh context: its
   findings, and its rulings on the marks of the tests and of the code. It is
   given the change, the statements to check against, the results of the
-  checks and the marks, without the reasoning of the producer.
+  checks and the marks, without the reasoning of the one who wrote it.
 
 Effect:
 - Each finding is open.
@@ -275,7 +276,7 @@ Guard:
 - A finding is open.
 
 Input:
-- From the producer: a fix, or the reason to dispute it.
+- From the one who wrote the artifact: a fix, or the reason to dispute it.
 
 Effect:
 - The finding is fixed, and the artifact changed; or it is disputed, and a
@@ -357,7 +358,7 @@ Guard:
   join the work of the phase.
 
 Input:
-- From the producer: the addition.
+- From the tester or the implementer: the addition.
 
 Effect:
 - The specification has the addition, with a mark for the next gate of the
@@ -580,7 +581,7 @@ Guard:
 - No patch is open, and no change of the specification is staged.
 
 Input:
-- From the human, or the producer of a specify-future increment:
+- From the human, or the specifier in a specify-future increment:
   `/dev43:open <feature> [<n>]`.
 
 Effect:
@@ -594,7 +595,7 @@ Guard:
 - A patch is open, with no conflict left in the specification.
 
 Input:
-- From the human or the producer: `/dev43:save`.
+- From the human or the specifier: `/dev43:save`.
 
 Effect:
 - The patch holds the edits, and the later ones are adapted to it.
@@ -610,7 +611,7 @@ Guard:
 - A patch is open.
 
 Input:
-- From the human or the producer: `/dev43:close`.
+- From the human or the specifier: `/dev43:close`.
 
 Effect:
 - No patch is open, and the edits are discarded. The specification is as it

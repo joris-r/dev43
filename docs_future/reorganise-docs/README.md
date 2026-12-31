@@ -38,8 +38,8 @@ docs/
 
 ### The process
 
-- `README.md`: what the process is; the roles (human, agent, phase
-  agent, orchestrator, agent check); the interface with the
+- `README.md`: what the process is; the roles, the agents and
+  their two modes; the interface with the
   specification.
 - `state.md`: the state as data, each piece with its meaning, its
   values and where it is kept: the trailers of the last commit, the
@@ -122,9 +122,10 @@ Where the documentation draws away from the skills and the plugin, to
 carry to them later:
 
 - The third step of a phase is Review, formerly Verification.
-- Human and agent are authors; the roles are decider, producer,
-  validator, verifier and orchestrator. A phase agent is an agent
-  producing, an agent check an agent validating or verifying.
+- The roles are specifier, tester, implementer and reviewer, independent of
+  each other. The orchestrator is no role: it is the agent of the session in
+  the supervised mode, as opposed to the direct one. "Phase agent" goes: it
+  is the tester or the implementer.
 - The plan is scope, phases, gates, feature and supervised; the ten
   shapes are typical plans. `Dev43-Shape` is no piece of the state.
 - The phases of the plan are a sequence, not a subset in a fixed order.
