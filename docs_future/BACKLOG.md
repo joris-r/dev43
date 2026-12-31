@@ -28,6 +28,14 @@ Real-world feedback: see the
     spans the domains stays at the top level.
   - The root may be the only domain under the top level, as `common` in
     today's small projects.
+- **Fewer tokens in sub-agents**: each agent check, and each round of it,
+  starts a fresh sub-agent, which reads everything again. Costly on a small
+  increment; useful on a large one, where the contexts are heavy.
+  - Lead: one reviewer for the increment, kept from round to round and
+    from phase to phase; a fresh one when its context is heavy. It stays
+    independent of those who write.
+  - Open: what decides, the size of the increment or of the context; the
+    cost, to measure first.
 - **Agent safety**: secrets in context and commits, commands run, trust
   in added dependencies.
 - **Automated review as a means of coverage**: an agent check that
