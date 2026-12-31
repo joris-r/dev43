@@ -36,6 +36,10 @@ This file has four parts, as each document will:
   an agent or the human judges them.
 - [Advice](#advice): what helps to write, and binds nobody.
 
+A condition of Well-formedness or an obligation has a name, defined once, in
+brackets. Elsewhere it is cited by its path, `/specification/<file>/<name>`,
+or `/specification/<name>` for this file, e.g. `/specification/well-defined`.
+
 The documents, and what their tags mark. Each is there only when needed, but
 `README.md`, `security.md` at the top level and `technical.md` in `common`,
 always there:
@@ -503,14 +507,15 @@ changes.
 
 ### Obligations of a definition
 
-- **Pure:** its rule names no input but its arguments, nor the state.
-- **Total:** it has one value for all values of its arguments, i.e.
+- [pure] Its rule names no input but its arguments, nor the state.
+- [total] It has one value for all values of its arguments, i.e.
   those that meet the invariants of their types. When there may be none,
   its type is `optional`, or an argument takes a narrower type, e.g. a
   `/model/weight`, over 0, for a divisor.
-- **Well-defined:** each part of its rule has a value where it is
-  read. What may have none is read only under the condition that gives
-  it one:
+- [well-defined] Each part of its rule has a value where it is
+  read. The same holds for all that is read elsewhere, e.g. in an invariant, a
+  guard or an effect. What may have none is read only under the condition that
+  gives it one:
   - a division: the divisor is not 0;
   - `prices[zone]`: the map holds `zone`;
   - the first, the last, the greatest of a list or a set: it is not
@@ -525,7 +530,7 @@ changes.
     1. `none` when `notes` is empty;
     2. otherwise, the sum of `notes` / the number of `notes`.
   ```
-- **Well-founded:** each call to itself, directly or through others, is on a
+- [well-founded] Each call to itself, directly or through others, is on a
   strictly smaller argument, for an order in which one cannot go down forever.
   E.g. a parent is smaller than the folders it contains: the folders are
   finite, and an invariant says that none is its own ancestor.
@@ -535,8 +540,8 @@ changes.
     1. 0 when `folder.parent` is `none`;
     2. otherwise, 1 + `depth(folder.parent)`.
   ```
-- An invariant that one of these relies on does not call the definition: each
-  would rest on the other.
+  An invariant that one of these four obligations relies on does not call the
+  definition: each would rest on the other.
 
 ## Advice
 

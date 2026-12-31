@@ -163,25 +163,44 @@ carry to them later:
   no clause; the skill `specification` says the nearest clause, with a mark.
   To carry to `check.py`, which refuses it, to the tests that verify so, and
   to the skill `migrate`, where `Statements:` goes.
-- `[unchecked]`, in `docs/specification/README.md`, lists the rules that
-  `check.py` could check.
+- `/specification/unchecked` lists the rules that `check.py` could check;
+  `operations.md` adds one.
+- An invariant of a type calls no definition that takes or returns a value of
+  that type: a new obligation, for the skills `specification` and `soundness`.
+- A type may use itself, its values being built in a finite number of steps:
+  the skills do not say it.
+- The name of a check or of an obligation is defined once, in brackets, and
+  cited elsewhere by its path, e.g. `/specification/model/references`. The
+  skills and the output of `check.py` keep `[name]`. The skill `soundness` has
+  [well-defined] for what is now [pure], [total] and [well-defined], and
+  lacks [well-founded].
 
 ## Next
 
-Pass 7, how to specify, each document, in three groups, one session each:
+Pass 7, how to specify, each document, in three groups, one session each. The
+first, `model.md`, `operations.md` and `migrations.md`, is done; left are:
 
-1. `model.md`, `operations.md`, `migrations.md`;
-2. `interfaces.md`, `ui.md`, `api.md`, `outbound.md`;
-3. the others; `checks.md` is then left with the features and the tests.
+- `interfaces.md`, `ui.md`, `api.md`, `outbound.md`;
+- the others; `checks.md` is then left with the features and the tests.
 
 - To read: `docs/specification/README.md`, whose four parts are the model to
   follow; the documents of the group, and their sections of `checks.md`. Of
   `docs/process/`, only `engineering.md`: what is said there is not said again.
 - A mark is a notion of the process: the specification language says that the
-  human is asked or told. Left to change: `operations.md`, end of Semantics.
+  human is asked or told.
+- `operations.md` is an example of the four parts. Semantics ends with
+  Obligations, each under its name in the skill `soundness`, then
+  `### What a test establishes`, one item per kind of statement.
+- A name is defined once, in brackets, and cited elsewhere by its path:
+  `/specification/<file>/<name>`, `/specification/<name>` for the README,
+  `/process/engineering/<name>`. A document that adds conditions to a check of
+  the README says "`/specification/<name>` also requires:". So [form] and
+  [documents], which `checks.md` repeats, are not defined again.
 - `interfaces.md` is the former section of the README, moved unchanged: put it
   in four parts, with `[interfaces]`, `[reach]` and the `[documents]` of the
   interfaces. Its table becomes a list.
+- `technical.md` takes a sentence that left `operations.md`: review checks that
+  the operations are atomic, unless a test level covers it.
 - [checks.md](checks.md) is out of `docs/`: a list of all the checks is for the
   work on the script. What is left of it after the documents, i.e. its
   introduction, the features and the tests, goes to the split of `check.py`,

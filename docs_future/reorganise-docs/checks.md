@@ -6,91 +6,21 @@ left goes to the split of `check.py`, in the [backlog](../BACKLOG.md).
 What `check.py` checks, for whoever changes the form or the script. The
 agents do not read this list: each finding says what is wrong, and where.
 The conditions on every document are in
-[README.md](../../docs/specification/README.md#well-formedness); here are those of one document, and
-those of the features and the tests.
+[README.md](../../docs/specification/README.md#well-formedness), those of the
+model, the operations and the migrations in their documents; here are those of
+the other documents, of the features and of the tests.
 
 - `check.py spec` reads `docs/`, then `docs/` with the patches of each
   feature applied one after the other. Its checks are those of the
-  README and all the sections below but the last. After a patch, it reports
-  only what the patch brings.
+  documents and all the sections below but the last. After a patch, it reports
+  only what the patch brings. It also lists each changed operation, with its
+  dependent domains and its refinements: they are the input of the soundness
+  check.
 - `check.py tests` reads the comments of the test files: [Tests](#tests).
 
 A finding starts with the name of its check, e.g. `[paths]`, and makes the
 script fail; a notice does not. A rule of the form that has no line here is
 left to the agents.
-
-## Model and operations
-
-### [model]
-
-- Each type or state has its shape: `State:`, `Fields:`, `Entity:`, `One of:` or
-  `Subset of:`, the last with one type.
-- Each field, variant and type is written as the
-  [grammar](../../docs/specification/model.md#grammar) says.
-- Each invariant has a tag, and a tag is only in `Invariants:` or
-  `Definitions:`.
-- A path used as a type is a section of a `model.md`.
-- A domain has a section with `State:`, or a first section with only the
-  description `Stores nothing.`, any section in `_model/`.
-- The name of a state is unique among its domain and those it depends on.
-- `Part:` is only on a state, and names a part. With several parts, each state
-  has it, and no two states of a domain have the same.
-- Each entity is held in one of the fields of a state, other than as the
-  key of a map.
-
-### [depends]
-
-- Each path under `Refines:` is an operation of a declared domain.
-- An operation cites no interface.
-
-The script also lists each changed operation, with its dependent domains
-and its refinements: they are the input of the soundness check.
-
-### [operations]
-
-The cases:
-
-- Every operation has `Cases:`, a finding of `[form]`.
-- An operation has one unnumbered case, or numbered cases.
-- `Otherwise` is only the last of several cases.
-- A numbered case starts with its guard: on its line, or as its first
-  item, `- When all of:` or `- When any of:`.
-- A guard on the line of its case ends with `:` when items follow, `.`
-  otherwise. No effect or result is on that line.
-- An `unspecified` case has no `Effect:` or `Result:`. There is one only in
-  partial mode: the last `Dev43-Specification` trailer is `partial`.
-
-The parts, when there are several:
-
-- `operations.md` has `Part:` or `Default part:` in its anonymous section. An
-  operation has its own `Part:` only with `Default part:`, and another part than
-  it.
-- An operation names only states of its part, as far as the script can tell.
-  With several items under `Part:`, it names none.
-- A refinement, or an operation run by an effect, is on the part of the
-  operation it is with.
-
-A refinement:
-
-- has the name of the operation it refines;
-- names its inputs, and no other;
-- lists its cases, all, in order, with their tags, and no other;
-- adds no result;
-- has items after `applies, and:`, which is never on an `unspecified` case.
-
-### [migrations]
-
-- `migrations.md` is next to a `model.md`.
-- A migration has `Part:` and `After:`, when needed, then `Earlier:`, then `Cases:`, in
-  the form of `operations.md`.
-- It has no `Inputs:`, `Definitions:`, `Refines:` or `Result:`, and no
-  `unspecified` case.
-- It has `Part:` when its domain has states on several parts.
-- It calls nothing, i.e. has no `name(...)` alone in its backticks, whether
-  or not a definition has this name: a released migration is frozen, and a
-  later definition must not make it fail. It runs no operation.
-- `After:` cites only migrations, with no cycle.
-- In a domain, only one migration, the first, cites none of its own domain.
 
 ## Interfaces
 
