@@ -1,18 +1,16 @@
 # Script checks
 
-Work in progress: pass 7 moves the conditions of each document into it. What is
-left goes to the split of `check.py`, in the [backlog](../BACKLOG.md).
+What `check.py` checks on the features and on the tests, for whoever changes
+the script. The conditions on the documents of a specification are in
+[docs/specification/](../../docs/specification/README.md#well-formedness), under
+Well-formedness of each. This file goes to the split of `check.py`, in the
+[backlog](../BACKLOG.md).
 
-What `check.py` checks, for whoever changes the form or the script. The
-agents do not read this list: each finding says what is wrong, and where.
-The conditions on every document are in
-[README.md](../../docs/specification/README.md#well-formedness), those of the
-model, the operations, the migrations and the interfaces in their documents;
-here are those of the other documents, of the features and of the tests.
+The agents do not read this list: each finding says what is wrong, and where.
 
 - `check.py spec` reads `docs/`, then `docs/` with the patches of each
   feature applied one after the other. Its checks are those of the
-  documents and all the sections below but the last. After a patch, it reports
+  documents and those of the [features](#features). After a patch, it reports
   only what the patch brings. It also lists each changed operation, with its
   dependent domains and its refinements: they are the input of the soundness
   check.
@@ -21,65 +19,6 @@ here are those of the other documents, of the features and of the tests.
 A finding starts with the name of its check, e.g. `[paths]`, and makes the
 script fail; a notice does not. A rule of the form that has no line here is
 left to the agents.
-
-## Other documents
-
-### [form]
-
-- In `_design/`, only `general.md` is read: it has the form of `design.md`.
-
-### [protocols]
-
-- A protocol has `Goal:` and `How:`.
-- A tag is only on an item of `Breaks:`.
-
-### [contents]
-
-- There are no tags.
-- Each text has `Goal:`, and another document cites it.
-
-### [technical]
-
-In each `technical.md`:
-
-- A tag starts with `!`, and is on an item of `Stack:`, `Channels:` or
-  `Conventions:`.
-- That of a domain or of the top level has only `Conventions:`.
-- That of `common` has `Test levels:`, `Test budget:` and `Checks:`, with
-  a `Full:` item, and `Stack:`, in its anonymous section or in every part.
-
-With one part, there is no section for it, unless `Channels:` says how its
-instances exchange messages, and no `Part:` anywhere. With sections of parts:
-
-- The `technical.md` of `common` has `Architecture:` and `Channels:`, and each
-  part has a description and `Instances:`, with one item.
-- Each interface has `Part:`, its one part, but one of `common` that has only
-  its anonymous section.
-
-### [security]
-
-- Each asset and each actor is `<name>: <text>`, its name given once.
-- An item of `Trust:` starts with an actor of its domain or of those it
-  depends on, any at the top level.
-- A threat is a tagged item of `Threats:`, in the section of a boundary.
-- A section with `Exposes:` is a boundary. One without it names a boundary
-  of a domain its own depends on, any at the top level.
-- A threat has `Mitigated:`, with a path, `Accepted:`, or both in this
-  order.
-- A nested path cites a statement or a section, never a threat.
-
-### [performance]
-
-- `performance.md` is only at the top level.
-- Each limit of `Response times:` has a tag, and nothing else has one.
-- A path in a limit or under `Load:` is of a page of `ui.md` or a call of
-  `api.md`, and in one limit only.
-
-### [scenarios]
-
-- There are no tags.
-- A scenario has `Steps:`, a numbered list.
-- A path under `Plays:` is a threat with `Mitigated:`, its tag without `!`.
 
 ## Features
 
@@ -94,7 +33,7 @@ instances exchange messages, and no `Part:` anywhere. With sections of parts:
 
 - Each patch of a feature applies to `docs/` with the patches before it.
 
-The checks of the sections above also run after each patch, but for three
+The checks of the documents also run after each patch, but for three
 that read only `docs/` as it is: the citation of `docs_future/`, a document
 both a file and a folder, and [reach].
 

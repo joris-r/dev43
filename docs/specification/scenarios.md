@@ -8,14 +8,11 @@ A scenario adds no rule: what it shows follows from the model, the
 operations and the interfaces. A thing shown that no statement gives is a
 missing statement, added to its document.
 
-The [grammar](#grammar) gives the form, the [semantics](#semantics) what a
-scenario claims and what it leaves unsaid.
+## Syntax
 
-## Skeleton
+### Skeleton
 
 ```
-# <domain>: scenarios
-
 ## <Scenario>
 
 Plays:
@@ -29,17 +26,12 @@ Steps:
    back.>
 ```
 
-## Sections
+- One section per scenario, named after it. The anonymous section is empty.
+- `Plays:` is in an abuse scenario only: the threats it plays.
+- `Start:` has one fact per item. Without it, any moment suits.
+- There are no tags: neither the scenario nor its steps.
 
-- One section per scenario, named after it.
-- `Plays:` comes first in an abuse scenario only: the paths of the
-  threats it plays, one per item.
-- Then `Start:`, the starting moment, one fact per item; without it, any
-  moment suits.
-- Then `Steps:`, a numbered list.
-- No tags: neither the scenario nor its steps.
-
-## Start
+### Start
 
 `Start:` holds one moment, with two kinds of facts:
 
@@ -48,10 +40,9 @@ Steps:
 - the page someone has open, as it is when just shown: `Ben is on the grid
   of tomorrow.` Without it, no page is open.
 
-What depends on an order is in `Steps:`, e.g. a page opened before a change
-it does not show.
+It also says what sets each actor apart, when it matters: `Ana is signed in.`
 
-## Steps
+### Steps
 
 - A step is an action through an interface, or what the actor then
   gets back, or both:
@@ -61,21 +52,100 @@ it does not show.
     `outbound.md`, e.g. the email the user receives.
 - Each action says who does it: a first name when several people act,
   "the user" when there is one. Something outside the software may act
-  too: `The nightly job runs.` `Start:` says what sets each apart, when it
-  matters: `Ana is signed in.`
-- In plain words; an exact value only when it is the point of the
-  step.
+  too: `The nightly job runs.`
 
-## Abuse scenarios
+### Grammar
 
-- The attacker is an actor of `security.md`, given in `Start:` by the name
-  it has there: `Mallory, Staff, is signed in.` Each threat under `Plays:`
-  is about this actor.
-- Its steps are requests across the boundary of the threat, beyond
-  what the UI offers when the attack needs it, e.g. a forged request.
-- It ends on what stops the attack, then on the asset left intact, when
-  that can be seen.
-- A threat with only `Accepted:` has no scenario: nothing stops it.
+The notation is the one of [README.md](README.md#grammar), as is `tag`. In
+`_scenarios/`, each section is a file, its title in place of the heading.
+
+```
+document    ::= { scenario }
+scenario    ::= "## " <name> [ plays ] [ start ] steps
+
+plays       ::= "Plays:"       "- " threat-path { "- " threat-path }
+start       ::= "Start:"       { "- " <a fact> "." }
+steps       ::= "Steps:"       step { step }
+step        ::= number ". " ( <action> [ ": " <what comes back> ]
+                            | <what comes back> ) "."
+
+threat-path ::= [ "/" <domain> ] "/security/" <boundary> "/" tag
+```
+
+## Well-formedness
+
+The conditions on every document are in
+[README.md](README.md#well-formedness); here are those of the scenarios.
+
+### [scenarios]
+
+- There are no tags.
+- A scenario has `Steps:`, a numbered list.
+- A path under `Plays:` is a threat with `Mitigated:`, its tag without `!`:
+  nothing stops one that has only `Accepted:`.
+
+## Semantics
+
+### One possible run
+
+From `Start:`, with these actions, in this order and nothing else, the
+actors get what the steps say.
+
+- **Complete:** a step is over once all it causes is done: the answers of
+  its runs, their follow-ups, its sends.
+- **Time:** it moves only as much as a step says, e.g. `Within a minute,
+  Ben's grid shows Atlas free.` Until then, nothing timed occurs, neither
+  an `every <duration>` of `ui.md` nor a cron job.
+- **Outside:** it answers as expected, unless a step says otherwise.
+
+### At least
+
+- A step says at least what comes back. What it leaves out is not checked;
+  an absence that matters is said: `Atlas shows "Booked", without its
+  title.`
+- `Start:` says at least what holds. What it leaves out is free, since it
+  changes no step; what could change one is said, e.g. `No user.`
+
+### What an abuse scenario claims
+
+It plays one attempt, and shows that the mitigation stops this one. That
+none succeeds is the promise of
+[the ruling](security.md#what-a-ruling-promises), checked by reasoning.
+What `Accepted:` leaves is not played.
+
+### Obligations
+
+- [scenario-start] Operations can reach the state of `Start:` from the initial
+  state, so it meets the invariants; each open page can show it. What it
+  leaves out changes no step. What depends on an order is in `Steps:`, e.g. a
+  page opened before a change it does not show.
+- [scenario-walk] Each action is available at its step, and each thing got
+  back is what the operations and the interfaces give. An attacker may also
+  send a request across a boundary of `security.md` that the UI does not
+  offer, e.g. a forged one.
+- [scenario-attack] The attacker is an actor of each threat played, and its
+  requests cross the boundary of that threat. What stops the attack is a
+  statement that its `Mitigated:` cites.
+- `/specification/placement` also requires: a scenario is at the top level, or
+  in a domain when it uses only the interfaces of that domain and of the
+  domains it depends on.
+
+### What a test establishes
+
+- A scenario: one end-to-end test, citing its section, e.g.
+  `/scenarios/first-booking`, does its actions in order and checks what each
+  step says comes back. It also covers the threats under `Plays:`.
+
+## Advice
+
+- The journeys worth trying: the main paths of a user, and an abuse scenario
+  for each threat worth playing end to end. Each statement has its own test:
+  no scenario per operation.
+- The steps are in plain words, with an exact value only when it is the point
+  of the step.
+- In an abuse scenario, `Start:` gives the attacker by the name it has in
+  `security.md`: `Mallory, Staff, is signed in.` It ends on what stops the
+  attack, then on the asset left intact, when that can be seen.
 
 A web application where associations share a schedule, with the
 threats of `security.md`:
@@ -109,85 +179,3 @@ Steps:
 1. Eve calls the schedule of Riverside with random session ids.
 2. Each call answers the sign-in page.
 ```
-
-## Grammar
-
-The notation is the one of [README.md](README.md#grammar). In
-`_scenarios/`, each section is a file, its title in place of the heading.
-
-```
-document    ::= { scenario }
-scenario    ::= "## " <name> [ plays ] [ start ] steps
-
-plays       ::= "Plays:"       "- " threat-path { "- " threat-path }
-start       ::= "Start:"       { "- " <a fact> "." }
-steps       ::= "Steps:"       step { step }
-step        ::= <n> ". " ( <action> [ ": " <what comes back> ]
-                         | <what comes back> ) "."
-
-threat-path ::= [ "/" <domain> ] "/security/" <boundary> "/" <tag>
-```
-
-- A `threat-path` is one of a threat tagged without `!`, which has
-  `Mitigated:`.
-
-## Semantics
-
-### One possible run
-
-From `Start:`, with these actions, in this order and nothing else, the
-actors get what the steps say.
-
-- **Complete:** a step is over once all it causes is done: the answers of
-  its runs, their follow-ups, its sends.
-- **Time:** it moves only as much as a step says, e.g. `Within a minute,
-  Ben's grid shows Atlas free.` Until then, nothing timed occurs, neither
-  an `every <duration>` of `ui.md` nor a cron job.
-- **Outside:** it answers as expected, unless a step says otherwise.
-
-### At least
-
-- A step says at least what comes back. What it leaves out is not checked;
-  an absence that matters is said: `Atlas shows "Booked", without its
-  title.`
-- `Start:` says at least what holds. What it leaves out is free, since it
-  changes no step; what could change one is said, e.g. `No user.`
-
-### What an abuse scenario claims
-
-It plays one attempt, and shows that the mitigation stops this one. That
-none succeeds is the promise of
-[the ruling](security.md#what-a-ruling-promises), checked by reasoning.
-What `Accepted:` leaves is not played.
-
-### Obligations
-
-- **Start:** the state can be reached by operations from the initial state,
-  so it meets the invariants; each open page can show it.
-- **Walk:** each action is available at its step, and each thing got back
-  is what the operations and the interfaces give, whatever `Start:` leaves
-  free.
-- **Attack:** the attacker is an actor of the threat, and its requests
-  cross the boundary of the threat.
-
-## What it holds
-
-By the silver rule, the journeys worth trying: the main paths of a user,
-and an abuse scenario for each threat worth playing end to end. Each
-statement has its own test: no scenario per operation.
-
-## Where it lives
-
-- At the top level, or in a domain when it uses only the interfaces of
-  that domain and of the domains it depends on.
-- A large one may be a folder, `_scenarios/`, as
-  [a folder of one kind](README.md#folders-of-one-kind) says: one
-  scenario per file, `/scenarios/checkout` for
-  `_scenarios/checkout.md`.
-
-## Coverage
-
-- Each scenario is covered by one end-to-end test, citing its path,
-  e.g. `/scenarios/first-booking`.
-- A threat under `Plays:` of a scenario is covered by the test
-  of that scenario.

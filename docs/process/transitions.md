@@ -29,7 +29,7 @@ out:
 - Only the word `next` of the human passes a gate or approves a plan. Any
   other answer is discussion, and the state stays the same.
 - Under supervision, the orchestrator gives the inputs of the human and
-  receives the outputs, with [two limits](#supervised-runs).
+  receives the outputs, with [three limits](#supervised-runs).
 - Every commit writes the state in its trailers, and its decisions in its
   body: what was decided and why. None is made while a patch is open.
 - History only grows: a commit is never amended, squashed or rebased. What
@@ -485,13 +485,16 @@ Effect:
 ## Supervised runs
 
 A supervised run carries out the outline of a feature, one increment after
-another. The orchestrator stands for the human in every move, with two
+another. The orchestrator stands for the human in every move, with three
 limits:
 
 - to change a decision the human approved, it stops and waits for them;
-- only the human abandons an increment, or stops the run.
+- only the human abandons an increment, or stops the run;
+- only the human trusts an actor with an asset: until then, the orchestrator
+  rules on a threat for the pair, and suggests the trust among the points for
+  the human.
 
-It stops for nothing else: the human is not focused on a long run, and an
+It stops only for the first: the human is not focused on a long run, and an
 approval given in passing protects nothing.
 
 Each of its rulings that the human would care about goes, in one line, under

@@ -177,47 +177,24 @@ carry to them later:
 - What a test establishes for the interfaces goes further than the skill
   `tests`: the answers, refusals and `Format:` of `api.md`, the requests,
   answers and `cached` of `outbound.md`, and a default tested once in all three.
+- The skill `implementation` has [protocols] for what is now [protocol-code],
+  the name being the one of a script check. The skill `soundness` has
+  [contents] for what is now [text-cited], [text-truth] and [text-values].
+- The operations are atomic as `technical.md` says: a check of the code, for
+  the skill `implementation`.
 
 ## Next
 
-Pass 7, how to specify, each document, in three groups, one session each. The
-first two are done: `model.md`, `operations.md` and `migrations.md`; then
-`interfaces.md`, `ui.md`, `api.md` and `outbound.md`. Left are the others:
-`protocols.md`, `contents.md`, `design.md`, `scenarios.md`, `technical.md`,
-`security.md` and `performance.md`. `checks.md` is then left with the features
-and the tests.
+Pass 7 is done: each document of the specification language is in four parts.
+Left is pass 8, prune: what is said twice in `docs/`.
 
-- To read: `docs/specification/README.md`, whose four parts are the model to
-  follow; the documents of the group, and their sections of `checks.md`. Of
-  `docs/process/`, only `engineering.md`: what is said there is not said again.
-- A mark is a notion of the process: the specification language says that the
-  human is asked or told.
-- `operations.md` is an example of the four parts. Semantics ends with
-  Obligations, each under its name in the skill `soundness`, then
-  `### What a test establishes`, one item per kind of statement.
+- To read: `docs/specification/` first, then `docs/process/` against it.
 - A name is defined once, in brackets, and cited elsewhere by its path:
   `/specification/<file>/<name>`, `/specification/<name>` for the README,
-  `/process/engineering/<name>`. A document that adds conditions to a check of
-  the README says "`/specification/<name>` also requires:". So [form] and
-  [documents], which `checks.md` repeats, are not defined again.
-- `part-path` stays in the grammar of `technical.md`: `interfaces.md` and
-  `operations.md` use it. Its tables become lists.
-- `ui.md` links to `technical.md#channels`, and `technical.md` to
-  `ui.md#an-answer-that-comes-with-another`.
-- `technical.md` takes a sentence that left `operations.md`: review checks that
-  the operations are atomic, unless a test level covers it.
-- [checks.md](checks.md) is out of `docs/`: a list of all the checks is for the
-  work on the script. What is left of it after the documents, i.e. its
-  introduction, the features and the tests, goes to the split of `check.py`,
-  in the [backlog](../BACKLOG.md).
-
-The semantics of each document take what `engineering.md` leaves out, as it
-depends on the specification language:
-
-- what a test establishes for each kind of statement: skill `tests`,
-  Production;
-- what [soundness] establishes: skill `soundness`;
-- the checks of the code: [protocols], [texts], [look], and the part of
-  [technical] on `!` rules: skill `implementation`, Verification;
-- `Test levels:`, `Test budget:`, `Test rules:` and `Checks:`, in
-  `technical.md`.
+  `/process/engineering/<name>`.
+- The documents say what an agent checks in the code under
+  `### What is checked in the code`, at the end of their semantics; `design.md`
+  and `contents.md` also say there what the human judges, and the lists they
+  get, which the process may take.
+- [checks.md](checks.md) keeps the checks of the features and of the tests, for
+  the split of `check.py`, in the [backlog](../BACKLOG.md).
