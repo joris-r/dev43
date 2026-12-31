@@ -8,7 +8,7 @@ Its goal is that the needs of the user are correctly identified, and fulfilled
 by the software. Speed of production comes after, and the freedom of the
 agents is limited on purpose.
 
-## The two rules
+## Who decides
 
 - **The golden rule**: humans make every decision that matters, by its
   importance or its impact.

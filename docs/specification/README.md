@@ -557,7 +557,7 @@ documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
 
 ### What silence means
 
-By the [two rules](../README.md#the-two-rules), a choice is
+By the [two rules](../README.md#who-decides), a choice is
 written when it matters: a competent author could have chosen otherwise,
 and the human would care. What does not matter is left open, unless the
 specification would not be closed without it.
