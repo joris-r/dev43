@@ -35,7 +35,7 @@ drawn from this document, not the reverse.
 
 ```
 Part:
-- /common/technical/<part>
+- <path of the part>
 
 Default inputs:
 - `<input>`: <what every call or run gives it, e.g. the board of the
@@ -256,9 +256,9 @@ Calls and runs:
 
 Place: one `ui.md` per domain, or one at the top level, as the project
 chooses; with several interfaces, one document each, e.g. `ui-admin.md`.
-What holds for the UI of every domain is in the anonymous section of
-`common/ui.md`. A component held by several domains is in a domain they
-depend on: the one whose data it shows, `common` when it shows none, or one
+What holds for the UI of every domain is in the anonymous section of the
+`ui.md` of the root. A component held by several domains is in a domain they
+depend on: the one whose data it shows, the root when it shows none, or one
 of its own, e.g. `/widgets`. The
 top-level `ui.md` has only the components that its own sections alone
 hold. The `README.md` of `_ui/` lists the pages, under each its dialogs,

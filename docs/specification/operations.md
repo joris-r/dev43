@@ -113,7 +113,7 @@ Refines:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
@@ -523,7 +523,7 @@ obligation it cannot decide.
 
   Inputs:
   - `session: optional /accounts/model/session`
-  - `now: /time/model/instant`
+  - `now: /common/model/instant`
   - `item: /boards/model/item`
   - `title: /boards/model/title`
 

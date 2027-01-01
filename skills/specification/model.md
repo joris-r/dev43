@@ -16,7 +16,7 @@ one part has of another's data is a copy, already old.
 ## <Domain>
 
 Part:
-- /common/technical/<part>
+- <path of the part>
 
 State:
 - `<field>: <type>`, <meaning>.

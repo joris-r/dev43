@@ -21,7 +21,7 @@ or an attacker may stand between them.
 
 ## Form
 
-That of `common`, for the whole software:
+That of the root, for the whole software:
 
 ```
 Stack:
@@ -69,7 +69,8 @@ Conventions:
 - <A code rule of this part.>
 ```
 
-That of another domain, or of the top level, only when needed:
+That of another domain, or of the top level when there are domains, only when
+needed:
 
 ```
 Conventions:
@@ -83,7 +84,7 @@ Conventions:
   storage, an outside service that receives data, it is added here once the
   human approves it.
 - `Stack:`, `Test levels:`, `Test budget:` and `Checks:`, with its
-  `Full` item, always, in `common`; `Stack:` may be in every part
+  `Full` item, always, in the root; `Stack:` may be in every part
   instead. The rest when the human cares.
 - With several parts, `Architecture:`, `Channels:`, and one section per part,
   with its description and `Instances:`, one item. With one part, no section
@@ -116,7 +117,7 @@ Conventions:
   `performance.md`, a level observes the response times, on data seeded to
   its sizes.
 - Each suite has a budget from its first test, raised only by the human.
-- That of `common` cites no other domain: a convention that does goes to the
+- That of the root cites no other domain: a convention that does goes to the
   `technical.md` of that domain, or of the top level when it cites several.
 
 ## Advice

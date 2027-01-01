@@ -49,8 +49,8 @@ A room held by a user for a slot.
 Entity:
 - `room: /bookings/model/room`
 - `user: /accounts/model/user`
-- `start: /time/model/instant`
-- `end: /time/model/instant`
+- `start: /common/model/instant`
+- `end: /common/model/instant`
 - `title: /bookings/model/title`
 - `email_failed: boolean`, whether the send of its confirmation email failed.
 
@@ -58,14 +58,14 @@ Invariants:
 - [slot] `valid-slot(start, end)`.
 
 Definitions:
-- [valid-slot] `valid-slot(start: /time/model/instant, end: /time/model/instant): boolean`:
+- [valid-slot] `valid-slot(start: /common/model/instant, end: /common/model/instant): boolean`:
   all of:
   - `start` is before `end`;
   - both fall on a quarter hour;
   - `date-of(start)` is `date-of(end)`, and both are from 08:00 to
     20:00;
   - `end` is at most 4 hours after `start`.
-- [overlap] `overlap(start: /time/model/instant, end: /time/model/instant, other-start: /time/model/instant, other-end: /time/model/instant): boolean`:
+- [overlap] `overlap(start: /common/model/instant, end: /common/model/instant, other-start: /common/model/instant, other-end: /common/model/instant): boolean`:
   `start` is before `other-end`, and `other-start` before `end`.
 
 ## Title
@@ -87,5 +87,5 @@ A slot of a room booked by another user, without who or why.
 
 Fields:
 - `room: /bookings/model/room`
-- `start: /time/model/instant`
-- `end: /time/model/instant`
+- `start: /common/model/instant`
+- `end: /common/model/instant`

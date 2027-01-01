@@ -84,10 +84,10 @@ Entity:
 - `token: string`, 64 hexadecimal characters from 32 random bytes;
   the secret the browser holds.
 - `user: /accounts/model/user`
-- `created_at: /time/model/instant`
+- `created_at: /common/model/instant`
 
 Definitions:
-- [expired] `expired(session: /accounts/model/session, t: /time/model/instant): boolean`:
+- [expired] `expired(session: /accounts/model/session, t: /common/model/instant): boolean`:
   `t` is 7 days or more after `session.created_at`.
-- [signed-in] `signed-in(session: optional /accounts/model/session, t: /time/model/instant): boolean`:
+- [signed-in] `signed-in(session: optional /accounts/model/session, t: /common/model/instant): boolean`:
   `session` is not none, and not `expired(session, t)`.

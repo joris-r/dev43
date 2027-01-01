@@ -13,7 +13,7 @@ Inputs:
 - `email: /accounts/model/email`
 - `name: /accounts/model/name`
 - `password: /accounts/model/password`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 1. [outside] When not `office-email(email)`.
@@ -32,7 +32,7 @@ Cases:
 Inputs:
 - `email: /accounts/model/email`
 - `password: string`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Definitions:
 - [known] `known(email: /accounts/model/email, password: string, users: set of /accounts/model/user): boolean`:
@@ -50,7 +50,7 @@ Cases:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 1. [unauthenticated] When not `signed-in(session, now)`.
@@ -63,7 +63,7 @@ Cases:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 1. [unauthenticated] When not `signed-in(session, now)`.
@@ -74,7 +74,7 @@ Cases:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 1. [unauthenticated] When not `signed-in(session, now)`.
@@ -84,7 +84,7 @@ Cases:
 ## Clean up
 
 Inputs:
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 - [cleaned] Effect: every session `<session>` such that

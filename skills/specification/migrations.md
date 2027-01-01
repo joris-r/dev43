@@ -15,7 +15,7 @@ break needs one: the specification is open without it.
 ## <Change>
 
 Part:
-- /common/technical/<part>
+- <path of the part>
 
 After:
 - <path of a migration>

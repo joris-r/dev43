@@ -22,11 +22,11 @@ Cases:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
-- `date: /time/model/date`
+- `now: /common/model/instant`
+- `date: /common/model/date`
 
 Definitions:
-- [of-day] `of-day(bookings: set of /bookings/model/booking, date: /time/model/date): set of /bookings/model/booking`:
+- [of-day] `of-day(bookings: set of /bookings/model/booking, date: /common/model/date): set of /bookings/model/booking`:
   each `<booking>` of `bookings` such that `date-of(<booking>.start)`
   is `date`.
 
@@ -45,10 +45,10 @@ Cases:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 - `room: /bookings/model/room`
-- `start: /time/model/instant`
-- `end: /time/model/instant`
+- `start: /common/model/instant`
+- `end: /common/model/instant`
 - `title: /bookings/model/title`
 
 Cases:
@@ -81,7 +81,7 @@ Cases:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 - `booking: /bookings/model/booking`
 
 Cases:
@@ -99,7 +99,7 @@ Refines:
 
 Inputs:
 - `session: optional /accounts/model/session`
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 1. [unauthenticated] /accounts/operations/delete-account/unauthenticated applies.
@@ -113,7 +113,7 @@ Refines:
 - /accounts/operations/clean-up
 
 Inputs:
-- `now: /time/model/instant`
+- `now: /common/model/instant`
 
 Cases:
 - [cleaned] /accounts/operations/clean-up/cleaned applies, and:

@@ -15,11 +15,9 @@ Non-goals:
 - No accounts, sharing or remote access.
 - No custom columns.
 
-Depends on:
-- [/common](common/README.md): how the software is built and tested.
-
 Documents:
 - [security.md](security.md): what is defended, from whom.
+- [technical.md](technical.md): stack and architecture.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.
@@ -28,19 +26,10 @@ Documents:
 - [scenarios.md](scenarios.md): typical use.
 ````
 
-## `common/README.md`
+## `technical.md`
 
 ````markdown
-# Common: index
-
-Documents:
-- [technical.md](technical.md): stack and architecture.
-````
-
-## `common/technical.md`
-
-````markdown
-# Common: technical
+# Kanban: technical
 
 Architecture:
 - A local server and a single web page, which calls it over HTTP and
@@ -107,7 +96,7 @@ Threats:
 - [foreign-page] A foreign page reads or changes the cards.
   - Mitigated: the server listens on the loopback alone, and refuses
     a foreign `Host` or `Origin`.
-    - /common/technical/server/loopback
+    - /technical/server/loopback
     - /api/general/origin
 - [!local-request] A local program reads or changes the cards through
   the HTTP interface.
@@ -133,7 +122,7 @@ Threats:
 Everything the application stores.
 
 Part:
-- /common/technical/server
+- /technical/server
 
 State:
 - `cards: set of /model/card`, all the cards.
@@ -180,7 +169,7 @@ Definitions:
 # Kanban: operations
 
 Part:
-- /common/technical/server
+- /technical/server
 
 Initial state:
 - [empty] The board holds no card.
@@ -266,7 +255,7 @@ Cases:
 # Kanban: api
 
 Part:
-- /common/technical/server
+- /technical/server
 
 Format:
 - JSON in and out; a card reads `{"id": 1, "title": "write tests",
@@ -339,7 +328,7 @@ Answers:
 # Kanban: ui
 
 Part:
-- /common/technical/page
+- /technical/page
 
 ## Page Board
 

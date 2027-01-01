@@ -98,8 +98,9 @@ prints nothing. It is also a plugin point for the retrospective (see
 
 ### Documents
 
-A document exists only when needed; `technical.md` in `common` and
-`security.md` at the top level always. Before writing in a document, read
+A document exists only when needed; `technical.md` in the root (see
+`dev43:core`, How to read specification) and `security.md` at the top level
+always. Before writing in a document, read
 its file, next to this skill:
 
 - [model.md](model.md): the data, what is always true of it;
@@ -129,11 +130,23 @@ Where a statement goes:
   what is answered or shown: an interface. What a test can observe at a
   reasonable cost is in the document of its interface, never in
   `technical.md` nor the design. What no test observes: `technical.md`.
-- What concerns one domain: in that domain. What spans domains: the top
-  level. What every domain shares and that names nothing of one of them,
-  e.g. how the software is built, shared types, how every dialog closes:
-  the domain `common`. What only some domains use: a domain of its own,
-  which they depend on.
+- Without a domain, everything is at the top level: a small project starts
+  so. With domains:
+  - what concerns one domain: in that domain;
+  - what spans domains: the top level;
+  - what every domain shares and that names nothing of another than the
+    root, e.g. how the software is built, shared types, how every dialog
+    closes: the root;
+  - what only some domains use: a domain of its own, which they depend on.
+- A new domain is a deliberate choice: agree with the human, in Exploration,
+  on how the project is organised, i.e. its domains, what each holds, and
+  which one is the root. A domain that would hold only `technical.md` is
+  rarely worth it.
+- With the first domain, the top level is no longer the root: `technical.md`
+  moves to the new root, with what the domains share. The paths change
+  wherever they are cited, the tests and the patches of `docs_future/`
+  included. The rest may stay at the top level. The defaults of the
+  interfaces of the root then hold for every domain.
 - A domain cites only itself and the domains it declares under
   `Depends on:`, with no cycle, never the top level.
 
@@ -141,8 +154,8 @@ Where a statement goes:
 in this order. The first two always at the top level, in a domain only
 when needed. A domain or a document is one item, linked, then its role:
 `- [/time](../time/README.md): instants and dates.` The top level
-depends on every domain. Every domain lists `common`, which depends on
-none.
+depends on every domain. With domains, exactly one lists no domain, the
+root, and every other lists it.
 
 - The description says who the software is for and which need it meets. A
   rule it sums up is stated in its document.
@@ -239,7 +252,7 @@ state, a change of it or a computed input belongs to an operation.
   `Default answers:` in `api.md`; `Default failure:` and
   `Default delivery:` in `outbound.md`. One that differs gives its own line
   under the clause without `Default`, or its own source for an input, which
-  replaces it. What all the domains share goes to that of `common`, and is
+  replaces it. What all the domains share goes to that of the root, and is
   not repeated, but for `Default inputs:`: each document gives its own, since
   the source of an input depends on the part.
 - It runs a refinement by the path of the operation it refines.
@@ -250,7 +263,7 @@ state, a change of it or a computed input belongs to an operation.
   after the kind: `api-public.md` and `api-worker.md`, titled
   `# <domain>: api-worker`.
 - With several parts (see [technical.md](technical.md)), each document of an
-  interface has `Part:`, its one part, but one of `common` that holds only
+  interface has `Part:`, its one part, but one of the root that holds only
   defaults. With one, none has. Then:
   - it runs only operations of its part. To use another part, it calls the
     `api.md` of that part, `calls /api/book` in `ui.md`, `Calls /api/book`

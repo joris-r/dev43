@@ -411,13 +411,15 @@ decides it, from any phase, under supervision too. Then:
 
 Documents live in:
 
-- `docs/` the top-level domain: the software as a whole
-  - it depends on every other domain, and none depends on it
+- `docs/` the top level: the software as a whole
+  - it may hold every document, without any domain
+  - it depends on every domain, and none depends on it
 - `docs/<domain>/` specific domains
   - can depend on other domains
-- `docs/common/`, always there, what every domain shares, e.g. how the
-  software is built
-  - every domain and the top level depend on it, and it depends on none
+- the root, what everything else may cite, e.g. how the software is built:
+  - without a domain, the top level
+  - with domains, the one that depends on no other, whatever its name, e.g.
+    `docs/common/`; every other domain depends on it
 - `docs_future/<feature>` specification of future features
   - as patch files, to be opened into `docs/`
 
@@ -457,7 +459,7 @@ Functional documents:
 Non-functional documents:
 
 - `technical.md` xor `_technical/*.md`
-  - in `common`, how the software is built and tested, its parts and what
+  - in the root, how the software is built and tested, its parts and what
     passes between them
   - elsewhere, the conventions of the domain
 - `security.md` xor `_security/*.md`
@@ -550,13 +552,13 @@ written in, inside an event also: `./title` is an element of the page.
   level: do not propose one, mark it as missing, or prepare the code for it.
   Only the human lifts one.
 - The anonymous section holds for the whole document. That of an interface of
-  `common` holds also for the document of the same name in every domain and
-  at the top level, `common/ui.md` for each `ui.md`, but for its `Part:` and
-  `Default inputs:`: read it with them.
+  the root holds also for the document of the same name in every domain and
+  at the top level, e.g. `common/ui.md` for each `ui.md`, but for its `Part:`
+  and `Default inputs:`: read it with them.
 - A clause named `Default ...:`, in the anonymous section of a document,
   holds for each run, call or send that does not say otherwise, and
   `Default part:`, for each operation without its own `Part:`. The closest
-  applies: of the run, the call or the send, of its document, of `common`.
+  applies: of the run, the call or the send, of its document, of the root.
   The others, `Rules:`, `Format:`, `Invalid:`, always hold, with what the
   section adds.
 - A sentence in plain words, in place of a usual wording of its clause, holds
@@ -578,8 +580,8 @@ written in, inside an event also: `./title` is an element of the page.
 
 Software may be in several parts: named places, each with its own data,
 that work together only by messages, e.g. a server, a browser, a tab. The
-sections of `common/technical.md` name them; without any, the software is
-one part, and no document has `Part:`.
+sections of the `technical.md` of the root name them; without any, the
+software is one part, and no document has `Part:`.
 
 - A part names one place or many, its instances, e.g. `one per browser`.
   Each instance has its own data, and knows of the others only what a
@@ -748,7 +750,7 @@ format are free.
 - `Format:` says how the values are read from the calls and written in the
   answers.
 - `Invalid:` refuses a call before any fetch or operation: the first
-  condition that holds gives the answer, those of `common`, those of the
+  condition that holds gives the answer, those of the root, those of the
   anonymous section,
   e.g. an input not of its type, then those of the call.
 - `Failure:` answers a call whose fetch fails; `Default failure:`, one
@@ -829,12 +831,12 @@ written for, once, before any operation.
 - What it says binds the code everywhere. What it does not say is free when
   easy to undo; costly to undo, e.g. a new service or storage, it goes to
   the human.
-- That of `common` is for the whole software, and every domain may cite it.
+- That of the root is for the whole software, and every domain may cite it.
   Each of its sections is a part (see The parts): the data it carries, and
   `Instances:`, how many places it names. `Channels:` says over what the
   parts talk, and what may happen to a message there.
-- That of a domain, or of the top level, adds `Conventions:` that hold there
-  alone.
+- Any other, of a domain or of the top level, adds `Conventions:` that hold
+  there alone.
 - `Test levels:`, from the cheapest, `Test budget:` and `Test rules:`
   constrain the tests; a suite over its budget is a failure;
   `Checks:` gives the commands to run.
@@ -966,7 +968,7 @@ prose (Behavior-Driven Development).
 The produced software is verified by test suites, with requirements
 traced to tests (V-model, DO-178C, EN 50128). The process only requires
 downward traceability to at least one test. The project defines its
-actual test policy in `docs/common/technical.md`. Tests come before code
+actual test policy in the `technical.md` of the root. Tests come before code
 (Test-Driven Development).
 
 Apply the good practices of these methods when they are relevant.

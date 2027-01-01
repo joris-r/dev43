@@ -37,12 +37,12 @@ On existing code (`Dev43-Specification: partial`), the stack and
 conventions already exist: read them from the project and propose
 them, rather than comparing options. Raise only what the code cannot
 tell (e.g. a convention it breaks often). The scope is
-`docs/common/technical.md` alone, with no feature; a change to the stack
+the `technical.md` of the root alone, with no feature; a change to the stack
 or conventions is a later increment.
 
 ## Production
 
-- When `docs/common/technical.md` is empty, the change writes it in
+- When the `technical.md` of the root is empty, the change writes it in
   full: the stack, the parts and their channels when there are several, the
   conventions, and
   the tests: their levels, a budget per suite, and the Full check, with
@@ -51,7 +51,8 @@ or conventions is a later increment.
   On existing code, it describes them as they are.
 - Write `docs/README.md`: the description and the non-goals, i.e. what the
   software is for, for whom, its security context, and what it is not
-  for; `/common` under `Depends on:`; the documents.
+  for; the documents. A new project has no domain: its root is the top
+  level.
 - Leave `docs/security.md` empty. On existing code, "write the threat
   model" waits in the backlog.
 - Add to `docs_future/BACKLOG.md` the entry `- Write performance.md:

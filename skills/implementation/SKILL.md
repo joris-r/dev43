@@ -19,7 +19,7 @@ the return committed, the return wins.
 2. Find the fragile areas, the divergences between code and
    specification, and the technical choices the change needs
    (libraries, algorithms, interfaces). A choice the human would care
-   about (golden rule) is a change of `docs/common/technical.md` (see
+   about (golden rule) is a change of the `technical.md` of the root (see
    `dev43:core`, Late points); settle the others yourself.
 
 ## Amendment
@@ -47,7 +47,7 @@ Work without interrupting until all tests pass, except disputed ones.
   lists the test files citing a path the increment adds or changes,
   or one using it, where `<base>` is the last commit before the
   increment. Run them with the `Impacted:` command of
-  `docs/common/technical.md`, or with the test runner when it has none. The
+  the `technical.md` of the root, or with the test runner when it has none. The
   Full check runs once, before the hand-over.
 - Never modify a test written in a Tests phase. If one seems wrong,
   leave it, mark it, explain why in your hand-over, and continue: it
@@ -69,7 +69,7 @@ Work without interrupting until all tests pass, except disputed ones.
   return to Specification.
 - In the first increment, also set up the repository (a `.gitignore`
   that keeps out secrets and build output, lock files) and, if any, CI,
-  as `docs/common/technical.md` says.
+  as the `technical.md` of the root says.
 - Cite a path in code only where it explains something the reader
   would not otherwise see.
 
@@ -87,11 +87,11 @@ goes into the wip commit.
 In this order, fixing what fails before the next, disputed tests
 excepted:
 
-1. The run: the Full check of `docs/common/technical.md` passes, except
+1. The run: the Full check of the `technical.md` of the root passes, except
    disputed tests.
    - [budget] Each suite runs within its `Test budget:` of
-     `docs/common/technical.md`. A suite over it is made faster, or a raise of
-     its budget is proposed to the human, marked.
+     the `technical.md` of the root. A suite over it is made faster, or a
+     raise of its budget is proposed to the human, marked.
 2. The tests: those written in a Tests phase are unchanged since the
    last Tests commit (`git diff <that commit>` on them shows nothing
    but marks). In an increment without a Tests phase, the diff of the
@@ -106,7 +106,7 @@ excepted:
    - [added] The code has no behavior that no statement gives, as
      `dev43:core` says (How to read specification, Every document): it is
      removed, or becomes an Amendment.
-   - [technical] The code follows `docs/common/technical.md` and
+   - [technical] The code follows the `technical.md` of the root and
      the `technical.md` of its domain. Each `!` rule of
      `Conventions:` whose subject the change touches holds in the whole
      code, not only in the changed part. The operations are atomic, as

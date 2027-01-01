@@ -2,7 +2,7 @@
 
 Given:
 - `room: /bookings/model/room`
-- `start: /time/model/instant`
+- `start: /common/model/instant`
 
 View:
 1. [room] The room's name.

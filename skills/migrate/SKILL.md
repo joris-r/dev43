@@ -84,7 +84,7 @@ for one session and one review by the human:
    depend on first;
 2. `operations.md` and `migrations.md`, one patch per domain when they
    are large;
-3. `api.md`, `outbound.md` and `ui.md`, which calls them: `common`, then the
+3. `api.md`, `outbound.md` and `ui.md`, which calls them: the root, then the
    smallest domain, to try the form, then one patch per domain, or more for a
    large one;
 4. `security.md`, `contents.md`, the design and `scenarios.md`.
@@ -92,7 +92,7 @@ for one session and one review by the human:
 From a form of 5.0, one patch per domain may suit better, the smallest first,
 to try the form: a page shows which operations and cases it lacks, so its
 `ui.md`, its `api.md` and its `operations.md` are written together. The first
-patch then also has `common`, the last one what the top level holds.
+patch then also has the root, the last one what the top level holds.
 
 Each is an increment of the plan `specify-future`, in a session of its own.
 Its gates: Specification Exploration and Specification Review.
@@ -191,8 +191,7 @@ Every document:
 - An untagged definition becomes a function, with its tag and signature,
   and its uses become calls. One that only shortens a sentence, or is
   used once, is written out instead.
-- A domain named after a document, e.g. `model`, takes another name; so does
-  one named `common` that is not what every domain shares.
+- A domain named after a document, e.g. `model`, takes another name.
 - `- <case>: unspecified.`, in partial mode, becomes a tagged numbered
   case, `When <case>: unspecified.`, with `Unspecified.` in each interface
   running the operation.
@@ -204,8 +203,11 @@ Every document:
 
 `technical.md`:
 
-- It moves to `docs/common/`, with a `README.md` if `common` is new; every
-  domain and the top level list `common` under `Depends on:`.
+- It is in the root: the top level in a project without a domain, where it
+  stays. With domains, the root is the one that depends on no other, and
+  every other lists it under `Depends on:`. Propose it to the human: a new
+  one, e.g. `common`, with its `README.md`, or one that already fits. What
+  the anonymous section of its interfaces says holds for every domain.
 - With one part, no `##`: their content goes to the clauses of the
   anonymous section. With several, one `##` per part, a place that carries
   data, with that data as its description and its `Instances:`. A web
@@ -295,7 +297,7 @@ Every document:
 - What holds for every section goes to the anonymous section: `Rules:`,
   `Default outcomes:` and `Default failure:`. With a `ui.md` per domain,
   what holds in all of them, e.g. the generic error, goes to that of
-  `common/ui.md`.
+  the root.
 - An outcome takes the tag of the case it answers.
 - `Mockup:` goes: a mockup takes the name of its section.
 - `<area> shows ./<element>` becomes `shows only`, naming the children
@@ -357,7 +359,8 @@ requests at the same moment, goes there if the human wants it kept.
 `check.py spec` lists most of what this step changes, and each finding says
 what is expected. The points below say what it cannot: what to write, what
 the human decides, and what gives no finding. No path moves, unless a
-finding makes you rename a section or remove a tag.
+finding makes you rename a section or remove a tag, or the human chooses to
+go [without a domain](#without-a-domain).
 
 Every document:
 
@@ -428,6 +431,37 @@ Every document:
 - Then, before the other changes of this step, `check.py render` each feature
   in a temporary folder; after them, write again from there each patch that no
   longer applies. The findings of `check.py spec` on a patch are fixed in it.
+
+#### Without a domain
+
+Optional: a project whose only domain is `common` may do without it, and then
+each path is shorter, `/common/technical/server` becoming
+`/technical/server`. Propose it to the human with the number of citations it
+changes, in the same increment or a later one. Nothing else asks for it, and
+a project with other domains keeps its root.
+
+- Before, `check.py render` each feature of `docs_future/` in a temporary
+  folder.
+- Each document of `docs/common/` moves to `docs/`, `# Common:` in its title
+  becoming the name of the software. When `docs/` has the document already,
+  the two are merged, by hand: a section or a tag in both keeps one meaning,
+  or is renamed.
+- `docs/common/README.md` goes: the top level lists its documents, and loses
+  `Depends on:`.
+- The paths change in the specification, the tests and the patches:
+
+  ```
+  git grep -lz /common/ -- docs docs_future '*test*' | xargs -0 perl -pi -e 's{(?<![\w./-])/common/(?=(technical|model|operations|migrations|ui|api|outbound|protocols|security|performance|contents|design|scenarios)\b)}{/}g; s{docs/common/}{docs/}g if $ARGV =~ /\.patch$/'
+  ```
+
+  Read its diff: a test may hold a URL of the same form. A comment of the
+  code that cites a path changes too.
+- Then render each feature again: only the move differs from before. Write
+  again each patch that no longer applies, e.g. one that changes
+  `Documents:` or `technical.md`.
+
+With other domains, when `common` holds only `technical.md`, tell the human:
+what the domains share, e.g. a domain of types, may join it.
 
 ## Tests
 

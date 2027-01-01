@@ -19,7 +19,7 @@ by the system in `api.md`, which runs an operation.
 
 ```
 Part:
-- /common/technical/<part>
+- <path of the part>
 
 Format:
 - [<tag>] <How the requests are written, e.g. the sender of an email.>

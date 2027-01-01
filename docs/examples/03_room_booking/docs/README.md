@@ -12,10 +12,10 @@ Non-goals:
   command line.
 
 Depends on:
-- [/common](common/README.md): how the software is built and tested.
+- [/common](common/README.md): instants and dates, and how the software is
+  built and tested.
 - [/accounts](accounts/README.md): users and sessions.
 - [/bookings](bookings/README.md): rooms and their bookings.
-- [/time](time/README.md): instants and dates, shared by the domains.
 
 Documents:
 - [security.md](security.md): threat model.

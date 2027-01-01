@@ -527,11 +527,14 @@ says.
 
 ## Advice
 
-- A small project starts without a domain. With its first ones, it chooses its
-  root, and `technical.md` moves there with what the domains share, e.g. a type
-  of `model.md`, since no domain cites the top level. Their paths change, e.g.
-  `/technical/server` becomes `/common/technical/server`, wherever they are
-  cited. The rest may stay at the top level.
+- A small project starts without a domain. Creating one is a deliberate choice,
+  that the human and the agent agree on: how the project is organised, and
+  which domain is the root. One that would hold only `technical.md` is rarely
+  worth it.
+- With the first domain, `technical.md` moves to the root, with what the domains
+  share, e.g. a type of `model.md`, since no domain cites the top level. Their
+  paths change, e.g. `/technical/server` becomes `/common/technical/server`,
+  wherever they are cited. The rest may stay at the top level.
 - A domain with a subject of its own, e.g. `accounts`, may be the root. What the
   anonymous section of its interfaces says then holds for every domain; a
   separate root, e.g. `common`, avoids it.

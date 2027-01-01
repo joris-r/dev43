@@ -33,7 +33,7 @@ Sharing between operations:
 
 ```
 Part:
-- /common/technical/<part>
+- <path of the part>
 
 Initial state:
 - [<tag>] <State before the first operation.>
