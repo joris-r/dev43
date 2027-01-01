@@ -33,9 +33,9 @@ left to the agents.
 
 - Each patch of a feature applies to `docs/` with the patches before it.
 
-The checks of the documents also run after each patch, but for three
+The checks of the documents also run after each patch, but for four
 that read only `docs/` as it is: the citation of `docs_future/`, a document
-both a file and a folder, and [reach].
+both a file and a folder, the mockups, and [reach].
 
 ### [outline]
 

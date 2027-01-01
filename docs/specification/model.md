@@ -137,8 +137,8 @@ base        ::= "integer" | "decimal" | "string" | "boolean"
 
 - Each type or state has one shape, each field and variant as the grammar
   says.
-- Each invariant has a tag, and a tag is only in `Invariants:` or
-  `Definitions:`.
+- Each invariant has a tag, and a tag is only in `Invariants:`,
+  `Definitions:` or `Statements:`.
 - A path used as a type is a section of a `model.md`.
 - A domain with a `model.md` has a section with `State:`, or a first section
   with only the description `Stores nothing.`, any section in `_model/`.

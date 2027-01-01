@@ -326,9 +326,13 @@ under the name of its check, which starts the findings of `check.py`.
 
 - The top level has `security.md`, and `common` has `technical.md`.
 - A document is a file or a folder of its kind, never both.
+- `Documents:` lists each document or folder of its domain.
+- A folder of one kind, but `_design/`, has a `README.md`, and its `Sections:`
+  lists each of its files.
 
 ### [depends]
 
+- The top level declares every domain.
 - Every domain and the top level declare `common`. `common` declares no
   domain, and cites none.
 - A domain cites only itself and the domains it declares, never the top
@@ -346,7 +350,7 @@ under the name of its check, which starts the findings of `check.py`.
 - A section has a clause, but for a part and for a state that stores
   nothing: a description may be all they have.
 - A description is one paragraph, without a tag. The top-level `README.md` has
-  one.
+  one, and `Non-goals:`.
 - There is no table, no code block outside a list, and no `##` named
   `General`. A `###` is an event, only in `ui.md`.
 - A document with only its anonymous section has no `##`; neither has a
@@ -359,6 +363,7 @@ under the name of its check, which starts the findings of `check.py`.
 - A tag is defined once in its section, or under its event in `ui.md`. The
   heading of an event counts as a tag of its page, dialog or component.
 - Several tags share a line only in an interface.
+- An item of "any of:" or "all of:" carries no tag.
 
 ### [names]
 
@@ -384,14 +389,8 @@ under the name of its check, which starts the findings of `check.py`.
 
 ### [unchecked]
 
-A script could decide these, but `check.py` does not yet:
-
-- The top level declares every domain.
-- The top-level `README.md` has `Non-goals:`.
-- `Documents:` lists each document or folder of its domain.
-- A folder of one kind, but `_design/`, has a `README.md`, and its `Sections:`
-  lists each of its files.
-- An item of "any of:" or "all of:" carries no tag.
+A script could decide these conditions, but `check.py` does not yet. Each
+document lists its own.
 
 ## Semantics
 

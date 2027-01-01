@@ -342,7 +342,7 @@ section-path
 their elements:
 
 - A section is `Page <name>`, `Dialog <name>` or `Component <name>`; a page
-  has `Route:`.
+  has `Route:`, and only a page. `Given:` is only in a dialog or a component.
 - Each item of `Rules:` has a tag.
 - A dialog or a component cites no element of a section holding it.
 - Brackets only define a tag: a citation is a path.
@@ -360,6 +360,7 @@ On the events:
   An operation there is of the part of the document.
 - An event makes at most one call or run, and an outcome none: a follow-up
   does.
+- `raises` is in a dialog or a component.
 - `closes` alone is in a dialog; `closes ./<tag>` names a dialog of the
   section.
 - `` goes to `<route>` `` gives the route of a page of a `ui.md`, whatever
@@ -373,7 +374,8 @@ On the calls and the runs:
 - `Invalid:`, `Outcomes:` and `Failure:` are under an event that calls or runs
   something.
 - An outcome of `Invalid:` has the tag of an input, with no condition, or
-  another tag and `When <condition>:`.
+  another tag and `When <condition>:`. Several are numbered.
+- A run without a fetch has no `Failure:`.
 - `Failure:` holds one general outcome. Each other has the tag of an
   item of `Invalid:` that holds for the call in `api.md`, or of its `Failure:`
   there, its own or a default, when it has a fetch. An event that calls has
@@ -386,12 +388,8 @@ On the calls and the runs:
 
 `/specification/unchecked` also lists:
 
-- `Route:` is only in a page, `Given:` only in a dialog or a component.
-- `raises` is in a dialog or a component.
 - Each child of `shows only` is directly under its element in `View:`.
-- The outcomes of `Invalid:` are in the order of the grammar, and numbered when
-  there are several.
-- A run without a fetch has no `Failure:`.
+- The outcomes of `Invalid:` are in the order of the grammar.
 
 ## Semantics
 

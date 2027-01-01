@@ -69,6 +69,7 @@ import argparse
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -116,6 +117,8 @@ CLAUSES = {
     "security": ([["Assets"], ["Actors"], ["Trust"]], [["Exposes"], ["Threats"]]),
     "performance": ([["Sizes"], ["Load"], ["Measured"], ["Response times"]], None),
 }
+# The last clause of any section: what has its place in no other.
+STATEMENTS = "Statements"
 # The README.md of a folder of one kind, the map of its sections.
 MAP_CLAUSES = ([["Sections"]], None)
 # Those of an event of ui.md, a sub-section of its page, dialog or component.
@@ -167,8 +170,8 @@ CALLED = re.compile(r"([^\W\d_][\w-]*)\(")
 FIELDS = re.compile(r"(?:\.[^\W\d_][\w-]*)*$")
 # The documents that define or call definitions.
 DEFINITION_USERS = {"model", "operations", "ui", "api", "outbound", "protocols", "security", "performance"}
-# The shapes of an increment of an outline that does not change docs/.
-NO_SECTION_SHAPE = re.compile(r"`(?:code-only|tests-only|fix|migrate)`")
+# The typical plans of an increment of an outline that does not change docs/.
+NO_PATCH_PLAN = re.compile(r"`(?:code-only|tests-only|fix|migrate)`")
 # The changes a migration makes, each naming the path it replaces.
 CHANGES = re.compile(r"^##\s+Changes of behavior\s*$")
 # A done increment of an outline keeps its number: `<n>. <Name> done`.
@@ -842,6 +845,7 @@ class Index:
         self.depends = {}    # domain -> [(path, origin)]
         self.refines = []    # (domain, refined path, own path, origin)
         self.types = []      # (path, origin): a path used as a type
+        self.definitions = set()   # the paths of the definitions
         self.plays = []      # (scenario path, threat path, origin)
         self.parts = {}      # document of an interface -> [(path, origin)] of its Part:
         self.run_events = {}  # ui base -> the paths of its events that run or call something
@@ -940,6 +944,8 @@ class Index:
                 self.run_events.setdefault(ui, set()).add(sec_path + "/" + parent)
             m = TAG.match(text)
             if conditions.inside(text):
+                if m and text[m.end():m.end() + 1] != "(":
+                    report("paths", origin, f"[{m.group(2)}]: an item of \"any of:\" or \"all of:\" has no tag")
                 m = None
             if m and m.group(2) == m.group(2).lower() and part != "map":
                 found = [(m.group(1), m.group(2))]
@@ -964,6 +970,8 @@ class Index:
                     path = under + "/" + tag
                     self.targets.add(path)
                     self.tags.append((path, origin, stmt, stem, bang == "!"))
+                    if clause == "Definitions":
+                        self.definitions.add(path)
                     _, params, result = signature(stmt) or (None, [], "")
                     for c in CITE.findall(" ".join([*params, result])):
                         self.cites.append((c, origin, rel))
@@ -1032,10 +1040,10 @@ def check_no_future_in_docs():
 
 def check_form(index):
     """Every document: its title from its path, then sections holding only
-    a description, one paragraph, then clauses of its words, in order, each
-    once, each followed by a list; no ### heading but the events of ui.md,
+    a description, one paragraph, then clauses of its words, in order, then
+    Statements:, each once, each followed by a list; no ### heading but the events of ui.md,
     no table, no ## named General; a file of a folder of one kind is one
-    section. The top-level README.md has a description. No domain has the
+    section. The top-level README.md has a description and Non-goals:. No domain has the
     name of a document."""
     for d in sorted(index.domains):
         if kind_of(d.split("/")[-1].lower()) in CLAUSES:
@@ -1055,6 +1063,9 @@ def check_form(index):
         if kind == "readme" and not domain and part is None and not doc_sections(rel, lines)[0].prose:
             report("form", lines[0][1] if lines else (rel, 1), "the top-level README.md starts with a description: "
                    "what the software is for")
+        if kind == "readme" and not domain and part is None and not doc_sections(rel, lines)[0].has("Non-goals"):
+            report("form", lines[0][1] if lines else (rel, 1), "the top-level README.md has Non-goals:, the needs "
+                   "ruled out")
     if len(software) > 1:
         for name, origin in software.items():
             others = ", ".join(n for n in software if n != name)
@@ -1085,7 +1096,8 @@ def form_sections(kind, words, part, lines):
     section, origin, used, code, comment, pending, table = None, None, [], False, False, None, False
     if part == "section":
         section, origin = "", lines[0][1] if lines else None
-    slots = (named or []) if part == "section" else anonymous
+    anonymous, named = [*anonymous, [STATEMENTS]], [*(named or []), [STATEMENTS]] if named is not None else None
+    slots = named if part == "section" else anonymous
     event, prose, blank = None, None, True   # prose: the origin of the last line of the description
 
     def close(before_event=False):
@@ -1213,6 +1225,11 @@ def check_depends(index):
             if d != COMMON and not any(c.strip("/") == COMMON for c, _ in index.depends.get(d, [])):
                 where = f"/{d}" if d else "the top level"
                 report("depends", (rel, 1), f"{where} does not declare /{COMMON}, which every domain depends on")
+        declared = {c.strip("/") for c, _ in index.depends.get("", [])}
+        top = next((o for _, o in index.tree.get(first.get("")) or []), (DOCS.as_posix(), 0))
+        for d in sorted(first.keys() - declared - {"", COMMON}):
+            report("depends", top, f"the top level does not declare /{d}: it "
+                   "declares every domain")
     for path, origin, rel in index.cites:
         if doc_parts(rel)[1] == "operations":
             d = index.domain_of(path)
@@ -1439,6 +1456,12 @@ def check_operations(index):
                     report("operations", case.origin, f"{op.path}/{slug(case.tag)}: unspecified only in "
                            "partial mode, the last Dev43-Specification trailer partial")
     check_operation_parts(index, ops)
+    states = model_states(index)
+    for (document, _), secs in interface_sections(index.tree, {"operations"}).items():
+        if states.get(doc_parts(secs[0].rel)[0]) and not any(s.general and s.has("Initial state") for s in secs):
+            lines = index.tree[secs[0].rel]
+            report("operations", lines[0][1] if lines else secs[0].origin,
+                   f"{document} has no Initial state:, and its domain has a state")
     for op in ops.values():
         if not op.refines or op.refines[0] not in ops:
             continue
@@ -1755,9 +1778,14 @@ def default_tags(secs, word):
     return {tag for s in secs if s.general for tag in tagged(s.clause(f"Default {word.lower()}"))}
 
 
+def cites_fetch(text):
+    """Whether a text gives a value from a call of an outbound.md."""
+    return any("outbound" in map(kind_of, p.split("/")) for p in PATH.findall(text))
+
+
 def fetches(sec):
     """Whether a call of an api.md has a fetch under With:."""
-    return any("outbound" in map(kind_of, p.split("/")) for t, _ in sec.clause("With") for p in PATH.findall(t))
+    return any(cites_fetch(t) for t, _ in sec.clause("With"))
 
 
 def check_default_failure(all_secs, calls):
@@ -1900,14 +1928,19 @@ ANY_ANSWER = "any answer or none"
 MESSAGE = re.compile(r"^message\s+(/\S+)$")
 
 
-def check_ui_section(sec, border, general_tags, general_inputs, raises, default_failure, sends):
+def check_ui_section(sec, border, general_tags, general_inputs, raises, default_failure, sends, fetched):
     """default_failure: the outcomes of the default, by tag; sends:
-    the paths of the sends of outbound.md."""
+    the paths of the sends of outbound.md; fetched: the inputs that
+    Default inputs: takes from a fetch."""
     if not UI_KIND.match(sec.name):
         report("interfaces", sec.origin, f'section "{sec.name}" is Page <name>, Dialog <name> '
                "or Component <name>")
     if sec.name.startswith("Page ") and not sec.has("Route"):
         report("interfaces", sec.origin, f"{sec.path}: a page starts with Route:")
+    if sec.has("Route") and not sec.name.startswith("Page "):
+        report("interfaces", sec.origin, f"{sec.path}: Route: is only in a page")
+    if sec.has("Given") and sec.name.startswith("Page "):
+        report("interfaces", sec.origin, f"{sec.path}: Given: is only in a dialog or a component")
     view = items(sec.clause("View"))
     elements = {tag_slug(it.raw): it.text for it in view if it.numbered and it.raw}
     dialogs = {t for t, text in elements.items() if text.startswith("Dialog ")}
@@ -1925,7 +1958,7 @@ def check_ui_section(sec, border, general_tags, general_inputs, raises, default_
                 holding[t] = max(known, key=len)
     for event in sec.events:
         check_ui_event(sec, event, border, general_tags, sources | general_inputs, elements, dialogs, holding,
-                       raises, default_failure, sends)
+                       raises, default_failure, sends, fetched)
     for it in items(sec.lines):
         text = QUOTED.sub("", INLINE_CODE.sub("", it.text))
         for raw in CITED_TAG.findall(text):
@@ -1933,7 +1966,7 @@ def check_ui_section(sec, border, general_tags, general_inputs, raises, default_
 
 
 def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs, holding, raises,
-                   default_failure, sends):
+                   default_failure, sends, fetched):
     """An event: On:, its triggers; Does:, what it does; the outcomes of
     its call or its run under Invalid:, Outcomes: and Failure:."""
     name = event.path
@@ -2001,6 +2034,9 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
             else:
                 border.called(name, run, b.origin)
         check_closes(name, sec, b, dialogs)
+    if sec.name.startswith("Page "):
+        for it in (it for _, _, body in event.clauses for it in items(body) if RAISE.match(it.text)):
+            report("interfaces", it.origin, f"{name}: `raises` is only in a dialog or a component")
     for path, origin in followed:
         if path == run:
             report("interfaces", origin, f"{name}: {path} triggers it, and it makes it: each answer would send "
@@ -2032,7 +2068,12 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
     if clauses and not run:
         word = next(iter(clauses))
         report("interfaces", at_clause[word], f"{name}: {word}: follows an event that calls or runs something")
+    check_numbered(name, event)
     call = border.calls.get(run)
+    op = border.cases(run)
+    if (run and not call and op and "Failure" in clauses and not any(cites_fetch(b.text) for b in does)
+            and not fetched & {slug(n) for n in op.inputs}):
+        report("interfaces", at_clause["Failure"], f"{name}: Failure: is for a call, or a run with a fetch")
     lost = set(present.get("Failure", {}))
     if len(lost) > 1 and len(lost - (call.told if call else set())) != 1:
         report("interfaces", at_clause["Failure"], f"{name}: Failure: holds one outcome, and may hold "
@@ -2049,7 +2090,6 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
         if never and not (said.keys() - never) & call.failures:
             report("interfaces", event.origin, f"{name}: Failure: cannot happen, but the fetch of {run} may fail: "
                    f"an outcome [{', '.join(sorted(call.failures))}] says what is shown then")
-    op = border.cases(run)
     if not op:
         return
     given = call.given if call else set()
@@ -2068,6 +2108,16 @@ def check_ui_event(sec, event, border, general_tags, sources, elements, dialogs,
             report("interfaces", event.origin, f"{name}: input {n} of {run} has no source: an element, "
                    "a given value, a value of the route, a raised value, Default inputs: or with"
                    + (", nor does the call give it" if call else ""))
+
+
+RAISE = re.compile(r"^[Rr]aises\s")
+
+
+def check_numbered(name, sec):
+    """Several items of Invalid: are numbered: they are read in order."""
+    top = [it for it in items(sec.clause("Invalid")) if it.indent == 0]
+    if len(top) > 1 and not all(it.numbered for it in top):
+        report("interfaces", top[0].origin, f"{name}: Invalid: several items are numbered")
 
 
 CLOSES = re.compile(r"^closes\b(.*)$")
@@ -2096,6 +2146,7 @@ def tagged(lines):
 def check_refusals(sec):
     """The items of Invalid: and of Failure:, or its default, of a section
     of api.md, the anonymous one included."""
+    check_numbered(sec.path, sec)
     for it in items(sec.clause("Invalid")):
         if it.indent == 0 and not (it.raw and CONDITION_ANSWER.match(it.text)):
             report("interfaces", it.origin, f"{sec.path}: an item of Invalid: is tagged, and says "
@@ -2130,10 +2181,18 @@ def check_api_section(sec, border, general_tags, default_failure, several):
         if it.indent == 0 and not it.raw:
             report("interfaces", it.origin, f"{sec.path}: the trigger of a call by the system is tagged")
     border.check_run(sec.path, runs[0], sec.origin)
+    for it in items(sec.clause("With")) if runs[0] in border.ops else []:
+        m = NAMED_INPUT.match(it.text) if it.indent == 0 else None
+        if m and slug(m.group(1)) not in map(slug, border.ops[runs[0]].inputs):
+            report("interfaces", it.origin, f"{sec.path}: With: gives {m.group(1)}, no input of {runs[0]}")
     if runs[0] not in border.ops or internal:
         return
     answers(lambda tag: f"{sec.path}/{tag}", sec.origin, tagged(sec.clause("Answers")),
             contents(items(sec.clause("Answers"))), [border.ops[runs[0]]], general_tags)
+
+
+# The outcome of an answer of a fetch, at its place: `<answer>: yields <value>, cached 1 h.`
+FETCHED = re.compile(r":\s+(?:yields\s|fails(?:\.|,|$))|,\s+cached\s[^,]*$")
 
 
 def check_send_clauses(sec, default_failure):
@@ -2143,12 +2202,18 @@ def check_send_clauses(sec, default_failure):
     for word in ("Failure", "Delivery", "Default failure", "Default delivery"):
         if sec.has(word) and len(tagged(sec.clause(word))) != 1:
             report("interfaces", sec.origin, f"{sec.path}: {word}: holds one tagged item")
+    for word in ("Answers", "Failure", "Default failure") if sec.general or sec.has("After") else ():
+        for it in items(sec.clause(word)):
+            if FETCHED.search(QUOTED.sub("", INLINE_CODE.sub("", it.text))):
+                report("interfaces", it.origin, f"{sec.path}: {word}: yields, fails and cached are only in a fetch")
     if sec.general:
         return
     if not sec.has("After"):
         for word in ("For each", "Delivery"):
             if sec.has(word):
                 report("interfaces", sec.origin, f"{sec.path}: {word}: is in a send, which has After:")
+        if not sec.has("Answers"):
+            report("interfaces", sec.origin, f"{sec.path}: a fetch has Answers:")
     if not sec.has("Failure") and not (sec.has("After") and default_failure):
         report("interfaces", sec.origin, f"{sec.path}: a call has Failure:, its one tagged item")
 
@@ -2203,6 +2268,8 @@ def check_interfaces(index):
                     else default_contents(secs, word) or default_contents(common, word)
                     for word in ("Failure", "Delivery")}
         border = Border(document, parts, ops, homes, calls)
+        fetched = {slug(m.group(1)) for s in secs if s.general for it in items(s.clause("Default inputs"))
+                   if cites_fetch(it.text) and (m := NAMED_INPUT.match(it.text))}
         for sec in secs:
             if kind == "api":
                 check_refusals(sec)
@@ -2219,7 +2286,8 @@ def check_interfaces(index):
                 for s in [sec, *sec.events] if kind != "outbound" or sec.has("After") else []:
                     check_replaces(s, word, default)
             if kind == "ui":
-                check_ui_section(sec, border, general_tags, general_inputs, raises, defaults["Failure"], sends)
+                check_ui_section(sec, border, general_tags, general_inputs, raises, defaults["Failure"], sends,
+                                 fetched)
             elif kind == "api":
                 check_api_section(sec, border, general_tags, bool(defaults["Failure"]), several)
             else:
@@ -2331,8 +2399,9 @@ def check_file_or_folder(root):
 
 
 def check_documents(index):
-    """The documents every project has; several interfaces of a
-    kind, in a domain, each with a name of its own."""
+    """The documents every project has, each listed by the README.md of
+    its domain, and each file of a folder of one kind by its map; several
+    interfaces of a kind, in a domain, each with a name of its own."""
     if not index.tree:
         return
     documents = {document_of(rel): lines[0][1] if lines else (rel, 1) for rel, lines in sorted(index.tree.items())}
@@ -2345,9 +2414,66 @@ def check_documents(index):
         if kind in INTERFACES and named:
             report("documents", origin, f"{document} and {named[0]}: with several interfaces of a kind, "
                    f"each has a name of its own, {kind}-<name>.md")
+    indexed, mapped = {}, {}   # domain, or folder of one kind -> what its README.md lists
+    for rel in sorted(index.tree):
+        domain, kind, _ = doc_parts(rel)
+        if kind not in CLAUSES or kind == "readme":   # a document the form does not list is not checked
+            continue
+        parts, k = document_parts(rel)
+        folder = "/".join(parts[:k + 1]) if k < len(parts) - 1 else None
+        indexed.setdefault(domain, {})[parts[k] + ("/" if folder else ".md")] = True
+        if folder and kind != "design" and section_file(rel) != "map":
+            mapped.setdefault(folder, []).append(rel.rsplit("/", 1)[-1])
+    for domain, names in indexed.items():
+        check_listed(index, domain, "Documents", names)
+    for folder, names in mapped.items():
+        check_listed(index, folder, "Sections", names)
 
 
-FULL_CHECK = re.compile(r"^[-*]\s+Full:")
+LINK = re.compile(r"\]\(([^)#\s]+)")
+
+
+def check_listed(index, folder, word, names):
+    """The README.md of a folder, a domain or one of one kind, lists each
+    name, a file or a folder ending with /, by a link under word."""
+    rel = next((r for r in index.tree if r.lower() == f"{folder}/readme.md".lstrip("/").lower()), None)
+    if rel is None:
+        where = f"{DOCS.as_posix()}/{folder}".rstrip("/")
+        report("documents", (where, 0), f"no README.md, whose {word}: lists {', '.join(names)}")
+        return
+    lines = index.tree[rel]
+    links = [posixpath.normpath(target) for text, _ in anonymous(rel, lines).clause(word) for target in LINK.findall(text)]
+    missing = [name for name in names
+               if not any(link.split("/")[0] + "/" == name if name.endswith("/") else link == name for link in links)]
+    if missing:
+        report("documents", lines[0][1] if lines else (rel, 1), f"{word}: does not list {', '.join(missing)}")
+
+
+def check_mockups(root, index):
+    """Each mockup, an .html file of `_design/` or of its folder of one
+    of several UIs, has the name of a section of the ui.md next to it;
+    the README.md of the domain lists the folder."""
+    sections = {path for _, kind, _, _, _, path in index.sections if kind == "ui"}
+    folders = set()
+    for p in sorted(root.rglob("*.html")) if root.is_dir() else []:
+        parts = p.relative_to(root).parts
+        if "_design" not in parts[:-1]:
+            continue
+        k = parts.index("_design")
+        folders.add("/".join(parts[:k]))
+        inner = parts[k + 1:-1]
+        if len(inner) > 1 or inner and kind_of(inner[0].lower()) != "ui":
+            continue   # a file the mockups share
+        ui = "/".join(("", *parts[:k], *(inner or ("ui",)))).lower()
+        if f"{ui}/{p.stem.lower()}" not in sections:
+            report("documents", (p.as_posix(), 0), f"a mockup has the name of a section of {ui}, e.g. page-board.html")
+    for domain in sorted(folders):
+        if f"{domain}/_design/general.md".lstrip("/") not in index.tree:   # else check_documents does
+            check_listed(index, domain, "Documents", ["_design/"])
+
+
+CHECKS = ("Full", "Impacted", "Release")
+CHECK_ITEM = re.compile(r"^[-*]\s+([^:`]+):")
 
 
 def anonymous(rel, lines):
@@ -2367,23 +2493,23 @@ def check_technical(index):
     parts = software_parts(index)
     for (document, _), secs in interface_sections(index.tree, {"technical"}).items():
         for sec in secs:
-            citable = {o for word in ("Stack", "Channels", "Conventions") for _, o in sec.clause(word)}
+            citable = {o for word in ("Stack", "Channels", "Conventions", STATEMENTS) for _, o in sec.clause(word)}
             for text, origin in sec.lines:
                 m = TAG.match(text)
                 if m and not m.group(1):
                     report("technical", origin, f"[{m.group(2)}]: a tag of technical.md starts with !")
                 elif m and origin not in citable:
                     report("technical", origin, f"[!{m.group(2)}]: a tag is under Conventions:, a rule of the "
-                           "code, Stack: or Channels:, a fact of the environment")
+                           "code, Stack: or Channels:, a fact of the environment, or Statements:")
         if document != TECHNICAL:
             for sec in secs:
                 if not sec.general:
                     report("technical", sec.origin, f"{sec.path}: a part is in the technical.md of {COMMON}")
                     continue
                 for word, origin, _ in sec.clauses:
-                    if word != "Conventions":
+                    if word not in ("Conventions", STATEMENTS):
                         report("technical", origin, f"{document}: {word}: is in the technical.md of {COMMON}; "
-                               "any other has only Conventions:")
+                               "any other has only Conventions: and Statements:")
             continue
         general = next((s for s in secs if s.general), None)
         lines = index.tree[(general or secs[0]).rel]
@@ -2397,8 +2523,20 @@ def check_technical(index):
                 report("technical", origin, f"{document} has no {need}:")
         if not has("Stack") and not (parts and all(s.has("Stack") for s in parts.values())):
             report("technical", origin, f"{document} has no Stack:, in the anonymous section or in every part")
-        if has("Checks") and not any(FULL_CHECK.match(t) for t, _ in general.clause("Checks")):
+        seen = set()
+        for text, o in clause_items(general.clause("Checks")) if has("Checks") else []:
+            m = CHECK_ITEM.match(text)
+            name = m and m.group(1)
+            if name not in CHECKS:
+                report("technical", o, f"{document}: an item of Checks: is {', '.join(c + ':' for c in CHECKS)}")
+            elif name in seen:
+                report("technical", o, f"{document}: Checks: has {name}: twice")
+            seen.add(name)
+        if has("Checks") and "Full" not in seen:
             report("technical", origin, f"{document}: Checks: has no Full: item")
+        for text, o in clause_items(general.clause("Channels")) if general else []:
+            if not TAG.match(text):
+                report("technical", o, f"{document}: an item of Channels: has a tag")
         if len(parts) == 1 and not has("Channels"):
             report("technical", origin, f"{document}: software in one part has no section for it, unless its "
                    "instances exchange messages, over Channels:")
@@ -2469,12 +2607,24 @@ def check_rulings(sec):
             report("security", origin, f"{name}: Mitigated: cites the statements that mitigate it")
 
 
+def check_no_asset(index):
+    """With the asset None, a security.md has nothing else."""
+    for (document, _), secs in interface_sections(index.tree, {"security"}).items():
+        named = [(m.group(1).lower(), origin) for s in secs for text, origin in clause_items(s.clause("Assets"))
+                 if (m := NAMED_ITEM.match(text))]
+        none = next((origin for name, origin in named if name == "none"), None)
+        if none and (len(named) > 1 or any(not s.general or s.has("Actors") or s.has("Trust") for s in secs)):
+            report("security", none, f"{document}: with the asset None, there is no other asset, no actor, no "
+                   "trust and no boundary")
+
+
 def check_security(index):
     """Each security.md: a section with Exposes: is a boundary; a section
     without it holds threats under a boundary of a domain it depends on,
     any at the top level; assets and actors have a name, which Trust:
     uses; a threat is a tagged item of Threats:, with its ruling, whose
     nested paths cite statements, never a threat."""
+    check_no_asset(index)
     boundaries = {}   # domain -> slugs of its boundaries
     borrowed = []     # (domain, slug, name, origin, base)
     actors = {}       # domain -> names of its actors, in lower case
@@ -2517,6 +2667,8 @@ def check_security(index):
                     d = index.domain_of(m.group(1))
                     if m.group(1).strip("/")[len(d):].strip("/").split("/")[0] == "security":
                         report("security", origin, f"{m.group(1)}: a ruling cites statements, never a threat")
+                    if m.group(1) in index.definitions:
+                        report("security", origin, f"{m.group(1)}: a ruling cites statements, not a definition")
     for domain, name, origin in trusted:
         near = {domain, *index.deps(domain)} if domain else set(actors)
         if not any(name.lower() in actors.get(d, ()) for d in near):
@@ -2536,11 +2688,13 @@ TOP_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s")
 
 
 def check_performance(index):
-    """performance.md at the top level only; sizes untagged; each limit
+    """performance.md at the top level only, with its clauses; sizes
+    untagged, their paths of sections of model.md; each limit
     of `Response times:` tagged; the paths of the limits and of `Load:`
     are of pages or calls, each in one limit."""
     timed = {path for _, stem, name, _, _, path in index.sections
              if stem == "api" or (stem == "ui" and name.startswith("Page "))}
+    types = {path for _, stem, _, _, _, path in index.sections if stem == "model"}
     for rel, lines in sorted(index.tree.items()):
         domain, kind, base = doc_parts(rel)
         if kind != "performance":
@@ -2549,6 +2703,15 @@ def check_performance(index):
         if domain:
             report("performance", origin, f"{base}: performance.md is at the top level only")
         sec = anonymous(rel, lines)
+        for word in ("Sizes", "Measured", "Response times"):
+            if not sec.has(word):
+                report("performance", origin, f"{base} has no {word}:")
+        if len(clause_items(sec.clause("Measured"))) > 1:
+            report("performance", origin, f"{base}: Measured: has one item")
+        for text, o in clause_items(sec.clause("Sizes")):
+            for path in CITE.findall(INLINE_CODE.sub("", text)):
+                if path in index.targets and path not in types:
+                    report("performance", o, f"{path}: a path of Sizes: is of a section of model.md")
         limits = {o for _, o in sec.clause("Response times")}
         for text, origin in sec.lines:
             m = TAG.match(text)
@@ -2669,11 +2832,12 @@ def check_model(index):
         domain = doc_parts(secs[0].rel)[0]
         sections = [sec for sec in secs if not sec.general]
         for sec in sections:
-            allowed = {o for w in ("Invariants", "Definitions") for _, o in sec.clause(w)}
+            allowed = {o for w in ("Invariants", "Definitions", STATEMENTS) for _, o in sec.clause(w)}
             for text, origin in sec.lines:
                 t = TAG.match(text)
                 if t and origin not in allowed:
-                    report("model", origin, f"tag [{t.group(2)}] outside the Invariants: and Definitions: clauses")
+                    report("model", origin, f"tag [{t.group(2)}] outside the Invariants:, Definitions: and "
+                           "Statements: clauses")
             if sec.description != STATELESS or sec.clauses:
                 check_shape(sec)
         # the files of _model/ have no first one
@@ -2834,7 +2998,7 @@ def check_local_names(index):
 
 def check_outline(feature):
     """Every patch is an increment of the outline, not done; an increment
-    without a patch names its shape or is done."""
+    without a patch names its typical plan or is done."""
     backlog = feature / "BACKLOG.md"
     if not backlog.exists():
         report("outline", (feature.as_posix(), 0), "the feature has no BACKLOG.md")
@@ -2854,8 +3018,8 @@ def check_outline(feature):
         done = DONE.match(text)
         if done and n in ps:
             report("outline", origin, f"increment {n} is done, but {n}.patch remains")
-        elif not done and n not in ps and not NO_SECTION_SHAPE.search(text):
-            report("outline", origin, f"increment {n} has no patch and no shape")
+        elif not done and n not in ps and not NO_PATCH_PLAN.search(text):
+            report("outline", origin, f"increment {n} has no patch and no typical plan")
     for n, patch in ps.items():
         if n not in entries:
             report("outline", (patch.as_posix(), 0), f"no increment {n} in the outline")
@@ -2949,6 +3113,7 @@ def cmd_spec(args):
     findings.extend(found)
     check_no_future_in_docs()
     check_file_or_folder(DOCS)
+    check_mockups(DOCS, index)
     check_reach(index)
     earlier = tree_from_git(args.base)
     base_ops = operations(earlier)

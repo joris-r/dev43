@@ -59,14 +59,11 @@ timed       ::= <path of a page, or of a call>
 
 ## Well-formedness
 
-`/specification/unchecked` also lists:
-
-- `Sizes:`, `Measured:`, with one item, and `Response times:` are there.
-- A path under `Sizes:` is of a section of `model.md`.
-
 ### [performance]
 
 - `performance.md` is only at the top level.
+- `Sizes:`, `Measured:`, with one item, and `Response times:` are there.
+- A path under `Sizes:` is of a section of `model.md`.
 - Each limit of `Response times:` has a tag, and nothing else has one.
 - A path in a limit or under `Load:` is of a page of `ui.md` or a call of
   `api.md`, and in one limit only.

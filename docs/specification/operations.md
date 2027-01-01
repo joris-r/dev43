@@ -194,11 +194,9 @@ case-path   ::= operation-path "/" tag
 - Each path under `Refines:` is an operation of a declared domain.
 - An operation cites no interface.
 
-`/specification/unchecked` also lists:
-
-- `Initial state:` is there when the domain stores anything.
-
 ### [operations]
+
+`Initial state:` is there when the domain stores anything.
 
 The cases:
 

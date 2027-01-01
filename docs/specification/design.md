@@ -64,9 +64,10 @@ The form of `mockup` is the one of its format.
 
 `/specification/form` reads only `general.md` in `_design/`.
 
-`/specification/unchecked` also lists:
+`/specification/documents` also requires:
 
-- A mockup has the name of a section of the `ui.md` next to it.
+- A mockup has the name of a section of the `ui.md` next to it. `check.py`
+  reads only the `.html` files.
 
 ## Semantics
 

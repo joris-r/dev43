@@ -32,13 +32,21 @@ Checks:
 NO_ASSETS = "# App: security\n\nAssets:\n- None: nothing to defend.\n"
 
 
-README = """# App: index
+# Every document, listed in each README.md: one that is not there is no finding.
+DOCUMENTS = "\nDocuments:\n" + "".join(
+    f"- [{name}]({name}): {name}.\n" for kind in ("model", "operations", "migrations", "ui", "api", "api-cli",
+    "api-web", "api-worker", "api-public", "api-job", "outbound", "protocols", "contents", "design", "scenarios",
+    "technical", "security", "performance") for name in (f"{kind}.md", f"_{kind}/"))
+README = f"""# App: index
 
 Keeps the tasks of one user.
 
+Non-goals:
+- Sharing.
+
 Depends on:
 - [/common](common/README.md): how it is built.
-"""
+{DOCUMENTS}"""
 
 
 def readme(domain, *deps):
@@ -47,7 +55,7 @@ def readme(domain, *deps):
     deps = ("common", *deps) if domain != "common" else deps
     if deps:
         text += "\nDepends on:\n" + "".join(f"- [/{d}](../{d}/README.md): {d}.\n" for d in deps)
-    return text
+    return text + DOCUMENTS
 TEST = "def test_add():  # /operations/add/adds\n    pass\n"
 BACKLOG = "# Feature\n\n## Outline\n\n1. Remove: removes a task.\n"
 
@@ -70,7 +78,7 @@ class Project(unittest.TestCase):
             self.write(".dev43.toml", self.config)
         self.write(f"{self.docs}/operations.md", OPERATIONS)
         self.write(f"{self.docs}/README.md", README)
-        self.write(f"{self.docs}/common/README.md", "# Common: index\n")
+        self.write(f"{self.docs}/common/README.md", readme("common"))
         self.write(f"{self.docs}/common/technical.md", TECHNICAL)
         self.write(f"{self.docs}/security.md", NO_ASSETS)
         self.write("tests/test_add.py", TEST)
@@ -84,6 +92,19 @@ class Project(unittest.TestCase):
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+    def domain(self, name, *deps):
+        """Writes the README.md of a domain, and declares it at the top level."""
+        self.write(f"{self.docs}/{name}/README.md", readme(name, *deps))
+        top, line = self.read(f"{self.docs}/README.md"), f"- [/{name}]({name}/README.md): {name}.\n"
+        if line not in top:
+            self.write(f"{self.docs}/README.md", top.replace("Depends on:\n", "Depends on:\n" + line))
+
+    def map(self, folder, *files):
+        """Writes the README.md of a folder of one kind, listing its files."""
+        domain, kind = folder.rpartition("/")[::2]
+        self.write(f"docs/{folder}/README.md", f"# {domain.capitalize() or 'App'}: {kind[1:]} index\n\nSections:\n"
+                   + "".join(f"- [{f}]({f}.md)\n" for f in files))
 
     def read(self, rel):
         return (self.root / rel).read_text(encoding="utf-8")
@@ -136,7 +157,7 @@ class DefaultLayout(Project):
         for shape in ("direct", "full"):
             self.write(f"{self.future}/tools/BACKLOG.md",
                        f"# Tools\n\n## Outline\n\n1. Lint: `{shape}`, the linter runs.\n")
-            self.assertIn("increment 1 has no patch and no shape", self.check("spec", code=1))
+            self.assertIn("increment 1 has no patch and no typical plan", self.check("spec", code=1))
 
     def test_a_file_of_docs_future_is_no_test(self):
         self.write(f"{self.future}/test-notes/BACKLOG.md", "# Notes\n\n/operations/nothing\n")
@@ -396,9 +417,9 @@ class Model(Project):
 
     def setUp(self):
         super().setUp()
-        self.write("docs/tasks/README.md", readme("tasks", "users"))
+        self.domain("tasks", "users")
         self.write("docs/tasks/model.md", TASKS_MODEL)
-        self.write("docs/users/README.md", readme("users"))
+        self.domain("users")
         self.write("docs/users/model.md", USERS_MODEL)
 
     def findings(self, rel, text):
@@ -414,7 +435,7 @@ class Model(Project):
         self.assertIn("/tasks/model/name does not resolve", out)
 
     def test_a_type_names_a_declared_domain(self):
-        self.write("docs/tasks/README.md", readme("tasks"))
+        self.domain("tasks")
         self.assertIn("/tasks does not declare /users", self.check("spec", code=1))
 
     def test_a_type_is_a_section_of_a_model(self):
@@ -424,7 +445,7 @@ class Model(Project):
     def test_a_tag_is_in_a_list_of_invariants_or_definitions(self):
         out = self.findings("docs/tasks/model.md", TASKS_MODEL.replace(
             "- `title: /tasks/model/title`", "- [title] `title: /tasks/model/title`"))
-        self.assertIn("tag [title] outside the Invariants: and Definitions: clauses", out)
+        self.assertIn("tag [title] outside the Invariants:, Definitions: and Statements: clauses", out)
 
     def test_the_clauses_keep_their_order(self):
         out = self.findings("docs/tasks/model.md", TASKS_MODEL + "\n## Size\n\nInvariants:\n- [x] X.\n\nFields:\n- `x: string`\n")
@@ -448,6 +469,7 @@ class Model(Project):
     def test_the_states_of_a_folder(self):
         head, users, user = USERS_MODEL.partition("## Users\n\nState:\n- `users: set of /users/model/user`\n\n")
         (self.root / "docs/users/model.md").unlink()
+        self.map("users/_model", "users", "user")
         self.write("docs/users/_model/user.md", "# Users: User\n" + user.split("## User\n")[1])
         self.assertIn("/users/model: a domain has a section with State:", self.check("spec", code=1))
         self.write("docs/users/_model/users.md", "# Users: Users\n" + users.split("## Users\n")[1].rstrip() + "\n")
@@ -455,7 +477,7 @@ class Model(Project):
 
     def test_the_state_is_always_written(self):
         title = "## Title\n\nSubset of:\n- `string`\n"
-        self.write("docs/notes/README.md", readme("notes"))
+        self.domain("notes")
         for text in ("", "Only titles.\n\n", "## Notes\n\nOnly titles.\n\n",
                      "## Notes\n\nStores nothing.\n\nState:\n- `count: integer`\n\n"):
             self.assertIn("[model] docs/notes/model.md", self.findings("docs/notes/model.md", f"# Notes: model\n\n{text}{title}"))
@@ -577,7 +599,7 @@ class Model(Project):
         self.assertIn("`open` is also defined in /users, which /tasks depends on", out)
 
     def test_a_call_at_the_top_level_is_not_ambiguous(self):
-        self.write("docs/notes/README.md", readme("notes"))
+        self.domain("notes")
         self.write("docs/notes/model.md", "# Notes: model\n\n## Notes\n\nStores nothing.\n\n## Note\n\nSubset of:\n- `string`\n\n"
                    "Definitions:\n- [open] `open(note: /notes/model/note): boolean`: not empty.\n")
         self.assertIn("All checks pass.", self.check("spec"))
@@ -698,9 +720,9 @@ class Operations(Project):
 
     def setUp(self):
         super().setUp()
-        self.write("docs/accounts/README.md", readme("accounts"))
+        self.domain("accounts")
         self.write("docs/accounts/operations.md", ACCOUNTS_OPS)
-        self.write("docs/boards/README.md", readme("boards", "accounts"))
+        self.domain("boards", "accounts")
         self.write("docs/boards/operations.md", BOARDS_OPS)
 
     def boards(self, old, new, code=1):
@@ -772,7 +794,7 @@ class Operations(Project):
         self.assertIn(message.format("/boards/operations/count"),
                       self.boards("- /accounts/operations/delete-account", "- /boards/operations/count"))
         self.write("docs/boards/operations.md", BOARDS_OPS)
-        self.write("docs/boards/README.md", readme("boards"))
+        self.domain("boards")
         self.assertIn(message.format("/accounts/operations/delete-account"), self.check("spec", code=1))
 
     def test_a_refinement_adds_no_case(self):
@@ -865,8 +887,9 @@ Cases:
 4. [renamed] Otherwise:
    - Effect: the item has `title`.
 """
+INITIAL_BOARDS = IF_BOARDS.replace("## Show board", "Initial state:\n- [!none] No board.\n\n## Show board")
 UI_GENERAL = """Default inputs:
-- `visitor`: the visitor of this browser.
+- `visitor`: the visitor of this browser, from /outbound/rate.
 
 Default outcomes:
 - [unauthenticated] Goes to the page Sign in.
@@ -1139,7 +1162,7 @@ class Unspecified(Project):
 
     def test_a_refinement_lists_it_and_adds_nothing(self):
         for domain, deps in (("base", ()), ("more", ("base",))):
-            self.write(f"docs/{domain}/README.md", readme(domain, *deps))
+            self.domain(domain, *deps)
         self.write("docs/base/operations.md", "# Base: operations\n\n## Grow\n\nCases:\n"
                    "1. [too-big] When it is above 999: unspecified.\n2. [grown] Otherwise:\n   - Effect: it grows.\n")
         more = ("# More: operations\n\n## Grow\n\nRefines:\n- /base/operations/grow\n\n"
@@ -1164,9 +1187,9 @@ class Interfaces(Project):
 
     def setUp(self):
         super().setUp()
-        self.write("docs/accounts/README.md", readme("accounts"))
+        self.domain("accounts")
         self.write("docs/accounts/operations.md", IF_ACCOUNTS)
-        self.write("docs/boards/README.md", readme("boards", "accounts"))
+        self.domain("boards", "accounts")
         self.write("docs/boards/operations.md", IF_BOARDS)
         self.write("docs/ui.md", UI)
         self.write("docs/api.md", API)
@@ -1183,6 +1206,45 @@ class Interfaces(Project):
         return self.check("spec", code=code)
 
     def test_the_interfaces_in_their_form_pass(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_route_and_given_have_their_sections(self):
+        self.assertIn("/ui/dialog-rename: Route: is only in a page",
+                      self.ui("## Dialog Rename\n\n" + UI_RENAME.split("\n\n", 1)[1].split("\n\n")[0],
+                              "## Dialog Rename\n\nRoute:\n- `/rename`"))
+        self.assertIn("/ui/page-board: Given: is only in a dialog or a component",
+                      self.ui("Route:\n- `/boards/<id>`", "Given:\n- `id: string`"))
+
+    def test_raises_is_not_in_a_page(self):
+        self.assertIn("/ui/page-board/rename-click: `raises` is only in a dialog or a component",
+                      self.ui("click on a ./rename\n\nDoes:\n", "click on a ./rename\n\nDoes:\n- raises renamed\n"))
+
+    def test_a_run_without_a_fetch_has_no_failure(self):
+        self.assertIn("/ui/page-board/show: Failure: is for a call, or a run with a fetch",
+                      self.ui(", from /outbound/rate.", "."))
+
+    def test_with_gives_inputs_of_the_operation(self):
+        runs = "Runs:\n- /boards/operations/rename\n"
+        self.api(runs, runs + "\nWith:\n- `title`: the header `Title`.\n", code=0)
+        self.assertIn("/api/rename: With: gives name, no input of /boards/operations/rename",
+                      self.api(runs, runs + "\nWith:\n- `name`: the header `Name`.\n"))
+
+    def test_the_refusals_of_a_call_are_numbered(self):
+        one = "- [malformed] When an input is missing or not of its type: 422."
+        two = "{}[malformed] When an input is missing: 422.\n{}[large] When the body is over 1 MB: 413."
+        self.api(one, two.format("1. ", "2. "), code=0)
+        self.assertIn("/api/general: Invalid: several items are numbered", self.api(one, two.format("- ", "- ")))
+
+    def test_a_fetch_has_answers_that_yield_or_fail(self):
+        answers = "Answers:\n- [rate] An answer 200 with a rate: yields it, cached 1 h.\n\n"
+        self.assertIn(answers, OUTBOUND)
+        self.write("docs/outbound.md", OUTBOUND.replace(answers, ""))
+        self.assertIn("/outbound/rate: a fetch has Answers:", self.check("spec", code=1))
+        for bad in ("An answer 2xx: yields it.", "An answer 2xx: fails.", "An answer 2xx: sent, cached 1 h."):
+            self.write("docs/outbound.md", OUTBOUND.replace("An answer 2xx.", bad))
+            self.assertIn("/outbound/notice: Answers: yields, fails and cached are only in a fetch",
+                          self.check("spec", code=1))
+        self.write("docs/outbound.md", OUTBOUND.replace("An answer 2xx.", "The send fails when the owner is gone."))
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_an_outcome_has_a_path_under_its_event(self):
@@ -1321,7 +1383,8 @@ class Interfaces(Project):
 
     def test_an_invalid_outcome_may_have_a_condition(self):
         old = "  - ./message shows \"A title is not empty.\"\n"
-        new = lambda head: old + f"- {head}\n  - ./message shows \"Too long.\"\n"
+        old = "- [title]\n" + old
+        new = lambda head: f"1. {old[2:]}2. {head}\n  - ./message shows \"Too long.\"\n"
         self.ui(old, new("[long] When `title` is over\n  80 characters:"), code=0)
         self.write("tests/test_ui.py", "# /ui/dialog-rename/save-click/title\n")
         self.assertIn("/ui/dialog-rename/save-click/long has no test", self.check("tests", code=1))
@@ -1331,6 +1394,8 @@ class Interfaces(Project):
         self.assertIn("/ui/dialog-rename/save-click/id: the tag of an input stands for a value not of its type",
                       self.ui(old, new("[id] When `id` is 0:")))
         self.assertIn("tag [owner] already used in this section", self.ui(old, new("[owner] When `id` is 0:")))
+        self.assertIn("/ui/dialog-rename/save-click: Invalid: several items are numbered",
+                      self.ui(old, new("[long] When `title` is long:").replace("1. ", "- ").replace("2. ", "- ")))
 
     def test_the_outcomes_of_invalid_may_be_numbered(self):
         old = "- [title]\n  - ./message shows \"A title is not empty.\"\n"
@@ -1384,7 +1449,7 @@ class Interfaces(Project):
         self.assertIn("/ui/dialog-rename/save-click: input id of /boards/operations/rename has no source",
                       self.ui(" with `id` from `item`", ""))
         self.assertIn("input visitor of /boards/operations/show-board has no source",
-                      self.ui("Default inputs:\n- `visitor`: the visitor of this browser.\n\n", ""))
+                      self.ui("Default inputs:\n- `visitor`: the visitor of this browser, from /outbound/rate.\n\n", ""))
         self.assertIn("input id of /boards/operations/show-board has no source",
                       self.ui("- `/boards/<id>`", "- `/boards`"))
 
@@ -1398,8 +1463,7 @@ class Interfaces(Project):
 
     def test_a_ui_folder(self):
         (self.root / "docs/ui.md").unlink()
-        self.write("docs/_ui/README.md", "# App: ui index\n\nSections:\n- [Page Board](page-board.md)\n"
-                   "- [Dialog Rename](dialog-rename.md)\n")
+        self.map("_ui", "general", "page-board", "dialog-rename")
         self.write("docs/_ui/general.md", "# App: general\n\n" + UI_GENERAL)
         folder = lambda text: text.split("\n", 1)[1].replace("\n### ", "\n## ")
         self.write("docs/_ui/page-board.md", "# App: Page Board\n" + folder(UI_BOARD))
@@ -1554,7 +1618,7 @@ Does:
         self.assertIn("/ui/general/offline has no test", out)
 
     def common(self, name, text):
-        self.write("docs/common/README.md", "# Common: index\n\nDocuments:\n- [ui.md](ui.md): shared.\n")
+        self.write("docs/common/README.md", readme("common").replace("- [_ui/]", "- [ui-admin.md](ui-admin.md): shared.\n- [_ui/]"))
         self.write(f"docs/common/{name}.md", f"# Common: {name}\n\n{text}")
 
 
@@ -1574,7 +1638,7 @@ Does:
         self.assertIn("/common/ui/general/offline has no test", out)
 
     def test_common_does_not_give_its_inputs(self):
-        inputs = "Default inputs:\n- `visitor`: the visitor of this browser.\n"
+        inputs = "Default inputs:\n- `visitor`: the visitor of this browser, from /outbound/rate.\n"
         self.write("docs/ui.md", UI.replace(inputs, ""))
         self.common("ui", inputs)
         self.assertIn("input visitor of /boards/operations/show-board has no source", self.check("spec", code=1))
@@ -1603,7 +1667,7 @@ Does:
         self.assertIn("/boards/operations/rename: /common holds for every domain, and cites no other",
                       self.check("spec", code=1))
         self.common("ui", "Rules:\n- [x] Escape closes a dialog.\n")
-        self.write("docs/common/README.md", readme("common", "boards"))
+        self.domain("common", "boards")
         out = self.check("spec", code=1)
         self.assertIn("/boards: /common depends on no domain", out)
         self.assertNotIn("cycle", out)
@@ -1709,10 +1773,17 @@ Does:
         general = API.split("\n", 2)[2].split("## Rename")[0]
         rename = API.split("## Rename\n", 1)[1].split("## Clean")[0]
         clean = API.split("## Clean up sessions\n", 1)[1]
+        self.map("_api", "general", "rename", "clean-up-sessions")
         self.write("docs/_api/general.md", "# App: general\n\n" + general)
         self.write("docs/_api/rename.md", "# App: Rename\n" + rename)
         self.write("docs/_api/clean-up-sessions.md", "# App: Clean up sessions\n" + clean)
         self.assertIn("All checks pass.", self.check("spec"))
+        self.map("_api", "general", "rename")
+        self.assertIn("docs/_api/README.md:1: Sections: does not list clean-up-sessions.md", self.check("spec", code=1))
+        (self.root / "docs/_api/README.md").unlink()
+        self.assertIn("docs/_api:0: no README.md, whose Sections: lists clean-up-sessions.md, general.md, rename.md",
+                      self.check("spec", code=1))
+        self.map("_api", "general", "rename", "clean-up-sessions")
         self.write("docs/_api/rename.md", "# App: Rename\n" + rename.replace("- [owner] 403, error `not-yours`.\n", ""))
         self.assertIn("/api/rename/owner is missing", self.check("spec", code=1))
 
@@ -1790,6 +1861,16 @@ Does:
 
 class Technical(Project):
 
+    def test_the_items_of_checks(self):
+        def checks(text):
+            self.write("docs/common/technical.md", TECHNICAL.replace("- Full: `pytest`.\n", text))
+            return self.check("spec", code=None)
+        self.assertIn("All checks pass.", checks("- Full: `pytest`.\n- Impacted: `pytest`.\n- Release: `all`.\n"))
+        self.assertIn("/common/technical: Checks: has Full: twice", checks("- Full: `pytest`.\n- Full: `lint`.\n"))
+        self.assertIn("/common/technical: an item of Checks: is Full:, Impacted:, Release:",
+                      checks("- Full: `pytest`.\n- Lint: `ruff`.\n"))
+        self.assertIn("/common/technical: Checks: has no Full: item", checks("- Impacted: `pytest`.\n"))
+
     def test_the_top_level_has_technical_and_security(self):
         (self.root / "docs/common/technical.md").unlink()
         (self.root / "docs/security.md").unlink()
@@ -1831,7 +1912,7 @@ class Technical(Project):
                       self.check("spec", code=1))
 
     def test_a_domain_has_only_its_conventions(self):
-        self.write("docs/tasks/README.md", readme("tasks"))
+        self.domain("tasks")
         self.write("docs/tasks/technical.md", "# Tasks: technical\n\nConventions:\n- Short names.\n")
         self.check("spec")
         self.write("docs/tasks/technical.md", "# Tasks: technical\n\nStack:\n- Rust.\n\n## Worker\n\nWorks.\n")
@@ -1848,7 +1929,7 @@ Runs:
 
 ## Clean up sessions""")
 PART_UI = UI.replace("runs /boards/operations/", "calls /api/").replace("""Default inputs:
-- `visitor`: the visitor of this browser.
+- `visitor`: the visitor of this browser, from /outbound/rate.
 
 """, "")
 PARTS = TECHNICAL.replace("Test levels:", """Architecture:
@@ -1882,8 +1963,8 @@ class Parts(Project):
     def setUp(self):
         super().setUp()
         (self.root / "docs/operations.md").unlink()
-        self.write("docs/accounts/README.md", readme("accounts"))
-        self.write("docs/boards/README.md", readme("boards", "accounts"))
+        self.domain("accounts")
+        self.domain("boards", "accounts")
         self.write("docs/common/technical.md", PARTS)
         self.part("accounts/operations", IF_ACCOUNTS)
         self.part("boards/operations", IF_BOARDS)
@@ -1915,6 +1996,7 @@ class Parts(Project):
     def test_a_folder_of_parts(self):
         general, server, page = PARTS.split("\n## ")
         (self.root / "docs/common/technical.md").unlink()
+        self.map("common/_technical", "general", "server", "page")
         self.write("docs/common/_technical/general.md", general.replace("Common: technical", "Common: general"))
         for text in (server, page):
             name, rest = text.split("\n", 1)
@@ -1938,6 +2020,10 @@ class Parts(Project):
                       self.technical("Architecture:\n- The server also serves the pages.\n\n", ""))
         channels = PARTS[PARTS.index("Channels:"):PARTS.index("Test levels:")]
         self.assertIn("/common/technical has no Channels:, with several parts", self.technical(channels, ""))
+
+    def test_a_channel_has_a_tag(self):
+        channel = PARTS.split("Channels:\n- ")[1].split("] ")[0] + "] "
+        self.assertIn("/common/technical: an item of Channels: has a tag", self.technical("- " + channel, "- "))
 
     def test_one_part_has_a_section_only_when_its_instances_talk(self):
         for name in ("ui", "outbound", "api"):
@@ -1983,6 +2069,7 @@ class Parts(Project):
 
     def model(self, *states):
         """The model of boards, a state per (name, part, field)."""
+        self.part("boards/operations", INITIAL_BOARDS)
         self.write("docs/boards/model.md", "# Boards: model\n" + "".join(
             f"\n## {name}\n\nPart:\n- {part}\n\nState:\n- `{field}: string`\n" for name, part, field in states))
 
@@ -2020,7 +2107,7 @@ class Parts(Project):
 
         def note(guard, *parts, inputs="text: string"):
             own = "Part:\n" + "".join(f"- {p}\n" for p in parts) + "\n" if parts else ""
-            self.part("boards/operations", IF_BOARDS + f"\n## Note\n\n{own}Inputs:\n- `{inputs}`\n\nCases:\n"
+            self.part("boards/operations", INITIAL_BOARDS + f"\n## Note\n\n{own}Inputs:\n- `{inputs}`\n\nCases:\n"
                       f"- [noted] When `{guard}` is empty.\n", word="Default part")
         for guard, parts in (("boards.title", ()), ("kept-draft.text", (PAGE,)), ("text", (PAGE, SERVER)),
                              ("<kept-draft>.text", ()), ("item.kept-draft.text", ())):
@@ -2034,9 +2121,9 @@ class Parts(Project):
         self.passes()
 
     def test_operations_of_one_transition_are_on_the_same_part(self):
-        self.write("docs/base/README.md", readme("base"))
+        self.domain("base")
         self.part("base/operations", "# Base: operations\n\n## Grow\n\nCases:\n- [grown] Effect: it grows.\n")
-        self.write("docs/more/README.md", readme("more", "base"))
+        self.domain("more", "base")
         for more in ("## Grow\n\nRefines:\n- /base/operations/grow\n\nCases:\n- [grown] /base/operations/grow/grown applies.\n",
                      "## Double\n\nCases:\n- [doubled] Effect: runs /base/operations/grow.\n"):
             self.part("more/operations", "# More: operations\n\n" + more)
@@ -2219,7 +2306,7 @@ class Parts(Project):
         self.assertIn("/api/show-board has no Call: nor Trigger:, and no part makes it", self.check("spec", code=None))
 
     def test_a_send_to_another_part(self):
-        self.write("docs/mail/README.md", readme("mail"))
+        self.domain("mail")
         self.write("docs/mail/operations.md", f"# Mail: operations\n\nPart:\n- {PAGE}\n\n## Post\n\nInputs:\n- `to: string`\n"
                    "- `text: string`\n- `now: time`\n\nCases:\n1. [held] When it is there.\n2. [posted] Otherwise:\n"
                    "   - Effect: it is there.\n")
@@ -2285,7 +2372,7 @@ class Parts(Project):
         self.part("_api-web/general", head.replace("App: api", "App: general"))
         self.write("docs/_api-web/rename.md", "# App: Rename\n" + rename)
         self.write("docs/_api-web/clean-up-sessions.md", "# App: Clean up sessions\n" + clean)
-        self.write("docs/_api-web/README.md", "# App: api-web index\n\nSections:\n- [Rename](rename.md)\n")
+        self.map("_api-web", "general", "rename", "clean-up-sessions")
         self.assertIn("All checks pass.", self.check("spec"))
 
 
@@ -2363,6 +2450,19 @@ class Security(Project):
             "Actors:\n- Attacker: anyone on the internet.\n", "Actors:\n- Attacker: anyone.\n\nAssets:\n- Tasks: the tasks.\n"))
         self.assertIn("Assets: comes before Actors:", self.check("spec", code=1))
 
+    def test_without_an_asset_there_is_nothing_else(self):
+        self.write("docs/security.md", NO_ASSETS)
+        self.assertIn("All checks pass.", self.check("spec"))
+        for more in ("- Tasks: the tasks.\n", "\nActors:\n- Thief: a thief.\n", "\n## Inbox\n\nExposes:\n- Mail, for all.\n"):
+            self.write("docs/security.md", NO_ASSETS + more)
+            self.assertIn("/security: with the asset None, there is no other asset", self.check("spec", code=1))
+
+    def test_a_ruling_cites_no_definition(self):
+        self.write("docs/operations.md", OPERATIONS.replace("Cases:", "Definitions:\n- [late] `late(d: date): boolean`: "
+                   "`d` is past.\n\nCases:"))
+        self.write("docs/security.md", SECURITY.replace("- /operations/add\n", "- /operations/add/late\n"))
+        self.assertIn("/operations/add/late: a ruling cites statements, not a definition", self.check("spec", code=1))
+
     def test_a_threat_is_under_a_boundary(self):
         self.write("docs/security.md", SECURITY + "\n## Inbox\n\nThreats:\n- [!mail] Reads mail.\n")
         self.assertIn("## Inbox: a boundary has Exposes:, or is one of a domain /security depends on",
@@ -2387,9 +2487,9 @@ class Security(Project):
         self.assertIn("Trust: Admin is no actor of Actors:", self.check("spec", code=1))
 
     def test_trust_may_be_in_an_actor_of_a_domain_depended_on(self):
-        self.write("docs/users/README.md", readme("users"))
+        self.domain("users")
         self.write("docs/users/model.md", USERS_MODEL)
-        self.write("docs/tasks/README.md", readme("tasks", "users"))
+        self.domain("tasks", "users")
         self.write("docs/tasks/model.md", TASKS_MODEL)
         self.write("docs/users/security.md", "# Users: security\n\nActors:\n- Admin: runs it.\n")
         self.write("docs/tasks/security.md", "# Tasks: security\n\nTrust:\n- Admin: every asset.\n")
@@ -2436,9 +2536,9 @@ class Security(Project):
         self.assertIn("All checks pass.", self.check("tests"))
 
     def test_a_domain_has_its_own_threat_model(self):
-        self.write("docs/users/README.md", readme("users"))
+        self.domain("users")
         self.write("docs/users/model.md", USERS_MODEL)
-        self.write("docs/tasks/README.md", readme("tasks", "users"))
+        self.domain("tasks", "users")
         self.write("docs/tasks/model.md", TASKS_MODEL)
         self.write("docs/users/security.md", "# Users: security\n\n## Sign-in\n\n"
                    "Exposes:\n- The accounts, for anyone.\n")
@@ -2536,6 +2636,7 @@ class Scenarios(Project):
     def test_a_folder_of_scenarios(self):
         (self.root / "docs/scenarios.md").unlink()
         first, reading = SCENARIOS.split("## First task\n", 1)[1].split("## Reading\n")
+        self.map("_scenarios", "first-task", "reading")
         self.write("docs/_scenarios/first-task.md", "# App: First task\n" + first)
         self.write("docs/_scenarios/reading.md", "# App: Reading\n" + reading)
         self.assertIn("All checks pass.", self.check("spec"))
@@ -2565,6 +2666,7 @@ class Performance(Project):
         super().setUp()
         self.write("docs/model.md", "# App: model\n\n## State\n\nState:\n- `tasks: set of /model/task`\n\n"
                    "## Task\n\nEntity:\n- `title: string`\n")
+        self.write("docs/operations.md", OPERATIONS.replace("## Add", "Initial state:\n- [!empty] No task.\n\n## Add"))
         self.write("docs/performance.md", PERFORMANCE)
 
     def test_sizes_and_response_times_in_their_form_pass(self):
@@ -2577,6 +2679,23 @@ class Performance(Project):
         self.write("docs/performance.md", "# App: performance\n\nResponse times:\n- [!all] All: 1 s.\n\n"
                    "Sizes:\n- /model/task: 10.\n")
         self.assertIn("Sizes: comes before Response times:", self.check("spec", code=1))
+
+    def test_the_clauses_that_are_required(self):
+        for word in ("Sizes", "Measured", "Response times"):
+            start = PERFORMANCE.index(word + ":")
+            end = PERFORMANCE.find("\n\n", start)
+            self.write("docs/performance.md", PERFORMANCE[:start] + (PERFORMANCE[end + 2:] if end > 0 else ""))
+            self.assertIn(f"/performance has no {word}:", self.check("spec", code=1))
+        self.write("docs/performance.md", PERFORMANCE.replace("\nResponse times:", "- On a phone.\n\nResponse times:"))
+        self.assertIn("/performance: Measured: has one item", self.check("spec", code=1))
+
+    def test_the_sizes_are_of_sections_of_a_model(self):
+        self.write("docs/performance.md", PERFORMANCE.replace("- An imported file", "- /operations/add"))
+        self.assertIn("/operations/add: a path of Sizes: is of a section of model.md", self.check("spec", code=1))
+
+    def test_a_domain_with_a_state_has_its_initial_one(self):
+        self.write("docs/operations.md", OPERATIONS)
+        self.assertIn("docs/operations.md:1: /operations has no Initial state:", self.check("spec", code=1))
 
     def test_only_a_limit_is_tagged_and_each_is(self):
         self.write("docs/performance.md", PERFORMANCE.replace("- /model/task", "- [tasks] /model/task")
@@ -2615,7 +2734,7 @@ class Performance(Project):
         self.assertIn("All checks pass.", self.check("tests"))
 
     def test_it_is_at_the_top_level_only(self):
-        self.write("docs/users/README.md", readme("users"))
+        self.domain("users")
         self.write("docs/users/model.md", USERS_MODEL)
         self.write("docs/users/performance.md", "# Users: performance\n\nSizes:\n- /users/model/user: 10.\n")
         self.assertIn("/users/performance: performance.md is at the top level only",
@@ -2703,6 +2822,7 @@ class FileOrFolder(Project):
     def test_design_md_and_design_folder(self):
         self.write("docs/design.md", "# App: design\n\nLook:\n- The system font.\n")
         self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/ui.md", "# App: ui\n\n## Page Board\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n")
         self.write("docs/_design/page-board.html", "<p>Board</p>\n")
         self.assertIn("design.md and _design/: a file or a folder, never both",
                       self.check("spec", code=1))
@@ -2711,10 +2831,10 @@ class FileOrFolder(Project):
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_the_general_file_of_design_has_the_form_of_design_md(self):
-        self.write("docs/_design/general.md", "# App: design\n\nStatements:\n- As /model/nothing.\n")
+        self.write("docs/_design/general.md", "# App: design\n\nStatements:\n- As /model/nothing.\n\nRules:\n- Y.\n")
         out = self.check("spec", code=1)
         self.assertIn("the title is not `# <software>: general`", out)
-        self.assertIn("Statements: is no clause of the anonymous section of design; its clauses: Look", out)
+        self.assertIn("Rules: is no clause of the anonymous section of design; its clauses: Look, Statements", out)
         self.assertIn("/model/nothing", out)
 
     def test_the_rest_of_design_is_not_read(self):
@@ -2723,12 +2843,13 @@ class FileOrFolder(Project):
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_the_look_rules_are_under_look(self):
-        self.write("docs/design.md", "# App: design\n\nStatements:\n- The system font.\n")
-        self.assertIn("Statements: is no clause of the anonymous section of design; its clauses: Look",
+        self.write("docs/design.md", "# App: design\n\nRules:\n- The system font.\n")
+        self.assertIn("Rules: is no clause of the anonymous section of design; its clauses: Look",
                       self.check("spec", code=1))
 
     def test_any_kind_may_be_a_folder(self):
         (self.root / "docs/operations.md").unlink()
+        self.map("_operations", "general", "add")
         self.write("docs/_operations/general.md", "# App: general\n\nInitial state:\n- [!empty] No task.\n")
         self.write("docs/_operations/add.md", OPERATIONS.replace("# App: operations\n\n## Add", "# App: Add"))
         self.write("docs/notes.md", "# Notes\n\nSee /operations/general/empty.\n")
@@ -2754,9 +2875,8 @@ class Form(Project):
         self.assertIn("the top level is named Tool here, App elsewhere", self.check("spec", code=1))
 
     def test_the_index_starts_with_its_description(self):
-        goals = "\nNon-goals:\n- Sharing.\n"
-        self.write("docs/README.md", README.replace("\nDepends on:", goals + "\nDepends on:"))
-        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/README.md", README.replace("Non-goals:\n- Sharing.\n\n", ""))
+        self.assertIn("the top-level README.md has Non-goals:", self.check("spec", code=1))
         self.write("docs/README.md", README.replace("Keeps the tasks of one user.\n\n", ""))
         self.assertIn("the top-level README.md starts with a description", self.check("spec", code=1))
         self.write("docs/README.md", README.replace("Keeps the tasks of one user.", "Purpose:\n- Tasks."))
@@ -2787,21 +2907,74 @@ class Form(Project):
         self.write("docs/operations.md", OPERATIONS + "\nCases:\n- [other] Effect: a new task.\n")
         self.assertIn("Cases: twice in this section", self.check("spec", code=1))
 
-    def test_no_document_has_statements(self):
-        self.write("docs/operations.md", OPERATIONS + "\nStatements:\n- Y.\n")
-        self.assertIn("Statements: is no clause of a section of operations; its clauses: Part, Refines",
-                      self.check("spec", code=1))
+    def test_statements_end_any_section(self):
+        self.write("docs/operations.md", OPERATIONS.replace("## Add", "Statements:\n- [!order] X.\n\n## Add")
+                   + "\nStatements:\n- [more] Y.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.assertIn("/operations/add/more has no test", self.check("tests", code=1))
+        self.write("docs/operations.md", OPERATIONS.replace("Cases:", "Statements:\n- Y.\n\nCases:"))
+        self.assertIn("Cases: comes before Statements:", self.check("spec", code=1))
+        self.write("docs/operations.md", OPERATIONS + "\nStatements:\n")
+        self.assertIn("Statements: has no list", self.check("spec", code=1))
         self.write("docs/operations.md", OPERATIONS)
-        self.write("docs/ui.md", "# App: ui\n\nStatements:\n- [!lang] In English.\n")
-        self.assertIn("Statements: is no clause of the anonymous section of ui; its clauses: Part, Default inputs, Rules",
+        event = "\n### show\n\nOn:\n- arrival\n\nDoes:\n- ./title shows x\n"
+        page = "# App: ui\n\nStatements:\n- [!lang] In English.\n\n## Page List\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n"
+        self.write("docs/ui.md", page + "\nStatements:\n- [once] Shown once.\n" + event)
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/ui.md", page + event + "\nStatements:\n- Y.\n")
+        self.assertIn("Statements: is no clause of an event of ui", self.check("spec", code=1))
+
+    def test_statements_of_a_model_and_of_technical(self):
+        self.write("docs/model.md", "# App: model\n\n## Empty\n\nStores nothing.\n\n## Title\n\nSubset of:\n- `string`\n\n"
+                   "Statements:\n- [short] It is short.\n")
+        self.write("docs/technical.md", "# App: technical\n\nStatements:\n- [!x] Y.\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_the_items_of_a_condition_have_no_tag(self):
+        text = "# App: operations\n\n## Add\n\nCases:\n- [adds] When all of:\n  - [full] the list is full;\n  - it is late.\n"
+        self.write("docs/operations.md", text)
+        self.assertIn('docs/operations.md:7: [full]: an item of "any of:" or "all of:" has no tag', self.check("spec", code=1))
+        self.write("docs/operations.md", text.replace("[full] ", ""))
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_the_top_level_declares_every_domain(self):
+        self.write("docs/tasks/README.md", readme("tasks"))
+        self.assertIn("docs/README.md:1: the top level does not declare /tasks: it declares every domain",
                       self.check("spec", code=1))
+        self.domain("tasks")
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_an_index_lists_the_documents_of_its_domain(self):
+        self.write("docs/README.md", README.replace("- [operations.md](operations.md): operations.md.\n", ""))
+        self.assertIn("docs/README.md:1: Documents: does not list operations.md", self.check("spec", code=1))
+        self.write("docs/README.md", README)
+        self.domain("tasks")
+        self.write("docs/tasks/operations.md", OPERATIONS.replace("App", "Tasks"))
+        self.write("tests/test_add.py", TEST)
+        self.assertIn("All checks pass.", self.check("spec"))
+        (self.root / "docs/tasks/README.md").unlink()
+        self.assertIn("docs/tasks:0: no README.md, whose Documents: lists operations.md", self.check("spec", code=1))
+
+    def test_an_index_lists_the_mockups(self):
+        self.write("docs/ui.md", "# App: ui\n\n## Page Board\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n")
+        self.write("docs/_design/page-board.html", "<p>Board</p>\n")
+        self.write("docs/_design/samples/any.html", "<p>Shared</p>\n")
+        self.assertIn("All checks pass.", self.check("spec"))
+        self.write("docs/README.md", README.replace("- [_design/](_design/): _design/.\n", ""))
+        self.assertIn("Documents: does not list _design/", self.check("spec", code=1))
+        self.write("docs/README.md", README)
+        self.write("docs/_design/page-bord.html", "<p>Board</p>\n")
+        self.assertIn("docs/_design/page-bord.html:0: a mockup has the name of a section of /ui", self.check("spec", code=1))
+        (self.root / "docs/_design/page-bord.html").unlink()
+        self.write("docs/_design/ui-admin/page-board.html", "<p>Board</p>\n")
+        self.assertIn("a mockup has the name of a section of /ui-admin", self.check("spec", code=1))
 
     def test_a_domain_has_not_the_name_of_a_document(self):
         for name in ("model", "api-worker"):
             self.write(f"docs/{name}/README.md", f"# {name}: index\n")
             self.assertIn(f"the domain /{name} has the name of a document", self.check("spec", code=1))
             (self.root / f"docs/{name}/README.md").unlink()
-        self.write("docs/models/README.md", readme("models"))
+        self.domain("models")
         self.assertIn("All checks pass.", self.check("spec"))
 
     def test_no_table_and_no_heading_three(self):
@@ -2854,7 +3027,7 @@ class Migrations(Project):
 
     def setUp(self):
         super().setUp()
-        self.write("docs/users/README.md", readme("users"))
+        self.domain("users")
         self.write("docs/users/model.md", USERS_MODEL)
         self.write("docs/users/migrations.md", MIGRATIONS)
 
@@ -2866,7 +3039,7 @@ class Migrations(Project):
         self.assertIn("/users/migrations/name-trim/trimmed has no test", self.check("tests", code=1))
 
     def test_it_lives_next_to_a_model(self):
-        self.write("docs/tasks/README.md", readme("tasks"))
+        self.domain("tasks")
         self.write("docs/tasks/migrations.md", "# Tasks: migrations\n\n## Titles\n\nEarlier:\n- x.\n\n"
                    "Cases:\n- [!t] Effect: y.\n")
         self.assertIn("/tasks/migrations: migrations.md is next to a model.md", self.check("spec", code=1))
@@ -2931,7 +3104,7 @@ class Migrations(Project):
                       self.check("spec", code=1))
 
     def test_after_cites_its_domain_or_one_it_depends_on(self):
-        self.write("docs/tasks/README.md", readme("tasks"))
+        self.domain("tasks")
         self.write("docs/tasks/model.md", "# Tasks: model\n\n## Tasks\n\nState:\n- `tasks: set of /tasks/model/task`\n\n"
                    "## Task\n\nEntity:\n- `title: string`\n")
         self.write("docs/tasks/migrations.md", "# Tasks: migrations\n\n## Titles\n\n"

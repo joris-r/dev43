@@ -178,9 +178,6 @@ default-answers
 - An item of `Invalid:` has a tag, and says `When <condition>: <answer>`.
 - `Failure:` and `Default failure:` hold one tagged item. A call has
   `Failure:`, or a default, when it has a fetch under `With:`.
-
-`/specification/unchecked` also lists:
-
 - The items of `Invalid:` are numbered when there are several.
 - An input under `With:` is one of the operation.
 

@@ -81,14 +81,13 @@ accepted    ::= "- Accepted: " <what the actor still gets> "."
 
 `/specification/unchecked` also lists:
 
-- With the asset `None`, there is no other asset, no actor, no trust and no
-  boundary.
 - An item of `Exposes:` reads `<assets>, for <actors>`.
-- A path under `Mitigated:` is not the one of a definition.
 
 ### [security]
 
 - Each asset and each actor is `<name>: <text>`, its name given once.
+- With the asset `None`, there is no other asset, no actor, no trust and no
+  boundary.
 - An item of `Trust:` starts with an actor of its domain or of those it
   depends on, any at the top level.
 - A threat is a tagged item of `Threats:`, in the section of a boundary.
@@ -96,7 +95,8 @@ accepted    ::= "- Accepted: " <what the actor still gets> "."
   of a domain its own depends on, any at the top level.
 - A threat has `Mitigated:`, with a path, `Accepted:`, or both in this
   order.
-- A nested path cites a statement or a section, never a threat.
+- A nested path cites a statement or a section, never a threat or a
+  definition.
 
 ## Semantics
 

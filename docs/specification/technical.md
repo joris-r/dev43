@@ -128,19 +128,20 @@ Some of these conditions are on the parts, in the other documents.
 
 `/specification/unchecked` also lists:
 
-- An item of `Channels:` has a tag, and names two parts, or one twice.
-- `Full`, `Impacted` and `Release` are the only items of `Checks:`, each at
-  most once.
+- An item of `Channels:` names two parts, or one twice.
 
 ### [technical]
 
 In each `technical.md`:
 
-- A tag starts with `!`, and is on an item of `Stack:`, `Channels:` or
-  `Conventions:`.
-- That of a domain or of the top level has only `Conventions:`.
+- A tag starts with `!`, and is on an item of `Stack:`, `Channels:`,
+  `Conventions:` or `Statements:`. Each item of `Channels:` has one.
+- That of a domain or of the top level has only `Conventions:`, and
+  `Statements:`.
 - That of `common` has `Test levels:`, `Test budget:` and `Checks:`, with
   a `Full:` item, and `Stack:`, in its anonymous section or in every part.
+- The items of `Checks:` are `Full`, `Impacted` and `Release`, each at most
+  once.
 
 With one part, there is no section for it, unless `Channels:` says how its
 instances exchange messages, and no `Part:` in any document.

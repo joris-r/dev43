@@ -138,10 +138,9 @@ carry to them later:
   call is read: the skills do not say it.
 - `Statements:`, the last clause of any section, takes what has its place in
   no clause; the skill `specification` says the nearest clause, with a mark.
-  To carry to `check.py`, which refuses it, to the tests that verify so, and
-  to the skill `migrate`, where `Statements:` goes.
-- `/specification/unchecked` lists the rules that `check.py` could check;
-  `operations.md` adds one.
+  To carry to the skill `specification`, where the agent also tells the human
+  of each one, as the script prints nothing, and to the skill `migrate`, where
+  `Statements:` goes.
 - An invariant of a type calls no definition that takes or returns a value of
   that type: a new obligation, for the skills `specification` and `soundness`.
 - A type may use itself, its values being built in a finite number of steps:
@@ -162,14 +161,9 @@ carry to them later:
 
 ## Next
 
-Pass 9 is done: the skills follow `docs/process/`. Next, pass 10, `check.py`:
-
-- It reads the clauses `Statements:` and refuses them; the form is in
-  `docs/specification/README.md`, and several tests of `tests/test_check.py`
-  verify the refusal.
-- The rules it could check are those marked `[unchecked]`; choose the cheap
-  ones with the human.
-- The finding [outline] still says "shape", now a typical plan.
+Pass 10 is done: `check.py` accepts `Statements:` and checks most of what was
+`[unchecked]`. Next, pass 11, the skills `specification` and `soundness`, with
+the checks of `tests` and `implementation`.
 
 For pass 11:
 
@@ -181,3 +175,18 @@ For pass 11:
   the grammar and Well-formedness do not.
 - [checks.md](checks.md) keeps the checks of the features and of the tests, for
   the split of `check.py`, in the [backlog](../BACKLOG.md).
+
+For pass 12, what a project that passes today may have to add or change, as
+`check.py` now reports it:
+
+- each domain declared at the top level, and `Non-goals:` there;
+- `Documents:` and `Sections:` complete, and a `README.md` in each folder of
+  one kind;
+- `Initial state:` in the `operations.md` of a domain with a state;
+- `Full`, `Impacted` and `Release` as the only items of `Checks:`, and a tag on
+  each of `Channels:`;
+- several items of `Invalid:` numbered, in `api.md` and `ui.md`;
+- no `Failure:` under a run without a fetch, in `ui.md`;
+- the clauses of `performance.md`, and the names of the mockups;
+- the rarer ones, which the findings explain: `With:`, `Answers:` of a fetch,
+  `Route:`, `Given:`, `raises`, the asset `None`, a ruling citing a definition.

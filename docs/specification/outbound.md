@@ -178,9 +178,6 @@ default-delivery
 - `Failure:` and `Delivery:`, and their defaults, hold one tagged item
   each.
 - `For each:` and `Delivery:` are only in a send.
-
-`/specification/unchecked` also lists:
-
 - A fetch has `Answers:`.
 - `yields`, `fails` and `cached` are only in a fetch.
 
