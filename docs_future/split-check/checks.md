@@ -3,7 +3,7 @@
 What `check.py` checks on the features and on the tests, for whoever changes
 the script. The conditions on the documents of a specification are in
 [docs/specification/](../../docs/specification/README.md#well-formedness), under
-Well-formedness of each. This file goes to the split of `check.py`, in the
+Well-formedness of each. It waits for the split of `check.py`, in the
 [backlog](../BACKLOG.md).
 
 The agents do not read this list: each finding says what is wrong, and where.

@@ -186,7 +186,8 @@ process alone (gates, the scope of an increment, the checks) need no step.
 
 Every document:
 
-- `Statements:` goes: each statement moves to the clause that fits it.
+- Each item of `Statements:` moves to the clause that fits it. One that fits
+  none stays there, now the last clause of its section.
 - An untagged definition becomes a function, with its tag and signature,
   and its uses become calls. One that only shortens a sentence, or is
   used once, is written out instead.
@@ -215,7 +216,7 @@ Every document:
 - `Channels:` is new: per channel, what may happen to a message. Look in the
   code for what the libraries do by default, e.g. a request sent again.
 - The test and quality policy goes to `Test levels:`, `Test budget:`,
-  `Test rules:` and `Checks:`. `Audit:` goes to `Checks:`.
+  `Test rules:` and `Checks:`. `Audit:` joins its `Full:` item.
 - `Messages:` goes: the interfaces give the messages.
 - A `!` tag stays only on a rule another document cites, under
   `Conventions:` or `Stack:`. What a test can observe through an interface
@@ -353,11 +354,53 @@ requests at the same moment, goes there if the human wants it kept.
 
 ### To 5.1
 
+`check.py spec` lists most of what this step changes, and each finding says
+what is expected. The points below say what it cannot: what to write, what
+the human decides, and what gives no finding. No path moves, unless a
+finding makes you rename a section or remove a tag.
+
+Every document:
+
+- A clause or an item now required says what is true today: read it in the
+  code or in the rest of `docs/`, e.g. `Initial state:`, whose tag gets a
+  test. Ask the human for what only they know: the `Non-goals:` of the top
+  level, and the sizes and times of `performance.md`.
+- Optional: a statement bent to a clause that does not fit it, or left out
+  for having none, goes under `Statements:`, the last clause of its section.
+  One that moves within its section keeps its tag, so its path.
+
+`technical.md`:
+
+- `Checks:` has only `Full:`, `Impacted:` and `Release:`: any other item joins
+  the one whose command runs it. What is a rule on the tests goes to
+  `Test rules:`.
+- The tag that each item of `Channels:` takes starts with `!`: it asks for no
+  test.
+
+`model.md`, without a finding: read each `Definitions:` and `Invariants:`.
+
+- A definition that calls itself, directly or through others, does so on a
+  strictly smaller argument. When it goes from an entity to another, e.g. from
+  a folder to its parent, an invariant that does not call it says why this
+  ends. Without one, propose the invariant to the human: each operation then
+  has to keep it, and it has its test.
+- An invariant of a type, neither an entity nor a state, that calls a
+  definition taking or returning a value of that type, gives it the fields
+  instead: `valid-slot(start, end)`, not `valid-slot(slot)`. The signature
+  and the other calls of the definition follow.
+
 `ui.md`:
 
 - `No answer:` becomes `Failure:`, and `Default no answer:` becomes
   `Default failure:`. The rules, the tags and the paths stay, so no test
-  changes.
+  changes:
+
+  ```
+  find docs \( -name 'ui*.md' -o -path '*/_ui*/*.md' \) -exec sed -i -E 's/^No answer:$/Failure:/; s/^Default no answer:$/Default failure:/' {} +
+  ```
+
+- A `Failure:` under a run without a fetch goes, with its tests: such a run
+  always has its answer.
 - A call whose `Failure:` is `nothing: ...`, and whose section of `api.md`
   has a fetch, gets the outcome of its failed fetch, tagged with the
   `Failure:` of that section: in the event, or once in the

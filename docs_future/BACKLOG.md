@@ -5,14 +5,11 @@ Real-world feedback: see the
 
 ## Later
 
-- **Reorganise the documentation**, and prune it, in two independent
-  halves: the process (state, transitions, engineering) and the
-  specification language (syntax, well-formedness, semantics, advice).
-  Its outline is in [reorganise-docs/](reorganise-docs/README.md).
 - **Split `check.py`**, one file of 3,300 lines, along the lines of the
   reorganised documentation, its tests unchanged; then the specification
   language and `check.py` specified with Dev43. Open: the place of the
-  semantics and the advice. After the documentation.
+  semantics and the advice. The checks on the features and the tests are in
+  [split-check/](split-check/checks.md).
 - **Formal text in backticks**: the form is there to allow, not to forbid.
   In every document, as for the types of `model.md`: text in backticks is
   formal, and the script reports what it cannot read; the rest is free
