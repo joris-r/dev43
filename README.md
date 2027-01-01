@@ -28,6 +28,9 @@ association scheduling (Python, Litestar, Datastar and PostgreSQL).
 
 ## Install
 
+Needs git, and Python 3.12 or later. Used on Linux; not tested on macOS and
+Windows.
+
 From a Claude Code panel in VSCode:
 
 - open the "/" menu
