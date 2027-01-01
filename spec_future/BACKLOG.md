@@ -2,7 +2,7 @@
 
 ## Tooling
 
-1. Run the tests in parallel: 29 s instead of 99 s on 8 cores, measured.
+- Nothing To Report
 
 ## Specify the existing commands
 

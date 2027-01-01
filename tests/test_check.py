@@ -1,5 +1,5 @@
 """Tests of scripts/check.py: the default layout, and the folders
-declared by .dev43.toml. Run: python3 -m unittest discover tests"""
+declared by .dev43.toml. Run: python3 tests/run.py"""
 import subprocess
 import sys
 import tempfile

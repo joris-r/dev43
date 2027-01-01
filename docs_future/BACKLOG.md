@@ -38,6 +38,10 @@ Real-world feedback: see the
   this repository, where only `check.py` follows Dev43.
   - Open: whether `init` asks for the folders; the description of
     `dev43:core`, which says to load it at the start of every session.
+- **No mark on a comment of a test**: in an increment without a Tests phase,
+  `dev43:implementation` asks a mark on every edit of a test file, even of a
+  comment, which leaves nothing to rule on. Exempt the edits of comments
+  that cite no path. Found in `parallel-tests`, on this repository.
 - **Agent safety**: secrets in context and commits, commands run, trust
   in added dependencies.
 - **Automated review as a means of coverage**: an agent check that
