@@ -125,9 +125,8 @@ Those of the last commit that has them, each with what it holds:
 - `Dev43-Increment`, `Dev43-Next`: the increment, and the phase in
   progress, which is the `Dev43-Next` of that commit.
 - `Dev43-Scope`, `Dev43-Phases`, `Dev43-Gates`, `Dev43-Feature`,
-  `Dev43-Supervised`: the plan; `Dev43-Gates` leaves out the final
-  review. The skills also record `Dev43-Shape`, the name of the typical
-  plan.
+  `Dev43-Supervised`: the plan; `Dev43-Phases` leaves out what a return or
+  an amendment adds, and `Dev43-Gates` the final review.
 - `Dev43`, `Dev43-Specification`: the version and the coverage.
 
 Every commit writes the trailers again, copying the unchanged values. In

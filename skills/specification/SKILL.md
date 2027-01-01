@@ -9,10 +9,10 @@ Load `dev43:core` first if it is not loaded.
 
 Goal: a change of the specification for one increment, closed and
 minimal, approved by the human: in `docs/`, or in
-`docs_future/<feature>/` for the `specify-future` shape.
+`docs_future/<feature>/` for the plan `specify-future`.
 
 Outside the Specification phase, only Writing, below, and the checks of
-Verification apply, on what you add.
+Review apply, on what you add.
 
 ## Exploration
 
@@ -39,14 +39,14 @@ Read and follow also, next to this skill:
 
 - [framing.md](framing.md), on the first increment of a project, or when
   the increment changes its purpose, stack or conventions;
-- [existing.md](existing.md), when the shape is `specify-existing`;
+- [existing.md](existing.md), when the plan is `specify-existing`;
 - [future.md](future.md), when the change touches `docs_future/`.
 
 ## Production
 
-By shape:
+By typical plan:
 
-- Most shapes: edit `docs/` in place. Rewrite the affected passages so
+- Most of them: edit `docs/` in place. Rewrite the affected passages so
   that they read as one document.
 - An increment of a feature: `check.py integrate <feature>` applies its
   patch to `docs/` and deletes it; resolve any conflict marker or `.rej`
@@ -268,7 +268,7 @@ When `Dev43-Specification` is `partial`:
 - only the human sets the mode to `complete`, once no `unspecified` case
   is left.
 
-## Verification
+## Review
 
 In this order, fixing what fails before the next:
 
@@ -311,8 +311,8 @@ return to Exploration, with one of:
 
 - a narrower scope, recorded in the next commit; the rest becomes a
   later increment;
-- a feature of `docs_future/`, for a large change: propose a new plan of
-  shape `specify-future` (see `dev43:planning`), and move what is already
+- a feature of `docs_future/`, for a large change: propose a new plan,
+  `specify-future` (see `dev43:planning`), and move what is already
   written from `docs/` to the patches of the feature.
 
 ## Exit

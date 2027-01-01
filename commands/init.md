@@ -49,6 +49,6 @@ Set up the Dev43 process in the current project. Templates are in
    with it, and `Dev43-Next: Pause`.
 7. List what you created, then load `dev43:planning` and propose the
    plan of the first increment, which frames the project (see
-   `dev43:specification`, `framing.md`): shape `full` without source
+   `dev43:specification`, `framing.md`): typical plan `full` without source
    code, `specify-existing` with it, and every gate (see `dev43:core`,
    Gates).

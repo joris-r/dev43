@@ -8,44 +8,49 @@ description: Dev43 process rules. Load at the start of every session in a Dev43 
 This project follows the Dev43 process and rules. They override your defaults.
 When a rule and a request conflict, stop and ask the human.
 
-Golden rule: humans make every important or impactful decision. So the
-specification documents every decision the human cares about and a
-competent agent could make otherwise.
+Golden rule: humans make every decision that matters, by its importance
+or its impact.
 
-Silver rule: what the human does not care about, and what a competent
-agent would infer, is left to the agents.
+Silver rule: agents decide alone what does not matter to the human.
 
-## Software development process: the four phases
+So the specification records a decision when it matters and a competent
+agent could have chosen otherwise. What such an agent would infer is not
+written.
 
-An increment moves forward through 4 possible phases:
+## Software development process: the phases
 
-1. Planning phase: settles the shape of the increment;
-2. Specification phase: updates the specification;
-3. Tests phase: updates the test suites;
-4. Implementation phase: updates the source code.
+An increment starts with Planning, which settles its plan: its scope, its
+phases and its gates. Then it goes through the phases of the plan, a
+sequence of:
 
-There are also exceptional phases, when something goes wrong:
+- Specification: updates the specification;
+- Tests: updates the test suites;
+- Implementation: updates the source code.
 
-- Return: redo an earlier phase that a later step shows was wrong.
-- Amendment: add a small missing statement during Implementation.
-- Abandon: stop the increment, undo its work, go back to Pause.
+Planning makes the sequence forward, in this order. When something goes
+wrong, the plan changes:
 
-And a non-phase:
+- Return: an earlier phase that a later step shows was wrong comes again,
+  then the later ones that build on it.
+- Amendment: a small missing statement and its tests are inserted during
+  Implementation.
 
-- Pause: between increments; discuss, and edit only the backlog.
+Between increments, the process is in Pause: discuss, and edit only the
+backlog. An increment goes back to it at its end, or by an Abandon, which
+undoes its work.
 
 ## Git
 
 The project is a git repository and the process uses it.
 
-The index belongs to the human, who stages each file or hunk of the
-specification once read. Stage only at a commit, and with `git mv` and
-`git rm`; `check.py open`, `save` and `close` also stage and unstage
-`docs/`. Leave pushing to the human.
+While the human reviews, the index is theirs: they stage each file or hunk
+of the specification once read, so leave it as it is. Elsewhere, stage
+freely; `check.py open`, `save` and `close` also stage and unstage `docs/`.
+Leave pushing to the human.
 
 ### Commits
 
-- Each phase but Planning ends in one exit commit, once its Verification
+- Each phase but Planning ends in one exit commit, once its Review
   is complete: `git add -A`, then `[<increment>] <Phase>`. The body
   records its decisions (see Decision records), and what a fresh
   context would lose: each open mark (see Late points) with its reason,
@@ -76,9 +81,9 @@ other trailers:
   out, if any.
 - `Dev43-Supervised:` `yes` during a supervised run, else absent.
 - `Dev43-Scope:` the scope, in one sentence.
-- `Dev43-Shape:` the shape.
 - `Dev43-Phases:` the phases of the plan, in order, e.g.
-  `Specification, Tests, Implementation`.
+  `Specification, Tests, Implementation`; a return or an Amendment leaves
+  it as it is.
 - `Dev43-Gates:` the gates of the plan besides the final review, e.g.
   `Specification Exploration`, or `none`.
 - `Dev43-Next:` the phase that starts after this commit, or `Pause`.
@@ -112,7 +117,7 @@ or with the human:
    discuss in plain text, one point at a time. No wall of text.
 2. Production: write the change without interruption, marking in the
    file with `@dev43:unsure` each choice you are unsure of.
-3. Verification: review the change and rule on the marks. The agent
+3. Review: review the change and rule on the marks. The agent
    checks review, then the human at a gate, where the word `marks`
    goes through them one by one.
 
@@ -121,20 +126,20 @@ once the message's changes are made; in Planning, with `[Planning]`.
 
 ## Gates
 
-A gate is a stop at the end of Exploration or Verification, where you
+A gate is a stop at the end of Exploration or Review, where you
 wait for the human's `next`.
 
 - The plan proposes gates on Specification only, except in the first
   increment of a project, which has every gate. The human may add or
   remove gates on any phase, at any time; record the change in the next
-  commit. At a Verification gate of Tests or Implementation, the
+  commit. At a Review gate of Tests or Implementation, the
   human's review comes after the agent checks.
 - Only the word `next` passes a gate. Anything else ("ok", "yes",
   "proceed", "nice") is discussion: answer it and stay. End each
   message at a gate with what `next` will do, e.g. "`next`: end
   Exploration, start Production."
 - Without a gate, go on without stopping: settle the points of
-  Exploration yourself, then start Production; once Verification is
+  Exploration yourself, then start Production; once Review is
   complete, make the exit commit.
 - Stop anyway when you need the human: a point where the human matters
   that you cannot settle with confidence, a mark on the specification
@@ -142,10 +147,25 @@ wait for the human's `next`.
   escalation. Treat it as a gate, and say in a line that the plan missed
   it.
 
-## Phase agents
+## Roles and modes
 
-Tests and Implementation each run in a phase agent: a sub-agent with a
-fresh context, working from the specification and the tests alone.
+Four roles, independent of each other: each works from the artifacts, not
+from the reasoning of the one who wrote them.
+
+- Specifier: writes the specification, from the needs of the human.
+- Tester: writes the tests, from the specification.
+- Implementer: writes the code, from the specification and the tests.
+- Reviewer: makes the agent checks of an artifact (see Agent checks).
+
+Two modes share them out:
+
+- Direct: one increment, driven by the human. You are the specifier, and
+  start a sub-agent with a fresh context for each other role.
+- Supervised: the outline of a feature. You are the orchestrator, which
+  holds none of the roles: `dev43:supervise` says how you start them, and
+  answer in place of the human.
+
+In the direct mode, for the tester and the implementer:
 
 - Start it as soon as the previous phase is committed, without
   stopping. Give it the phase and the plan's trailers, and tell it to
@@ -157,11 +177,10 @@ fresh context, working from the specification and the tests alone.
   nothing.
 - Run its agent checks yourself, in a fresh context each (see Agent
   checks), and pass their findings back to it word for word.
-- A return or an Amendment stays with it, in its context. Its exit
-  commit hands back to you: start the next phase agent, or Pause.
-
-Under supervision, `dev43:supervise` starts them, and answers in place
-of the human.
+- A return goes to the role of the phase done again: to you for
+  Specification, or to the tester, in its context if it is still there.
+  An Amendment stays with the implementer.
+- Its exit commit hands back to you: start the next role, or Pause.
 
 When an increment ends, add the line: "`/clear` before the next
 increment keeps the context light."
@@ -187,7 +206,7 @@ With the human:
 - Before handing over, run the checks of the phase (see its skill)
   and fix what fails: a review covers only work that passes them.
 - Hand over to the agent checks (see Agent checks), then to the human
-  at a gated Verification. Give the check results and your marks, each
+  at a gated Review. Give the check results and your marks, each
   with its file and line and one line on why.
 
 ## Marks
@@ -210,25 +229,25 @@ A mark, `@dev43:unsure`, asks the reviewer to rule on a choice.
   `git ls-files -o --exclude-standard -z | xargs -0 -r grep -Hn '@dev43:'`.
   To quote a mark in a document, write `@dev43\:`.
 
-## Verification instructions
+## Review instructions
 
 - The reviewer rules on each mark (see Agent checks for the marks it
   leaves to the human) and reports its findings; the human may also
   edit the artifacts directly.
 - Apply the rulings, fix or dispute the findings, remove the ruled
   marks, and run the checks again.
-- Verification is complete when the checks pass, no mark remains (see
+- Review is complete when the checks pass, no mark remains (see
   Marks) but those waiting for the human's next gate (see Late points),
   no finding is left from the agent checks, and at a gate the human
   says `next`. Then make the exit commit.
 
 ## Agent checks
 
-An agent check is a review by a sub-agent with a fresh context, so
-that it does not share your blind spots. Every phase runs its agent
-checks (see its skill) at Verification, before the human's review if
-any. A phase agent asks the agent that started it to run them (see
-Phase agents).
+An agent check is a review by the reviewer, a sub-agent with a fresh
+context, so that it does not share your blind spots. Every phase runs its
+agent checks (see its skill) at Review, before the human's review if any.
+The tester and the implementer ask the agent that started them to run
+them (see Roles and modes).
 
 - Give it the checks to make, the paths of the specification to check
   against, the diff, the results of the checks you ran, your marks and
@@ -265,10 +284,11 @@ points).
 
 ## Planning phase
 
-The Planning phase settles the plan: the increment's shape and which gates are active.
-When the plan no longer fits, use the `dev43:planning` skill again.
+Planning settles the plan: the scope, the phases, the gates, and the
+feature if any. When the plan no longer fits, use the `dev43:planning`
+skill again.
 
-There are 10 possible shapes:
+It starts from a typical plan, by its goal:
 
 1. full
   - phases: Specification, Tests, Implementation
@@ -288,8 +308,7 @@ There are 10 possible shapes:
   - goal: specify future behavior
 6. fix
   - phases: Tests, Implementation
-  - goal: fix a bug, same specified behavior
-  - a bug that comes from the specification is `clarify` or `full`
+  - goal: fix a bug, the specification being right
 7. formal
   - phases: Specification
   - goal: formal change of the specification, same behavior, no path
@@ -324,7 +343,11 @@ A point found after the Specification phase goes, by its size:
 - a small addition that needs no new test, e.g. a technical decision:
   in the specification, marked; go on, the human reviews it at their
   next gate, the final review at the latest;
-- a small addition that one or two new tests can check: an Amendment;
+- a small addition that one or two new tests can check:
+  - in Tests: in the specification, marked, its tests joining the phase,
+    whose Review becomes a gate: the human rules on the addition before
+    code is built on it;
+  - in Implementation: an Amendment;
 - anything larger, or a change to what was agreed: escalate, and
   propose a return.
 
@@ -336,7 +359,8 @@ Before adding to the specification in a later phase, load
 A return goes back to an earlier phase when a later step shows it was
 wrong, e.g. a disputed test, or a rejection at the final review. The
 human decides a return to Specification; an agent check may decide a
-return to Tests.
+return to Tests. The plan has the phase done again appended, then the later
+ones that build on what it changes.
 
 1. Commit the uncommitted work of the current phase, if any, as
    `[<increment>] <Phase> (wip)`, its marks included, Next the phase
@@ -363,17 +387,17 @@ skill, Amendment.
 
 ## Abandon
 
-An abandon stops an increment before its end and undoes its work,
-keeping only what the human chooses: the project returns to Pause as
-it was before the increment. Only the human decides it, from any
-phase. Then:
+An abandon stops an increment before its end and undoes its work: the
+project returns to Pause as it was before the increment. Only entries of
+the backlogs may stay, as nothing else changes in Pause. Only the human
+decides it, from any phase, under supervision too. Then:
 
-1. List what to keep from the increment (e.g. backlog edits) and
-   wait for the human's answer.
-2. Set aside what is kept of the uncommitted work, e.g. its `git diff`
-   in a file, then discard the uncommitted work. If the increment has
-   commits, undo them in one go: `git revert --no-commit <first>^..HEAD`,
-   where `<first>` is its first commit. Re-apply what is kept.
+1. List the entries of the backlogs that the increment added or changed,
+   and wait for the human to choose which to keep.
+2. Set aside the entries kept, then discard the uncommitted work. If the
+   increment has commits, undo them in one go:
+   `git revert --no-commit <first>^..HEAD`, where `<first>` is its first
+   commit. Write the kept entries again.
 3. Rewrite the backlog entry the increment came from as the need it
    served, or remove it if the need is gone; record no rejected idea in
    the backlog. If the increment carries out an outline, its entry is
@@ -875,12 +899,12 @@ sections. Never remove one: when its list becomes empty, leave one item,
 ## Final review
 
 The final review ends the last phase, after its checks and agent
-checks pass, in place of its Verification gate. It is always a gate.
+checks pass, in place of its Review gate. It is always a gate.
 
 Hand over, each point in a line or two:
 
 1. The specification changes the human has not reviewed at a gate:
-   all of them without a Specification Verification gate, e.g. a
+   all of them without a Specification Review gate, e.g. a
    `technical` or `formal` increment
    (`git diff <base> -- docs docs_future`, where `<base>` is the last
    commit before the increment); otherwise those written after it
@@ -959,20 +983,20 @@ a fresh session starts here.
      you are at.
    - `Dev43` has a lower major or minor version than the plugin
      (`version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`),
-     or `Dev43-Shape` is `migrate` and `Dev43-Next` a phase: load
+     or `Dev43-Scope` is a migration and `Dev43-Next` a phase: load
      `dev43:migrate`, before the skill of the phase if any.
    - `Dev43-Supervised` is `yes`: a supervised run stopped midway. On
      `next`, load `dev43:supervise` and resume it.
    - `Dev43-Next` is a phase: the increment is under way. On `next`,
-     load the skill of that phase and start it, or its phase agent
-     for Tests or Implementation (see Phase agents). On anything else,
+     load the skill of that phase and start it, or start the tester or
+     the implementer (see Roles and modes). On anything else,
      answer, and say that `next` starts the phase; new work goes to the
      backlog.
    - `Dev43-Next` is `Pause`: no increment is under way. Discuss; for
      work that changes the project, or on `next`, load
      `dev43:planning`.
-3. If only the patch version differs, tell the human and, on their
-   approval, record the new version in your next commit.
+3. If only the patch version differs, tell the human, and record the
+   new version in your next commit.
 
 Start your first message with where the project stands, in a line: the
 increment and its next phase, the supervised run, or Pause.

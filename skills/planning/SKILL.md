@@ -1,6 +1,6 @@
 ---
 name: planning
-description: Dev43 planning of an increment. Use when the human starts an increment, in Pause, or when the plan of the current increment no longer fits. Analyzes the potential impact of the change and proposes its plan: scope, shape, phases and gates.
+description: Dev43 planning of an increment. Use when the human starts an increment, in Pause, or when the plan of the current increment no longer fits. Analyzes the potential impact of the change and proposes its plan: scope, phases and gates.
 ---
 
 # Planning
@@ -66,16 +66,17 @@ that follow.
 ## The plan
 
 Propose it in one message: a slug, the feature if any, the scope in
-one sentence, the shape, the phases, and the gates, with a few words
+one sentence, the phases and the gates, with a few words
 on why for each gate. If something in the impact cannot be settled
 from the project, raise it first, one point per message.
 
 The human approves the plan with `next`: start the first phase with its
 skill.
 
-### Shape
+### Phases
 
-Take one of the shapes of `dev43:core`, Planning phase. To choose:
+Start from one of the typical plans of `dev43:core`, Planning phase. To
+choose:
 
 - `code-only` covers tooling, configuration, dependencies, `CLAUDE.md`,
   a refactoring, and a small change outside the specification
@@ -94,8 +95,8 @@ Take one of the shapes of `dev43:core`, Planning phase. To choose:
 
 An increment of a feature usually takes `full`; its Specification
 only applies the increment's patch, `docs_future/<feature>/<n>.patch`,
-to `docs/`. An increment without a patch takes the shape its outline
-names, and updates the feature in its first phase, as a Specification
+to `docs/`. An increment without a patch takes the typical plan its
+outline names, and updates the feature in its first phase, as a Specification
 would (see `dev43:specification`, Production).
 
 ### Gates
@@ -107,12 +108,12 @@ impact of the change, not from its size:
 - behavior changes, and the human reviewed it in
   `docs_future/<feature>/`: no Specification gate;
 - behavior changes, and the increment writes it: Specification
-  Verification;
+  Review;
 - the change holds a decision the human may not share (a statement
   open to debate, a new concept, a choice hard to reverse):
   Specification Exploration;
 - the change is what later work builds on and would be costly to redo
-  (the model, the stack, a new interface): Specification Verification;
+  (the model, the stack, a new interface): Specification Review;
 - the first increment of a project: every gate, Tests and
   Implementation included. It sets up the stack, the test suites and the
   code that all later work copies.
@@ -123,4 +124,6 @@ Follow the project's `CLAUDE.md` where it says more.
 
 When the plan no longer fits (a point the plan missed, a scope that
 grows), propose a new one in the same way, and record it in the next
-commit. The phases already committed stay as they are.
+commit. Say also where the work goes on: the Exploration of the phase in
+progress, or the same step when the work done still fits. The phases
+already committed stay as they are.

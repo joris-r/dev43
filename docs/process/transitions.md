@@ -649,12 +649,12 @@ Guard:
 - The project is in the current form: a migration made it so, or the new
   version changes nothing in it.
 
-Input:
-- Without a migration, from the human: their approval.
-
 Effect:
 - The version is the plugin's. The last commit of the migration records it,
   or else the next commit.
+
+Output:
+- The new version.
 
 A migration starts in Pause, before any other increment when the major or
 minor version differs. It is one increment, or a feature with one patch per

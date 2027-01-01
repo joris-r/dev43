@@ -43,10 +43,10 @@ form is not: propose a simpler behavior (see
 
 ## In one increment
 
-One increment of shape `migrate`, edited in `docs/`: phases Specification
-and Tests, and Implementation if a behavior changes. Its gates:
-Specification Exploration, if a step or a behavior raises a decision, and
-Specification Verification, which adds the check [kept](#kept). Then
+One increment of the plan `migrate`, its scope naming the migration, edited
+in `docs/`: phases Specification and Tests, and Implementation if a
+behavior changes. Its gates: Specification Exploration, if a step or a behavior raises a decision, and
+Specification Review, which adds the check [kept](#kept). Then
 [Tests](#tests) and [Implementation](#implementation), below.
 
 ## By patches
@@ -56,7 +56,7 @@ The feature `docs_future/migration-<major>/`, in the form of
 stay as they are until the landing. The feature holds:
 
 - `BACKLOG.md`: its `## Outline`, one increment per patch then the
-  landing, `<n>. Landing: ` with its shape `migrate`; and
+  landing, `<n>. Landing: ` with its plan `migrate`; and
   `## Changes of behavior`, one line each: the current path, what the
   software does today, what it will do;
 - `<n>.patch`, one per subject. An increment whose patch exists is
@@ -94,8 +94,8 @@ to try the form: a page shows which operations and cases it lacks, so its
 `ui.md`, its `api.md` and its `operations.md` are written together. The first
 patch then also has `common`, the last one what the top level holds.
 
-Each is an increment of shape `specify-future`, in a session of its own.
-Its gates: Specification Exploration and Specification Verification.
+Each is an increment of the plan `specify-future`, in a session of its own.
+Its gates: Specification Exploration and Specification Review.
 
 - Read only: the current documents it rewrites, `docs/` with the earlier
   patches where they cite it, the feature's `BACKLOG.md`, and the files of
@@ -108,7 +108,7 @@ Its gates: Specification Exploration and Specification Verification.
   to `## Changes of behavior`. A statement that moves to a document of a
   later patch goes under `## Lessons`, whole, with the number of that
   patch, which writes it and removes the line.
-- Verification is that of `dev43:specification`, but for this:
+- Review is that of `dev43:specification`, but for this:
   - Run `check.py spec` while the patch is open. Its findings in the
     documents already rewritten are fixed, but for a path into a document
     a later patch rewrites, or the route of one of its pages. The others
@@ -132,9 +132,9 @@ the plugin is fixed, correct the patches already written before going on.
 
 ### The landing
 
-One increment of shape `migrate`, phases Specification, Tests, and
-Implementation if a behavior changes. The human reviewed all of it in the
-patches: no gate but the final review.
+One increment of the plan `migrate`, its scope naming the migration:
+phases Specification, Tests, and Implementation if a behavior changes. The
+human reviewed all of it in the patches: no gate but the final review.
 
 - Specification: `check.py integrate <feature>` until no patch is left,
   each written `<Name> done` in the outline. `check.py spec` has no
@@ -388,7 +388,7 @@ As in `dev43:tests`, but for this:
 - Each tag without a test gets one. On a changed behavior, it fails
   before Implementation. On any other, it passes on the current code; one
   that fails is a counterexample, to raise to the human.
-- When the work is too large for one context, several phase agents share
+- When the work is too large for one context, several testers share
   the phase, one domain each, one after the other, the top level last.
   Each checks its own part, then commits it as
   `[<increment>] Tests (<domain>)`, Next still `Tests`, the body listing

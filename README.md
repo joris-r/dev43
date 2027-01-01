@@ -103,12 +103,12 @@ Work in each phase happens in these three **steps**:
 
 1. **Exploration**: you discuss with the agent.
 2. **Production**: the agent does the work in one go.
-3. **Verification**: you review the specification, agents review the
+3. **Review**: you review the specification, agents review the
    tests and the code. A mark asks you to rule on a choice; the word
    `marks` goes through them.
 
 You won't always go through all the phases and steps, only those needed by
-the complexity of the increment. The gates and shape of the increment are
+the complexity of the increment. The phases and gates of the increment are
 decided during planning.
 
 A large change can be first written ahead, in `docs_future/<feature>/`, with

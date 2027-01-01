@@ -99,7 +99,7 @@ Work without interrupting.
 - Every test file, verifier included, has `test` in its path: the
   script reads only those.
 
-## Verification
+## Review
 
 In this order, fixing what fails before the next:
 

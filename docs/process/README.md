@@ -48,8 +48,8 @@ Each phase but Planning goes through three steps:
    human where they matter.
 2. **Production**: the artifact is written without interruption; each
    choice in doubt carries a mark.
-3. **Review** (formerly Verification; the skills still say so): the
-   artifact is validated and verified, and the marks are ruled on.
+3. **Review**: the artifact is validated and verified, and the marks are
+   ruled on.
 
 The steps regulate how the human and the agent work together: what matters is
 discussed first, then the agent works alone, and its marks keep the human aware

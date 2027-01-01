@@ -41,7 +41,7 @@ both a file and a folder, and [reach].
 
 - A feature has a `BACKLOG.md`.
 - Each patch is an increment of its outline, not done.
-- An increment without a patch names its shape, `code-only`, `tests-only`,
+- An increment without a patch names its typical plan, `code-only`, `tests-only`,
   `fix` or `migrate`, or reads `<Name> done`.
 
 ### [open]

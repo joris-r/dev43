@@ -1,6 +1,6 @@
 ---
 name: soundness
-description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Verification of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the protocols, the performance, the test levels, a tagged rule, a part or a channel of `technical.md`; the human may also call it on the whole of docs/.
+description: Dev43 soundness check of the specification: finds where it is incoherent, partial or unsound, a document contradicting another, an effect or a result left vague, or an operation that breaks an invariant, as the proof obligations of the B method would show. Run by a sub-agent at the Review of Specification when the change touches the model, the operations, the migrations, the interfaces, the design, the contents, the scenarios, the threat model, the protocols, the performance, the test levels, a tagged rule, a part or a channel of `technical.md`; the human may also call it on the whole of docs/.
 ---
 
 # Soundness
@@ -16,7 +16,7 @@ that the specification is proved.
 
 ## Scope
 
-- Called at the Verification of Specification, in a fresh context
+- Called at the Review of Specification, in a fresh context
   (see `dev43:core`, Agent checks): what the change touches, for each
   section of the checks.
   - Operations: the operations the change adds or changes, those
@@ -257,7 +257,7 @@ changed by its `Earlier:`:
 - [threat-coverage] `Exposes:` pairs each asset an operation reachable
   across the boundary reads or changes with the actors who reach it, and
   a threat of that boundary covers each pair, unless `Trust:` does. At
-  Verification, check the pairs the change adds or alters: a new
+  Review, check the pairs the change adds or alters: a new
   actor, asset or reachable operation, or a changed effect of one. A
   finding is a pair without a threat, or a concrete attack: the requests
   an actor makes, and what they get beyond the operations and
@@ -309,5 +309,5 @@ With a `performance.md`, against `model.md`, `ui.md`, `api.md` and
 
 Each finding is a decision for the human: a missing condition, a
 changed effect, a wrong invariant, or which document is right. At
-Verification, the author marks each one where it applies for the
+Review, the specifier marks each one where it applies for the
 human. On a call by the human, report them; a fix is an increment.

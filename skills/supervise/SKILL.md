@@ -1,6 +1,6 @@
 ---
 name: supervise
-description: Dev43 supervised increments. Use when the human asks to carry out the outline of a feature of docs_future/ without them. Orchestrates one sub-agent per phase of each increment, rules on what comes up, pauses only to change a decision the human approved, and gathers its rulings for their review at the end.
+description: Dev43 supervised increments. Use when the human asks to carry out the outline of a feature of docs_future/ without them. Orchestrates the specifier, the tester and the implementer of each increment, one sub-agent each, rules on what comes up, pauses only to change a decision the human approved, and gathers its rulings for their review at the end.
 ---
 
 # Supervise
@@ -8,10 +8,10 @@ description: Dev43 supervised increments. Use when the human asks to carry out t
 Load `dev43:core` first if it is not loaded.
 
 Goal: the increments of a feature's outline carried out one at a time,
-each phase by a sub-agent, without interrupting the human, who reviews
-your rulings at the end. You are the orchestrator: you hold the role
-the human holds in an unsupervised increment, except to change a
-decision they approved.
+each role by a sub-agent, without interrupting the human, who reviews
+your rulings at the end. You are the orchestrator: you hold none of the
+roles, and decide in place of the human, except to change a decision they
+approved.
 
 ## Start
 
@@ -31,8 +31,10 @@ Read it from the commits (see `dev43:core`, What to do now) and
 the outline not done. You can restart at any point.
 
 The trailers of the run are in `dev43:core`, State. The last commit of
-the last increment drops `Dev43-Supervised` and `Dev43-Feature`, and so
-does the next commit once the human stops the supervision.
+the last increment drops `Dev43-Supervised` and `Dev43-Feature`. Once the
+human stops the supervision, the next commit drops `Dev43-Supervised`; an
+increment under way goes on with the human, in the direct mode, and keeps
+`Dev43-Feature` until it ends.
 
 An increment left uncommitted by an interrupted sub-agent: tell the
 human.
@@ -41,8 +43,9 @@ human.
 
 1. Plan it, as in `dev43:planning`, from the outline and the lessons.
    You approve the plan; its gates are for you.
-2. Start one sub-agent per phase, with a fresh context, once the
-   previous phase is committed. Give it the plan, the phase, the
+2. Start the specifier, the tester, then the implementer, as the plan
+   asks, each a sub-agent with a fresh context, once the previous phase is
+   committed. Give it the plan, the phase, the
    lessons and the trailers of the run (see State), and tell it that it
    runs under supervision: it loads `dev43:core`, addresses you instead
    of the human, stops at each gate and each point it cannot settle,

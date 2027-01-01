@@ -13,10 +13,10 @@ The process could stay the same under another specification language, and
 the reverse. What the process needs from a specification is written once,
 as the interface between the two.
 
-Only the documentation changes. The skills are instructions for the agents,
-organised by what an agent needs, so they mix both halves: they stay as
-they are. `check.py` stays as it is too; its split is in the
-[backlog](../BACKLOG.md).
+The documentation changes first, then its lessons go to the skills and to
+`check.py`. The skills are instructions for the agents, organised by what an
+agent needs, so they keep mixing both halves. The split of `check.py` is in
+the [backlog](../BACKLOG.md).
 
 ## Target
 
@@ -118,42 +118,19 @@ tags, paths, clauses, domains, descriptions.
    migrations; the interfaces; the other documents. `checks.md` goes
    with the last.
 8. Prune: what is said twice in `docs/`.
+9. Skills, process: `core`, `planning`, `supervise`, and the names of the
+   steps, roles and plans in the others.
+10. `check.py` and its tests: `Statements:` accepted, and the rules of
+    `/specification/unchecked` that are cheap to check.
+11. Skills, specification language: `specification` and `soundness`, with the
+    checks of `tests` and `implementation`.
+12. `migrate`: what a project in the form of 5.0 has to change.
 
 ## Lessons
 
 Where the documentation draws away from the skills and the plugin, to
 carry to them later:
 
-- The third step of a phase is Review, formerly Verification.
-- The roles are specifier, tester, implementer and reviewer, independent of
-  each other. The orchestrator is no role: it is the agent of the session in
-  the supervised mode, as opposed to the direct one. "Phase agent" goes: it
-  is the tester or the implementer.
-- The plan is scope, phases, gates, feature and supervised; the ten
-  shapes are typical plans. `Dev43-Shape` is no piece of the state.
-- The phases of the plan are a sequence, not a subset in a fixed order.
-  Return and Amendment are changes of the plan that are not forward,
-  no longer exceptional phases; `Dev43-Phases` holds the forward list
-  only. Abandon is a move to Pause.
-- An abandon keeps only what Pause may change, the entries of the
-  backlogs; the skills say "what the human chooses", with backlog edits
-  as an example.
-- Stopping a supervised run within an increment keeps `Dev43-Feature`
-  until that increment ends; the skills drop it at once.
-- A small late point found in Tests, with its one or two tests, joins the
-  phase and makes its Review a gate; the skills only give the amendment,
-  for Implementation.
-- A plan proposed during an increment names the step where the work goes
-  on: the Exploration of the phase, or the same step when the work still
-  fits; the skills say nothing of it.
-- The index belongs to the human only while they review; elsewhere the
-  agent stages freely. The skills give it to the human at all times.
-- The methods named in Main principles of `core` (V-model, TDD, BDD, B
-  method) only frame the agent: a writing trick, not rules. What Dev43 takes
-  from them is already in its rules.
-- The golden and the silver rules say only who decides, each on its own; what
-  the specification records follows from them. In `core`, the golden rule also
-  says what is written.
 - A definition may call itself, on strictly smaller arguments: a new
   obligation, for the skills `specification` and `soundness`. An invariant it
   relies on does not call it.
@@ -185,9 +162,16 @@ carry to them later:
 
 ## Next
 
-Pass 8 is done: each fact of `docs/` has one place, and the outline is complete.
-Left, as the human chooses: carry the lessons above to the skills, the plugin
-and `check.py`.
+Pass 9 is done: the skills follow `docs/process/`. Next, pass 10, `check.py`:
+
+- It reads the clauses `Statements:` and refuses them; the form is in
+  `docs/specification/README.md`, and several tests of `tests/test_check.py`
+  verify the refusal.
+- The rules it could check are those marked `[unchecked]`; choose the cheap
+  ones with the human.
+- The finding [outline] still says "shape", now a typical plan.
+
+For pass 11:
 
 - What the specification does not say is described in
   `docs/process/engineering.md`; `docs/specification/README.md` only names it.

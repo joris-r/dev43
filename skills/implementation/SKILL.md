@@ -30,10 +30,10 @@ The steps of an Amendment (see `dev43:core`, Amendment):
    says, and its new tests, marked as usual. Existing statements and
    tests stay unchanged; otherwise, a return.
 2. Run the checks of the Specification phase on the addition (see
-   its skill, Verification), [soundness] included.
+   its skill, Review), [soundness] included.
 3. Run the new tests: they must fail for the right reason.
 4. The human reviews the addition, and an agent check covers the new
-   tests (see the Tests skill, Verification).
+   tests (see the Tests skill, Review).
 5. Commit only the specification and the new tests as
    `[<increment>] Amendment`, with the state trailers; Next stays
    Implementation.
@@ -75,14 +75,14 @@ Work without interrupting until all tests pass, except disputed ones.
 
 ## Disputed tests
 
-The checking agent rules on each disputed test: fix the code, or
+The reviewer rules on each disputed test: fix the code, or
 correct the test (a return to Tests). A test that faithfully expresses
 a wrong decision goes to the human, as a return to Specification. A
 return follows `dev43:core`, Returns: the marks of the disputed tests
 are removed, as the return is the ruling, and the implementation work
 goes into the wip commit.
 
-## Verification
+## Review
 
 In this order, fixing what fails before the next, disputed tests
 excepted:
