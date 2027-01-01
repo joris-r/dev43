@@ -29,6 +29,11 @@ Real-world feedback: see the
   `ui.md`. In the AST, a formal node or a free one.
   - Open: tags, paths and clause words formal without backticks; the
     literals in backticks today (file names, commands, routes).
+- **Arguments of a definition as list items**: one item per argument, as
+  the fields of a type, in place of a signature broken over several lines in
+  its backticks, hard to read.
+  - Open: the place of the result type and of the rule; whether a short
+    signature stays on one line.
 - **Fewer tokens in sub-agents**: each agent check, and each round of it,
   starts a fresh sub-agent, which reads everything again. Costly on a small
   increment; useful on a large one, where the contexts are heavy.

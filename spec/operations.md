@@ -12,12 +12,21 @@ Inputs:
 - `number: optional /model/number`
 
 Definitions:
-- [target] `target(number: optional /model/number, patches: list of /model/patch): /model/number`:
+- [target] `target(
+    number: optional /model/number,
+    patches: list of /model/patch
+  ): /model/number`:
   `number` when given; otherwise the number of the first of `patches`, or 1
   when there is none.
-- [earlier] `earlier(number: /model/number, patches: list of /model/patch): list of /model/patch`:
+- [earlier] `earlier(
+    number: /model/number,
+    patches: list of /model/patch
+  ): list of /model/patch`:
   those of `patches` whose number is under `number`.
-- [covered] `covered(ignored: set of string, names: set of string): set of string`:
+- [covered] `covered(
+    ignored: set of string,
+    names: set of string
+  ): set of string`:
   the paths of `ignored` that are equal to a path of `names`, or of which one
   is a folder on the way to the other.
 

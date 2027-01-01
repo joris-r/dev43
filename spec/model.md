@@ -26,16 +26,25 @@ Fields:
   folder to its content.
 
 Definitions:
-- [applied] `applied(s: /model/specification, patch: /model/patch): optional /model/specification`:
+- [applied] `applied(
+    s: /model/specification,
+    patch: /model/patch
+  ): optional /model/specification`:
   `s` with every change of `patch`, placed as `git apply` does, or else by a
   3-way merge; `none` when a change finds no place.
-- [all-applied] `all-applied(s: /model/specification, patches: list of /model/patch): optional /model/specification`:
+- [all-applied] `all-applied(
+    s: /model/specification,
+    patches: list of /model/patch
+  ): optional /model/specification`:
   - `s` when `patches` is empty;
   - `none` when `applied(s, <first>)` is `none`, `<first>` being the first
     of `patches`;
   - otherwise `all-applied(applied(s, <first>), <rest>)`, `<rest>` being the
     patches after `<first>`.
-- [clashing] `clashing(s: /model/specification, patches: list of /model/patch): optional /model/patch`:
+- [clashing] `clashing(
+    s: /model/specification,
+    patches: list of /model/patch
+  ): optional /model/patch`:
   the first of `patches` such that `all-applied(s, <upto>)` is `none`,
   `<upto>` being the patches up to it, itself included; `none` when there is
   none.
@@ -64,9 +73,15 @@ Fields:
 - `change: string`, a git patch, its paths relative to the project.
 
 Definitions:
-- [difference] `difference(a: /model/specification, b: /model/specification): string`:
+- [difference] `difference(
+    a: /model/specification,
+    b: /model/specification
+  ): string`:
   the git patch that changes `a` into `b`; empty when they are equal.
-- [rebased] `rebased(s: /model/specification, patches: list of /model/patch): list of /model/patch`:
+- [rebased] `rebased(
+    s: /model/specification,
+    patches: list of /model/patch
+  ): list of /model/patch`:
   - `patches` when it is empty, or when `applied(s, <first>)` is `none`,
     `<first>` being the first of `patches`;
   - `rebased(s, <rest>)` when `applied(s, <first>)` is `s`, `<rest>` being
