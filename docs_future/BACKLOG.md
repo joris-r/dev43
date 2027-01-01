@@ -32,6 +32,12 @@ Real-world feedback: see the
   file. To do when a project needs it.
   - Leads: an explicit mark before a citation; a key `tests` in
     `.dev43.toml`.
+- **Dev43 on a part of a project**: `/dev43:init` adds to `CLAUDE.md` lines
+  that load `dev43:core` for any work. When only some folders follow Dev43,
+  the lines name them, and the skill loads only for work there. Found on
+  this repository, where only `check.py` follows Dev43.
+  - Open: whether `init` asks for the folders; the description of
+    `dev43:core`, which says to load it at the start of every session.
 - **Agent safety**: secrets in context and commits, commands run, trust
   in added dependencies.
 - **Automated review as a means of coverage**: an agent check that
