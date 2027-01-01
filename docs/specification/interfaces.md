@@ -54,8 +54,7 @@ What runs an operation, or calls one of another part, answers its cases:
 
 ### Grammar
 
-What several interfaces use, in the notation of `README.md`; `part-path` is the
-one of `technical.md`.
+What several interfaces use; `part-path` is the one of `technical.md`.
 
 ```
 part        ::= "Part:"        "- " part-path
@@ -73,9 +72,6 @@ outbound-path
 ```
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of every
-interface.
 
 `/specification/documents` also requires:
 
@@ -191,8 +187,7 @@ A notice: it does not make the script fail.
 - The answer to a call from another part tells apart the cases of its
   operation whose outcomes differ.
 - Each value and each condition meets `/specification/well-defined`. An answer
-  or a send reads the state after its operation, where a deleted entity has no
-  field: the operation returns what is needed of it.
+  or a send reads the state after its operation.
 
 ### What a test establishes
 

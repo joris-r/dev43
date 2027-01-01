@@ -96,9 +96,6 @@ A type is named, anonymous or a base type:
 
 ### Grammar
 
-The notation is the one of `README.md`, as are `tag` and `section-path`. In
-`_model/`, each section is a file, its title in place of the heading.
-
 ```
 document    ::= ( "## " <name> "Stores nothing."
                 | state { state } ) { section }
@@ -135,9 +132,6 @@ base        ::= "integer" | "decimal" | "string" | "boolean"
   `/model/language`.
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-model.
 
 ### [model]
 

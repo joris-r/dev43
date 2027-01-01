@@ -59,25 +59,14 @@ Cases:
 - `Part:` is there only with several parts, in the anonymous section: every
   operation of the domain is on that part. When some are on another,
   `Default part:` takes its place, and each of these has its own `Part:`.
-- `Initial state:` is in the anonymous section, when the domain
-  stores anything. Its tags have the segment `general`:
-  `/operations/general/<tag>`.
 
 ### Cases
 
-- A guard of one condition is on the case's line:
-  `When <condition>:` when items follow, `When <condition>.`
-  otherwise.
-  A guard of several is the case's first item, `- When all of:` or
-  `- When any of:`, its conditions under it.
-- `Effect:` and `Result:` take one line each when several, as their items. A
-  result is typed like an input.
+- A guard of one condition is on the case's line. A guard of several is the
+  case's first item, its conditions under it.
 - In partial mode, a case left open says `unspecified` in place
-  of its effect and its result, whole. A guard on the
-  case's line ends with `: unspecified.`, e.g.
-  ``2. [above-999] When `number` is above 999: unspecified.``, or
-  `Otherwise: unspecified.`; after a compound guard, the last item
-  is `- Unspecified.`
+  of its effect and its result, whole, e.g.
+  ``2. [above-999] When `number` is above 999: unspecified.``
 - An effect may run another operation:
   `Effect: runs /core/operations/give-name with member, name.`
 
@@ -109,8 +98,8 @@ Cases:
 
 ### Refinements
 
-A refinement is declared by `Refines:`. It lists every case of the operation
-it refines, in order, each with the path of the one that states it:
+A refinement is declared by `Refines:`. Each of its cases gives the path of
+the one that states it:
 
 - `[<tag>] <path> applies.` takes the case as it is;
 - `[<tag>] <path> applies, and:`, then an `Effect:` or a `Result:`, adds to
@@ -135,9 +124,7 @@ Cases:
 
 ### Grammar
 
-The notation is the one of `README.md`, as is `tag`; `type` and `definitions`
-are those of `model.md`. In `_operations/`, each section is a file, its title
-in place of the heading.
+`type` and `definitions` are those of `model.md`.
 
 ```
 document    ::= [ part | default-part ] [ initial ] { section }
@@ -201,9 +188,6 @@ case-path   ::= operation-path "/" tag
   case has none.
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-operations.
 
 `/specification/depends` also requires:
 
@@ -302,13 +286,9 @@ first.
   other items.
 - The items of an effect hold together, as one conjunction: each reads the
   state before.
-- A local name, e.g. `<session>`, stands for one value, the same in the
-  effect and the result.
-- A new entity has an identity that no entity had before. A deleted one
-  is no longer in the state; a field that designated it changes only if
-  the effect says so, e.g. `owner` becomes `none`, or the tasks are deleted
-  too. A field that keeps the identity does not change, so the effect says
-  nothing of it.
+- A new entity has an identity that no entity had before. A field that
+  designates a deleted one changes only if the effect says so, e.g. `owner`
+  becomes `none`, or the tasks are deleted too.
 - It changes only the state of its domain. That of another domain changes by
   an operation of that domain: the case [runs](#running-an-operation) it, when
   its domain depends on that one; in the other direction, that domain
@@ -374,9 +354,6 @@ names nothing any more, and its next call says so.
   the other, in some order. `technical.md` says how the code ensures it.
   Where that is hard, a [protocol](protocols.md) can study it.
 - The last write wins, unless a case says otherwise.
-- An operation called again, because the answer to its first run was lost,
-  answers something true: e.g. a case `[held]`, when the caller already has
-  the slot it asks for, in place of `[taken]`.
 
 ### Running an operation
 
@@ -488,10 +465,10 @@ The guards, the effects and the results are free choices, provided that:
   and one of its cases applies whenever the running case does.
 - [refinement] What a refinement adds only changes the state of its own
   domain, or chooses among what the case allows.
-- [one-part] With several parts, neither a case nor the initial state changes
-  another instance, or reads one but as an input or by a channel at the start.
-  When it matters that such an input is still true, the guard compares it with
-  the state; an identifier that may name nothing has its case.
+- [one-part] With several parts, a case and the initial state keep to their
+  instance: what comes from another is an input or, at the start, comes by a
+  channel. When it matters that such an input is still true, the guard compares
+  it with the state; an identifier that may name nothing has its case.
 - [state] Every value read or changed is declared in the model, every value
   changed is of the domain, and every field gets its value from the initial
   state or an operation.
@@ -536,6 +513,8 @@ obligation it cannot decide.
   ```
 - When the last write must not win, the operation takes the version seen as an
   input, and a case of its own covers an item changed since.
+- A call may be made again after a lost answer: a case such as `[held]`, when
+  the caller already has the slot it asks for, answers it.
 - A condition shared by several operations is a definition of
   `model.md`, which their guards call. Each operation states its own
   case, under the same tag. Here `signed-in` is a definition of the model of

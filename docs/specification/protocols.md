@@ -27,16 +27,12 @@ Breaks:
 - <What may go wrong>. Accepted: <what happens, and why it is fine>.
 ```
 
-- One section per protocol, named after what it reaches. The anonymous
-  section is empty.
+- A protocol is named after what it reaches.
 - The items of `How:` are numbered when their order matters.
 - A break has a tag when the project wants it tested. Without a tag, it is
   only studied.
 
 ### Grammar
-
-The notation is the one of `README.md`, as is `tag`. In `_protocols/`, each
-section is a file, its title in place of the heading.
 
 ```
 document    ::= { section }
@@ -50,9 +46,6 @@ break       ::= <what may go wrong> ": " <what follows> "."
 ```
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-protocols.
 
 ### [protocols]
 

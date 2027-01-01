@@ -34,11 +34,10 @@ Threats:
   - Accepted: <what the actor still gets, and its bound>.
 ```
 
-- The anonymous section holds the assets, the actors and the trust, untagged.
-- Then comes one section per boundary, a place where someone the software does
-  not control reaches it, named after it.
-- The top level always has a `security.md`. With nothing to defend, its
-  `Assets:` has one item, `None: <why>.` Empty, it is not written yet.
+- A boundary is a place where someone the software does not control reaches
+  it. Its section is named after it.
+- With nothing to defend, the `Assets:` of the top level has one item,
+  `None: <why>.` Empty, it is not written yet.
 - That of a domain is optional, and so is each of its clauses and sections.
 
 ### Assets, actors and exposures
@@ -50,21 +49,16 @@ Threats:
 
 ### Threats
 
-- A threat is one tagged item, which says what an actor does to an asset,
-  then its ruling in nested items: `Mitigated:`, `Accepted:`, or both, in this
-  order. It may cover several actors or several assets.
+- A threat says what an actor does to an asset, then its ruling. It may cover
+  several actors or several assets.
 - The words after `Mitigated:` say what its paths state, without
   restating them; the statements hold the detail. A path of a section stands
   for every statement under it.
 - The text of a ruling may refer to the ruling of another threat, by its
-  path: `as /security/own-browser/stolen-session says`. Its nested paths are
-  never a threat.
+  path: `as /security/own-browser/stolen-session says`.
 - A threat that no scenario plays has a `!`: `[!enumeration]`.
 
 ### Grammar
-
-The notation is the one of `README.md`, as is `tag`. In `_security/`, each
-section is a file, its title in place of the heading.
 
 ```
 document    ::= [ assets ] [ actors ] [ trust ] { boundary }
@@ -84,9 +78,6 @@ accepted    ::= "- Accepted: " <what the actor still gets> "."
 ```
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-threat model.
 
 `/specification/unchecked` also lists:
 

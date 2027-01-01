@@ -28,8 +28,6 @@ Constraints:
 
 - The anonymous section is there when needed. Then comes one section per
   text, named after it.
-- `Goal:` has one goal per reader.
-- There are no tags.
 
 ### Citations
 
@@ -43,9 +41,6 @@ The part of an interface a text belongs to cites its section, by path:
 
 ### Grammar
 
-The notation is the one of `README.md`. In `_contents/`, each section is a
-file, its title in place of the heading.
-
 ```
 document    ::= [ constraints ] { text }
 text        ::= "## " <name> goal [ constraints ]
@@ -56,9 +51,6 @@ constraints ::= "Constraints:" "- " <constraint> "." { "- " <constraint> "." }
 ```
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-texts.
 
 ### [contents]
 

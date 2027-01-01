@@ -40,7 +40,6 @@ Cases:
 - [<tag>] Effect: <change of the stored data>.
 ```
 
-- `Part:` is there when the domain has states on several parts.
 - `After:` cites the migrations that run before this one, of its domain or of
   a domain its domain depends on.
 - `Earlier:` states, one difference per item, how the stored data differs from
@@ -56,9 +55,7 @@ Cases:
 
 ### Grammar
 
-The notation is the one of `README.md`, as is `tag`; `part` and `cases` are
-those of `operations.md`. In `_migrations/`, each section is a file, its title
-in place of the heading.
+`part` and `cases` are those of `operations.md`.
 
 ```
 document    ::= { section }
@@ -73,9 +70,6 @@ migration-path
 - `cases` has no `result`, no `run` and no `unspecified`.
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-migrations.
 
 ### [migrations]
 

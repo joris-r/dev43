@@ -26,8 +26,7 @@ _design/
   ...               the files the mockups share, e.g. a style sheet, sample images
 ```
 
-- There is one mockup per section of `ui.md` with a look of its own: a page,
-  a dialog or a component. It is named after the slug of its section:
+- A mockup is named after the slug of its section:
   `_design/page-day.html` for Page Day. With several UIs, those of each
   are in a folder of its name: `_design/ui-admin/page-day.html`.
 - The format is the project's, e.g. static HTML pages sharing a
@@ -51,8 +50,7 @@ component once, in place, in one look.
 
 ### Grammar
 
-The notation is the one of `README.md`. `design.md` and `_design/general.md`
-have the same form, but for their title.
+`design.md` and `_design/general.md` have the same form, but for their title.
 
 ```
 document    ::= "Look:" "- " <look rule> "." { "- " <look rule> "." }
@@ -63,8 +61,6 @@ frame       ::= <title> <the section, in one state, at one width>
 The form of `mockup` is the one of its format.
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`.
 
 `/specification/form` reads only `general.md` in `_design/`.
 
@@ -101,8 +97,8 @@ judges it.
   be in.
 - No look rule says what a frame shows, so that the two never differ.
 - `/specification/placement` also requires:
-  - what a test can observe at a reasonable cost is a tagged statement of
-    `ui.md`: `[fit] The grid fits a screen 1280 px wide without scrolling
+  - a look that a test can observe is a tagged statement of `ui.md`:
+    `[fit] The grid fits a screen 1280 px wide without scrolling
     sideways, up to 8 rooms.`;
   - the design is next to the `ui.md` it is drawn from.
 

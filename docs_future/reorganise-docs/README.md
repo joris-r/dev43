@@ -185,16 +185,15 @@ carry to them later:
 
 ## Next
 
-Pass 7 is done: each document of the specification language is in four parts.
-Left is pass 8, prune: what is said twice in `docs/`.
+Pass 8 is done: each fact of `docs/` has one place, and the outline is complete.
+Left, as the human chooses: carry the lessons above to the skills, the plugin
+and `check.py`.
 
-- To read: `docs/specification/` first, then `docs/process/` against it.
-- A name is defined once, in brackets, and cited elsewhere by its path:
-  `/specification/<file>/<name>`, `/specification/<name>` for the README,
-  `/process/engineering/<name>`.
-- The documents say what an agent checks in the code under
-  `### What is checked in the code`, at the end of their semantics; `design.md`
-  and `contents.md` also say there what the human judges, and the lists they
-  get, which the process may take.
+- What the specification does not say is described in
+  `docs/process/engineering.md`; `docs/specification/README.md` only names it.
+- A call made again after no answer is in `interfaces.md`, `[again]`; the
+  skills may still have it under the operations.
+- In each document, the notes under the skeleton say only what the skeleton,
+  the grammar and Well-formedness do not.
 - [checks.md](checks.md) keeps the checks of the features and of the tests, for
   the split of `check.py`, in the [backlog](../BACKLOG.md).

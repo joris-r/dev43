@@ -2,8 +2,7 @@
 
 The calls into the software, or into one of its parts: by another software,
 another part, a person at a command line, or the system itself at a time or on
-an event. Each call gets one answer. It is an interface, and follows what is
-said there.
+an event. Each call gets one answer.
 
 A web application's server is reachable by anyone, not only by its
 pages: its routes are calls of `api.md`, also those only its pages
@@ -83,17 +82,13 @@ Answers:
 - The anonymous section is there when needed. Then comes one section per call,
   with a name of its own.
 - `Call:` is its binding: what the caller sends.
-- A call by the system has `Trigger:` in place of `Call:`, one
-  tagged item per trigger: any of them makes the call. A trigger may be
+- Any of the triggers of a call by the system makes the call. A trigger may be
   an answer of `outbound.md`, by its path:
   `- [paid] On /outbound/payment/accepted.`
-- A call that only the parts of the software make may leave its binding free:
-  it has neither `Call:` nor `Answers:`. `Format:` then says so once: "A call
-  without `Call:` is answered by the name of its case and its result; its route
-  and its format are left free."
-- A static file something outside relies on, e.g. `/robots.txt`, is a
-  call without `Runs:`. It has one answer, since nothing chooses between
-  several.
+- A call that only the parts of the software make may leave its binding free.
+  `Format:` then says so once: "A call without `Call:` is answered by the name
+  of its case and its result; its route and its format are left free."
+- A static file something outside relies on, e.g. `/robots.txt`, is a call too.
 
 ### Format
 
@@ -118,23 +113,19 @@ name, one per item: `` `<input>`: <source>``, e.g.
   the values of the result by their names, e.g.
   `` 201 with `{"login": "<login>"}` ``. That of a call by the system is what
   the system gets back, e.g. an exit code the scheduler reads to retry.
-- `Invalid:` has one item per condition, numbered when there are several, since
-  they are read in order. Its tag is no case.
+- `Invalid:` holds the refusals, read in order. Their tags are no cases.
   - In the anonymous section, a condition is on the call as it is
     received: its origin, its size, an input missing or not of its
     type. It applies to every call, or to those it names, e.g. "When a
     command has ...".
   - In a call, it is on the values of the inputs:
     `` - [by-zero] When `b` is 0: 422, error `by-zero`. ``
-- `Failure:` answers, by one item, a call whose fetch fails.
-- `Answers:` answers each case of the operation, under the case's tag.
+- `Failure:` answers a call whose fetch fails.
 
 ### Grammar
 
-The notation is the one of `README.md`, as are `tag` and `tags`; `part`,
-`default-inputs`, `fetch` and `outbound-path` are those of `interfaces.md`,
-`operation-path` the one of `operations.md`. In `_api/`, each section is a
-file, its title in place of the heading.
+`part`, `default-inputs`, `fetch` and `outbound-path` are those of
+`interfaces.md`, `operation-path` the one of `operations.md`.
 
 ```
 document    ::= [ anonymous ] { section }
@@ -176,9 +167,6 @@ default-answers
 
 ## Well-formedness
 
-The conditions on every document are in `README.md`, those on every interface
-in `interfaces.md`; here are those of the calls.
-
 `/specification/interfaces/interfaces` also requires:
 
 - A call has `Call:` or `Trigger:`, then `Runs:`. Each item of `Trigger:`
@@ -209,8 +197,7 @@ A call goes through these steps. The first that gives an answer ends it.
    gives the answer.
 3. **Fetches:** each fetch under `With:` gives its input a value. When
    one fails, `Failure:`, or else the default, gives the answer.
-4. **Run:** the operation makes one transition, at once: no other call sees the
-   state in the middle of it.
+4. **Run:** the operation makes one transition.
 5. **Answer:** the line of the case, in the call or else in
    `Default answers:`, gives the answer, written as `Format:` says. It
    reads the inputs, the result and the state after this transition,
@@ -247,8 +234,6 @@ and its own tests.
 - Calls overlap, but their transitions happen one at a time, in any
   order. The state may change between the arrival of a call and its
   transition: `now` and the values fetched may then be a little old.
-- A caller that gets no answer cannot tell whether the transition
-  happened. Calling again is a second call.
 
 ### Obligations
 
@@ -272,8 +257,6 @@ and its own tests.
 
 - A call that is the only one running its operation takes the operation's
   name.
-- `_api/README.md`, the map of a large API, lists the calls under
-  `Sections:`.
 
 An anonymous section, a call, a call by the system and a static file:
 

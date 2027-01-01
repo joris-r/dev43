@@ -1,8 +1,7 @@
 # ui.md
 
 What a person sees and does: the pages, their elements, and the events that
-change them, call another part, or run an operation of their own part. It is an
-interface, and follows what is said there.
+change them, call another part, or run an operation of their own part.
 
 The UI is event-driven: a trigger changes elements and sends calls at
 once, and the answer to a call is a trigger of its own.
@@ -100,8 +99,7 @@ Does:
 
 - The anonymous section is there when needed. Then comes one section per page,
   dialog or component, a piece held by several sections, e.g. a header.
-- A page starts with `Route:`; a dialog or a component with `Given:`,
-  its values, when it has some.
+- `Given:` holds the values that a dialog or a component receives.
 - `View:` holds the elements, `Rules:` the rules on what they show and
   how they react.
 - A path is `./<tag>` for an element or a rule, `./<event>` for an event,
@@ -129,11 +127,9 @@ Does:
 
 ### Events
 
-- An event is a `###` under the clauses of its section, or a `##` in `_ui/`,
-  where the title of the file stands for the section.
-- Its heading is the last segment of its path, in place of a tag: the tag of
-  its control then its action when an action on a control triggers it, e.g.
-  `### save-click`, `### title-escape`, and else what it does, e.g.
+- The heading of an event is the last segment of its path, in place of a tag:
+  the tag of its control then its action when an action on a control triggers
+  it, e.g. `### save-click`, `### title-escape`, and else what it does, e.g.
   `### show`. It takes no `!`: an event has a test, also when it has no
   outcome.
 - `On:` holds its triggers, and any of them triggers it; `Does:`, what it
@@ -184,8 +180,7 @@ An event usually does any of, in this order:
     `./list if it holds an item, ./none otherwise`;
   - another state, e.g. `./title empty`, `./save disabled`;
 - calls the `api.md` of another part, `calls /boards/api/rename`, or runs
-  an operation of its own part, `runs <operation>`: at most one of
-  both;
+  an operation of its own part, `runs <operation>`;
 - raises an event to the section holding its dialog or component,
   with values: `raises submit with ./login, ./password`;
 - opens a dialog, given values;
@@ -220,8 +215,7 @@ each:
     tagged with the input's name;
   - then those of the values that no guard of the operation accepts, each with
     its condition, under a tag that is neither an input nor a case:
-    `` - [by-zero] When `b` is 0: ``;
-  - they are numbered when there are several, since they are read in order.
+    `` - [by-zero] When `b` is 0: ``.
 - `Outcomes:`, one per case of the operation, unless a default answers it.
 - `Failure:`, for a call, or a run with a fetch:
   - the general outcome, for an answer that names no case, or no answer. The
@@ -230,10 +224,7 @@ each:
     running the operation: a failed fetch, by the tag of its `Failure:` there,
     or a refusal, by the tag of an item of `Invalid:` there, each its own or a
     default.
-- `Default failure:` has the same form, with an outcome per failure or refusal
-  of the calls it answers.
-- An outcome that cannot happen is tagged `[!<tag>]`, its one item
-  `nothing: <why it cannot happen>`, e.g.
+- An outcome that cannot happen says why, e.g.
   `nothing: ./start and ./end offer only valid slots`.
 
 A page sending a file that the server reads, then completes from outside:
@@ -251,10 +242,9 @@ fetch.
 
 ### Grammar
 
-The notation is the one of `README.md`, as are `tag` and `tags`; `part`,
-`default-inputs`, `call-path` and `outbound-path` are those of `interfaces.md`,
-`operation-path` the one of `operations.md`, `type` the one of `model.md`. In
-`_ui/`, each section is a file, its title in place of the heading.
+`part`, `default-inputs`, `call-path` and `outbound-path` are those of
+`interfaces.md`, `operation-path` the one of `operations.md`, `type` the one of
+`model.md`.
 
 ```
 document    ::= [ anonymous ] { section }
@@ -342,15 +332,11 @@ section-path
 
 - In `invalid`, the inputs come first, in the order of the operation's
   `Inputs:`, then the conditions.
-- In `_ui/`, an event is a `##`.
 - In `outcome-items`, an `action` is neither a `call` nor a `run`.
 - `closes` alone, or `closes the dialog`, is in a dialog;
   `closes ./<dialog>` is in its holder.
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`, those on every interface
-in `interfaces.md`; here are those of the UI.
 
 `/specification/interfaces/interfaces` also requires, on the sections and
 their elements:
@@ -608,15 +594,10 @@ page, for each such refusal.
 
 - After a call is sent, its display keeps what it shows, and the person
   can act on it.
-- A second click sends a second call, and both outcomes apply. A
-  control that must act once says so: `disabled while a call of
-  ./save-click waits`.
+- A second click sends a second call, and both outcomes apply.
 - Answers arrive in any order: `the last ./show/result` is the last to
   arrive. Where another order matters, the section says how, with its
   own elements and events.
-- After no answer, the person tries again: the second call may find the change
-  of the first. The operation answers it by something true, as Concurrency, in
-  `operations.md`, says.
 - A late answer changes nothing on screen. What it must still do is a
   follow-up in a section on display, e.g. a page refreshing on an
   outcome of its closed dialog.
@@ -689,8 +670,8 @@ page, for each such refusal.
 - Such a component calls and runs nothing of a domain holding it, which would
   make a cycle: it receives its values by `Given:` and raises an event,
   and its holder makes the call.
-- `_ui/README.md`, the map of a large UI, lists under `Sections:`
-  the pages, under each the dialogs it opens, then the components.
+- In `_ui/README.md`, `Sections:` lists the pages, under each the dialogs it
+  opens, then the components.
 
 A page and its dialog:
 

@@ -26,10 +26,8 @@ Steps:
    back.>
 ```
 
-- One section per scenario, named after it. The anonymous section is empty.
 - `Plays:` is in an abuse scenario only: the threats it plays.
-- `Start:` has one fact per item. Without it, any moment suits.
-- There are no tags: neither the scenario nor its steps.
+- Without `Start:`, any moment suits.
 
 ### Start
 
@@ -56,9 +54,6 @@ It also says what sets each actor apart, when it matters: `Ana is signed in.`
 
 ### Grammar
 
-The notation is the one of `README.md`, as is `tag`. In `_scenarios/`, each
-section is a file, its title in place of the heading.
-
 ```
 document    ::= { scenario }
 scenario    ::= "## " <name> [ plays ] [ start ] steps
@@ -73,9 +68,6 @@ threat-path ::= [ "/" <domain> ] "/security/" <boundary> "/" tag
 ```
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-scenarios.
 
 ### [scenarios]
 

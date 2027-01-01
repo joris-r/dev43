@@ -166,9 +166,8 @@ Entity:
   `<kind>.md`.
 - Each file of the folder is one section of `<kind>.md`, named by its
   slug and titled `# <domain>: <section>`. The anonymous section is
-  `general.md`, titled `# <domain>: general`. A file holds no `##`, but
-  for the events of `_ui/`: the title stands for the `##`, so each event is
-  a `##` in place of a `###`.
+  `general.md`, titled `# <domain>: general`. The title stands for the `##`,
+  so each event of `_ui/` is a `##` in place of a `###`.
 - The paths stay those of `<kind>.md`: `/ui/page-day/grid` for
   `_ui/page-day.md`, `/ui/general/<tag>` for `_ui/general.md`.
 - Its `README.md`, titled `# <domain>: <kind> index`, is the map of
@@ -198,8 +197,7 @@ Entity:
 ### Statements and lists
 
 - One statement per item: a condition, then its outcome.
-- A compound condition is a list, "any of:" or "all of:". Its items carry no
-  tag, since the statement above them carries it.
+- A compound condition is a list, "any of:" or "all of:".
 - A list is numbered when its order matters: the cases of an operation, read
   in order; the keys of a sort; the elements of a page, in display order. It
   is bulleted otherwise: fields, inputs, invariants, definitions, the
@@ -212,8 +210,7 @@ Entity:
 
 A local name, `<word>`, names a value within one case or one statement: a new
 thing a change makes, e.g. `<session>`, or a value a displayed text shows, e.g.
-"No task <number>.". It stands in backticks, or inside the quotes of a
-displayed text.
+"No task <number>.".
 
 ### Definitions
 
@@ -267,6 +264,10 @@ same notation: `::=` defines, `|` separates choices, `[ x ]` is optional,
 `{ x }` repeats zero or more times, `"…"` is fixed text, `<…>` is free
 text. Nesting is by indentation.
 
+A name that the grammar of a document does not define is of this one, or of
+the document it names. In `_<kind>/`, each section is a file, its title in
+place of the heading.
+
 ```
 document    ::= title [ description ] { clause } [ statements ]
                 { section }
@@ -302,7 +303,6 @@ value       ::= <input> | local-name | <literal> | call
 - `event` is only in `ui.md`.
 - In a path, each name is its slug: lowercase, without accents, spaces
   to hyphens, other characters dropped, and a tag without its `!`.
-- A `call` stands alone in its backticks.
 
 The `README.md` of a domain or of the top level:
 
@@ -318,8 +318,9 @@ documents   ::= "Documents:"   { "- [" <file or folder> "](" <link> "): "
 
 ## Well-formedness
 
-The conditions on every document. Each has the name of its check, which starts
-the findings of `check.py`.
+The conditions on every document. Each document adds its own, and those of
+`interfaces.md` hold for `ui.md`, `api.md` and `outbound.md`. A condition is
+under the name of its check, which starts the findings of `check.py`.
 
 ### [documents]
 
@@ -434,36 +435,9 @@ Taken as given: the values of each type, from
 
 ### What silence means
 
-By the two rules of Dev43, a choice is written when it matters: a competent
-author could have chosen otherwise, and the human would care. What does not
-matter is left open, unless the specification would not be closed without it.
-
-What the specification does not say is one of three things:
-
-- **A behavior nobody wrote**: the software does not have it. A change of
-  the state, an answer, a display, a refusal or a call that no statement
-  gives is a defect, even a useful one, e.g. an account locked after 5
-  failed logins. If it is needed, it is a missing statement, and it is
-  added to the specification first.
-- **A detail of a behavior that is written**, e.g. the order of a list
-  that gives none: it is free, and no test checks it. An agent that thinks
-  it matters asks the human.
-- **How the software is built**: it is free when easy to undo; costly to
-  undo, it goes to the human, as
-  [technical.md](technical.md#what-is-written-and-what-is-not) says.
-
-Two things are no added behavior:
-
-- what the platform does by itself, e.g. a 404 on an unknown address. An
-  agent that thinks it matters asks the human, e.g. an error page in
-  English in a French application;
-- a protection against a common flaw of the stack, e.g. escaping what a
-  page shows, as long as no one using the software as specified sees
-  it.
-
-In partial mode, silence on a zone not yet specified means nothing of
-this: the existing behavior stays, and the zone is specified before it
-changes.
+What the specification does not say is a behavior that the software does not
+have, a detail left free, or a choice of how it is built, as the process
+says.
 
 ### What the index binds
 
@@ -476,9 +450,8 @@ changes.
   missing, or prepare the code for it. Only the human lifts one, under
   supervision too.
 - The non-goals of the top level hold in every domain.
-- **`Depends on:`** lets the domain cite these domains. The top level may
-  depend on every domain, and no domain depends on it; `common` is the other
-  end: every domain and the top level depend on it, and it depends on none.
+- **`Depends on:`** lets the domain cite these domains. The top level is at
+  one end of this order, and `common` at the other.
 
 ### Obligations
 
@@ -487,6 +460,9 @@ changes.
   - what is true of the data in every state: the model;
   - what depends on a call, its conditions included: an operation;
   - how a call arrives, and what is answered or shown: an interface;
+  - what a test can observe at a reasonable cost: the document of its
+    interface, e.g. a refused request in `api.md`, a redirect in `ui.md`, or
+    `performance.md` for a response time; never `technical.md` nor the design;
   - what no test observes: `technical.md`;
   - what concerns one domain: that domain;
   - what spans the domains, or names something of one for the whole software,

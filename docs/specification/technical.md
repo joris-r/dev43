@@ -63,18 +63,14 @@ Conventions:
 - <A code rule of this domain alone.>
 ```
 
-- The anonymous section holds what concerns the whole software.
-  `Test levels:`, `Test budget:` and `Checks:` are always there; `Stack:` too,
-  unless every part has its own; `Architecture:` and `Channels:` when the
-  software has several parts; the others when one matters.
-- Then, when the software has several [parts](#parts), there is one section per
-  part. Its description and `Instances:` are always there.
-- With one part, there is no section: how it is made goes in
-  `Stack:`, and the repository layout in `Conventions:`.
-- A statement has no tag, unless another document cites it. Its tag then has
-  a `!`: `[!hashed]`, its path `/common/technical/general/hashed`, or
+- The anonymous section holds what concerns the whole software. A clause that
+  is not required is there when it matters.
+- When the software has several [parts](#parts), there is one section per part.
+  With one part, how it is made goes in `Stack:`, and the repository layout in
+  `Conventions:`.
+- A statement has no tag, unless another document cites it. The path of
+  `[!hashed]` is `/common/technical/general/hashed`, or
   `/common/technical/server/hashed` in the part Server.
-- `_technical/`, for a large one, has one file per part.
 
 ### Tests and checks
 
@@ -85,19 +81,15 @@ Conventions:
 - `Test rules:` has the test rules that matter, e.g. a real database, waiting
   on a condition, moving time only through the clock.
 - `Checks:` has the commands:
-  - `Full`, always: every test, the lint, the types, and the
-    dependency audit when the software is exposed;
-  - `Impacted`, optional: it runs the tests it is given, those citing a path
+  - `Full`: every test, the lint, the types, and the dependency audit when
+    the software is exposed;
+  - `Impacted`: it runs the tests it is given, those citing a path
     that a change adds or changes, and those that the project's own tool
     selects from the changed code, e.g. pytest-testmon. Without it, the
     selected tests run with the test runner;
-  - `Release`, optional: what runs only before a release, e.g. other
-    browsers.
+  - `Release`: what runs only before a release, e.g. other browsers.
 
 ### Grammar
-
-The notation is the one of `README.md`, as is `tag`. In `_technical/`, each
-section is a file, its title in place of the heading.
 
 ```
 document    ::= of-common | of-a-domain
@@ -132,8 +124,7 @@ part-path   ::= "/common/technical/" <part>
 
 ## Well-formedness
 
-The conditions on every document are in `README.md`; here are those of
-`technical.md`, and of the parts in the other documents.
+Some of these conditions are on the parts, in the other documents.
 
 `/specification/unchecked` also lists:
 
@@ -184,8 +175,6 @@ can see half done.
   copies on one database, which is one instance.
 - A part is named by its section, and cited by its path:
   `/common/technical/server`.
-- Software in one part, whose instances never exchange a message, names no
-  part.
 
 ### Channels
 
@@ -217,16 +206,18 @@ can see half done.
   What the interface then says is in
   [ui.md](ui.md#an-answer-that-comes-with-another).
 
-### What is written, and what is not
+### What a statement binds
 
-- **Written:** it binds. The code follows it everywhere, in the part or the
-  domain of its section, or in the whole software. Changing it is a change
-  of the specification.
-- **Not written, and easy to undo:** it is free, e.g. a routine library of
-  the stack, a file name, a pattern of the code.
-- **Not written, and costly to undo:** it goes to the human, who approves
-  it as an addition, e.g. a new service, a new storage, a structuring
-  dependency, an outside service that receives data.
+The code follows it everywhere, in the part or the domain of its section, or
+in the whole software. Changing it is a change of the specification.
+
+Of what is not written:
+
+- easy to undo, and free: e.g. a routine library of the stack, a file name, a
+  pattern of the code;
+- costly to undo, and for the human to approve as an addition: e.g. a new
+  service, a new storage, a structuring dependency, an outside service that
+  receives data.
 
 ### Rules and facts
 
@@ -248,9 +239,8 @@ someone answers for it:
 - With a `performance.md`, a level observes the
   [response times](performance.md#what-a-test-establishes).
 - A budget is a limit, on its machine; on another, an overrun is a hint. An
-  overrun is a failure, `/process/engineering/budget`: the tests get faster,
-  or move to a cheaper level that observes the same, unless the human raises
-  the budget.
+  overrun is a failure, `/process/engineering/budget`. A test may also move to
+  a cheaper level that observes the same.
 
 ### Obligations
 
@@ -262,11 +252,8 @@ someone answers for it:
 - The statements of a part, of a domain or of the top level add to those of
   the whole software, and never contradict them.
 - `/specification/placement` also requires:
-  - what a test can observe at a reasonable cost is in the document of its
-    interface: a refused request in `api.md`, a redirect in `ui.md`, what a
-    send answers in `outbound.md`; a response time is in `performance.md`, a
-    logo in the design. `technical.md` keeps the tool behind it, e.g. the mail
-    server;
+  - `technical.md` keeps only the tool behind what an interface states, e.g.
+    the mail server behind a send;
   - the `technical.md` of `common` is for the whole software, and alone names
     the parts. That of another domain has the conventions of that domain
     alone; that of the top level, those that cite a domain.

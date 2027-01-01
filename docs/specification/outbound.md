@@ -2,14 +2,8 @@
 
 What the software, or one of its parts, sends out: to the outside, e.g. an
 email, a third-party API, a file; or to another part, e.g. the orders asking
-the stock. It is an interface, and follows what is said there. The calls of a
-screen are in `ui.md`: their answers change what it shows.
-
-A call is one of:
-
-- a **send**: after a case of an operation, it carries the change out;
-- a **fetch**: an interface makes it before running an operation, and its
-  answer is an input of that operation.
+the stock. The calls of a screen are in `ui.md`: their answers change what it
+shows.
 
 What is called can be slow, down or wrong, and the state stays right
 anyway: a failed send leaves a change already stored, a failed fetch
@@ -72,12 +66,9 @@ Failure:
 
 - The anonymous section is there when needed. Then comes one section per
   call, named after what it sends or fetches.
-- A send starts with `After:`, the paths of the cases of operations
-  it follows; then `For each:`, when it is made several times.
-- A fetch starts with `For:`, each value the calling interface gives,
-  with its type; a fetch needing none has no `For:`.
-- `Default failure:` and `Default delivery:` are for the sends that have no
-  clause of their own. A fetch always has its own `Failure:`.
+- `After:` cites the cases of operations that a send follows; `For each:` is
+  there when it is made several times.
+- `For:` holds each value that the calling interface gives to a fetch.
 
 ### Requests
 
@@ -107,10 +98,8 @@ Failure:
 
 - The request cites the call of the `api.md` of that part, then the inputs it
   gives: ``Calls /stock/api/reserve with `order` from `order.id`, `product`.``
-- `Answers:` has one item per case of the operation that call runs, tagged
-  with the case. Cases with the same answer share it: `- [reserved], [held]`.
-  Any other answer, e.g. a refusal of its `Invalid:`, or none, is for
-  `Failure:`.
+- `Answers:` answers the cases of the operation that call runs. Any other
+  answer, e.g. a refusal of its `Invalid:`, or none, is for `Failure:`.
 - A message shown on a screen has no call to cite: it is a trigger of `ui.md`.
 
 ```
@@ -134,10 +123,8 @@ Failure:
 
 ### Grammar
 
-The notation is the one of `README.md`, as are `tag` and `tags`; `part` and
-`call-path` are those of `interfaces.md`, `type` the one of `model.md`,
-`case-path` the one of `operations.md`. In `_outbound/`, each section is a
-file, its title in place of the heading.
+`part` and `call-path` are those of `interfaces.md`, `type` the one of
+`model.md`, `case-path` the one of `operations.md`.
 
 ```
 document    ::= [ anonymous ] { section }
@@ -178,9 +165,6 @@ default-delivery
 - Several `tags` share an answer only for a `part-call`.
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`, those on every interface
-in `interfaces.md`; here are those of the sends and the fetches.
 
 `/specification/interfaces/interfaces` also requires:
 
@@ -235,8 +219,7 @@ path, with the values of its `For:`:
 3. otherwise the request leaves, and the item its answer matches yields a
    value, or fails; `Failure:` is for any other answer, or none.
 
-It changes nothing. The fetches of one call are made in any order. The calling
-interface answers a failed one, under its own `Failure:`.
+It changes nothing. The fetches of one call are made in any order.
 
 An answer meaning no value, e.g. no rate for that currency, yields one when
 the type allows it: the operation decides on it by a guard.
@@ -286,9 +269,6 @@ operation takes a value the answer carries by its name.
 - `cached`: a second fetch in that time sends no request.
 
 ## Advice
-
-- `_outbound/README.md`, the map of a large interface, lists the
-  calls under `Sections:`.
 
 An anonymous section, two sends and a fetch:
 

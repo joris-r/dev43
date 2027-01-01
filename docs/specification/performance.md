@@ -28,21 +28,17 @@ Response times:
 - [<tag>] <Pages or calls>: at most <duration>.
 ```
 
-- There is only the anonymous section.
 - `Sizes:` has one item per section of `model.md` whose values the state holds
   with no maximum number, e.g. an entity: how many, in all or per owner, at a
   horizon, e.g. `after 5 years`. Then comes one item per input that can be
   large, e.g. an uploaded file.
 - `Load:`, optional, has one item per page or call that arrives while others
   run: how many, e.g. `50 tabs, each every minute`, or `5 at the same moment`.
-- `Measured:` has one item: how a time is measured, and on which machine.
-- `Response times:` has one item per limit, the only ones with a tag. A limit
-  is on pages and calls by their paths, or on a group, which names what it
-  leaves out, e.g. `Every other page and call`.
+- `Measured:` says how a time is measured, and on which machine.
+- A limit is on pages and calls by their paths, or on a group, which names what
+  it leaves out, e.g. `Every other page and call`.
 
 ### Grammar
-
-The notation is the one of `README.md`, as are `tag` and `section-path`.
 
 ```
 document    ::= sizes [ load ] measured times
@@ -62,9 +58,6 @@ timed       ::= <path of a page, or of a call>
 ```
 
 ## Well-formedness
-
-The conditions on every document are in `README.md`; here are those of the
-performance.
 
 `/specification/unchecked` also lists:
 
