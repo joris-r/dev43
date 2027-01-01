@@ -15,5 +15,10 @@ Non-goals:
   it: on an older form, it only reports the gap to the current one.
 
 Documents:
+- [model.md](model.md): the data of the project that the script handles.
+- [operations.md](operations.md): what the commands do to it.
+- [api.md](api.md): the command lines and their answers.
+- [protocols.md](protocols.md): what follows a command that stops halfway.
+- [scenarios.md](scenarios.md): typical use.
 - [technical.md](technical.md): how it is built and tested.
 - [security.md](security.md): the threat model.
