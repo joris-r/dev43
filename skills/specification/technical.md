@@ -110,9 +110,6 @@ Conventions:
     to confirm it, now and each time the hosting changes.
 
   A channel is a fact too, and names no provider.
-
-  What a test can observe at a reasonable cost is neither: it goes in the
-  document of its interface.
 - Every statement of the specification without `!` can be observed at
   some level: a new kind, e.g. the first email, adds to a level in the same
   change. The levels go from the cheapest to the most expensive. With a

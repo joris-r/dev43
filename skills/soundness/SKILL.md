@@ -83,19 +83,33 @@ unchecked.
   state after that it does not allow.
 - [determined] A case fixes the state after it and its result, but
   for the choices it leaves open.
-- [well-defined] A definition reads only its arguments and the fields
-  reached from them, and has one value for all of them. Each part of its
-  rule, an invariant, a guard, an effect or a result has a value where it
-  is read: a divisor is not 0, an `optional` has a value, an entity exists,
-  the first of a list is of one not empty. It may owe it to the condition it
-  is read under; in a definition, to the types of its arguments; in an
-  operation, to the types of its inputs, to the invariants, to no case above
-  applying, to the conditions above it in its `all of:` holding, or in its
-  `any of:` not, and, in an effect or a result, to the guard.
+- [pure] The rule of a definition names no input but its arguments, nor the
+  state. An entity given in argument comes with its fields, and the entities
+  these reach, as they are where the call is read.
+- [total] A definition has one value for all values of its arguments, those
+  that meet the invariants of their types, `none` included when its type is
+  `optional`.
+- [well-defined] Each part of a definition's rule, an invariant, a guard, an
+  effect or a result has a value where it is read: a divisor is not 0, an
+  `optional` has a value, an entity exists, a map holds the key, the first of
+  a list is of one not empty. It may owe it to the condition it is read under;
+  in a definition, to the types of its arguments; in an operation, to the
+  types of its inputs, to the invariants, to no case above applying, to the
+  conditions above it in its `all of:` holding, or in its `any of:` not, and,
+  in an effect or a result, to the guard.
   The same for a migration, with the invariants of its earlier form, and
   for each value and condition of `ui.md`, `api.md` and `outbound.md`: an
   answer or a send reads the state after its operation, where a deleted
   entity has no field, and a hidden element needs no value.
+- [well-founded] Each call of a definition to itself, directly or through
+  others, is on a strictly smaller argument, for an order in which one cannot
+  go down forever, e.g. from a folder to its parent, when an invariant says
+  that none is its own ancestor. Nothing rests on itself:
+  - an invariant that one of these four obligations relies on does not call
+    the definition;
+  - an invariant of a type calls no definition that takes or returns a value
+    of that type, directly or through another. That of an entity or of a
+    state may.
 - [feasible] In every state where a case applies, some state after and
   some result meet its effect and its result, whatever the words that
   leave a choice.
@@ -185,7 +199,8 @@ changed by its `Earlier:`:
   server renders the pages, nothing follows an outcome of a page loaded
   before.
 - [answers] Every value an answer of `api.md` gives is of the result
-  of its case or of the state after it, or is an input. Once the
+  of its case or of the state after it, or is an input. The answer to a call
+  from another part tells apart the cases whose outcomes differ there. Once the
   conditions of `Invalid:` of the anonymous section are checked, every
   input no fetch gives has a value of its type.
 - [repeated] When a send of `outbound.md` may arrive twice, retried after
@@ -208,7 +223,8 @@ changed by its `Earlier:`:
 - [protocol-agreement] The operations, the events and the calls it cites do
   what it says of them.
 - [protocol-goal] The steps reach the goal, whatever the order and the losses
-  `Channels:` allows, and whatever listed break happens. A finding is a run
+  `Channels:` allows, and whatever listed break happens, but for what an
+  accepted one says. A finding is a run
   that misses it: the steps, in order, with the state of each part.
 
 ### Mockups and texts against the interfaces
@@ -219,11 +235,14 @@ changed by its `Earlier:`:
 - [design] A mockup shows every element of its `ui.md` section, in each
   look it can take, and nothing the section lacks; each frame is a state
   that can occur. A combination of looks without a frame is no finding. The
-  looks of a component with its own mockup are shown there, once.
-- [contents] Every text an interface shows or sends, beyond what it
-  states exactly, cites a section of `contents.md`. No goal or constraint
-  there needs a claim that no statement makes, nor names a value of the
-  state: the interface gives it after `showing`.
+  looks of a component with its own mockup are shown there, once. No look rule
+  says what a frame shows.
+- [text-cited] Every text an interface shows or sends, beyond what it
+  states exactly, cites a section of `contents.md`.
+- [text-truth] No goal or constraint there needs a claim that no statement
+  makes.
+- [text-values] No goal or constraint there names a value of the state: the
+  interface gives it after `showing`.
 
 ### Scenarios against the interfaces and the operations
 
@@ -231,7 +250,8 @@ changed by its `Earlier:`:
 `security.md`:
 
 - [scenario-start] Operations can reach the state of `Start:` from the
-  initial state, and nothing it leaves out changes a step. What depends on
+  initial state, each open page can show it, and nothing it leaves out
+  changes a step. What depends on
   an order is in `Steps:`.
 - [scenario-walk] Walk each scenario from its start, each step over once
   all it causes is done, and time moving only as much as a step says: each

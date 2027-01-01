@@ -109,9 +109,11 @@ excepted:
    - [technical] The code follows `docs/common/technical.md` and
      the `technical.md` of its domain. Each `!` rule of
      `Conventions:` whose subject the change touches holds in the whole
-     code, not only in the changed part.
-   - [protocols] The code follows `How:` of each protocol the change
-     touches, and reaches its `Goal:` whatever listed break happens.
+     code, not only in the changed part. The operations are atomic, as
+     `technical.md` says it is ensured, unless a test level observes it.
+   - [protocol-code] The code follows `How:` of each protocol the change
+     touches, and reaches its `Goal:` whatever listed break happens,
+     but for what an accepted one says.
    - [choices] Every dependency, service or interface the specification
      does not name is marked, or is a routine library of the stack, easy
      to undo.

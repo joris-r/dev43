@@ -93,9 +93,7 @@ Cases:
 - Numbered, read in order. `Otherwise`, a guard that always holds, is
   optional, and only the last one. A single case is unnumbered, with a
   guard or without: `- [<tag>] Effect: <change>.`
-- A guard of several conditions is the first item of its case,
-  `- When all of:` or `- When any of:`, its conditions under it. One of
-  them may itself be a list, `any of:` or `all of:`.
+- A condition of `all of:` or `any of:` may itself be such a list.
 - An input typed as an entity may name none: a case that uses the
   entity has a guard, or a case before it, that excludes this.
 - What may have no value is read only where a guard gives it one, that of
@@ -135,9 +133,6 @@ Calls:
 - Calls at the same time act one after the other, and the last write
   wins. If the human cares, the operation takes the version seen as an
   input, with a case for a thing changed since.
-- An operation called again, because the answer to its first run was lost,
-  answers something true: e.g. a case `[held]` when the caller already has
-  the slot, in place of `[taken]`.
 
 Running an operation in an `Effect:` applies the effect of its matching
 case; its result is not used. The operation run keeps the invariants
@@ -184,6 +179,8 @@ Cases:
 
 ## Advice
 
+- A call may be made again after a lost answer (see Interfaces, in
+  [SKILL.md](SKILL.md)): a case such as `[held]` answers it.
 - A refusal that depends only on the inputs, e.g. a divisor of 0, may be a
   case here, or a condition under `Invalid:` of the interfaces:
   - a case, when several interfaces give the same reason, or when a

@@ -153,8 +153,8 @@ Elements:
 
 Events:
 
-- Each event is a `###` after the clauses of its section, a `##` in `_ui/`.
-  Its heading is the last segment of its path, without `!`: the control
+- Each event is a `###`, a `##` in `_ui/`. Its heading is the last segment of
+  its path, without `!`: the control
   then the action, `### save-click`, or what it does, `### show`. A test
   cites its path, also when it has no outcome.
 - A trigger is usually `arrival`, `start`, `every <duration>`,
@@ -227,9 +227,8 @@ Calls and runs:
     fails answers, and nothing is sent. Then one per condition on the
     inputs that no guard accepts, e.g. `` [by-zero] When `b` is 0: ``, its
     tag neither an input nor a case; the first that holds answers. They
-    are numbered when there are several. A value of a call that the page
-    cannot check, e.g. the content of a file, has none: the `Invalid:` of the
-    `api.md` refuses it, before any fetch, and `Failure:` answers.
+    are numbered when there are several. A value that the page cannot check
+    has none: `Failure:` answers its refusal.
   - `Outcomes:`, exactly the cases, but for those a default answers. A case
     that cannot happen is `[!<case>]`, its one item `nothing: <why>`.
   - `Failure:`, one outcome, its tag chosen by the project, for every

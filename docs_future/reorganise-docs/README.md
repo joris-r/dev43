@@ -161,22 +161,19 @@ carry to them later:
 
 ## Next
 
-Pass 10 is done: `check.py` accepts `Statements:` and checks most of what was
-`[unchecked]`. Next, pass 11, the skills `specification` and `soundness`, with
-the checks of `tests` and `implementation`.
+Pass 11 is done: the skills `specification`, `soundness`, `tests` and
+`implementation` follow the documentation. Next, pass 12, the last: the skill
+`migrate`.
 
-For pass 11:
-
-- What the specification does not say is described in
-  `docs/process/engineering.md`; `docs/specification/README.md` only names it.
-- A call made again after no answer is in `interfaces.md`, `[again]`; the
-  skills may still have it under the operations.
-- In each document, the notes under the skeleton say only what the skeleton,
-  the grammar and Well-formedness do not.
+- `migrate` still says that `Statements:` goes: it stays, for what has its
+  place in no clause.
+- A definition that calls itself, and an invariant of a type that calls a
+  definition on that type, have new obligations, [well-founded]: a project may
+  have to change one.
 - [checks.md](checks.md) keeps the checks of the features and of the tests, for
   the split of `check.py`, in the [backlog](../BACKLOG.md).
 
-For pass 12, what a project that passes today may have to add or change, as
+What a project that passes today may have to add or change, as
 `check.py` now reports it:
 
 - each domain declared at the top level, and `Non-goals:` there;

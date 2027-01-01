@@ -560,7 +560,9 @@ written in, inside an event also: `./title` is an element of the page.
   The others, `Rules:`, `Format:`, `Invalid:`, always hold, with what the
   section adds.
 - A sentence in plain words, in place of a usual wording of its clause, holds
-  as it is written: do what it says, no more, and test it as any other.
+  as it is written: do what it says, no more, and test it as any other. So
+  does one under `Statements:`, the last clause of any section, for what has
+  its place in no other clause.
 - A local name, `<word>`, names a value within one case or one
   statement, which says what it stands for: a new thing, e.g.
   `<session>`, or a value a displayed text shows.

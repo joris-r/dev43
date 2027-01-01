@@ -40,8 +40,8 @@ usually after the domain, `State` at the top level, and puts it first. With
 several parts, there is one per part where the domain keeps data, e.g.
 `Accounts` on the server and `Kept session` on the browser, each with its
 `Part:`; with one part, there is no `Part:`. A domain that stores nothing
-says so in the description of its first section, `Stores nothing.` The
-clauses keep this order, each only when needed.
+says so in the description of its first section, `Stores nothing.` Each
+clause is there only when needed.
 
 In place of `Fields:`, one of:
 
@@ -88,6 +88,12 @@ for each.
   e.g. "may be deleted". The operation names the change, within that.
 - On another part, a value of an entity type is a copy: its identity, and
   its fields as they were when the message left.
+- A type may use itself, e.g. in a `list of` or a variant: its values are
+  built from smaller ones, in a finite number of steps.
+- An invariant of a type calls no definition that takes or returns a value of
+  that type, directly or through another: give it the fields,
+  `valid-slot(start, end)`, not `valid-slot(booking)`. That of an entity or
+  of a state may.
 - An invariant reads one state alone, never a change from one state to
   the next, and only data of one instance of one part. What relates two
   parts is the goal of a protocol (see [protocols.md](protocols.md)).

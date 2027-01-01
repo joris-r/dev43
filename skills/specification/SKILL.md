@@ -90,9 +90,11 @@ said:
 - anything else that has its place in the clause goes there in plain words,
   precise enough to test, without a mark.
 
-What has its place in no clause goes in plain words in the nearest one, with
-a mark. It is also a plugin point for the retrospective (see `dev43:core`,
-Final review): a clause may be missing.
+What has its place in no clause goes under `Statements:`, the last clause of
+any section, in plain words precise enough to test, with a tag as any other.
+It needs no mark for that. List each one in your hand-over, since the script
+prints nothing. It is also a plugin point for the retrospective (see
+`dev43:core`, Final review): a clause may be missing.
 
 ### Documents
 
@@ -124,8 +126,9 @@ Where a statement goes:
 
 - What is true of the data in every state: the model. What depends on
   a call, its conditions included: an operation. How a call arrives and
-  what is answered or shown: an interface. What no test observes:
-  `technical.md`.
+  what is answered or shown: an interface. What a test can observe at a
+  reasonable cost is in the document of its interface, never in
+  `technical.md` nor the design. What no test observes: `technical.md`.
 - What concerns one domain: in that domain. What spans domains: the top
   level. What every domain shares and that names nothing of one of them,
   e.g. how the software is built, shared types, how every dialog closes:
@@ -160,7 +163,7 @@ none.
   name does not say enough. A rule is never there: it is a statement.
 - The rest of a section is clauses: a word alone on its line, `Inputs:`,
   then a list, even for one value. The words of a document are in its
-  file, in their order, each at most once per section.
+  file, in their order, each at most once per section, then `Statements:`.
 - One condition, then its outcome, per line. Several conditions are a
   list under "any of:" or "all of:", whose items carry no tag.
 - Lists are numbered when their order matters, else bulleted.
@@ -196,11 +199,16 @@ or that a reader must check by itself.
 - A signature longer than its line takes one argument per line.
 - The tag is the name, unique among the domain and those it depends on.
 - It is total: one value for all its arguments, `optional` when there may
-  be none. It reads nothing else: no state, no clock.
+  be none. It reads nothing else: no state, no clock. An entity given in
+  argument comes with its fields, as they are where the call is read.
 - It is well-defined: what may have no value is read only under the
   condition that gives it one, e.g. a division, the value of a map for a
   key, the first or the greatest item, the data of a variant, the value
   of an `optional`, the fields of an entity.
+- It may call itself, on a strictly smaller argument, with a case that does
+  not: `depth(folder)` is 0 when `folder.parent` is `none`, otherwise
+  1 + `depth(folder.parent)`. An invariant says why this ends, e.g. no folder
+  is its own ancestor, without calling the definition.
 - A use is a call alone in its backticks, with each argument:
   ``When not `expired(session, now)`.``
 - A value left open within limits is not a definition: define whether a
@@ -235,6 +243,9 @@ state, a change of it or a computed input belongs to an operation.
   not repeated, but for `Default inputs:`: each document gives its own, since
   the source of an input depends on the part.
 - It runs a refinement by the path of the operation it refines.
+- After no answer, the same call may be made again, and finds the change of
+  the first: the case it meets tells the caller something true, e.g. `[held]`
+  when they already have the slot, not `[taken]`. The operation has that case.
 - Several interfaces of a kind in one domain are one document each, named
   after the kind: `api-public.md` and `api-worker.md`, titled
   `# <domain>: api-worker`.
@@ -299,7 +310,8 @@ In this order, fixing what fails before the next:
    channels. Give it the changed operations the script lists, with
    their dependent domains and refinements.
 4. At a gate, the human's review. Hand over the check results and the
-   marks. The human reads `git diff`, stages each file or hunk once
+   marks, with the statements under `Statements:`. The human reads
+   `git diff`, stages each file or hunk once
    read, and rules on the marks. A patch reads as a change of `docs/`
    once opened: `/dev43:open <feature> <n>`, then `git diff -- docs`;
    `/dev43:close` closes it, `/dev43:save` if it was edited. Both unstage

@@ -52,12 +52,26 @@ Work without interrupting.
   - a display: what is shown in that state or after that outcome;
   - a trigger: it makes its call or runs its operation, each input from its
     source;
+  - an outcome: what it changes on screen, and what must not change;
+  - an answer of `api.md`, `Failure:` and `Invalid:` included: the call as it
+    is sent, and the answer as it is received, written as `Format:` says.
+    After a refusal or a failed fetch, the state is unchanged too;
+  - a tagged item of `Format:`: a value read or written so, in one call;
+  - a request of `outbound.md`: after the case, or for the fetch, what
+    leaves, to whom, with which values;
+  - an answer or a failure of `outbound.md`, given by a stand-in for what is
+    called: what the software does on it; for a fetch, the value the
+    operation gets, or that it does not run. `cached`: a second fetch in that
+    time sends no request;
+  - a default of an interface: once, since it does the same wherever it
+    applies. What replaces it has its own test;
   - no answer: the answer lost once the operation has run;
   - a tagged break of `protocols.md`: the test makes it happen, and checks
     what follows;
   - a response time: the median of its heaviest request, repeated, on data
     seeded to the sizes, while the level produces `Load:` if there is one;
-    one test per page and call it holds for;
+    one test per page and call it holds for. The level checks, before timing,
+    that the data reaches each size;
   - a migration: from stored data of the earlier form, the state
     after it, before any later migration runs; one test per case of
     `migrations.md`, never edited once the migration is released.

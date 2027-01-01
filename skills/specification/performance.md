@@ -52,7 +52,6 @@ Response times:
   refuses nothing. Without it, requests come one at a time.
 - A limit holds for the heaviest request the software accepts, and on the
   median of its times. Waiting for a third party is not counted.
-- Only the limits are tagged.
 - `technical.md` has a test level that observes the response times, on
   data seeded to the sizes.
 
