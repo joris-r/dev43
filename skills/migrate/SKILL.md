@@ -407,12 +407,27 @@ Every document:
   `Default failure:` of `ui.md`.
   `check.py spec` lists them. What the page then shows is a decision of the
   human, and has its test.
+- The same for each item of `Invalid:` in `api.md` that may refuse such a call
+  to this page, with or without a fetch: its outcome has the tag of the item.
+  The script does not list these.
 - Optional: a failure turned into a value only so that the page could show it
   becomes this outcome. So does a case that only refuses a value the page
   cannot check, e.g. an unreadable file: it becomes an item of `Invalid:` in
   `api.md`, and an outcome of `Failure:` in `ui.md` with its tag.
 - Optional: a trigger or an effect bent to a usual wording, or marked for
   having none, is written in plain words.
+
+`docs_future/`, the features other than the migration:
+
+- Their patches take the same rename, in the same commit:
+
+  ```
+  find docs_future -name '*.patch' -exec sed -i -E 's/^([ +-])No answer:$/\1Failure:/; s/^([ +-])Default no answer:$/\1Default failure:/' {} +
+  ```
+
+- Then, before the other changes of this step, `check.py render` each feature
+  in a temporary folder; after them, write again from there each patch that no
+  longer applies. The findings of `check.py spec` on a patch are fixed in it.
 
 ## Tests
 
