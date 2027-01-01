@@ -29,12 +29,16 @@ Below, docs/ and docs_future/ name these folders.
   check.py open <feature> [<n>]   docs/ with the patches of the feature
                                   before n applied and staged, and
                                   n.patch on top, not staged; refused if
-                                  docs/ has staged changes
+                                  docs/ has staged changes, conflict
+                                  markers or .rej files, or ignored files
+                                  that the patches would overwrite
   check.py save                   n.patch from the edits, docs/ restored,
-                                  the later patches rebased
+                                  the later patches rebased, those left
+                                  empty removed
   check.py close                  docs/ restored, the edits discarded,
                                   the patches as they were; save and
-                                  close unstage docs/
+                                  close unstage docs/; the way out when
+                                  open, save or close stopped halfway
   check.py integrate <feature>    applies the feature's first patch to
                                   docs/ and deletes it
   check.py render <feature> [<out dir>] [--to <n>]   docs/ with the
@@ -66,11 +70,14 @@ contains "test". In a .py file, a `#` in a string starts no comment.
 Prints one line per finding and exits 1 if there is any.
 """
 import argparse
+import functools
+import hashlib
 import io
 import json
 import os
 import posixpath
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -179,7 +186,9 @@ CHANGES = re.compile(r"^##\s+Changes of behavior\s*$")
 DONE = re.compile(r"^\s*\d+\.\s+[^:]*\sdone\.?\s*$")
 ENTRY = re.compile(r"^(\d+)\.\s")
 PATCH = re.compile(r"^(\d+)\.patch$")
-CONFLICT = re.compile(r"^(?:<{7}|>{7})(?:\s|$)")
+# The number of an increment starts at 1.
+NUMBERED = re.compile(r"^([1-9][0-9]*)\.patch$")
+CONFLICT = re.compile(rb"^(?:<{7}|>{7})(?: |\r?$)", re.MULTILINE)
 # The marker of Dev43 4.11 for a statement no test cites, now a `!` tag;
 # it may wrap onto the next line.
 NOT_TESTABLE = re.compile(r"\(not\s+testable\)", re.IGNORECASE)
@@ -535,15 +544,23 @@ PREFIX = ""       # the project from the git root, "" or "<dir>/"; a patch
                   # holds paths from the project
 
 
-def git(*args, index=None, data=None, check=True):
+def git(*args, index=None, work=None, data=None, check=True):
+    """Runs git at the git root, or on the files of another folder, work."""
     env = dict(os.environ)
     if index:
         env["GIT_INDEX_FILE"] = str(index)
-    out = subprocess.run(["git", *args], cwd=TOP, env=env, capture_output=True,
-                         input=data.encode() if isinstance(data, str) else data)
+    if work:
+        env |= {"GIT_DIR": str(git_paths()[0]), "GIT_WORK_TREE": str(work)}
+    out = subprocess.run(["git", *args], cwd=work or TOP, env=env, capture_output=True,
+                         input=os.fsencode(data) if isinstance(data, str) else data)
     if check and out.returncode:
         sys.exit(f"git {' '.join(args)}: {out.stderr.decode(errors='replace').strip()}")
     return out
+
+
+def names_of(out):
+    """The names in an output of git -z, which quotes none."""
+    return [os.fsdecode(name) for name in out.stdout.split(b"\0")[:-1]]
 
 
 def spec_mode():
@@ -562,12 +579,13 @@ def need_git():
 
 
 class TempIndex:
-    """A temporary git index, read from a tree."""
+    """A temporary git index, read from a tree, or empty."""
 
-    def __init__(self, tree):
+    def __init__(self, tree=None):
         self.dir = tempfile.mkdtemp(prefix="dev43-index-")
         self.path = Path(self.dir) / "index"
-        git("read-tree", tree, index=self.path)
+        if tree:
+            git("read-tree", tree, index=self.path)
 
     def __enter__(self):
         return self.path
@@ -576,38 +594,125 @@ class TempIndex:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
+def write_tree(index):
+    return git("write-tree", index=index).stdout.decode().strip()
+
+
+def tree_of(names, work=None):
+    """The tree of these files alone, as they are at the git root or in work."""
+    with TempIndex() as index:
+        git("update-index", "--add", "-z", "--stdin", index=index, work=work,
+            data="".join(f"{name}\0" for name in sorted(names)))
+        return write_tree(index)
+
+
+def docs_tree():
+    """The tree of docs/ alone, as it is in the worktree."""
+    return tree_of(docs_files())
+
+
 def worktree_tree():
     """The tree of HEAD with docs/ as it is in the worktree."""
     with TempIndex("HEAD") as index:
         git("add", "-A", "--", DOCS_GIT, index=index)
-        return git("write-tree", index=index).stdout.decode().strip()
+        return write_tree(index)
 
 
-def apply_args(patch):
-    return [f"--directory={PREFIX}"] * bool(PREFIX) + [str(patch.resolve())]
+# The configuration of the user that would change what a patch gives.
+APPLY = ("-c", "rerere.enabled=false", "-c", "apply.whitespace=nowarn", "-c", "apply.ignoreWhitespace=no", "apply")
 
 
-def tree_with(tree, patch):
-    """The tree with the patch applied, or None if it does not apply."""
+def apply_args(patch="-"):
+    return [f"--directory={PREFIX}"] * bool(PREFIX) + [str(patch.resolve()) if patch != "-" else patch]
+
+
+def tree_with(tree, patch, leave=False):
+    """The tree with the patch applied, each file as `git apply` does or else
+    by a 3-way merge. When one finds no place: None, or with leave, the tree
+    where its change is left to resolve."""
+    data = patch.read_bytes()
+    if not data.strip():
+        return tree
     with TempIndex(tree) as index:
-        if git("apply", "--cached", *apply_args(patch), index=index, check=False).returncode:
-            if git("apply", "--cached", "--3way", *apply_args(patch), index=index,
-                   check=False).returncode:
+        def applies(change):
+            return git(*APPLY, "--cached", *apply_args(), index=index, data=change, check=False).returncode == 0
+        if applies(data):
+            return write_tree(index)
+        parts = re.split(rb"^(?=diff --git )", data, flags=re.MULTILINE)
+        for change in parts[1:] or parts:   # the first is the text before the changes
+            if not applies(change):
+                merged = merge_change(write_tree(index), change, patch, leave)
+                if merged is None:
+                    return None
+                git("read-tree", merged, index=index)
+        return write_tree(index)
+
+
+def merge_change(tree, change, patch, leave):
+    """The tree with a change, of one file, applied by a 3-way merge. When it
+    finds no place: None, or with leave, the tree where it is left to resolve,
+    in conflict markers, else its hunks that fail in a .rej file, else the
+    whole change in one."""
+    name = None
+    for way in ("--3way", "--reject", None):
+        # in a folder of its own: even with --cached, the merge reads and writes files
+        with TempIndex(tree) as index, tempfile.TemporaryDirectory(prefix="dev43-work-") as tmp:
+            work = Path(tmp).resolve()
+            if leave:   # the merge alone writes the files it needs
+                git("checkout-index", "-a", "-f", "-u", index=index, work=work)
+            applied = way and git(*APPLY, way, *apply_args(), index=index, work=work, data=change, check=False)
+            if way == "--3way" and applied.returncode == 0:
+                return write_tree(index)
+            if not leave:
                 return None
-        out = git("write-tree", index=index, check=False)
-        return out.stdout.decode().strip() if out.returncode == 0 else None
+            name = name or changed_file(change, patch)
+            file = work / name
+            if not way:
+                for parent in file.relative_to(work).parents:   # a file may stand where its folder was
+                    if os.path.lexists(work / parent) and not is_folder(work / parent):
+                        file = work / parent
+                file.parent.mkdir(parents=True, exist_ok=True)
+                if os.path.islink(f"{file}.rej") or os.path.isdir(f"{file}.rej"):   # the patch adds it
+                    sys.exit(f"{patch.as_posix()} is not a valid patch: it changes {file.relative_to(work)}.rej")
+                with open(f"{file}.rej", "ab") as rejected:
+                    rejected.write(change)
+            elif not has_conflict(file) and not os.path.lexists(f"{file}.rej"):
+                continue
+            return tree_of([p.relative_to(work).as_posix() for p in work.rglob("*") if not is_folder(p)], work)
+
+
+def changed_file(change, patch):
+    """The name of the file that a change of a patch is about."""
+    stat = git(*APPLY, "--numstat", "-z", *apply_args(), data=change, check=False)
+    names = names_of(stat)
+    if stat.returncode or not names:
+        sys.exit(f"{patch.as_posix()} is not a valid patch: {stat.stderr.decode(errors='replace').strip()}")
+    # `<added> <deleted> <name>`, or for a renaming, the two names after it
+    name = names[0].split("\t", 2)[2] or names[2]
+    if name.startswith("/") or ".." in name.split("/"):   # --numstat alone accepts it
+        sys.exit(f"{patch.as_posix()} is not a valid patch: it changes {name}")
+    return name
 
 
 def diff_trees(a, b):
-    return git("diff-tree", "-p", "--binary", "--full-index", *[f"--relative={PREFIX}"] * bool(PREFIX),
+    return git("diff-tree", "-p", "--no-ext-diff", "--binary", "--full-index", *[f"--relative={PREFIX}"] * bool(PREFIX),
                a, b, "--", DOCS_GIT).stdout
 
 
-def patches(feature):
+def changes(a, b):
+    """The files of docs/ that differ between two trees: A for one that b
+    adds, D for one it deletes, or another letter."""
+    if a == b:
+        return {}
+    out = names_of(git("diff-tree", "-r", "-z", "--no-renames", "--name-status", a, b, "--", DOCS_GIT))
+    return dict(zip(out[1::2], out[::2]))
+
+
+def patches(feature, pattern=PATCH):
     """The patches of a feature, by increment number."""
     out = {}
     for p in feature.iterdir() if feature.is_dir() else []:
-        m = PATCH.match(p.name)
+        m = pattern.match(p.name)
         if m and p.is_file():
             out[int(m.group(1))] = p
     return dict(sorted(out.items()))
@@ -627,23 +732,62 @@ def stack(feature, base, upto=None):
     return out
 
 
-def docs_files(tree=None):
-    """The files of docs/ in the tree, or in the worktree as git sees them."""
-    args = (["ls-tree", "-r", "--name-only", tree] if tree
-            else ["ls-files", "-co", "--exclude-standard"])
-    return set(git(*args, "--", DOCS_GIT).stdout.decode().splitlines())
+def is_folder(path):
+    return path.is_dir() and not path.is_symlink()
 
 
-def set_docs(tree):
-    """Writes docs/ of the tree into the worktree; the index stays."""
-    keep = docs_files(tree)
-    for name in docs_files() - keep:
-        (TOP / name).unlink(missing_ok=True)
+def docs_files():
+    """The files of docs/ in the worktree, but those git ignores; a .rej file,
+    left by a patch, counts even ignored."""
+    names = names_of(git("ls-files", "-co", "--exclude-standard", "-z", "--", DOCS_GIT))
+    names += [p.relative_to(TOP).as_posix() for p in (TOP / DOCS_GIT).rglob("*.rej")]
+    # git still lists the files of a folder that a symbolic link replaces
+    real = {d for d in {(TOP / n).parent for n in names} if d.resolve() == d}
+    return {n for n in names if (TOP / n).parent in real and os.path.lexists(TOP / n) and not is_folder(TOP / n)}
+
+
+def has_conflict(path):
+    try:
+        return path.is_file() and not path.is_symlink() and bool(CONFLICT.search(path.read_bytes()))
+    except OSError as e:
+        sys.exit(f"{path}: {e.strerror}")
+
+
+def unresolved():
+    """The files of docs/ that a patch left to resolve, from the project."""
+    return sorted(f.removeprefix(PREFIX) for f in docs_files() if f.endswith(".rej") or has_conflict(TOP / f))
+
+
+def ignored_in_the_way(base, tree):
+    """The files of docs/ that turning it from base into the tree would lose.
+    Base holds every other file, so these are ignored by git."""
+    changed, docs = changes(base, tree), TOP / DOCS_GIT
+    found = set()
+    for path in (TOP / name for name, how in changed.items() if how == "A"):
+        for place in [*reversed([p for p in path.parents if docs in p.parents]), path]:
+            if os.path.lexists(place) and not is_folder(place):   # the file itself, or one where its folder goes
+                found.add(place)
+                break
+        else:
+            if is_folder(path):
+                found.update(p for p in path.rglob("*") if not is_folder(p))
+    return {p.relative_to(TOP).as_posix() for p in found} - {name for name, how in changed.items() if how == "D"}
+
+
+def set_docs(current, tree):
+    """Turns docs/, whose tree is current, into that of the tree, writing only
+    the files that differ; the index stays."""
+    changed = changes(current, tree)
+    for name in [n for n, how in changed.items() if how == "D"]:
+        path = TOP / name
+        path.unlink(missing_ok=True)
+        for folder in path.parents:
+            if folder == TOP / DOCS_GIT or any(folder.iterdir()):
+                break
+            folder.rmdir()
     with TempIndex(tree) as index:
-        git("checkout-index", "-f", "--stdin", index=index, data="\n".join(sorted(keep)) + "\n")
-    for d in sorted((TOP / DOCS_GIT).rglob("*"), reverse=True):
-        if d.is_dir() and not any(d.iterdir()):
-            d.rmdir()
+        git("checkout-index", "-f", "-z", "--stdin", index=index,
+            data="".join(f"{n}\0" for n, how in changed.items() if how != "D"))
 
 
 def apply_worktree(patch):
@@ -657,18 +801,10 @@ def apply_worktree(patch):
         git("update-index", "-q", "--refresh", index=index, check=False)
         if git("apply", "--3way", *p, index=index, check=False).returncode == 0:
             return "applied by a 3-way merge"
-        if any(CONFLICT.match(t) for f in docs_files() if (TOP / f).is_file()
-               for t in read_text(TOP / f).splitlines()):
+        if any(has_conflict(TOP / f) for f in docs_files()):
             return "applied with conflict markers to resolve"
     git("apply", "--reject", *p, check=False)
     return "applied in part: the hunks that failed are in .rej files beside their files"
-
-
-def read_text(path):
-    try:
-        return path.read_text(encoding="utf-8")
-    except (UnicodeDecodeError, OSError):
-        return ""
 
 
 def extract(tree, dest):
@@ -688,19 +824,76 @@ def load_git_tree(tree, label):
         return load_tree(Path(tmp), label)
 
 
-def marker():
-    return TOP / git("rev-parse", "--git-path", "dev43-open").stdout.decode().strip()
+# The open patch is recorded in the git directory, as JSON: its feature, its
+# number n, its stage, and the trees of docs/ before the opening (base), with
+# the earlier patches (start), right after the opening (opened) and, once the
+# edition ends, as edited. A reference to each tree keeps it from `git gc`.
+TREES = ("base", "start", "opened", "edited")
 
 
-def stage_docs(tree):
-    """Stages docs/ of the tree; the files the worktree adds to it are
-    marked as new, so that `git diff` shows them."""
-    git("reset", "-q", tree, "--", DOCS_GIT)
-    git("add", "-N", "--", DOCS_GIT, check=False)   # fails on an empty docs/
+@functools.cache
+def git_paths():
+    """The git directory, the record of the open patch of this project, and
+    the folder of its references. The worktrees of a repository share the
+    references, and the projects of a worktree share its git directory."""
+    out = git("rev-parse", "--git-dir", "--git-common-dir").stdout
+    own, common = (Path(TOP, os.fsdecode(line)).resolve() for line in out.splitlines())
+    key = hashlib.sha256(os.fsencode(f"{os.path.relpath(own, common)}\0{PREFIX}")).hexdigest()[:16]
+    return own, own / ("dev43-open" + f"-{key}" * bool(PREFIX)), f"refs/dev43/{key}"
+
+
+def open_patch():
+    """The record of the open patch, None when there is none."""
+    marker = git_paths()[1]
+    return {"stage": "editing"} | json.loads(marker.read_text()) if marker.exists() else None
+
+
+def replace_file(path, data):
+    """Writes the file in one step: a stop leaves the old one or the new one."""
+    new = path.with_name(f".{path.name}.new")
+    new.write_bytes(data)
+    os.replace(new, path)
+
+
+def record(state):
+    _, marker, refs = git_paths()
+    git("update-ref", "--stdin", data="".join(f"update {refs}/{k} {state[k]}\n" for k in TREES if k in state))
+    replace_file(marker, json.dumps(state).encode())
+
+
+def erase_record():
+    _, marker, refs = git_paths()
+    marker.unlink()
+    # The patch is closed: a reference that stays only keeps its tree longer.
+    git("update-ref", "--stdin", data="".join(f"delete {refs}/{k}\n" for k in TREES), check=False)
+
+
+def stage_docs(start, opened):
+    """Stages docs/ of start; the files that opened adds to it are marked as
+    new, so that `git diff` shows them."""
+    git("reset", "-q", start, "--", DOCS_GIT)
+    added = [name for name, how in changes(start, opened).items() if how == "A"]
+    if added:   # -f: the patch may add a file that git ignores
+        git("--literal-pathspecs", "add", "-N", "-f", "--pathspec-from-file=-", "--pathspec-file-nul",
+            data="".join(f"{name}\0" for name in added))
 
 
 def unstage_docs():
     git("reset", "-q", "--", DOCS_GIT)
+
+
+def feature_named(arg, root):
+    """The name of the feature given by its name, or by the path of its folder
+    from here; None when there is none."""
+    if not arg:
+        return None
+    future = root / FUTURE
+    path = Path(os.path.abspath(arg))
+    if Path(arg).name == arg and arg != ".." and (future / arg / "BACKLOG.md").is_file():
+        return arg
+    if path.parent.resolve() == future.resolve() and (future / path.name / "BACKLOG.md").is_file():
+        return path.name
+    return None
 
 
 def feature_dir(name):
@@ -712,83 +905,116 @@ def feature_dir(name):
 
 def cmd_open(args):
     need_git()
-    if marker().exists():
-        sys.exit(f"A feature is open: {json.loads(marker().read_text())['feature']}. "
-                 "Save or close it first.")
-    feature = feature_dir(args.feature)
-    if not (feature / "BACKLOG.md").exists():
+    state = open_patch()
+    if state:
+        name = f"{state['feature']}/{state['n']}.patch"
+        sys.exit(f"{name} is open. Save or close it first." if state["stage"] == "editing" else
+                 f"{name} is open, and its last command stopped before its end. Close it first.")
+    if args.name is None:
         sys.exit(f"No feature {args.feature} in {FUTURE}/.")
-    if git("diff", "--cached", "--quiet", "--", DOCS_GIT, check=False).returncode:
+    feature = FUTURE / args.name
+    staged = git("diff", "--cached", "--quiet", "--", DOCS_GIT, check=False)
+    if staged.returncode > 1:
+        sys.exit(f"git diff: {staged.stderr.decode(errors='replace').strip()}")
+    if staged.returncode:
         sys.exit(f"Changes of {DOCS}/ are staged. Commit or unstage them first.")
-    numbers = list(patches(feature))
-    n = args.n if args.n is not None else (numbers[0] if numbers else 1)
-    base = worktree_tree()
-    tree = base
-    for k, patch, tree in stack(feature, base, n - 1):
-        if tree is None:
-            sys.exit(f"{patch.as_posix()} does not apply: open {k} first.")
-    set_docs(tree)
-    patch = feature / f"{n}.patch"
-    how = apply_worktree(patch) if patch.exists() else "new"
-    marker().write_text(json.dumps({"feature": feature.as_posix(), "n": n,
-                                    "base": base, "start": tree,
-                                    "opened": worktree_tree()}))
-    stage_docs(tree)
-    print(f"Opened {patch.as_posix()} ({how}) on {DOCS}/ with the patches before it. "
-          f"Edit {DOCS}/, then run save, or close to discard the edits.")
+    left = unresolved()
+    if left:
+        sys.exit("Resolve first: " + ", ".join(left))
+    ps = patches(feature, NUMBERED)
+    n = args.n if args.n is not None else next(iter(ps), 1)
+    base = start = docs_tree()
+    for k in [k for k in ps if k < n]:
+        start = tree_with(start, ps[k])
+        if start is None:
+            sys.exit(f"{ps[k].as_posix()} does not apply: open {k} first.")
+    opened = tree_with(start, ps[n], leave=True) if n in ps else start
+    # those of start too: git tracks them while the patch is open, and closing would delete them
+    ignored = ignored_in_the_way(base, start) | ignored_in_the_way(base, opened)
+    if ignored:
+        sys.exit("The patches add files where git ignores yours. Move first: "
+                 + ", ".join(sorted(f.removeprefix(PREFIX) for f in ignored)))
+    state = {"feature": feature.as_posix(), "n": n, "base": base, "start": start, "opened": opened}
+    record(state | {"stage": "opening"})
+    set_docs(base, opened)
+    stage_docs(start, opened)
+    left = unresolved()
+    record(state | {"stage": "editing"})
+    print(f"Opened {feature.as_posix()}/{n}.patch{'' if n in ps else ' (new)'} on {DOCS}/ with the patches "
+          f"before it. Edit {DOCS}/, then run save, or close to discard the edits.")
+    if left:
+        print("Changes found no place. Resolve, before save: " + ", ".join(left))
 
 
 def cmd_save(args):
     need_git()
-    if not marker().exists():
+    state = open_patch()
+    if not state:
         sys.exit("No feature is open.")
-    state = json.loads(marker().read_text())
     feature, n = Path(state["feature"]), state["n"]
-    left = [f for f in docs_files() if f.endswith(".rej")
-            or any(CONFLICT.match(t) for t in read_text(TOP / f).splitlines())]
-    if left:
-        sys.exit("Resolve first: " + ", ".join(sorted(left)))
-    end = worktree_tree()
     patch = feature / f"{n}.patch"
+    if state["stage"] != "editing":
+        sys.exit(f"An earlier command stopped before its end: close {patch.as_posix()}.")
+    if not (feature / "BACKLOG.md").is_file():
+        sys.exit(f"The feature {feature.as_posix()} no longer exists: close its patch.")
+    left = unresolved()
+    if left:
+        sys.exit("Resolve first: " + ", ".join(left))
+    end = tree = docs_tree()
     diff = diff_trees(state["start"], end)
-    if diff:
-        patch.write_bytes(diff)
-    else:
-        patch.unlink(missing_ok=True)
-    set_docs(state["base"])
-    unstage_docs()
-    marker().unlink()
-    print(f"Saved {patch.as_posix()}" + ("" if diff else ": empty, removed") + f"; {DOCS}/ restored.")
-    for k, later in patches(feature).items():
+    written, clashing = {patch: diff}, None   # the patches by file, empty to remove
+    for k, later in patches(feature, NUMBERED).items():
         if k <= n:
             continue
-        tree = tree_with(end, later)
-        if tree is None:
-            print(f"{later.as_posix()} no longer applies: open {k} and fix it.")
+        after = tree_with(tree, later)
+        if after is None:
+            clashing = k, later
             break
-        later.write_bytes(diff_trees(end, tree))
-        end = tree
+        written[later] = diff_trees(tree, after)
+        tree = after
+    record(state | {"stage": "ending", "edited": end})
+    for file, data in written.items():
+        if data:
+            replace_file(file, data)
+        else:
+            file.unlink(missing_ok=True)
+    set_docs(end, state["base"])
+    unstage_docs()
+    erase_record()
+    print(f"Saved {patch.as_posix()}" + ("" if diff else ": empty, removed") + f"; {DOCS}/ restored.")
+    for file, data in written.items():
+        if file != patch and not data:
+            print(f"{file.as_posix()} has no change left: removed.")
+    if clashing:
+        print(f"{clashing[1].as_posix()} no longer applies: open {clashing[0]} and fix it.")
 
 
 def cmd_close(args):
     need_git()
-    if not marker().exists():
+    state = open_patch()
+    if not state:
         sys.exit("No feature is open.")
-    state = json.loads(marker().read_text())
-    end = worktree_tree()
-    set_docs(state["base"])
+    current = docs_tree()
+    if state["stage"] == "ending":
+        discarded = state["edited"]
+    elif current == state["base"] or state["stage"] == "editing" and current == state["opened"]:
+        discarded = None
+    else:
+        discarded = current
+    record({"edited": current} | state | {"stage": "ending"})
+    set_docs(current, state["base"])
     unstage_docs()
-    marker().unlink()
     print(f"Closed {state['feature']}/{state['n']}.patch without saving; {DOCS}/ restored.")
-    # only docs/ counts: a commit made meanwhile changes the rest of the tree
-    if all(diff_trees(t, end) for t in (state["base"], state.get("opened")) if t):
+    if discarded:
         print("Edits discarded. To recover them, open it again, then "
-              f"`git restore --source={end} -- {DOCS}`.")
+              f"`git restore --source={discarded} -- {shlex.quote(f':/{DOCS_GIT}')}`.")
+    sys.stdout.flush()   # the answer comes before the record goes: it alone names the edits
+    erase_record()
 
 
 def cmd_integrate(args):
     need_git()
-    if marker().exists():
+    if open_patch():
         sys.exit("A feature is open. Save or close it first.")
     feature = feature_dir(args.feature)
     ps = patches(feature)
@@ -3149,8 +3375,8 @@ def cmd_spec(args):
     earlier = tree_from_git(args.base)
     base_ops = operations(earlier)
     list_changes(f"{DOCS}/ since {args.base}", index, base_ops, operations(docs))
-    if TOP is not None and marker().exists():
-        state = json.loads(marker().read_text())
+    state = open_patch() if TOP is not None else None
+    if state:
         report("open", (state["feature"], 0),
                f"increment {state['n']} is open in {DOCS}/: run save or close before any commit")
     if not FUTURE.is_dir():
@@ -3581,6 +3807,13 @@ def project_root():
     sys.exit(f"No specification: no {CONFIG} or {DOCS}/ in {here} or above it.")
 
 
+def increment_number(text):
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError("the number of an increment is 1 or more")
+    return number
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -3594,7 +3827,7 @@ def main():
     impacted.add_argument("files", nargs="*")
     opened = sub.add_parser("open")
     opened.add_argument("feature")
-    opened.add_argument("n", nargs="?", type=int)
+    opened.add_argument("n", nargs="?", type=increment_number)
     sub.add_parser("save")
     sub.add_parser("close")
     integrate = sub.add_parser("integrate")
@@ -3613,7 +3846,9 @@ def main():
     # the paths given are read from where the script runs, before moving to the root
     if args.cmd in ("tests", "impacted", "recite"):
         args.files = [os.path.relpath(Path(f).resolve(), root) for f in args.files]
-    if args.cmd in ("open", "integrate", "render", "recite"):
+    if args.cmd == "open":
+        args.name = feature_named(args.feature, root)
+    if args.cmd in ("integrate", "render", "recite"):
         if Path(args.feature).is_dir():
             args.feature = os.path.relpath(Path(args.feature).resolve(), root)
         if getattr(args, "out", None):

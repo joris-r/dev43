@@ -3,8 +3,20 @@
 Real-world feedback: see the
 [GitHub issues](https://github.com/joris-r/dev43/issues).
 
+## At the next release
+
+- **Record of the open patch**: for a project below the root of its git
+  repository, its name is now `dev43-open-<key>`.
+  - Changelog: save or close any open patch before updating; the new version
+    does not see one opened with 5.1.1.
+  - Correct `docs/process/state.md`, "The open patch", which gives only
+    `dev43-open`.
+
 ## Later
 
+- **One temporary folder per sub-agent**: each gets its own, named in its
+  instructions, and cleans up only there. In a shared one, an agent deleted
+  files that may have been another's.
 - **Split `check.py`**, one file of 3,300 lines, along the lines of the
   reorganised documentation, its tests unchanged; then the specification
   language and `check.py` specified with Dev43. Open: the place of the
