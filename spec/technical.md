@@ -22,9 +22,9 @@ Test levels:
   repository, and cannot observe another system or version of Python or git.
 
 Test budget:
-- Command: at most 2 min on the developer's machine.
+- Command: at most 1 min on the developer's machine.
 
 Checks:
-- Full: `python3 -m unittest discover tests`, running every test.
+- Full: `python3 tests/run.py`, running every test, in parallel.
 - Impacted: `python3 -m unittest tests.test_check.<Class>.<test>`, running the
   tests it is given.
