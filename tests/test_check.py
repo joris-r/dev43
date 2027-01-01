@@ -610,6 +610,61 @@ class OpenPatch(PatchEditing):
         self.assertIn(self.names(1), self.refused("open", "labels", "2"))
         self.refused("close")
 
+    # /operations/open-patch/ignored
+    # /operations/open-patch/covered
+    # /api/open-patch/ignored
+    def test_an_ignored_file_is_not_overwritten(self):
+        def first():
+            self.line(2, "Patch 1.")
+            for name in ("first.md", "removed.md", "box/in.md"):
+                self.write(f"docs/{name}", "# Patch 1\n")
+
+        def second():
+            (self.root / "docs/removed.md").unlink()
+            self.write("docs/second.md", "# Patch 2\n")
+            self.write("docs/flat", "Patch 2\n")
+        self.patch(1, first)
+        self.patch(2, second)
+        # where patch 1 adds a file, patch 2 deletes it, and patch 2 adds one; a
+        # file where patch 1 has a folder, and the reverse for patch 2
+        taken = ("docs/first.md", "docs/removed.md", "docs/second.md", "docs/box", "docs/flat/in.md")
+        free = ("docs/free.md", "docs/boxes", "docs/sub/first.md")
+        self.write(".gitignore", "".join(f"/{name}\n" for name in taken + free))
+        self.commit()
+        for name in free:
+            self.write(name, "Ignored\n")
+        before = self.files()
+
+        def check(*names):
+            for name in names:
+                self.write(name, "Ignored\n")
+            out = self.refused("open", "labels", "2")
+            for name in names:
+                self.assertIn(name, out)
+            for name in free:
+                self.assertNotIn(name, out)
+            self.refused("close")   # none was opened
+        for name in taken:
+            with self.subTest(name=name):
+                check(name)
+            self.run_check("close")   # left open by a failure
+            (self.root / name).unlink(missing_ok=True)
+            shutil.rmtree(self.root / "docs/flat", ignore_errors=True)
+        self.assertEqual(self.files(), before)
+        check(*taken)
+        for name in ("docs/first.md", "docs/removed.md", "docs/box"):
+            (self.root / name).unlink()
+        before = self.files()
+        self.done("open", "labels", "1")   # which puts no file where patch 2 does
+        self.assertEqual({n: c for n, c in self.files().items() if n in before and n != self.lines},
+                         {n: c for n, c in before.items() if n != self.lines})
+        self.done("close")
+        self.assertEqual(self.files(), before)
+        self.line(2, "Mine.")   # an earlier patch that clashes comes first
+        out = self.refused("open", "labels", "2")
+        self.assertIn(self.names(1), out)
+        self.assertNotIn("docs/second.md", out)
+
     # /operations/open-patch/already-open
     # /operations/open-patch/unknown
     # /operations/open-patch/staged

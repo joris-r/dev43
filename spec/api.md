@@ -37,6 +37,8 @@ Answers:
   committed or unstaged first.
 - [unresolved] The paths of `files`, and that they are to be resolved first.
 - [blocked] The path of `patch`, and that it is to be opened first.
+- [ignored] The paths of `files`, that git ignores them, and that they are to
+  be moved first.
 - [opened] The path of the patch, whether it is new, whether changes are left
   to resolve, and the commands that end the edition.
 

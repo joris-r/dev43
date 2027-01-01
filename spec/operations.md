@@ -17,6 +17,9 @@ Definitions:
   when there is none.
 - [earlier] `earlier(number: /model/number, patches: list of /model/patch): list of /model/patch`:
   those of `patches` whose number is under `number`.
+- [covered] `covered(ignored: set of string, names: set of string): set of string`:
+  the paths of `ignored` that are equal to a path of `names`, or of which one
+  is a folder on the way to the other.
 
 Cases:
 1. [already-open] When `state.open-patch` is not `none`:
@@ -28,7 +31,11 @@ Cases:
 5. [blocked] When `clashing(state.specification, earlier(target(number, <feature>.patches), <feature>.patches))`
    is not `none`, `<feature>` being the feature named `name`:
    - Result: `patch: /model/patch`, that clashing patch.
-6. [opened] Otherwise, `<feature>` being the feature named `name`, `<number>`
+6. [ignored] When `covered(state.ignored, <names>)` is not empty, `<names>`
+   being the paths of the files of `<start>` and of `<opened>`, as
+   /operations/open-patch/opened defines them:
+   - Result: `files: set of string`, `covered(state.ignored, <names>)`.
+7. [opened] Otherwise, `<feature>` being the feature named `name`, `<number>`
    `target(number, <feature>.patches)`, and `<start>`
    `all-applied(state.specification, earlier(<number>, <feature>.patches))`:
    - Effect:

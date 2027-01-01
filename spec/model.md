@@ -8,6 +8,8 @@ agents also change these files, with their own tools.
 State:
 - `specification: /model/specification`, the files of the specification
   folder.
+- `ignored: set of string`, the paths of the other files of that folder: those
+  that git ignores.
 - `staged: /model/specification`, the same folder in the staging area of git.
 - `committed: /model/specification`, the same folder in the last commit.
 - `features: set of /model/feature`, the folders of the future folder that
