@@ -16,6 +16,70 @@ Tests and Implementation run in agents with a fresh context. Projects on
 earlier project first goes to 4.17, see
 [From Dev43 4](README.md#from-dev43-4).
 
+### 5.1: domains optional, and plain words in the form
+
+- 5.1.0 (2027-01-01): a small project needs no domain; what fits no
+  clause is written in plain words, under `Statements:`; `check.py`
+  checks 19 more rules of the form. Run the migration step To 5.1.
+  - to change in an existing project, `docs_future/` included:
+    - `ui.md`: `No answer:` becomes `Failure:`, and `Default no answer:`
+      becomes `Default failure:`; a run without a fetch has none; a
+      call that does `nothing` on a failure has an outcome for its failed
+      fetch, and for each refusal this page may meet;
+    - clauses and items now required, e.g. `Initial state:`, `Non-goals:`,
+      the sizes and times of `performance.md`;
+    - `technical.md`: `Checks:` has only `Full:`, `Impacted:` and
+      `Release:`; each item of `Channels:` has a tag;
+    - `model.md`: an invariant of a type calls no definition on that type;
+      a definition that calls itself does so on a strictly smaller
+      argument.
+  - domains: the root replaces the domain `common`: the top level when
+    there is no domain, else the one domain that depends on no other,
+    whatever its name. `/dev43:init` creates `docs/technical.md`, without
+    a domain; the migration offers to go without one when `common` is the
+    only one.
+  - every document: `Statements:`, the last clause of any section, takes
+    what has its place in no other clause.
+  - `model.md`: a definition may call itself, and a type may use itself.
+  - `ui.md`: a trigger, an effect or a value shown may be in plain words;
+    an item of an event may have a condition.
+  - process:
+    - the shapes become typical plans, a starting point, and
+      `Dev43-Shape:` goes from the commits;
+    - a return goes to the agent of the phase done again, so the one that
+      writes the code never corrects a test;
+    - an abandon keeps only entries of the backlogs;
+    - the index is the human's only during Review;
+    - a new patch version is recorded without an approval;
+    - a small late point found in Tests joins the phase, whose Review
+      becomes a gate;
+    - a supervised run stopped within an increment goes on with the human.
+  - agent checks: the definitions are checked one by one for a rule
+    without hidden input, a value in every case, and an end to their
+    calls; the sentences in plain words are checked; the code is checked
+    for atomic operations.
+  - tests: what to test is said for `api.md`, `outbound.md`, an outcome
+    and a default.
+  - `check.py`: computes the root, and stops without exactly one; the new
+    checks cover the indexes, the required clauses and the interfaces.
+  - `docs/examples/`: 01, 02 and 04 without a domain; 03 shows a failed
+    email on screen, as a protocol.
+  - renamed, without a change of behavior:
+    - the step Verification: Review;
+    - the phase agents: the tester and the implementer, two of four roles
+      with the specifier and the reviewer; an increment without
+      supervision is in the direct mode;
+    - the agent checks [protocols]: [protocol-code]; [contents]:
+      [text-cited], [text-truth] and [text-values].
+  - documentation of Dev43 itself, rewritten in two parts:
+    - [docs/README.md](docs/README.md), the goal, the two rules and the
+      principles, replaces `process_principles.md`;
+    - [docs/process/](docs/process/README.md): the state of an increment,
+      its transitions, and how the artifacts are made; `future.md` goes;
+    - [docs/specification/](docs/specification/README.md): each document
+      has its syntax, well-formedness, semantics and advice; `checks.md`
+      and `patterns.md` go.
+
 ### 5.0: the first version of the form
 
 - 5.0.0 (2026-12-29): the form of the specification is described in
