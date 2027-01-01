@@ -113,3 +113,18 @@ Numbering, by the impact on a project following Dev43:
   the tests change.
 - patch: a fix or clarification of a rule or a script; the project
   works as it is.
+
+## Dev43 on check.py
+
+Work on `scripts/check.py`, `tests/`, `spec/` and `spec_future/` follows
+the Dev43 process. Before any such work, load the `dev43:core` skill and
+follow it; it replaces "Working with the human" and "Splitting the work".
+Its specification is in `spec/`, its future features in `spec_future/`.
+
+All other work, e.g. on `skills/`, `docs/` and `docs_future/`, is done
+without Dev43. `docs/` is the documentation of the plugin, not the
+specification of `check.py`.
+
+If the `dev43:core` skill is missing, ask the human to install the Dev43
+plugin from https://github.com/joris-r/dev43
+(marketplace `joris-r/dev43`, plugin `dev43@dev43`).
