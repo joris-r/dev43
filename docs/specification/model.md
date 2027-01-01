@@ -101,7 +101,7 @@ document    ::= ( "## " <name> "Stores nothing."
                 | state { state } ) { section }
 state       ::= "## " <name>
                 [ part ] stored [ invariants ] [ definitions ]
-part        ::= "Part:"        "- /common/technical/" <part>
+part        ::= "Part:"        "- " part-path
 stored      ::= "State:"       field { field }
 section     ::= "## " <type name>
                 shape [ invariants ] [ definitions ]
@@ -128,6 +128,7 @@ base        ::= "integer" | "decimal" | "string" | "boolean"
 ```
 
 - A `state` may come after a `section`; first is best.
+- `part-path` is the one of `technical.md`.
 - A variant has no tag: a test of the values of a sum cites its section, e.g.
   `/model/language`.
 

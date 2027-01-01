@@ -10,11 +10,9 @@ Non-goals:
 - Prices that change without a release: the prices are part of the
   specification.
 
-Depends on:
-- [/common](common/README.md): how the software is built and tested.
-
 Documents:
 - [security.md](security.md): threat model.
+- [technical.md](technical.md): stack, architecture, tests.
 - [model.md](model.md): parcels, countries, prices.
 - [operations.md](operations.md): the quote.
 - [api-http.md](api-http.md): the HTTP endpoint, for the website.

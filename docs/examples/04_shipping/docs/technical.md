@@ -1,4 +1,4 @@
-# Common: technical
+# Shipping quote: technical
 
 Stack:
 - TypeScript, Node 22; no storage.

@@ -8,11 +8,9 @@ Non-goals:
 - No accounts, sharing or remote access.
 - No custom columns.
 
-Depends on:
-- [/common](common/README.md): how the software is built and tested.
-
 Documents:
 - [security.md](security.md): what is defended, from whom.
+- [technical.md](technical.md): stack and architecture.
 - [_design/](_design/): mockups of the look, checked by eye.
 - [model.md](model.md): what is stored, sets the vocabulary.
 - [operations.md](operations.md): what each action does to it.

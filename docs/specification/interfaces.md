@@ -31,7 +31,7 @@ So a rule on the state is in an operation, and holds however it is called.
 ### Anonymous section
 
 - When the software has several parts, it names first the one the interface is
-  of: `Part:`, then `- /common/technical/server`.
+  of: `Part:`, then its path, e.g. `- /common/technical/server`.
 - A clause that a run, a call or a send may replace with its own has a name
   starting with `Default`:
   - the source of the inputs: `Default inputs:`, in `ui.md` and `api.md`;
@@ -86,7 +86,7 @@ outbound-path
   which has no clause of the same name without `Default`.
 - What replaces a default is not the same text.
 - In `ui.md` and `api.md`, each case of the operation run or called has its
-  line, unless a default of the document or of `common` answers it, and no line
+  line, unless a default of the document or of the root answers it, and no line
   has another tag.
 
 ### [reach]
@@ -150,12 +150,13 @@ A notice: it does not make the script fail.
 - Work that waits inside a part, e.g. in a queue, is in its state: an
   operation adds it, and a call by the system handles it.
 
-### What common gives
+### What the root gives
 
 - The anonymous section of an interface holds for its document alone. That of
-  an interface of `common` holds for the document of the same name in every
-  domain and at the top level: `common/ui.md` for each `ui.md`,
-  `common/ui-admin.md` for each `ui-admin.md`.
+  an interface of the [root](README.md#domains) holds also for the document of
+  the same name in every domain and at the top level. With the root `common`:
+  `common/ui.md` for each `ui.md`, `common/ui-admin.md` for each
+  `ui-admin.md`.
 - It gives:
   - in `ui.md`: `Rules:`, `Default outcomes:` and `Default failure:`;
   - in `api.md`: `Format:`, `Invalid:`, `Default failure:` and
@@ -163,11 +164,11 @@ A notice: it does not make the script fail.
   - in `outbound.md`: `Format:`, `Default failure:` and
     `Default delivery:`.
 - `Part:` and `Default inputs:` are of their document alone: each document
-  gives its own. An interface of `common` that holds only defaults has no
+  gives its own. An interface of the root that holds only defaults has no
   `Part:`, since it may serve several parts.
 - The closest default applies: what the run, the call or the send says,
-  else the default of its document, else that of `common`. The rules,
-  the formats and the refusals of `Invalid:` add up, those of `common`
+  else the default of its document, else that of the root. The rules,
+  the formats and the refusals of `Invalid:` add up, those of the root
   first.
 
 ### Obligations
@@ -201,8 +202,8 @@ A notice: it does not make the script fail.
 
 - The project chooses where an interface lives: one document per domain when
   its domains have screens or calls of their own, or one at the top level.
-- What holds for every domain is in `common`, and is not repeated. A domain
-  may cite it: `/common/ui/general/close`.
+- What holds for every domain is in the root, and is not repeated. A domain
+  may cite it, e.g. `/common/ui/general/close`.
 - A default suits a guard several operations share, e.g. `[unauthenticated]`.
 - A definition of `model.md`, called by a guard and by the condition of
   `Invalid:` that answers for it, keeps them alike.

@@ -661,7 +661,7 @@ page, for each such refusal.
 - No outcome covers "all other cases": it would answer a case added later
   without anyone choosing it.
 - A component held by several domains goes in a domain they depend on: the
-  one whose data it shows, `common` when it shows none, or one of its own,
+  one whose data it shows, the root when it shows none, or one of its own,
   e.g. `/widgets`. The top-level `ui.md` has
   only the components that its own sections alone hold: no domain may
   cite it.

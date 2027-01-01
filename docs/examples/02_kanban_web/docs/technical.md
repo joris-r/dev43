@@ -1,4 +1,4 @@
-# Common: technical
+# Kanban: technical
 
 Architecture:
 - A local server and a single web page, which calls it over HTTP and

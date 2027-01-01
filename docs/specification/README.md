@@ -43,7 +43,7 @@ or `/specification/<name>` for this file, e.g. `/specification/well-defined`.
 The documents, in the order to read them, and what their tags mark.
 `technical.md` comes before the model, since the others use its parts and its
 channels. Each is there only when needed, but `README.md`, `security.md` at
-the top level and `technical.md` in `common`, always there:
+the top level and `technical.md` in the [root](#domains), always there:
 
 - `README.md`: the [index](#index), with the purpose and the non-goals
   - no tags.
@@ -89,11 +89,18 @@ the top level and `technical.md` in `common`, always there:
 ### Domains
 
 A domain is a folder of `docs/` holding its own documents. The top level,
-`docs/` itself, is the whole software. The domain `common`, in
-`docs/common/`, is always there, and may have any document a domain has.
+`docs/` itself, is the whole software. A project may have no domain: the top
+level then holds every document.
 
 The `README.md` of a domain, or of the top level, lists under `Depends on:` the
 domains it depends on.
+
+The **root** is the place that everything else may cite:
+
+- without a domain, the top level;
+- with domains, the one domain that depends on no other. Its name is free, e.g.
+  `common`, and it may have any document a domain has. It may be the only
+  domain.
 
 ### Index
 
@@ -104,7 +111,8 @@ domains it depends on.
 - `Non-goals:`: the needs the human ruled out.
 - `Depends on:`: one domain per item, its path linked to its
   `README.md`, then its role: `- [/time](../time/README.md): instants
-  and dates.` At the top level, the list is the index of the domains.
+  and dates.` At the top level, the list is the index of the domains. The
+  root has none.
 - `Documents:`: one document or folder per item, linked, then its
   role.
 
@@ -324,7 +332,7 @@ under the name of its check, which starts the findings of `check.py`.
 
 ### [documents]
 
-- The top level has `security.md`, and `common` has `technical.md`.
+- The top level has `security.md`, and the [root](#domains) has `technical.md`.
 - A document is a file or a folder of its kind, never both.
 - `Documents:` lists each document or folder of its domain.
 - A folder of one kind, but `_design/`, has a `README.md`, and its `Sections:`
@@ -333,8 +341,8 @@ under the name of its check, which starts the findings of `check.py`.
 ### [depends]
 
 - The top level declares every domain.
-- Every domain and the top level declare `common`. `common` declares no
-  domain, and cites none.
+- With domains, exactly one declares no domain, the root. Every other domain
+  declares it.
 - A domain cites only itself and the domains it declares, never the top
   level. The top level cites any domain.
 - Each domain declared exists, and the dependencies have no cycle.
@@ -449,8 +457,8 @@ says.
   missing, or prepare the code for it. Only the human lifts one, under
   supervision too.
 - The non-goals of the top level hold in every domain.
-- **`Depends on:`** lets the domain cite these domains. The top level is at
-  one end of this order, and `common` at the other.
+- **`Depends on:`** lets the domain cite these domains. With domains,
+  the top level is at one end of this order, and the root at the other.
 
 ### Obligations
 
@@ -466,10 +474,10 @@ says.
   - what concerns one domain: that domain;
   - what spans the domains, or names something of one for the whole software,
     e.g. the UI, the scenarios, the threat model: the top level;
-  - what every domain shares and that names nothing of one of them: `common`.
-    E.g. how the software is built, shared types, a component, how every
-    dialog closes. Its interfaces hold for
-    [those of every domain](interfaces.md#what-common-gives);
+  - what every domain shares and that names nothing of another than the root:
+    the root. E.g. how the software is built, shared types, a component, how
+    every dialog closes. Its interfaces hold for
+    [those of every domain](interfaces.md#what-the-root-gives);
   - what only some domains use: a domain of its own, which they declare.
 - [tags] Every statement of behavior has a tag. What is bound or declared, e.g.
   a route, a command, an input, a field, has none.
@@ -519,6 +527,14 @@ says.
 
 ## Advice
 
+- A small project starts without a domain. With its first ones, it chooses its
+  root, and `technical.md` moves there with what the domains share, e.g. a type
+  of `model.md`, since no domain cites the top level. Their paths change, e.g.
+  `/technical/server` becomes `/common/technical/server`, wherever they are
+  cited. The rest may stay at the top level.
+- A domain with a subject of its own, e.g. `accounts`, may be the root. What the
+  anonymous section of its interfaces says then holds for every domain; a
+  separate root, e.g. `common`, avoids it.
 - A description is there only when the name does not say enough.
 - A non-goal is a need that a reader would expect otherwise.
 - A document too large to read becomes a folder of one kind, once the human

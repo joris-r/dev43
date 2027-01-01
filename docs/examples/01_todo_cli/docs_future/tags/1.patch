@@ -1,18 +1,17 @@
 diff --git a/docs/README.md b/docs/README.md
-index 6713843deae2b4fb7b963e3d9452546faa9e2836..ef662b62201f35bfe7896b77d407207c2a3bc157 100644
+index 8ca2ea16be1f09c2a381730b3c1940f0e74dece9..18dc23d6d197eeafdf21dc80aedcffdfaffc6a6c 100644
 --- a/docs/README.md
 +++ b/docs/README.md
-@@ -5,7 +5,7 @@ task, see what is left, tick it off.
+@@ -5,12 +5,14 @@ task, see what is left, tick it off.
  
  Non-goals:
  - No sync, sharing or accounts.
 -- No due dates, priorities or tags.
 +- No due dates or priorities.
  
- Depends on:
- - [/common](common/README.md): how the software is built and tested.
-@@ -14,5 +14,7 @@ Documents:
+ Documents:
  - [security.md](security.md): nothing to defend.
+ - [technical.md](technical.md): stack and storage.
  - [model.md](model.md): what is stored, sets the vocabulary.
  - [operations.md](operations.md): what each action does to it.
 +- [migrations.md](migrations.md): how a list stored earlier is
@@ -80,19 +79,6 @@ index 6429868432e3a3462ab91123cb969bde9ba65cb5..30844c76a593a16911b488b1c92d445b
  ## Mark done
  
  Call:
-diff --git a/docs/common/technical.md b/docs/common/technical.md
-index 1e7cffcfc3fb1bbe9b4981ce464b0949b1f7afa0..0b6b4aa4f55bcfcda16c72ce8c38a75c856c90d1 100644
---- a/docs/common/technical.md
-+++ b/docs/common/technical.md
-@@ -5,6 +5,8 @@ Stack:
- - Installed as a `todo` command.
- - Tasks are stored in one JSON file, `~/.todo.json`, created on first
-   write.
-+- The migrations run on the first read of a list stored in an
-+  earlier form.
- 
- Test levels:
- - Command: unittest, running the `todo` command on a temporary file;
 diff --git a/docs/migrations.md b/docs/migrations.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..d669e01dbbbeb970a88a242d918355c06989e345
@@ -111,7 +97,7 @@ index 0000000000000000000000000000000000000000..d669e01dbbbeb970a88a242d918355c0
 +  each other task has every `#` removed from its text; no task has a
 +  tag.
 diff --git a/docs/model.md b/docs/model.md
-index bff12491b81c4738a923a0f56c5a5823e866b16d..cb74db79dec004f4a56ed129cd28d15aa5613140 100644
+index b20ded3cb28241e4a49b217013f242dbca19e989..cfc54426b2fa5089803345b71879ed853694324c 100644
 --- a/docs/model.md
 +++ b/docs/model.md
 @@ -17,7 +17,24 @@ Something the user has to do.
@@ -190,3 +176,16 @@ index a6b475d15bd7ab958ee2898999788861e35ac1d2..69779869421596e324001e0186494234
  ## Mark done
  
  Inputs:
+diff --git a/docs/technical.md b/docs/technical.md
+index 1e4408a4c579c85dbc095246255c90a4e75172c9..e2fc220ec7003252c573741872e0bc92590dfdc3 100644
+--- a/docs/technical.md
++++ b/docs/technical.md
+@@ -5,6 +5,8 @@ Stack:
+ - Installed as a `todo` command.
+ - Tasks are stored in one JSON file, `~/.todo.json`, created on first
+   write.
++- The migrations run on the first read of a list stored in an
++  earlier form.
+ 
+ Test levels:
+ - Command: unittest, running the `todo` command on a temporary file;

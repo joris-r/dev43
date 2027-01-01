@@ -7,7 +7,7 @@ conventions, checked in review and not by a test; then the tests themselves.
 
 ### Skeleton
 
-That of the whole software, in `common`:
+That of the whole software, in the root:
 
 ```
 Stack:
@@ -56,7 +56,7 @@ Conventions:
 - <A code rule of this part.>
 ```
 
-That of another domain, or of the top level:
+That of another domain, or of the top level when there are domains:
 
 ```
 Conventions:
@@ -69,8 +69,9 @@ Conventions:
   With one part, how it is made goes in `Stack:`, and the repository layout in
   `Conventions:`.
 - A statement has no tag, unless another document cites it. The path of
-  `[!hashed]` is `/common/technical/general/hashed`, or
-  `/common/technical/server/hashed` in the part Server.
+  `[!hashed]` is `/technical/general/hashed` without a domain,
+  `/common/technical/general/hashed` in the root `common`, or
+  `/common/technical/server/hashed` in its part Server.
 
 ### Tests and checks
 
@@ -92,8 +93,8 @@ Conventions:
 ### Grammar
 
 ```
-document    ::= of-common | of-a-domain
-of-common   ::= [ stack ] [ architecture ] [ channels ] [ conventions ]
+document    ::= of-the-root | of-a-domain
+of-the-root ::= [ stack ] [ architecture ] [ channels ] [ conventions ]
                 levels budget [ rules ] checks { part }
 of-a-domain ::= conventions
 part        ::= "## " <name> description instances
@@ -117,10 +118,12 @@ rules       ::= "Test rules:"   { "- " <rule> "." }
 checks      ::= "Checks:"       check { check }
 check       ::= "- " ( "Full" | "Impacted" | "Release" ) ": `" <command>
                 "`" [ ", " <what it runs> ] "."
-part-path   ::= "/common/technical/" <part>
+part-path   ::= [ "/" <root> ] "/technical/" <part>
 ```
 
-- `of-a-domain` is also the form of the one of the top level.
+- `of-a-domain` is also the form of the one of the top level, when there are
+  domains.
+- `<root>` is left out when the root is the top level.
 
 ## Well-formedness
 
@@ -136,9 +139,8 @@ In each `technical.md`:
 
 - A tag starts with `!`, and is on an item of `Stack:`, `Channels:`,
   `Conventions:` or `Statements:`. Each item of `Channels:` has one.
-- That of a domain or of the top level has only `Conventions:`, and
-  `Statements:`.
-- That of `common` has `Test levels:`, `Test budget:` and `Checks:`, with
+- One that is not in the root has only `Conventions:`, and `Statements:`.
+- That of the root has `Test levels:`, `Test budget:` and `Checks:`, with
   a `Full:` item, and `Stack:`, in its anonymous section or in every part.
 - The items of `Checks:` are `Full`, `Impacted` and `Release`, each at most
   once.
@@ -148,9 +150,9 @@ instances exchange messages, and no `Part:` in any document.
 
 With sections of parts:
 
-- The `technical.md` of `common` has `Architecture:` and `Channels:`, and each
+- The `technical.md` of the root has `Architecture:` and `Channels:`, and each
   part has a description and `Instances:`, with one item.
-- Each interface has `Part:`, its one part, but one of `common` that has only
+- Each interface has `Part:`, its one part, but one of the root that has only
   its anonymous section.
 
 ## Semantics
@@ -174,7 +176,7 @@ can see half done.
 - Programs that work together on the same data are one part, whatever runs
   them: a server and a command line on one database, or a service run in ten
   copies on one database, which is one instance.
-- A part is named by its section, and cited by its path:
+- A part is named by its section, and cited by its path, e.g.
   `/common/technical/server`.
 
 ### Channels
@@ -250,14 +252,14 @@ someone answers for it:
 - [decidable] Each tagged rule can be answered by yes or no from the
   repository. Each tagged fact of `Stack:` names who provides it, and nothing
   in the repository could show it.
-- The statements of a part, of a domain or of the top level add to those of
-  the whole software, and never contradict them.
+- The statements of a part, and those of a `technical.md` outside the root, add
+  to those of the whole software, and never contradict them.
 - `/specification/placement` also requires:
   - `technical.md` keeps only the tool behind what an interface states, e.g.
     the mail server behind a send;
-  - the `technical.md` of `common` is for the whole software, and alone names
+  - the `technical.md` of the root is for the whole software, and alone names
     the parts. That of another domain has the conventions of that domain
-    alone; that of the top level, those that cite a domain.
+    alone; that of the top level, when there are domains, those that cite one.
 
 ### What a test establishes
 
@@ -298,7 +300,7 @@ or guaranteed by the human.
   the person sends it again."
 - Each run of a suite reports its duration and its slowest tests.
 
-A web application in three parts:
+A web application in three parts, whose root is `common`:
 
 ```
 # Common: technical

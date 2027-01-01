@@ -1,7 +1,7 @@
 # Kanban: operations
 
 Part:
-- /common/technical/server
+- /technical/server
 
 Initial state:
 - [empty] The board holds no card.

@@ -1,7 +1,7 @@
 # Kanban: ui
 
 Part:
-- /common/technical/page
+- /technical/page
 
 ## Page Board
 

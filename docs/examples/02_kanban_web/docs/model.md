@@ -5,7 +5,7 @@
 Everything the application stores.
 
 Part:
-- /common/technical/server
+- /technical/server
 
 State:
 - `cards: set of /model/card`, all the cards.

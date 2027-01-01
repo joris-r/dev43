@@ -17,14 +17,8 @@ Real-world feedback: see the
   `ui.md`. In the AST, a formal node or a free one.
   - Open: tags, paths and clause words formal without backticks; the
     literals in backticks today (file names, commands, routes).
-- **Root domain**: `common` is no longer mandatory, nor its name.
-  - Without a domain, the top level holds everything, `technical.md`
-    included.
-  - With domains, exactly one depends on no other: the root. It holds
-    `technical.md` (parts, channels) and what every domain shares; what
-    spans the domains stays at the top level.
-  - The root may be the only domain under the top level, as `common` in
-    today's small projects.
+- **Root domain**, for 5.1, under way: `common` is no longer mandatory, nor
+  its name. See [root-domain/](root-domain/README.md).
 - **Fewer tokens in sub-agents**: each agent check, and each round of it,
   starts a fresh sub-agent, which reads everything again. Costly on a small
   increment; useful on a large one, where the contexts are heavy.
