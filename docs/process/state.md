@@ -45,21 +45,8 @@ The plan of the increment.
   human.
 
 Planning decides it, starting from a
-[typical plan](transitions.md#typical-plans). Any later step may
-challenge it; when it no longer fits, it changes, and the new plan holds
-from then on. Two changes are not forward:
-
-- a **return** appends the earlier phase that a later step shows was
-  wrong, then the later phases that build on it, e.g. Specification,
-  Tests, Implementation becomes Specification, Tests, Implementation,
-  Specification, Tests, Implementation;
-- an **amendment** inserts, within Implementation, a small Specification
-  and its Tests, then Implementation goes on.
-
-An abandon does not change the plan: it ends the increment and undoes
-its work: the artifacts are back as they were before it. The human may
-keep only what Pause may change, the entries of the backlogs; then the
-process is in Pause.
+[typical plan](transitions.md#typical-plans). When it changes, the new plan
+holds from then on.
 
 ### Artifacts
 
@@ -157,7 +144,8 @@ increments of a supervised run.
 ### The files and git
 
 - The artifacts: the commits, and the working tree for the work in
-  progress; a `(wip)` commit when a return leaves a phase unfinished.
+  progress; a `(wip)` commit when a [return](transitions.md#return) leaves a
+  phase unfinished.
 - The reading: the git index, where the human stages each file or hunk
   once read.
 - The marks: the comment `@dev43:unsure` in the files; each still open

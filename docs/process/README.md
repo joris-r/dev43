@@ -84,7 +84,7 @@ the specification, and agents do the rest:
 The increment ends with the **final review**, the validation of the whole
 by the human: they try the software and rule on what the increment
 taught. Most of what it raises becomes entries of the backlog; a
-rejection is a return.
+rejection is a [return](transitions.md#return).
 
 ## Roles
 
@@ -107,19 +107,17 @@ it, and the human rules on it.
 
 ## Agents
 
-Different roles go to different agents, each with its own context: this
-is what makes them independent. Two modes share the work out:
+Each role goes to an agent of its own. Two modes share the work out:
 
 - **Direct**: one increment, driven by the human. The agent of the
   session is the specifier: it discusses with the human and writes the
-  specification. Then it starts a sub-agent for each other role, and
-  relays their exchanges with the human. The session ends with the
-  increment: `/clear` before the next one.
+  specification. Then it starts a sub-agent for each other role. The
+  session ends with the increment: `/clear` before the next one.
 - **Supervised**: several increments, the outline of a feature that the
   human approved. The agent of the session is the **orchestrator**: it
   holds none of the roles, starts a sub-agent for each, and decides in
-  place of the human. It escalates only to change a decision the human
-  approved. The human reviews the run at its end.
+  place of the human, within [limits](transitions.md#supervised-runs). The
+  human reviews the run at its end.
 
 ## The documents
 

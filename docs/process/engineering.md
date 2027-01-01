@@ -17,9 +17,9 @@ The Review of an artifact is its verification, against the rules, then its
 validation, against the intent. Each check has a name in brackets, e.g.
 [faithful], as in the skills. They are given in their order: what one finds is
 fixed before the next. The agent checks of an artifact are made together,
-though some verify and others validate. They are made by a reviewer in a fresh
-context, which judges by reading and writes no code; the move "Report the
-findings of an agent check" says how one goes.
+though some verify and others validate. The reviewer judges by reading and
+writes no code; the move "Report the findings of an agent check" says how one
+goes.
 
 ## The three artifacts
 
@@ -34,17 +34,24 @@ findings of an agent check" says how one goes.
 - Marked content is written as if it were accepted: it reads correctly once
   the mark is removed.
 
-What no statement gives is one of three things:
+What the specification does not say is one of three things:
 
-- **a behavior**: the software does not have it. If it is needed, a statement
-  is missing: a late point;
-- **a detail of a behavior**, e.g. the order of a list: free, with a mark
-  when the human would care;
-- **how the software is built**: free when it is easy to undo; otherwise the
-  human decides.
+- **A behavior nobody wrote**: the software does not have it. A change of the
+  state, an answer, a display, a refusal or a call that no statement gives is
+  a defect, even a useful one, e.g. an account locked after 5 failed logins.
+  If it is needed, a statement is missing: a late point.
+- **A detail of a behavior that is written**, e.g. the order of a list that
+  gives none: it is free, with a mark when the human would care.
+- **How the software is built**: it is free when easy to undo; costly to undo,
+  it goes to the human.
 
-Two things are no added behavior: what the platform does by itself, and a
-protection against a common flaw that normal use never shows.
+Two things are no added behavior:
+
+- what the platform does by itself, e.g. a 404 on an unknown address. An agent
+  that thinks it matters asks the human, e.g. an error page in English in a
+  French application;
+- a protection against a common flaw of the stack, e.g. escaping what a page
+  shows, as long as no one using the software as specified sees it.
 
 ## The specification
 

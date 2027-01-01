@@ -58,8 +58,6 @@ Each is a starting point, by its goal:
 
 - **full**: change the behavior.
   - Specification, Tests, Implementation.
-  - The first increment of a new project is one: it sets the stack and the
-    conventions through a trivial feature.
 - **technical**: a technical change that needs a decision of the human, same
   behavior.
   - Specification, Implementation.
@@ -187,8 +185,9 @@ Output:
 An increment carries one coherent subject; the others go to the backlog. A
 change too large for one increment is first [written ahead](#features). The
 first increment of a project frames it: its purpose, its stack and its
-conventions, through a trivial feature that runs through the whole stack; on
-existing code, it describes the stack and the conventions as they are.
+conventions. In a new project, it follows the plan full, with a trivial
+feature that runs through the whole stack; on existing code, it describes the
+stack and the conventions as they are.
 
 ### Approve the plan
 
@@ -206,12 +205,9 @@ Effect:
 
 ## In a phase
 
-Specification runs in the session with the human or, under supervision, in a
-sub-agent. Tests and Implementation each run in a sub-agent, the tester and the
-implementer, in a fresh context, from what is committed alone; the agent of the
-session relays its exchanges with the human word for word. So the tests come
-from the specification alone, and what was said but never written shows up as a
-gap.
+The tester and the implementer work from what is committed alone, and the
+agent of the session relays their exchanges with the human word for word. So
+what was said but never written shows up as a gap.
 
 ### Reach a gate
 
@@ -255,10 +251,9 @@ Guard:
   at first, then only the fixes.
 
 Input:
-- From the reviewer, an agent in a fresh context: its
-  findings, and its rulings on the marks of the tests and of the code. It is
-  given the change, the statements to check against, the results of the
-  checks and the marks, without the reasoning of the one who wrote it.
+- From the reviewer, an agent: its findings, and its rulings on the marks of
+  the tests and of the code. It is given the change, the statements to check
+  against, the results of the checks and the marks.
 
 Effect:
 - Each finding is open.
@@ -365,6 +360,9 @@ Effect:
 
 ### Amend
 
+An amendment adds a small missing statement and its tests within
+Implementation, which then goes on.
+
 Guard:
 - The step is the Production of Implementation.
 - A small missing statement is written, with its one or two tests, checked by
@@ -380,8 +378,10 @@ Effect:
 
 ### Return
 
+A return does again an earlier phase that a later step shows was wrong.
+
 Guard:
-- A step shows that an earlier phase was wrong, the final review included.
+- A step, the final review included, shows that an earlier phase was wrong.
 
 Input:
 - From the human; or, for a return to Tests, from an agent check, e.g. on a
@@ -389,7 +389,9 @@ Input:
 
 Effect:
 - The plan has that phase appended, then the later phases that build on what
-  it changes, with the same gates.
+  it changes, with the same gates. E.g. Specification, Tests, Implementation
+  becomes Specification, Tests, Implementation, Specification, Tests,
+  Implementation.
 - The position is the Exploration of that phase.
 - With uncommitted work, commit `[<increment>] <Phase> (wip)`: this work, its
   marks included. When its phase comes again, it raises the marks that still
@@ -436,6 +438,9 @@ Output:
 A rejection is a return.
 
 ### Ask to abandon
+
+An abandon ends the increment and undoes its work. Only entries of the
+backlogs may stay, as nothing else of the project changes in Pause.
 
 Guard:
 - An increment is in progress.
