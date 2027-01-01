@@ -63,8 +63,8 @@ Threats:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`. In
-`_security/`, each section is a file, its title in place of the heading.
+The notation is the one of `README.md`, as is `tag`. In `_security/`, each
+section is a file, its title in place of the heading.
 
 ```
 document    ::= [ assets ] [ actors ] [ trust ] { boundary }
@@ -85,8 +85,8 @@ accepted    ::= "- Accepted: " <what the actor still gets> "."
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the threat model.
+The conditions on every document are in `README.md`; here are those of the
+threat model.
 
 `/specification/unchecked` also lists:
 

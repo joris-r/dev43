@@ -4,8 +4,8 @@ The state of the process, as data: first each piece, with its meaning
 and its values, then where each is kept. The moves that change it are in
 [transitions.md](transitions.md).
 
-Taken as given, besides those of [the process](README.md): a commit, a
-file, the context of an agent (lost on a `/clear`).
+Taken as given, besides those of the process: a commit, a file, the context of
+an agent (lost on a `/clear`).
 
 ## The pieces
 

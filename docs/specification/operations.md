@@ -1,10 +1,9 @@
 # operations.md
 
-With [model.md](model.md), the possible safe behavior: how the state
-may change, and what may be returned from it. An operation takes
-inputs, and its cases say what it may do: each case is a guard, an
-effect on the state, a result. It is an action on the state of one instance
-of one [part](technical.md#parts), at once.
+With `model.md`, the possible safe behavior: how the state may change, and what
+may be returned from it. An operation takes inputs, and its cases say what it
+may do: each case is a guard, an effect on the state, a result. It is an action
+on the state of one instance of one part, at once.
 
 An operation holds however it is called: the interfaces run it, give
 its inputs, and hold no condition on the state. Nothing reaches the
@@ -136,9 +135,9 @@ Cases:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`;
-`type` and `definitions` are those of [model.md](model.md#grammar). In
-`_operations/`, each section is a file, its title in place of the heading.
+The notation is the one of `README.md`, as is `tag`; `type` and `definitions`
+are those of `model.md`. In `_operations/`, each section is a file, its title
+in place of the heading.
 
 ```
 document    ::= [ part | default-part ] [ initial ] { section }
@@ -195,16 +194,16 @@ operation-path
 case-path   ::= operation-path "/" tag
 ```
 
-- `part-path` is the one of [technical.md](technical.md#grammar). There are
-  several only for operations that use no state.
+- `part-path` is the one of `technical.md`. There are several only for
+  operations that use no state.
 - The items of a list end with `;`, the last one with `.`.
 - `- Unspecified.` ends only a case with a compound guard. A listed
   case has none.
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the operations.
+The conditions on every document are in `README.md`; here are those of the
+operations.
 
 `/specification/depends` also requires:
 
@@ -250,8 +249,8 @@ A refinement:
 
 ### Transitions
 
-An operation is a set of transitions between valid
-[states](model.md#state) of one instance, the safe ones. A transition has:
+An operation is a set of transitions between valid states of one instance, the
+safe ones. A transition has:
 
 - a label: the operation, the case, and a value of its type for each
   input;
@@ -347,9 +346,8 @@ With several parts:
   per part that runs it.
 - What it needs from another instance is an input: a value, already old.
 - The initial state is that of each instance when it starts, for each state of
-  the domain. It may use a value of another instance, when a
-  [channel](technical.md#channels) gives it at the start. It says whose value
-  it is, and covers its absence:
+  the domain. It may use a value of another instance, when a channel gives it
+  at the start. It says whose value it is, and covers its absence:
 
   ```
   Initial state:

@@ -57,6 +57,12 @@ none of them depends on it.
 The human reads the Markdown in source mode, where a table is hard to
 read: write a list, nested if needed, instead of a table.
 
+The documents of [docs/](docs/) are read in one order, that of the indexes:
+`docs/README.md`, then `process/`, then `specification/`. A link goes only
+forward, to a later document or further down the same one, as a shortcut.
+What was already read is named in plain words, without a link. The
+examples, which are specifications, keep the links of their form.
+
 ## Working with the human
 
 Each piece of work follows three steps:

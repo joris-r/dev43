@@ -7,7 +7,7 @@ conventions, checked in review and not by a test; then the tests themselves.
 
 ### Skeleton
 
-That of the whole software, in [`common`](README.md#domains):
+That of the whole software, in `common`:
 
 ```
 Stack:
@@ -67,9 +67,8 @@ Conventions:
   `Test levels:`, `Test budget:` and `Checks:` are always there; `Stack:` too,
   unless every part has its own; `Architecture:` and `Channels:` when the
   software has several parts; the others when one matters.
-- Then, when the software has several [parts](#parts), there is one section
-  per part. Its [description](README.md#descriptions) and `Instances:` are
-  always there.
+- Then, when the software has several [parts](#parts), there is one section per
+  part. Its description and `Instances:` are always there.
 - With one part, there is no section: how it is made goes in
   `Stack:`, and the repository layout in `Conventions:`.
 - A statement has no tag, unless another document cites it. Its tag then has
@@ -97,8 +96,8 @@ Conventions:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`. In
-`_technical/`, each section is a file, its title in place of the heading.
+The notation is the one of `README.md`, as is `tag`. In `_technical/`, each
+section is a file, its title in place of the heading.
 
 ```
 document    ::= of-common | of-a-domain
@@ -133,9 +132,8 @@ part-path   ::= "/common/technical/" <part>
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of `technical.md`, and
-of the parts in the other documents.
+The conditions on every document are in `README.md`; here are those of
+`technical.md`, and of the parts in the other documents.
 
 `/specification/unchecked` also lists:
 

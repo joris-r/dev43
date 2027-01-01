@@ -43,8 +43,8 @@ The part of an interface a text belongs to cites its section, by path:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar). In `_contents/`,
-each section is a file, its title in place of the heading.
+The notation is the one of `README.md`. In `_contents/`, each section is a
+file, its title in place of the heading.
 
 ```
 document    ::= [ constraints ] { text }
@@ -57,8 +57,8 @@ constraints ::= "Constraints:" "- " <constraint> "." { "- " <constraint> "." }
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the texts.
+The conditions on every document are in `README.md`; here are those of the
+texts.
 
 ### [contents]
 
@@ -115,9 +115,9 @@ constraints, and claims the same.
 ### What is checked in the code
 
 - [texts] Each text that a change writes or modifies, or that explains a rule
-  it changes, [says only what it may](#what-a-text-may-say), and meets the
-  constraints that can be decided, e.g. a length, a link, an order. A text the
-  human wrote is checked the same way, and reported without changing it.
+  it changes, says only what it may, and meets the constraints that can be
+  decided, e.g. a length, a link, an order. A text the human wrote is checked
+  the same way, and reported without changing it.
 - The human judges whether the text reaches its goal, and its tone. They get
   the list of the texts to read, where to see each one, and the languages that
   only an agent has checked.

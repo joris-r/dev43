@@ -1,8 +1,7 @@
 # protocols.md
 
-A place to study an algorithm: how several actions reach a goal together,
-when they may overlap or fail, between [parts](technical.md#parts) or between
-two requests on one.
+A place to study an algorithm: how several actions reach a goal together, when
+they may overlap or fail, between parts or between two requests on one.
 
 It is optional. The project writes a protocol when it finds a problem worth
 studying; finding and solving it is the project's work.
@@ -36,8 +35,8 @@ Breaks:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`. In
-`_protocols/`, each section is a file, its title in place of the heading.
+The notation is the one of `README.md`, as is `tag`. In `_protocols/`, each
+section is a file, its title in place of the heading.
 
 ```
 document    ::= { section }
@@ -52,8 +51,8 @@ break       ::= <what may go wrong> ": " <what follows> "."
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the protocols.
+The conditions on every document are in `README.md`; here are those of the
+protocols.
 
 ### [protocols]
 
@@ -85,9 +84,9 @@ The conditions on every document are in
 - [protocol-agreement] The operations, the events and the calls it cites do
   what it says of them.
 - [protocol-goal] The steps reach the goal, whatever the order and the losses
-  that the [channels](technical.md#channels) allow, and whatever listed break
-  happens, but for what an accepted one says. A counterexample is a run that
-  misses the goal: the steps, in order, with the state of each part.
+  that the channels allow, and whatever listed break happens, but for what an
+  accepted one says. A counterexample is a run that misses the goal: the steps,
+  in order, with the state of each part.
 - `/specification/placement` also requires: a protocol is in the domain that
   may cite all it needs, else at the top level.
 

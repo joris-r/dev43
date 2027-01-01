@@ -1,9 +1,8 @@
 # ui.md
 
-What a person sees and does: the pages, their elements, and the
-events that change them, call another [part](technical.md#parts), or run an
-operation of their own part. It is an [interface](interfaces.md), and follows
-what is said there.
+What a person sees and does: the pages, their elements, and the events that
+change them, call another part, or run an operation of their own part. It is an
+interface, and follows what is said there.
 
 The UI is event-driven: a trigger changes elements and sends calls at
 once, and the answer to a call is a trigger of its own.
@@ -252,12 +251,10 @@ fetch.
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as are `tag` and
-`tags`; `part`, `default-inputs`, `call-path` and `outbound-path` are those of
-[interfaces.md](interfaces.md#grammar), `operation-path` the one of
-[operations.md](operations.md#grammar), `type` the one of
-[model.md](model.md#grammar). In `_ui/`, each section is a file, its title in
-place of the heading.
+The notation is the one of `README.md`, as are `tag` and `tags`; `part`,
+`default-inputs`, `call-path` and `outbound-path` are those of `interfaces.md`,
+`operation-path` the one of `operations.md`, `type` the one of `model.md`. In
+`_ui/`, each section is a file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
@@ -352,9 +349,8 @@ section-path
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness), those on every interface in
-[interfaces.md](interfaces.md#well-formedness); here are those of the UI.
+The conditions on every document are in `README.md`, those on every interface
+in `interfaces.md`; here are those of the UI.
 
 `/specification/interfaces/interfaces` also requires, on the sections and
 their elements:
@@ -579,8 +575,7 @@ once, always. It has a failure only when an input of it comes from a fetch.
 
 ### An answer that comes with another
 
-A [channel](technical.md#channels) may say that an answer comes in the same
-message as another:
+A channel may say that an answer comes in the same message as another:
 
 - **With the page,** when the server renders it: the calls of the `arrival` of
   the page, and of the components it holds, are answered before anything is
@@ -620,8 +615,8 @@ page, for each such refusal.
   arrive. Where another order matters, the section says how, with its
   own elements and events.
 - After no answer, the person tries again: the second call may find the change
-  of the first. The operation answers it by something true, as
-  [Concurrency](operations.md#concurrency) says.
+  of the first. The operation answers it by something true, as Concurrency, in
+  `operations.md`, says.
 - A late answer changes nothing on screen. What it must still do is a
   follow-up in a section on display, e.g. a page refreshing on an
   outcome of its closed dialog.

@@ -1,19 +1,16 @@
 # The moves
 
-A move changes the [state](state.md) of the process, which changes in no
-other way. Between two moves, the human and the agents work: they discuss, write, or
-check.
+A move changes the state of the process, which changes in no other way. Between
+two moves, the human and the agents work: they discuss, write, or check.
 
-Taken as given, besides the state: the roles of
-[the process](README.md#roles).
-The **base** of an increment is the last commit before it, so its whole
-change is the diff since the base.
+Taken as given, besides the state: the roles of the process. The **base** of an
+increment is the last commit before it, so its whole change is the diff since
+the base.
 
 A move is atomic: its guard holds, its input comes, then all its effects and
 outputs happen at once. When the process has to wait in the middle, there are
-two moves, and the first one changes what is
-[awaited](state.md#waiting). Each move has these clauses, an empty one left
-out:
+two moves, and the first one changes what is awaited. Each move has these
+clauses, an empty one left out:
 
 - `Guard:` the states where the move is possible.
 - `Input:` what triggers it, and from whom. Without it, the move happens as
@@ -42,7 +39,7 @@ out:
 - Each message of the agent starts with where the process is once the
   message is done: `[<Phase> · <Step>]`, `[Planning]`, `[Pause]`, or
   `[Supervise · <feature>]`.
-- Every move keeps [what always holds](state.md#what-always-holds).
+- Every move keeps what always holds, in `state.md`.
 
 ### What enforces the moves
 
@@ -436,7 +433,7 @@ Effect:
 Output:
 - For each approved change of the plugin, an issue to send.
 
-A rejection is a [return](#return).
+A rejection is a return.
 
 ### Ask to abandon
 
@@ -571,12 +568,11 @@ Effect:
 
 ## Features
 
-A feature is a large change of the specification
-[written ahead](state.md#docs_future). An increment of the plan
-specify-future writes, corrects or removes one subject of it, and leaves the
-specification, the tests and the code as they are. An increment inserted in
-the outline renumbers the later ones, their patches with them. To abandon a
-feature is an increment of the same plan, which deletes its folder.
+A feature is a large change of the specification written ahead. An increment of
+the plan specify-future writes, corrects or removes one subject of it, and
+leaves the specification, the tests and the code as they are. An increment
+inserted in the outline renumbers the later ones, their patches with them. To
+abandon a feature is an increment of the same plan, which deletes its folder.
 
 ### Open a patch
 
@@ -645,8 +641,8 @@ breaks, in the same increment.
 
 Guard:
 - The project follows an earlier version of Dev43 than the plugin's.
-- The project is in the current form: a [migration](#typical-plans) made it
-  so, or the new version changes nothing in it.
+- The project is in the current form: a migration made it so, or the new
+  version changes nothing in it.
 
 Input:
 - Without a migration, from the human: their approval.

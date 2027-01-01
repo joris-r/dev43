@@ -1,10 +1,9 @@
 # outbound.md
 
-What the software, or one of its [parts](technical.md#parts), sends out: to
-the outside, e.g. an email, a third-party API, a file; or to another part,
-e.g. the orders asking the stock. It is an [interface](interfaces.md), and
-follows what is said there. The calls of a screen are in
-[ui.md](ui.md): their answers change what it shows.
+What the software, or one of its parts, sends out: to the outside, e.g. an
+email, a third-party API, a file; or to another part, e.g. the orders asking
+the stock. It is an interface, and follows what is said there. The calls of a
+screen are in `ui.md`: their answers change what it shows.
 
 A call is one of:
 
@@ -112,8 +111,7 @@ Failure:
   with the case. Cases with the same answer share it: `- [reserved], [held]`.
   Any other answer, e.g. a refusal of its `Invalid:`, or none, is for
   `Failure:`.
-- A message shown on a screen has no call to cite: it is a
-  [trigger of `ui.md`](ui.md#triggers).
+- A message shown on a screen has no call to cite: it is a trigger of `ui.md`.
 
 ```
 ## Reserve
@@ -136,11 +134,9 @@ Failure:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as are `tag` and
-`tags`; `part` and `call-path` are those of
-[interfaces.md](interfaces.md#grammar), `type` the one of
-[model.md](model.md#grammar), `case-path` the one of
-[operations.md](operations.md#grammar). In `_outbound/`, each section is a
+The notation is the one of `README.md`, as are `tag` and `tags`; `part` and
+`call-path` are those of `interfaces.md`, `type` the one of `model.md`,
+`case-path` the one of `operations.md`. In `_outbound/`, each section is a
 file, its title in place of the heading.
 
 ```
@@ -183,10 +179,8 @@ default-delivery
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness), those on every interface in
-[interfaces.md](interfaces.md#well-formedness); here are those of the sends and
-the fetches.
+The conditions on every document are in `README.md`, those on every interface
+in `interfaces.md`; here are those of the sends and the fetches.
 
 `/specification/interfaces/interfaces` also requires:
 
@@ -232,8 +226,8 @@ the fetches.
 
 ### A fetch
 
-A fetch is a step of [a call](api.md#steps) or of a run of `ui.md`, whose
-input cites it by its path, with the values of its `For:`:
+A fetch is a step of a call or of a run of `ui.md`, whose input cites it by its
+path, with the values of its `For:`:
 
 1. it takes these values, and reads nothing else;
 2. when an answer `cached` for these values still holds, it yields the

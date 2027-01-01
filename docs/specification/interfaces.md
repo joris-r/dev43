@@ -1,8 +1,8 @@
 # Interfaces
 
-An interface is the border of one [part](technical.md#parts), or of the
-whole software when it has one part: the messages and the acts of people it
-takes, the operations they run, and the messages it sends.
+An interface is the border of one part, or of the whole software when it has
+one part: the messages and the acts of people it takes, the operations they
+run, and the messages it sends.
 
 There are three kinds, and here is what they share:
 
@@ -54,9 +54,8 @@ What runs an operation, or calls one of another part, answers its cases:
 
 ### Grammar
 
-What several interfaces use, in the notation of
-[README.md](README.md#grammar); `part-path` is the one of
-[technical.md](technical.md#grammar).
+What several interfaces use, in the notation of `README.md`; `part-path` is the
+one of `technical.md`.
 
 ```
 part        ::= "Part:"        "- " part-path
@@ -75,8 +74,8 @@ outbound-path
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of every interface.
+The conditions on every document are in `README.md`; here are those of every
+interface.
 
 `/specification/documents` also requires:
 
@@ -115,11 +114,10 @@ A notice: it does not make the script fail.
   `language`.
 - **A value not of its input's type** reaches no operation: the interface
   says what it answers.
-- **A call that no guard of its operation accepts** has no
-  [transition](operations.md#transitions) either: the interface says what it
-  answers, under `Invalid:`, by a condition that reads only the values of the
-  inputs, e.g. "When `b` is 0". The guard still protects the state: the
-  condition only gives the answer.
+- **A call that no guard of its operation accepts** has no transition either:
+  the interface says what it answers, under `Invalid:`, by a condition that
+  reads only the values of the inputs, e.g. "When `b` is 0". The guard still
+  protects the state: the condition only gives the answer.
 - **An input from a fetch** is asked once the other inputs are checked, their
   types and the conditions of `Invalid:`. A failed fetch reaches no operation:
   the interface says what it answers, under `Failure:`.
@@ -131,9 +129,9 @@ A notice: it does not make the script fail.
 
 ### Between parts
 
-- Between two parts, or two instances of one, there are only messages, on
-  one of the [channels](technical.md#channels). The `api.md` of a part lists
-  every call it accepts, those of the other parts included. It is called:
+- Between two parts, or two instances of one, there are only messages, on one
+  of the channels. The `api.md` of a part lists every call it accepts, those of
+  the other parts included. It is called:
   - by an event of `ui.md`: `calls /api-http/book`;
   - by a send or a fetch of `outbound.md`, from a part or a moment
     without a screen: ``Calls /stock/api/reserve with `product` ``.

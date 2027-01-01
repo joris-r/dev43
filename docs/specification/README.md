@@ -40,12 +40,17 @@ A condition of Well-formedness or an obligation has a name, defined once, in
 brackets. Elsewhere it is cited by its path, `/specification/<file>/<name>`,
 or `/specification/<name>` for this file, e.g. `/specification/well-defined`.
 
-The documents, and what their tags mark. Each is there only when needed, but
-`README.md`, `security.md` at the top level and `technical.md` in `common`,
-always there:
+The documents, in the order to read them, and what their tags mark.
+`technical.md` comes before the model, since the others use its parts and its
+channels. Each is there only when needed, but `README.md`, `security.md` at
+the top level and `technical.md` in `common`, always there:
 
 - `README.md`: the [index](#index), with the purpose and the non-goals
   - no tags.
+- [technical.md](technical.md): how the software is built and
+  tested
+  - untagged, except a rule checked in review and not by a test,
+    tagged `!`, e.g. `[!atomic]`.
 - [model.md](model.md): the state, its types, invariants and
   definitions
   - tags for invariants and definitions.
@@ -55,6 +60,9 @@ always there:
 - [migrations.md](migrations.md): how stored data of an earlier
   form reaches the model
   - tags for cases.
+- [interfaces.md](interfaces.md): what `ui.md`, `api.md` and `outbound.md`
+  share
+  - not a document of a project: only a page of this folder.
 - [ui.md](ui.md): the pages, their elements and their events
   - tags for elements, events and outcomes.
 - [api.md](api.md): the calls into the software and their answers
@@ -71,17 +79,10 @@ always there:
   - no tags.
 - [scenarios.md](scenarios.md): the journeys, as end-to-end tests
   - no tags: a test cites a scenario by its section path.
-- [technical.md](technical.md): how the software is built and
-  tested
-  - untagged, except a rule checked in review and not by a test,
-    tagged `!`, e.g. `[!atomic]`.
 - [security.md](security.md): the threat model
   - tags for threats.
 - [performance.md](performance.md): the sizes and the response times
   - tags for response times.
-
-What `ui.md`, `api.md` and `outbound.md` share is in
-[interfaces.md](interfaces.md).
 
 ## Syntax
 
@@ -433,10 +434,9 @@ Taken as given: the values of each type, from
 
 ### What silence means
 
-By the [two rules](../README.md#who-decides), a choice is
-written when it matters: a competent author could have chosen otherwise,
-and the human would care. What does not matter is left open, unless the
-specification would not be closed without it.
+By the two rules of Dev43, a choice is written when it matters: a competent
+author could have chosen otherwise, and the human would care. What does not
+matter is left open, unless the specification would not be closed without it.
 
 What the specification does not say is one of three things:
 
@@ -468,10 +468,9 @@ changes.
 ### What the index binds
 
 - **Its description** says who the software is for and which need it meets.
-  Like any [description](#descriptions), it gives no behavior; a rule it
-  sums up agrees with its document. The agents judge by it what the
-  human would care about, and a change that goes beyond it goes to the
-  human.
+  Like any description, it gives no behavior; a rule it sums up agrees with its
+  document. The agents judge by it what the human would care about, and a
+  change that goes beyond it goes to the human.
 - **`Non-goals:`** binds the agents, not the software, which already lacks
   what nobody wrote. An agent does not propose a non-goal, report it as
   missing, or prepare the code for it. Only the human lifts one, under

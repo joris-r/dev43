@@ -42,8 +42,7 @@ Response times:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as are `tag` and
-`section-path`.
+The notation is the one of `README.md`, as are `tag` and `section-path`.
 
 ```
 document    ::= sizes [ load ] measured times
@@ -64,8 +63,8 @@ timed       ::= <path of a page, or of a call>
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the performance.
+The conditions on every document are in `README.md`; here are those of the
+performance.
 
 `/specification/unchecked` also lists:
 
@@ -147,8 +146,8 @@ the outside: its time counts.
 ### What a test establishes
 
 - A limit: one test for each page and each call it holds for, on its heaviest
-  request, repeated: its [usual time](#a-limit) is within the limit, while the
-  level produces `Load:`, if any.
+  request, repeated: its usual time is within the limit, while the level
+  produces `Load:`, if any.
 - The sizes are not cited: the seed follows them, and the level checks, before
   timing, that the data reaches each of them. The seed may write the data
   directly, without the operations, in a state that meets the invariants.

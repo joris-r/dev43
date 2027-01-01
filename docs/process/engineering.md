@@ -6,31 +6,27 @@ What depends on its form is in
 [the specification language](../specification/README.md): the documents and their
 clauses, and how each kind of statement is verified and tested.
 
-Taken as given, besides those of [the process](README.md) and
-[the moves](transitions.md):
+Taken as given, besides those of the process and the moves:
 
 - a **statement**: a part of the specification that says one thing of the
   software, named by its **path**;
 - a **behavior**: what can be observed of the software: a change of its
   state, an answer, a display, a refusal, a call to another software.
 
-The [Review](README.md#the-steps-of-a-phase) of an artifact is its
-verification, against the rules, then its validation, against the intent.
-Each check has a name in brackets, e.g. [faithful], as in the skills. They
-are given in their order: what one finds is fixed before the next. The agent
-checks of an artifact are made together, though some verify and others
-validate. They are made by
-[a reviewer in a fresh context](README.md#roles),
-which judges by reading and writes no code; the move
-[Report the findings of an agent check](transitions.md#report-the-findings-of-an-agent-check)
-says how one goes.
+The Review of an artifact is its verification, against the rules, then its
+validation, against the intent. Each check has a name in brackets, e.g.
+[faithful], as in the skills. They are given in their order: what one finds is
+fixed before the next. The agent checks of an artifact are made together,
+though some verify and others validate. They are made by a reviewer in a fresh
+context, which judges by reading and writes no code; the move "Report the
+findings of an agent check" says how one goes.
 
 ## The three artifacts
 
 - The specification comes from the needs of the human, the tests from the
   specification, the code from the specification and the tests. When two
   disagree, the first in this order wins; if it is the one that is wrong, the
-  work [returns](transitions.md#return) to it.
+  work returns to it.
 - A statement is written once, in the specification. The tests and the code
   cite its path, and never copy its text.
 - A doubt is marked once, on the first artifact it concerns. The ruling holds
@@ -41,7 +37,7 @@ says how one goes.
 What no statement gives is one of three things:
 
 - **a behavior**: the software does not have it. If it is needed, a statement
-  is missing: a [late point](transitions.md#add-a-late-point);
+  is missing: a late point;
 - **a detail of a behavior**, e.g. the order of a list: free, with a mark
   when the human would care;
 - **how the software is built**: free when it is easy to undo; otherwise the
@@ -97,7 +93,7 @@ Exploration.
 
 The human, at a gate, or else at the final review, reads the change against
 their needs. They rule on the marks, and judge its size: one too large is
-narrowed, or [written ahead](transitions.md#features).
+narrowed, or written ahead.
 
 ### Specifying existing code
 
@@ -115,7 +111,7 @@ specification of a zone of existing code is not drafted from it:
 4. The agent points out the behavior that no claim covers, when the human
    would likely care.
 
-While the [coverage](state.md#context) is partial:
+While the coverage is partial:
 
 - a zone not specified, or a case left `unspecified`, keeps its existing
   behavior, and no test cites it;
@@ -200,8 +196,7 @@ The agent checks, on the tests added or changed, against the specification:
   name has a mark. A routine library of the stack, easy to undo, is only
   listed for the reviewer.
 - A doubt on the meaning of the specification that the tests do not settle is
-  an opening in it: an [amendment](transitions.md#amend) or a
-  [return](transitions.md#return).
+  an opening in it: an amendment or a return.
 - A path is cited in the code only where it explains what the reader would
   not see otherwise.
 

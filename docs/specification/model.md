@@ -43,8 +43,8 @@ The clause of the shape, `Fields:` here, is one of:
 - `Subset of:`, for the values of another type that meet the
   invariants: `` - `string` ``;
 - `State:`, the same list as `Fields:`, for a state: what the domain stores.
-  With several [parts](technical.md#parts), a domain has one state per part
-  where it keeps data, and `Part:` says which.
+  With several parts, a domain has one state per part where it keeps data, and
+  `Part:` says which.
 
 The anonymous section is empty.
 
@@ -96,9 +96,8 @@ A type is named, anonymous or a base type:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as are `tag` and
-`section-path`. In `_model/`, each section is a file, its title in place of
-the heading.
+The notation is the one of `README.md`, as are `tag` and `section-path`. In
+`_model/`, each section is a file, its title in place of the heading.
 
 ```
 document    ::= ( "## " <name> "Stores nothing."
@@ -137,8 +136,8 @@ base        ::= "integer" | "decimal" | "string" | "boolean"
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the model.
+The conditions on every document are in `README.md`; here are those of the
+model.
 
 ### [model]
 

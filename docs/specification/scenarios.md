@@ -56,8 +56,8 @@ It also says what sets each actor apart, when it matters: `Ana is signed in.`
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`. In
-`_scenarios/`, each section is a file, its title in place of the heading.
+The notation is the one of `README.md`, as is `tag`. In `_scenarios/`, each
+section is a file, its title in place of the heading.
 
 ```
 document    ::= { scenario }
@@ -74,8 +74,8 @@ threat-path ::= [ "/" <domain> ] "/security/" <boundary> "/" tag
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the scenarios.
+The conditions on every document are in `README.md`; here are those of the
+scenarios.
 
 ### [scenarios]
 

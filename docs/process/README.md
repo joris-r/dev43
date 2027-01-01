@@ -1,10 +1,10 @@
 # The process
 
-Dev43 organises the work on a software into increments, carried out by
-humans and LLM agents. This folder describes the process;
-[the specification](../specification/README.md) describes how to specify.
-The goal of Dev43, its two rules and its principles are in
-[the entry page](../README.md).
+Dev43 organises the work on a software into increments, carried out by humans
+and LLM agents. This folder describes the process;
+[the specification](../specification/README.md) describes how to specify. The
+goal of Dev43, its two rules and its principles are in the entry page,
+`docs/README.md`.
 
 Taken as given: a human, an agent, the software, its specification, its
 tests and its code, and a git repository holding them.

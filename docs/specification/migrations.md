@@ -40,8 +40,7 @@ Cases:
 - [<tag>] Effect: <change of the stored data>.
 ```
 
-- `Part:` is there when the domain has states on several
-  [parts](technical.md#parts).
+- `Part:` is there when the domain has states on several parts.
 - `After:` cites the migrations that run before this one, of its domain or of
   a domain its domain depends on.
 - `Earlier:` states, one difference per item, how the stored data differs from
@@ -57,10 +56,9 @@ Cases:
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as is `tag`;
-`part` and `cases` are those of
-[operations.md](operations.md#grammar). In `_migrations/`, each section
-is a file, its title in place of the heading.
+The notation is the one of `README.md`, as is `tag`; `part` and `cases` are
+those of `operations.md`. In `_migrations/`, each section is a file, its title
+in place of the heading.
 
 ```
 document    ::= { section }
@@ -76,8 +74,8 @@ migration-path
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness); here are those of the migrations.
+The conditions on every document are in `README.md`; here are those of the
+migrations.
 
 ### [migrations]
 
@@ -106,14 +104,13 @@ The conditions on every document are in
 - A migration is a set of transitions from the states of the earlier form
   to the states of the model. Its label is the migration and the case.
 - It changes only the stored data of its domain, in one instance of one part.
-- The cases give them as those of an [operation](operations.md#transitions)
-  do, with one difference: outside all the guards, the data stays as it
-  is, since it already is of the model. No caller is there to be answered, and
-  all stored data must reach the model.
+- The cases give them as those of an operation do, with one difference: outside
+  all the guards, the data stays as it is, since it already is of the model. No
+  caller is there to be answered, and all stored data must reach the model.
 - A guard reads the stored data as a whole, so that one case applies to
   all of it.
-- The effects follow the rules of [an operation's](operations.md#effects):
-  they read the data before, apply together, and leave what they do not name.
+- The effects follow the rules of an operation's: they read the data before,
+  apply together, and leave what they do not name.
 - A case may read `now`, the time the migration runs: one value for the whole
   migration.
 
@@ -154,8 +151,7 @@ In the change that adds the migration:
 - [migration-state] Every value it reads is declared in `model.md` or in
   `Earlier:`, and every value it changes is of its domain.
 - Its guards and its effects meet `/specification/well-defined`, on the data
-  before: as in [an operation](operations.md#obligations), with the invariants
-  of the earlier form.
+  before: as in an operation, with the invariants of the earlier form.
 
 ### What a test establishes
 

@@ -1,10 +1,9 @@
 # api.md
 
-The calls into the software, or into one of its
-[parts](technical.md#parts): by another software, another part, a person at a
-command line, or the system itself at a time or on an event. Each call gets
-one answer. It is an [interface](interfaces.md), and follows what is said
-there.
+The calls into the software, or into one of its parts: by another software,
+another part, a person at a command line, or the system itself at a time or on
+an event. Each call gets one answer. It is an interface, and follows what is
+said there.
 
 A web application's server is reachable by anyone, not only by its
 pages: its routes are calls of `api.md`, also those only its pages
@@ -132,11 +131,10 @@ name, one per item: `` `<input>`: <source>``, e.g.
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar), as are `tag` and
-`tags`; `part`, `default-inputs`, `fetch` and `outbound-path` are those of
-[interfaces.md](interfaces.md#grammar), `operation-path` the one of
-[operations.md](operations.md#grammar). In `_api/`, each section is a file, its
-title in place of the heading.
+The notation is the one of `README.md`, as are `tag` and `tags`; `part`,
+`default-inputs`, `fetch` and `outbound-path` are those of `interfaces.md`,
+`operation-path` the one of `operations.md`. In `_api/`, each section is a
+file, its title in place of the heading.
 
 ```
 document    ::= [ anonymous ] { section }
@@ -178,9 +176,8 @@ default-answers
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness), those on every interface in
-[interfaces.md](interfaces.md#well-formedness); here are those of the calls.
+The conditions on every document are in `README.md`, those on every interface
+in `interfaces.md`; here are those of the calls.
 
 `/specification/interfaces/interfaces` also requires:
 
@@ -212,9 +209,8 @@ A call goes through these steps. The first that gives an answer ends it.
    gives the answer.
 3. **Fetches:** each fetch under `With:` gives its input a value. When
    one fails, `Failure:`, or else the default, gives the answer.
-4. **Run:** the operation makes one
-   [transition](operations.md#transitions), at once: no other call sees
-   the state in the middle of it.
+4. **Run:** the operation makes one transition, at once: no other call sees the
+   state in the middle of it.
 5. **Answer:** the line of the case, in the call or else in
    `Default answers:`, gives the answer, written as `Format:` says. It
    reads the inputs, the result and the state after this transition,

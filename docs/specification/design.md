@@ -51,8 +51,8 @@ component once, in place, in one look.
 
 ### Grammar
 
-The notation is the one of [README.md](README.md#grammar). `design.md` and
-`_design/general.md` have the same form, but for their title.
+The notation is the one of `README.md`. `design.md` and `_design/general.md`
+have the same form, but for their title.
 
 ```
 document    ::= "Look:" "- " <look rule> "." { "- " <look rule> "." }
@@ -64,8 +64,7 @@ The form of `mockup` is the one of its format.
 
 ## Well-formedness
 
-The conditions on every document are in
-[README.md](README.md#well-formedness).
+The conditions on every document are in `README.md`.
 
 `/specification/form` reads only `general.md` in `_design/`.
 
