@@ -1,5 +1,10 @@
 """Tests of scripts/check.py: the default layout, and the folders
 declared by .dev43.toml. Run: python3 tests/run.py"""
+import itertools
+import os
+import re
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -217,6 +222,8 @@ class Nested(Project):
         self.assertFalse((self.root / feature / "1.patch").exists())
 
 
+    # /operations/close-patch/closed
+    # /api/close-patch/closed
     def test_close_discards_the_edits(self):
         feature = f"{self.future}/remove"
         ops = f"{self.docs}/operations.md"
@@ -248,6 +255,7 @@ class Nested(Project):
         self.assertTrue((self.root / self.docs / "new.md").exists())
 
 
+    # /operations/close-patch/closed
     def test_close_after_a_commit_outside_docs(self):
         ops = f"{self.docs}/operations.md"
         self.write(f"{self.future}/remove/BACKLOG.md", BACKLOG)
@@ -284,6 +292,8 @@ class Nested(Project):
             self.check("save")
         self.commit()
 
+    # /operations/open-patch/opened
+    # /operations/open-patch/earlier
     def test_open_stages_the_earlier_patches(self):
         self.three_patches()
         patch = self.read(f"{self.future}/remove/3.patch")
@@ -302,6 +312,8 @@ class Nested(Project):
         self.assertEqual(self.read(f"{self.future}/remove/3.patch"), patch)
         self.assertEqual(self.git("status", "--porcelain"), "")
 
+    # /operations/save-patch/saved
+    # /operations/close-patch/closed
     def test_close_and_save_unstage_docs(self):
         self.three_patches()
         patch = self.read(f"{self.future}/remove/2.patch")
@@ -318,6 +330,8 @@ class Nested(Project):
             self.assertEqual(self.git("status", "--porcelain"), before)
             self.assertEqual(self.read(f"{self.future}/remove/2.patch"), patch)
 
+    # /operations/open-patch/staged
+    # /api/open-patch/staged
     def test_open_refuses_staged_docs(self):
         self.three_patches()
         self.write(f"{self.docs}/draft.md", "# Draft\n")
@@ -353,6 +367,867 @@ class DefaultInSubfolder(Project):
         self.check("save")
         self.assertIn("+++ b/docs/operations.md", self.read(f"{self.future}/remove/1.patch"))
         self.assertEqual(self.read(f"{self.docs}/operations.md"), OPERATIONS)
+
+
+LINES = "".join(f"- Line {n}.\n" for n in range(1, 13))
+
+
+class PatchEditing(Project):
+    """A feature `labels`, and a file `lines.md` that its patches change."""
+    ops = "docs/operations.md"
+    lines = "docs/lines.md"
+    folder = "docs_future/labels"
+
+    def setUp(self):
+        super().setUp()
+        self.write(f"{self.folder}/BACKLOG.md", BACKLOG)
+        self.write(self.lines, LINES)
+        self.commit()
+
+    def run_check(self, *args, cwd="", env=None):
+        out = subprocess.run([sys.executable, str(CHECK), *args], cwd=self.root / cwd, env=env,
+                             capture_output=True, text=True)
+        self.assertNotIn("Traceback", out.stderr)
+        return out
+
+    def done(self, *args, cwd=""):
+        """The stdout of a command that does what it is for."""
+        out = self.run_check(*args, cwd=cwd)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        return out.stdout
+
+    def refused(self, *args, cwd=""):
+        """The stderr of a command that is refused and changes nothing."""
+        before = self.everything()
+        out = self.run_check(*args, cwd=cwd)
+        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+        self.assertEqual(out.stdout, "")
+        self.assertNotEqual(out.stderr, "")
+        self.assertEqual(self.everything(), before)
+        return out.stderr
+
+    def files(self, folder="docs"):
+        """The content of each file of a folder, ignored ones included."""
+        return {p.relative_to(self.root).as_posix(): p.read_bytes()
+                for p in (self.root / folder).rglob("*") if p.is_file()}
+
+    def index(self):
+        return self.git("ls-files", "-s", "-z", "--", "docs"), self.git("diff", "--cached", "--", "docs")
+
+    def everything(self):
+        return self.files(), self.index(), self.files("docs_future")
+
+    def edit(self, old, new, rel=None):
+        rel = rel or self.lines
+        text = self.read(rel)
+        self.assertIn(old, text)
+        self.write(rel, text.replace(old, new))
+
+    def line(self, n, text):
+        """Changes line n of lines.md, whatever it holds, conflicts aside."""
+        lines = self.read(self.lines).splitlines()
+        lines[n - 1] = f"- {text}"
+        self.write(self.lines, "\n".join(lines) + "\n")
+
+    def patch(self, n, change):
+        """Writes patch n, change() making its edits once it is opened."""
+        self.done("open", "labels", str(n))
+        change()
+        self.done("save")
+        self.assertTrue((self.root / self.folder / f"{n}.patch").is_file())
+
+    def three(self):
+        """Patches 1, 2 and 3: patch n changes line 4n-2 and adds new<n>.md."""
+        def change(n):
+            self.line(4 * n - 2, f"Patch {n}.")
+            self.write(f"docs/new{n}.md", f"# New {n}\n")
+        for n in (1, 2, 3):
+            self.patch(n, lambda: change(n))
+        self.commit()
+
+    def unsaved(self):
+        """Edits of docs/ that the user has not committed: a file changed, one
+        added, one deleted. None is where the patches of three() change."""
+        self.write(self.ops, OPERATIONS + "\nUncommitted.\n")
+        self.write("docs/draft.md", "# Draft\n")
+        (self.root / "docs/security.md").unlink()
+
+    def names(self, n):
+        return f"{self.folder}/{n}.patch"
+
+    def recovery(self, out):
+        """The git command that gives the discarded edits back, if any."""
+        found = re.search(r"`(git [^`]+)`", out)
+        return shlex.split(found.group(1)) if found else None
+
+    def recover(self, command, edited, *opening):
+        """Opens the patch again, and checks that the command gives the edits."""
+        self.assertIsNotNone(command)
+        self.done("open", *opening)
+        subprocess.run(command, cwd=self.root, check=True, capture_output=True)
+        now = self.files()
+        self.assertEqual({f: now.get(f) for f in edited}, edited)
+
+
+class CommandLine(PatchEditing):
+
+    # /api/general/name
+    def test_a_feature_is_given_by_its_name_or_its_path(self):
+        (self.root / "tests/labels").mkdir()
+        for cwd, name in (("", "labels"), ("", "docs_future/labels"), ("", "docs_future/labels/"),
+                          ("docs_future", "./labels"), ("tests", "../docs_future/labels"),
+                          ("docs_future/labels", "."), ("tests", "labels"),
+                          ("", str(self.root / "docs_future/labels"))):
+            with self.subTest(cwd=cwd, name=name):
+                self.assertIn(self.names(1), self.done("open", name, cwd=cwd))
+                self.done("close", cwd=cwd)
+
+    # /api/general/usage
+    # /api/general/exit
+    # /model/number/positive
+    def test_a_wrong_command_line_gives_the_usage(self):
+        before = self.everything()
+        for args in ([], ["reopen"], ["open"], ["open", "labels", "one"], ["open", "labels", "1.5"],
+                     ["open", "labels", "0"], ["open", "labels", "-1"]):
+            with self.subTest(args=args):
+                out = self.run_check(*args)
+                self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+                self.assertIn("usage", (out.stdout + out.stderr).lower())
+                self.assertEqual(self.everything(), before)
+        self.refused("close")   # none was opened
+
+    # /api/general/no-project
+    # /api/general/exit
+    def test_a_folder_in_no_project(self):
+        with tempfile.TemporaryDirectory(prefix="dev43-test-") as tmp:
+            inner = Path(tmp) / "docs-above" / "repository"
+            inner.mkdir(parents=True)
+            self.root = inner
+            for git in (False, True):
+                if git:   # a docs/ above the root of the git repository is not its project
+                    subprocess.run(["git", "init", "-q"], cwd=inner, check=True)
+                    (inner.parent / "docs").mkdir()
+                for args in (["open", "labels"], ["save"], ["close"], ["spec"]):
+                    with self.subTest(git=git, args=args):
+                        out = self.run_check(*args)
+                        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+                        self.assertNotEqual(out.stderr, "")
+
+    # /api/general/no-git
+    # /api/general/exit
+    def test_a_project_in_no_git_repository(self):
+        shutil.rmtree(self.top / ".git")
+        before = self.files(), self.files("docs_future")
+        for args in (["open", "labels"], ["save"], ["close"]):
+            with self.subTest(args=args):
+                out = self.run_check(*args)
+                self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
+                self.assertIn("git", out.stderr)
+                self.assertEqual((self.files(), self.files("docs_future")), before)
+
+    # /api/general/exit
+    # /api/general/streams
+    def test_a_finding_and_a_refusal_exit_with_1(self):
+        self.write("tests/test_add.py", "# /operations/add/gone\n")
+        out = self.run_check("tests")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("/operations/add/gone", out.stdout)
+        out = self.run_check("save")
+        self.assertEqual((out.returncode, out.stdout), (1, ""))
+        self.assertNotEqual(out.stderr, "")
+        out = self.run_check("open", "labels")
+        self.assertEqual(out.returncode, 0)
+        self.assertIn(self.names(1), out.stdout)
+
+
+class OpenPatch(PatchEditing):
+
+    # /operations/open-patch/already-open
+    # /api/open-patch/already-open
+    def test_a_patch_is_already_open(self):
+        self.write("docs_future/other/BACKLOG.md", BACKLOG)
+        self.done("open", "labels", "2")
+        for args in (["labels"], ["other", "1"], ["nothing"]):
+            with self.subTest(args=args):
+                out = self.refused("open", *args)
+                self.assertIn("labels", out)
+                self.assertIn("save", out.lower())
+                self.assertIn("close", out.lower())
+        self.assertIn(self.names(2), self.done("close"))
+
+    # /operations/open-patch/unknown
+    # /api/open-patch/unknown
+    # /api/general/name
+    def test_an_unknown_feature(self):
+        self.write("docs_future/notes/1.patch", "")   # without BACKLOG.md, no feature
+        (self.root / "tests/labels").mkdir()   # the name of a feature, but not its folder
+        for name in ("nothing", "notes", "tests/labels"):
+            with self.subTest(name=name):
+                self.assertIn(Path(name).name, self.refused("open", name))
+        self.refused("close")
+
+    # /operations/open-patch/unresolved
+    # /api/open-patch/unresolved
+    # /model/specification/unresolved
+    def test_an_unresolved_specification_is_not_opened(self):
+        self.write(".gitignore", "*.rej\n")
+        left = {"docs/alone.md": b"a\n<<<<<<<\nb\n", "docs/end.md": b">>>>>>>\n",
+                "docs/named.md": b"a\n<<<<<<< ours\n", "docs/sub/theirs.md": b">>>>>>> theirs",
+                "docs/latin.md": b"caf\xe9\n<<<<<<< ours\n", "docs/\xe9t\xe9.md": b"<<<<<<< ours\n",
+                "docs/lines.md.rej": b"rejected\n"}   # ignored by git, but read
+        free = {"docs/middle.md": b"=======\n||||||| base\n", "docs/glued.md": b"<<<<<<<a\n>>>>>>>>\n",
+                "docs/inside.md": b" <<<<<<< ours\nsee >>>>>>> theirs\n", "docs/rej.md": b"x\n"}
+        for name, content in (left | free).items():
+            (self.root / name).parent.mkdir(exist_ok=True)
+            (self.root / name).write_bytes(content)
+        out = self.refused("open", "labels")
+        for name in left:
+            self.assertIn(name, out)
+        for name in free:
+            self.assertNotIn(name, out)
+        for name, content in left.items():
+            with self.subTest(name=name):
+                for other in left:
+                    (self.root / other).unlink(missing_ok=True)
+                (self.root / name).write_bytes(content)
+                self.assertIn(name, self.refused("open", "labels"))
+        (self.root / name).unlink()
+        self.done("open", "labels")
+
+    # /operations/open-patch/blocked
+    # /api/open-patch/blocked
+    # /model/specification/clashing
+    def test_an_earlier_patch_that_clashes_blocks_the_opening(self):
+        self.three()
+        self.line(6, "Mine.")   # where patch 2 changes
+        out = self.refused("open", "labels", "3")
+        self.assertIn(self.names(2), out)
+        self.assertNotIn(self.names(1), out)
+        self.write("docs/new1.md", "# Mine\n")   # a file that patch 1 adds
+        out = self.refused("open", "labels", "3")
+        self.assertIn(self.names(1), out)
+        self.assertNotIn(self.names(2), out)
+        self.assertIn(self.names(1), self.refused("open", "labels", "2"))
+        self.refused("close")
+
+    # /operations/open-patch/already-open
+    # /operations/open-patch/unknown
+    # /operations/open-patch/staged
+    # /operations/open-patch/unresolved
+    # /operations/open-patch/blocked
+    def test_the_first_case_that_holds_applies(self):
+        self.three()
+        self.line(2, "Mine.")
+        self.write("docs/left.md", "<<<<<<< ours\n")
+        self.write("docs/new.md", "# New\n")
+        self.git("add", "docs/new.md")
+        self.assertIn("nothing", self.refused("open", "nothing"))
+        self.assertNotIn("docs/left.md", self.refused("open", "labels", "3"))   # staged
+        self.git("reset", "-q")
+        out = self.refused("open", "labels", "3")
+        self.assertIn("docs/left.md", out)
+        self.assertNotIn(self.names(1), out)
+        (self.root / "docs/left.md").unlink()
+        self.assertIn(self.names(1), self.refused("open", "labels", "3"))
+
+    # /operations/open-patch/opened
+    # /operations/open-patch/target
+    # /operations/open-patch/earlier
+    # /api/open-patch/opened
+    # /model/feature/ordered
+    def test_the_patch_opened_and_those_before_it(self):
+        def opened(*number):
+            out = self.done("open", "labels", *number)
+            for command in ("save", "close"):
+                self.assertIn(command, out.lower())
+            present = [n for n in (2, 9, 10) if f"Patch {n}." in self.read(self.lines)]
+            self.done("close")
+            return out, present
+        new, present = opened()
+        self.assertIn(self.names(1), new)   # no patch yet: a new one, number 1
+        self.assertEqual(present, [])
+        for n, where in ((9, 7), (2, 2), (10, 12)):
+            self.patch(n, lambda: self.line(where, f"Patch {n}."))
+        for number, name, expected in (((), 2, [2]), (("2",), 2, [2]), (("9",), 9, [2, 9]),
+                                       (("10",), 10, [2, 9, 10]), (("5",), 5, [2]),
+                                       (("1",), 1, []), (("11",), 11, [2, 9, 10])):
+            with self.subTest(number=number):
+                out, present = opened(*number)
+                self.assertIn(self.names(name), out)
+                self.assertEqual(present, expected)
+        out, _ = opened("2")
+        # the answer says whether the patch is new
+        self.assertNotEqual(out.replace("2.patch", "1.patch"), new)
+
+    # /operations/open-patch/opened
+    def test_git_diff_shows_the_patch_alone_over_uncommitted_edits(self):
+        self.three()
+        self.unsaved()
+        start = self.files() | {"docs/new1.md": b"# New 1\n",
+                                self.lines: LINES.replace("Line 2.", "Patch 1.").encode()}
+        self.done("open", "labels", "2")
+        self.assertEqual(self.files(), start | {"docs/new2.md": b"# New 2\n", self.lines:
+                         start[self.lines].replace(b"Line 6.", b"Patch 2.")})
+        staged = self.git("ls-files", "-z", "--", "docs").split("\0")[:-1]
+        self.assertEqual(set(staged), {*start, "docs/new2.md"})
+        for name, content in start.items():
+            self.assertEqual(self.git("show", f":{name}").encode(), content, name)
+        self.assertEqual(self.git("diff", "--name-only").split(), [self.lines, "docs/new2.md"])
+        self.assertNotIn("new2.md", self.git("diff", "--cached", "--name-only"))
+
+    # /operations/open-patch/opened
+    # /model/specification/applied
+    # /model/specification/all-applied
+    def test_a_patch_is_placed_by_a_3_way_merge(self):
+        self.three()
+        self.line(4, "Mine.")    # in the context of patches 1 and 2, which `git apply` refuses
+        before = self.files()
+        for n in (1, 2, 3):
+            with self.subTest(n=n):
+                self.done("open", "labels", str(n))
+                expected = LINES.replace("Line 4.", "Mine.")
+                for k in range(1, n + 1):
+                    expected = expected.replace(f"Line {4 * k - 2}.", f"Patch {k}.")
+                self.assertEqual(self.read(self.lines), expected)
+                self.done("close")
+                self.assertEqual(self.files(), before)
+
+    # /model/specification/applied
+    # /model/specification/all-applied
+    def test_a_patch_without_a_change_blocks_no_other(self):
+        self.three()
+        self.write(self.names(2), "")
+        self.done("open", "labels", "3")
+        self.assertIn("Patch 3.", self.read(self.lines))
+        self.done("close")
+        self.done("open", "labels", "2")
+        self.assertEqual(self.read(self.lines), LINES.replace("Line 2.", "Patch 1."))
+
+    def unresolved(self):
+        return {name for name, content in self.files().items() if name.endswith(".rej")
+                or re.search(rb"^(<{7}|>{7})( |$)", content, re.M)}
+
+    # /operations/open-patch/opened
+    # /api/open-patch/opened
+    # /api/general/exit
+    def test_each_change_that_finds_no_place_is_left_to_resolve(self):
+        image, other = b"\x89PNG\0one" * 9, b"\x89PNG\0two" * 9
+        self.write("docs/old.md", "# Old\n\nText.\n")
+        (self.root / "docs/image.png").write_bytes(image)
+        self.commit()
+
+        def change():
+            self.line(2, "Patch.")
+            self.write(self.ops, OPERATIONS + "\nPatch.\n")
+            (self.root / "docs/image.png").write_bytes(image + b"\0patch")
+            (self.root / "docs/added.png").write_bytes(image)
+            self.write("docs/added.md", "# Added\n")
+            (self.root / "docs/old.md").unlink()
+        self.patch(1, change)
+        self.commit()
+        clean = self.done("open", "labels")
+        self.done("close")
+        clashes = {
+            "a line": (self.lines, LINES.replace("Line 2.", "Mine.").encode()),
+            "an image changed": ("docs/image.png", other),
+            "an image added": ("docs/added.png", other),
+            "a file added": ("docs/added.md", b"# Mine\n"),
+            "a file deleted": ("docs/old.md", b"# Old\n\nMine.\n"),
+            "a file missing": (self.lines, None),
+            "an image missing": ("docs/image.png", None)}
+        for clash, (name, content) in clashes.items():
+            with self.subTest(clash=clash):
+                self.run_check("close")   # left open by a failure of the one before
+                self.git("checkout", "-q", "--", "docs")
+                self.git("clean", "-fdxq", "--", "docs")
+                if content is None:
+                    (self.root / name).unlink()
+                else:
+                    (self.root / name).write_bytes(content)
+                before = self.files()
+                out = self.done("open", "labels")
+                opened = self.files()
+                self.assertNotEqual(out, clean)   # it says that changes are left
+                left = self.unresolved()
+                self.assertTrue(left)
+                for file in left:   # of this change alone
+                    self.assertEqual(Path(file).parent, Path(name).parent)
+                    self.assertFalse(file.startswith(tuple({self.lines, self.ops, "docs/image.png",
+                                     "docs/added.png", "docs/added.md", "docs/old.md"} - {name})), file)
+                if name not in left:
+                    self.assertEqual(opened.get(name), content)
+                # the other changes have found their place
+                self.assertIn("Patch.", self.read(self.ops))
+                if name != "docs/image.png":
+                    self.assertEqual((self.root / "docs/image.png").read_bytes(), image + b"\0patch")
+                if name != "docs/added.png":
+                    self.assertEqual((self.root / "docs/added.png").read_bytes(), image)
+                if name != "docs/old.md":
+                    self.assertFalse((self.root / "docs/old.md").exists())
+                refusal = self.refused("save")
+                for file in left:
+                    self.assertIn(file, refusal)
+                self.assertIsNone(self.recovery(self.done("close")))   # no edit
+                self.assertEqual(self.files(), before)
+
+
+class SavePatch(PatchEditing):
+
+    # /operations/general/none-open
+    # /operations/save-patch/none-open
+    # /operations/close-patch/none-open
+    # /api/save-patch/none-open
+    # /api/close-patch/none-open
+    def test_no_patch_is_open(self):
+        for last in ("close", "save", None):
+            self.refused("save")
+            self.refused("close")
+            if last:
+                self.done("open", "labels")
+                self.done(last)
+
+    # /operations/save-patch/gone
+    # /operations/close-patch/closed
+    # /api/save-patch/gone
+    def test_the_feature_is_deleted_while_open(self):
+        self.three()
+        self.unsaved()
+        before = self.files()
+        self.done("open", "labels", "2")
+        self.write("docs/edit.md", "<<<<<<< ours\n")   # [gone] comes before [unresolved]
+        edited = self.files()
+        backlog = self.read(f"{self.folder}/BACKLOG.md")
+        (self.root / self.folder / "BACKLOG.md").unlink()
+        out = self.refused("save")
+        self.assertIn("labels", out)
+        self.assertIn("close", out.lower())
+        self.assertNotIn("docs/edit.md", out)
+        shutil.rmtree(self.root / self.folder)
+        self.assertIn("labels", self.refused("save"))
+        command = self.recovery(self.done("close"))
+        self.assertEqual(self.files(), before)
+        self.git("checkout", "-q", "--", "docs_future")
+        self.assertEqual(self.read(f"{self.folder}/BACKLOG.md"), backlog)
+        self.recover(command, edited, "labels", "2")
+
+    # /operations/save-patch/unresolved
+    # /api/save-patch/unresolved
+    def test_an_unresolved_edit_is_not_saved(self):
+        self.write(".gitignore", "*.rej\n")
+        self.three()
+        self.done("open", "labels", "2")
+        self.write("docs/left.md", "<<<<<<< ours\n")
+        self.write("docs/lines.md.rej", "rejected\n")
+        self.write("docs/free.md", "=======\n")
+        out = self.refused("save")
+        self.assertIn("docs/left.md", out)
+        self.assertIn("docs/lines.md.rej", out)
+        self.assertNotIn("docs/free.md", out)
+        (self.root / "docs/left.md").unlink()
+        self.assertIn("docs/lines.md.rej", self.refused("save"))
+        (self.root / "docs/lines.md.rej").unlink()
+        self.assertIn(self.names(2), self.done("save"))
+
+    # /operations/save-patch/saved
+    # /operations/close-patch/closed
+    def test_the_specification_is_restored_with_uncommitted_edits(self):
+        self.three()
+        self.unsaved()
+        self.write(".gitignore", "docs/build/\n*.rej\n")
+        self.write("docs/build/out.txt", "ignored\n")
+        for name in ("docs/\xe9t\xe9.md", "docs/two words.md", 'docs/quo"te.md'):
+            self.write(name, "# Before\n")
+        before, index = self.files(), self.index()
+        for command in ("close", "save"):
+            with self.subTest(command=command):
+                self.done("open", "labels", "2")
+                for name in ("docs/\xe9t\xe9.md", "docs/two words.md", 'docs/quo"te.md'):
+                    self.write(name, "# Edited\n")
+                    self.write(name.replace(".md", " added.md"), "# Added\n")
+                self.write("docs/\xe0/\xe9.md", "# Added\n")
+                self.git("add", "-A", "docs")
+                self.done(command)
+                self.assertEqual(self.files(), before)
+                self.assertEqual(self.index(), index)
+                self.refused("close")
+        self.done("open", "labels", "2")   # the patch now adds such names
+        self.assertEqual(self.read("docs/\xe0/\xe9.md"), "# Added\n")
+        self.done("close")
+        self.assertEqual(self.files(), before)
+
+    # /operations/close-patch/closed
+    # /operations/open-patch/opened
+    def test_a_file_to_resolve_that_git_ignores(self):
+        image = b"\x89PNG\0one" * 9
+        self.write(".gitignore", "*.rej\n")
+        (self.root / "docs/image.png").write_bytes(image)
+        self.commit()
+        self.patch(1, lambda: (self.root / "docs/image.png").write_bytes(image + b"\0patch"))
+        (self.root / "docs/image.png").write_bytes(b"\x89PNG\0two" * 9)
+        before = self.files()
+        self.done("open", "labels")
+        self.assertTrue([f for f in self.files() if f.endswith(".rej")])
+        self.assertIn(".rej", self.refused("save"))
+        self.write("docs/edit.md", "# Edit\n")
+        edited = self.files()
+        command = self.recovery(self.done("close"))
+        self.assertEqual(self.files(), before)
+        self.recover(command, edited, "labels")
+
+    # /operations/save-patch/saved
+    # /operations/close-patch/closed
+    def test_the_contents_recorded_survive_git_gc(self):
+        self.three()
+        self.unsaved()
+        before = self.files()
+        for command in ("close", "save"):
+            with self.subTest(command=command):
+                self.done("open", "labels", "2")
+                self.write("docs/edit.md", "# Edit\n")
+                edited = self.files()
+                self.git("reset", "-q", "--", "docs")   # the index keeps nothing either
+                self.git("gc", "-q", "--prune=now")
+                out = self.done(command)
+                self.assertEqual(self.files(), before)
+                if command == "close":
+                    self.recover(self.recovery(out), edited, "labels", "2")
+                    self.done("close")
+        self.done("open", "labels", "2")
+        self.assertEqual(self.files(), edited)
+
+    # /operations/save-patch/saved
+    # /model/patch/difference
+    # /api/save-patch/saved
+    def test_the_patch_holds_every_edit(self):
+        self.write("docs/old.md", "# Old\n")
+        self.write("docs/moved.md", LINES)
+        self.commit()
+        before = self.files()
+        self.done("open", "labels")
+        self.line(2, "Patch.")
+        (self.root / "docs/image.png").write_bytes(bytes(range(256)))
+        self.write("docs/empty.md", "")
+        self.write("docs/\xe9t\xe9.md", "no end of line")
+        (self.root / "docs/old.md").unlink()
+        (self.root / "docs/moved.md").rename(self.root / "docs/renamed.md")
+        edited = self.files()
+        self.assertIn(self.names(1), self.done("save"))
+        self.assertEqual(self.files(), before)
+        self.git("apply", self.names(1))
+        self.assertEqual(self.files(), edited)
+
+    # /operations/open-patch/opened
+    # /operations/save-patch/saved
+    # /operations/close-patch/closed
+    def test_the_specification_has_no_file_yet(self):
+        self.write(".dev43.toml", 'specification = "docs"\n')
+        shutil.rmtree(self.root / "docs")
+        self.commit()
+        self.done("open", "labels")
+        self.write(self.lines, LINES)
+        self.done("save")
+        self.assertEqual(self.files(), {})
+        self.done("open", "labels")
+        self.assertEqual(self.files(), {self.lines: LINES.encode()})
+        (self.root / self.lines).unlink()
+        self.done("close")
+        self.assertEqual(self.files(), {})
+        self.assertEqual(self.index(), ("", ""))
+
+    # /operations/save-patch/saved
+    # /model/patch/difference
+    # /api/save-patch/saved
+    def test_a_patch_without_edits_is_removed(self):
+        self.three()
+        self.done("open", "labels", "5")
+        self.assertIn(self.names(5), self.done("save"))
+        self.assertFalse((self.root / self.names(5)).exists())   # not created
+        self.done("open", "labels", "3")
+        kept = self.done("save")
+        self.assertTrue((self.root / self.names(3)).exists())
+        self.done("open", "labels", "3")
+        self.line(10, "Line 10.")
+        (self.root / "docs/new3.md").unlink()
+        removed = self.done("save")
+        self.assertFalse((self.root / self.names(3)).exists())
+        self.assertIn(self.names(3), removed)
+        self.assertNotEqual(removed, kept)   # it says that the patch is removed
+        self.assertEqual({p.name for p in (self.root / self.folder).iterdir()},
+                         {"BACKLOG.md", "1.patch", "2.patch"})
+
+    # /operations/save-patch/saved
+    # /model/patch/rebased
+    # /api/save-patch/saved
+    def test_the_later_patches_follow_the_edits(self):
+        self.three()
+        before, first = self.files(), self.read(self.names(1))
+        self.done("open", "labels", "2")
+        self.line(8, "Patch 2 too.")   # in the context of patch 3
+        self.write("docs/new3.md", "# New 3\n")   # part of what patch 3 does
+        out = self.done("save")
+        self.assertNotIn(self.names(3), out)
+        self.assertEqual(self.files(), before)
+        self.assertEqual(self.read(self.names(1)), first)
+        for n in (1, 2, 3):   # each applies as it is, over those before it
+            self.git("apply", self.names(n))
+        self.assertEqual(self.read(self.lines), LINES.replace("Line 2.", "Patch 1.").replace(
+            "Line 6.", "Patch 2.").replace("Line 8.", "Patch 2 too.").replace("Line 10.", "Patch 3."))
+        self.assertNotIn("new3.md", self.read(self.names(3)))
+
+    # /operations/save-patch/saved
+    # /model/patch/rebased
+    # /api/save-patch/saved
+    def test_a_later_patch_left_without_a_change_is_removed(self):
+        self.three()
+        self.done("open", "labels", "1")
+        self.line(6, "Patch 2.")
+        self.write("docs/new2.md", "# New 2\n")
+        out = self.done("save")
+        self.assertIn(self.names(2), out)
+        self.assertNotIn(self.names(3), out)
+        self.assertFalse((self.root / self.names(2)).exists())
+        self.done("open", "labels", "3")
+        self.assertEqual(self.read(self.lines), LINES.replace("Line 2.", "Patch 1.").replace(
+            "Line 6.", "Patch 2.").replace("Line 10.", "Patch 3."))
+
+    # /operations/save-patch/saved
+    # /model/patch/rebased
+    # /model/specification/clashing
+    # /api/save-patch/saved
+    # /api/general/exit
+    def test_a_later_patch_that_clashes_is_kept_as_it_is(self):
+        self.three()
+        self.patch(4, lambda: self.write("docs/new4.md", "# New 4\n"))
+        before = self.files()
+        old = {n: self.read(self.names(n)) for n in (2, 3, 4)}
+        self.done("open", "labels", "1")
+        self.line(8, "Patch 1 too.")   # in the context of patches 2 and 3
+        self.line(10, "Clash.")        # where patch 3 changes
+        self.write("docs/new3.md", "# Clash\n")
+        out = self.done("save")
+        self.assertIn(self.names(3), out)
+        self.assertNotIn(self.names(2), out)
+        self.assertNotIn(self.names(4), out)
+        self.assertEqual(self.files(), before)   # new3.md included
+        self.assertNotEqual(self.read(self.names(2)), old[2])
+        self.assertEqual(self.read(self.names(3)), old[3])
+        self.assertEqual(self.read(self.names(4)), old[4])
+        for n in (1, 2):
+            self.git("apply", self.names(n))
+        self.assertIn("Patch 2.", self.read(self.lines))
+
+
+class ClosePatch(PatchEditing):
+
+    # /operations/close-patch/closed
+    # /api/close-patch/closed
+    def test_the_edits_discarded(self):
+        self.three()
+        self.unsaved()
+        before = self.everything()
+        self.done("open", "labels", "2")
+        out = self.done("close")
+        self.assertIn(self.names(2), out)
+        self.assertIsNone(self.recovery(out))   # as it was opened
+        self.assertEqual(self.everything(), before)
+        self.done("open", "labels", "2")
+        self.write(self.lines, LINES)
+        for n in (1, 2):
+            (self.root / f"docs/new{n}.md").unlink()
+        self.assertIsNone(self.recovery(self.done("close")))   # as before the opening
+        self.assertEqual(self.everything(), before)
+        self.done("open", "labels", "2")
+        self.line(12, "Edited.")
+        (self.root / "docs/\xe9t\xe9.png").write_bytes(bytes(range(256)))
+        edited = self.files()
+        out = self.done("close")
+        self.assertIn(self.names(2), out)
+        self.assertEqual(self.everything(), before)
+        self.recover(self.recovery(out), edited, "labels", "2")
+
+
+# A `git` that stops the script at its call number STOP_AT: it kills the
+# script, or fails from then on.
+STOPPING_GIT = """#!/bin/sh
+echo >> "$STOP_CALLS"
+if [ "$(wc -l < "$STOP_CALLS")" -ge "$STOP_AT" ]; then
+    [ "$STOP_BY" = kill ] && kill -9 $PPID
+    exit 128
+fi
+exec "$STOP_GIT" "$@"
+"""
+
+
+class StoppedCommand(PatchEditing):
+    """A command killed at each of its calls to git in turn, or for which git
+    fails from one of its calls on."""
+
+    def setUp(self):
+        super().setUp()
+        self.three()
+        self.unsaved()
+        self.before = self.everything()
+        self.tools = tempfile.TemporaryDirectory(prefix="dev43-test-git-")
+        self.addCleanup(self.tools.cleanup)
+        git = Path(self.tools.name) / "git"
+        git.write_text(STOPPING_GIT, encoding="utf-8")
+        git.chmod(0o755)
+
+    def stops(self, command, by):
+        """Stops the command at each call, or at one in 3; yields its number and
+        the output, then puts the project back as it was. The last run, complete,
+        is not given."""
+        saved = Path(self.tools.name) / "saved"
+        shutil.copytree(self.top, saved, symlinks=True)
+        calls = Path(self.tools.name) / "calls"
+        for at in itertools.count(1, 1 if by == "kill" else 3):   # the suite has a budget
+            calls.write_text("")
+            out = self.run_check(*command, env=os.environ | {
+                "PATH": f"{self.tools.name}{os.pathsep}{os.environ['PATH']}", "STOP_BY": by,
+                "TMPDIR": self.tools.name,   # a killed script leaves its files there
+                "STOP_AT": str(at), "STOP_CALLS": str(calls), "STOP_GIT": shutil.which("git")})
+            if len(calls.read_text()) < at:
+                self.assertEqual(out.returncode, 0, out.stderr)
+                self.assertGreater(at, 2)
+                return
+            yield at, out
+            shutil.rmtree(self.top)
+            shutil.copytree(saved, self.top, symlinks=True)
+
+    def close(self):
+        """Closes after a stop; returns its stdout, None when no patch is open."""
+        self.git("prune", "--expire=now")   # what `git gc` does in time
+        out = self.run_check("close")
+        self.assertEqual(self.files(), self.before[0])
+        self.assertEqual(self.index(), self.before[1])
+        if out.returncode == 0:
+            self.assertIn(self.names(2), out.stdout)
+            return out.stdout
+        return None
+
+    def open_stopped(self, by):
+        self.done("open", "labels", "2")
+        opened = self.everything()
+        usual = self.refused("open", "labels", "2").lower()
+        self.done("close")
+        halfway = 0
+        for at, out in self.stops(["open", "labels", "2"], by):
+            with self.subTest(at=at):
+                now = self.everything()
+                if now not in (self.before, opened):
+                    halfway += 1
+                    self.assertIn("close", self.refused("save").lower())
+                    refusal = self.refused("open", "labels", "2").lower()
+                    self.assertIn("labels", refusal)
+                    self.assertIn("close", refusal)
+                    self.assertNotEqual(refusal, usual)   # saving is not offered
+                closed = self.close()
+                if now not in (self.before, opened) and now[0] != self.before[0]:
+                    self.assertIsNotNone(self.recovery(closed or ""))
+                self.assertEqual(self.everything(), self.before)
+                if now != self.before:
+                    self.assertIsNotNone(closed)
+        if by == "kill":
+            self.assertGreater(halfway, 0)
+
+    # /protocols/restoring-the-specification/open-stopped
+    # /operations/save-patch/stopped
+    # /api/save-patch/stopped
+    # /operations/open-patch/already-open
+    # /api/open-patch/already-open
+    # /operations/close-patch/closed
+    # /api/close-patch/closed
+    def test_an_opening_is_killed(self):
+        self.open_stopped("kill")
+
+    # /protocols/restoring-the-specification/open-stopped
+    # /operations/save-patch/stopped
+    # /api/save-patch/stopped
+    # /operations/open-patch/already-open
+    # /api/open-patch/already-open
+    # /operations/close-patch/closed
+    # /api/close-patch/closed
+    def test_git_fails_during_an_opening(self):
+        self.open_stopped("fail")
+
+    def edit_patch(self):
+        """Opens patch 2, and edits it where patch 3 is to be rebased."""
+        self.done("open", "labels", "2")
+        self.line(8, "Edited.")
+        self.write("docs/edit.md", "# Edit\n")
+        return self.files()
+
+    def ending_stopped(self, command, by):
+        edited = self.edit_patch()
+        whole = self.everything()
+        halfway = 0
+        for at, out in self.stops([command], by):
+            with self.subTest(at=at):
+                now = self.everything()
+                if now[:2] != whole[:2] and now[:2] != self.before[:2]:
+                    halfway += 1
+                    self.assertIn("close", self.refused("save").lower())
+                closed = self.close()
+                if closed is None:   # it was stopped after its end
+                    if command == "close":
+                        self.assertIsNotNone(self.recovery(out.stdout))
+                    else:
+                        self.assertNotEqual(self.files("docs_future"), self.before[2])
+                else:
+                    self.recover(self.recovery(closed), edited, "labels", "2")
+        if by == "kill":
+            self.assertGreater(halfway, 0)
+
+    # /protocols/restoring-the-specification/save-stopped
+    # /operations/save-patch/stopped
+    def test_a_save_is_killed(self):
+        self.ending_stopped("save", "kill")
+
+    # /protocols/restoring-the-specification/save-stopped
+    def test_git_fails_during_a_save(self):
+        self.ending_stopped("save", "fail")
+
+    # /protocols/restoring-the-specification/close-stopped
+    # /operations/close-patch/closed
+    def test_a_closing_is_killed(self):
+        self.ending_stopped("close", "kill")
+
+    # /protocols/restoring-the-specification/close-stopped
+    def test_git_fails_during_a_closing(self):
+        self.ending_stopped("close", "fail")
+
+
+class PatchScenarios(PatchEditing):
+
+    # /scenarios/repairing-a-patch-during-another-increment
+    def test_repairing_a_patch_during_another_increment(self):
+        self.write("docs_future/tags/BACKLOG.md", BACKLOG)
+        for n, text in (("1", "First."), ("2", "Second.")):
+            self.done("open", "tags", n)
+            self.line(5, text)
+            self.done("save")
+        self.commit()
+        mine = LINES.replace("Line 5.", "Mine.")
+        self.write(self.lines, mine)
+        before, status = self.files(), self.git("status", "--porcelain", "--", "docs")
+        first, second = "docs_future/tags/1.patch", "docs_future/tags/2.patch"
+
+        self.assertIn(first, self.done("open", "tags"))
+        self.assertIn(self.lines, self.refused("save"))
+        self.write(self.lines, LINES.replace("Line 5.", "First, resolved."))
+        self.assertIn(second, self.done("save"))
+
+        self.assertIn(second, self.done("open", "tags", "2"))
+        self.assertIn(self.lines, self.refused("save"))
+        self.write(self.lines, LINES.replace("Line 5.", "Second, resolved."))
+        self.assertNotIn(first, self.done("save"))
+
+        self.assertIn(second, self.done("open", "tags", "2"))
+        self.assertEqual(self.read(self.lines), LINES.replace("Line 5.", "Second, resolved."))
+        self.done("close")
+        self.assertEqual(self.files(), before)
+        self.assertEqual(self.git("status", "--porcelain", "--", "docs"), status)
+        self.assertEqual(self.git("diff", "--cached"), "")
 
 
 class Config(Project):
