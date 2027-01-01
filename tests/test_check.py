@@ -1661,16 +1661,15 @@ Does:
         self.assertIn("All checks pass.", self.check("spec"))
         self.write("docs/boards/README.md", readme("boards", "accounts").replace("- [/common](../common/README.md): common.\n", ""))
         out = self.check("spec", code=1)
-        self.assertIn("/boards does not declare /common, which every domain depends on", out)
+        self.assertIn("/boards does not declare /common, the root, which every domain depends on", out)
         self.assertIn("1 finding(s).", out)
         self.common("ui", "Rules:\n- [x] As /boards/operations/rename.\n")
-        self.assertIn("/boards/operations/rename: /common holds for every domain, and cites no other",
+        self.assertIn("/boards/operations/rename: /common is the root, and cites no other domain",
                       self.check("spec", code=1))
         self.common("ui", "Rules:\n- [x] Escape closes a dialog.\n")
         self.domain("common", "boards")
         out = self.check("spec", code=1)
-        self.assertIn("/boards: /common depends on no domain", out)
-        self.assertNotIn("cycle", out)
+        self.assertIn("dependency cycle: /accounts -> /common -> /boards -> /accounts", out)
 
     def test_goes_to_the_route_of_a_page(self):
         escape = "- ./title empty\n"
@@ -1877,6 +1876,7 @@ class Technical(Project):
         out = self.check("spec", code=1)
         self.assertIn("no technical.md in common/", out)
         self.assertIn("no security.md at the top level", out)
+        self.domain("tasks")
         self.write("docs/tasks/technical.md", TECHNICAL.replace("# Common:", "# Tasks:"))
         self.assertIn("no technical.md in common/", self.check("spec", code=1))
 
@@ -1919,6 +1919,123 @@ class Technical(Project):
         out = self.check("spec", code=1)
         self.assertIn("/tasks/technical: Stack: is in the technical.md of common", out)
         self.assertIn("/tasks/technical/worker: a part is in the technical.md of common", out)
+
+
+class Root(Project):
+    """The root: the top level without a domain, else the one domain that
+    depends on no other, whatever its name."""
+
+    def flat(self):
+        """Moves technical.md to the top level, and removes common."""
+        (self.root / "docs/common/README.md").unlink()
+        (self.root / "docs/common/technical.md").rename(self.root / "docs/technical.md")
+        self.write("docs/technical.md", TECHNICAL.replace("# Common:", "# App:"))
+        self.write("docs/README.md", README.replace("Depends on:\n- [/common](common/README.md): how it is built.\n", ""))
+
+    def rename(self, name):
+        """The root, common until then, takes another name."""
+        for file in ("README", "technical"):
+            text = self.read(f"docs/common/{file}.md").replace("# Common:", f"# {name.capitalize()}:")
+            (self.root / f"docs/common/{file}.md").unlink()
+            self.write(f"docs/{name}/{file}.md", text)
+        self.write("docs/README.md", self.read("docs/README.md").replace("common", name))
+
+    def passes(self):
+        self.assertIn("All checks pass.", self.check("spec"))
+
+    def test_without_a_domain_the_top_level_is_the_root(self):
+        self.flat()
+        self.passes()
+        (self.root / "docs/technical.md").unlink()
+        self.assertIn("no technical.md at the top level", self.check("spec", code=1))
+
+    def test_without_a_domain_the_parts_are_at_the_top_level(self):
+        self.flat()
+        self.write("docs/technical.md", PARTS.replace("# Common:", "# App:"))
+        self.write("docs/operations.md", OPERATIONS.replace("## Add", "Part:\n- /technical/server\n\n## Add"))
+        self.write("docs/api.md", "# App: api\n\nFormat:\n- JSON.\n")
+        self.passes()
+        self.write("docs/operations.md", OPERATIONS.replace("## Add", "Part:\n- /technical/general\n\n## Add"))
+        self.assertIn("/technical/general is no part of technical.md", self.check("spec", code=1))
+
+    def test_the_root_has_any_name(self):
+        self.rename("base")
+        self.domain("tasks")
+        self.write("docs/tasks/README.md", readme("tasks").replace("common", "base"))
+        self.passes()
+        self.write("docs/tasks/technical.md", "# Tasks: technical\n\nStack:\n- Rust.\n")
+        self.assertIn("/tasks/technical: Stack: is in the technical.md of base", self.check("spec", code=1))
+        (self.root / "docs/tasks/technical.md").unlink()
+        (self.root / "docs/base/technical.md").unlink()
+        self.assertIn("no technical.md in base/", self.check("spec", code=1))
+
+    def test_the_root_may_be_the_only_domain(self):
+        self.rename("tasks")
+        self.write("docs/tasks/operations.md", OPERATIONS.replace("# App:", "# Tasks:"))
+        self.passes()
+
+    def test_the_root_gives_its_defaults_whatever_its_name(self):
+        shared = "Default outcomes:\n- [unauthenticated] Goes to the page Sign in.\n"
+        (self.root / "docs/operations.md").unlink()
+        self.rename("base")
+        for name, text, deps in (("accounts", IF_ACCOUNTS, ()), ("boards", IF_BOARDS, ("accounts",))):
+            self.domain(name, *deps)
+            self.write(f"docs/{name}/README.md", readme(name, *deps).replace("common", "base"))
+            self.write(f"docs/{name}/operations.md", text)
+        self.write("docs/api.md", API)
+        self.write("docs/outbound.md", OUTBOUND)
+        self.write("docs/ui.md", UI.replace("\n" + shared, ""))
+        self.assertIn("/ui/page-board/show/unauthenticated is missing", self.check("spec", code=1))
+        self.write("docs/base/ui.md", "# Base: ui\n\n" + shared)
+        self.passes()
+
+    def test_only_one_domain_declares_none(self):
+        self.domain("boards")
+        self.domain("tasks")
+        for name in ("boards", "tasks"):
+            self.write(f"docs/{name}/README.md", f"# {name.capitalize()}: index\n{DOCUMENTS}")
+        out = self.check("spec", code=1)
+        message = "no root: /boards, /common, /tasks declare no domain, and only one may"
+        self.assertIn(message, out)
+        self.assertIn(message, self.check("tests", code=1))
+        self.write("docs/tasks/README.md", readme("tasks"))
+        (self.root / "docs/boards/README.md").unlink()
+        self.write("docs/boards/model.md", "# Boards: model\n")
+        self.assertIn("no root: /boards (no README.md), /common declare no domain", self.check("spec", code=1))
+
+    def test_without_a_root_nothing_else_is_checked(self):
+        self.domain("tasks")
+        self.write("docs/tasks/README.md", f"# Tasks: index\n{DOCUMENTS}")
+        (self.root / "docs/security.md").unlink()
+        self.assertIn("1 finding(s).", self.check("spec", code=1))
+        self.domain("common", "tasks")
+        self.write("docs/tasks/README.md", readme("tasks"))
+        out = self.check("spec", code=1)
+        self.assertIn("dependency cycle: /common -> /tasks -> /common", out)
+        self.assertIn("no root: every domain declares another, and one must declare none", out)
+        self.assertIn("2 finding(s).", out)
+
+    def test_a_patch_that_removes_the_root_stops_its_feature(self):
+        self.write("docs_future/x/BACKLOG.md", BACKLOG)
+        self.commit()
+        self.check("open", "x", "1")
+        self.domain("tasks")
+        self.write("docs/tasks/README.md", f"# Tasks: index\n{DOCUMENTS}")
+        self.check("save", code=None)
+        out = self.check("spec", code=1)
+        self.assertIn("docs_future/x/1.patch: docs/README.md:1: no root: /common, /tasks declare no domain", out)
+        self.assertIn("1 finding(s).", out)
+
+    def test_the_top_level_declares_the_root(self):
+        self.write("docs/README.md", README.replace("Depends on:\n- [/common](common/README.md): how it is built.\n", ""))
+        out = self.check("spec", code=1)
+        self.assertIn("the top level does not declare /common: it declares every domain", out)
+        self.assertIn("1 finding(s).", out)
+
+    def test_a_folder_of_domains_is_no_root(self):
+        self.domain("shop/tasks")
+        self.write("docs/shop/tasks/README.md", readme("tasks").replace("../common", "../../common"))
+        self.passes()
 
 
 # The page calls the api.md of the server; Show board is a call only the parts make.
@@ -2336,7 +2453,7 @@ class Parts(Project):
         self.finds("/api/rename: no domain depends on the top level")
         self.write("docs/boards/technical.md", f"# Boards: technical\n\nRuns on:\n- {SERVER}\n")
         self.finds("Runs on: is no clause of the anonymous section of technical")
-        self.assertIn("/boards/operations: /common holds for every domain, and cites no other",
+        self.assertIn("/boards/operations: /common is the root, and cites no other domain",
                       self.technical("Carries what is shown.\n", "Carries what /boards/operations gives.\n"))
 
     def test_several_interfaces_of_a_kind(self):
@@ -2867,7 +2984,7 @@ class Form(Project):
         self.write("docs/operations.md", OPERATIONS.replace("# App: operations", "# Operations"))
         self.assertIn("the title is not `# <software>: operations`", self.check("spec", code=1))
         self.write("docs/operations.md", OPERATIONS)
-        self.write("docs/tasks/README.md", "# Jobs: index\n")
+        self.write("docs/tasks/README.md", readme("tasks").replace("# Tasks:", "# Jobs:"))
         self.assertIn("the title is not `# Tasks: index`", self.check("spec", code=1))
 
     def test_the_top_level_has_one_name(self):
@@ -2953,7 +3070,7 @@ class Form(Project):
         self.write("tests/test_add.py", TEST)
         self.assertIn("All checks pass.", self.check("spec"))
         (self.root / "docs/tasks/README.md").unlink()
-        self.assertIn("docs/tasks:0: no README.md, whose Documents: lists operations.md", self.check("spec", code=1))
+        self.assertIn("no root: /common, /tasks (no README.md) declare no domain", self.check("spec", code=1))
 
     def test_an_index_lists_the_mockups(self):
         self.write("docs/ui.md", "# App: ui\n\n## Page Board\n\nRoute:\n- `/`\n\nView:\n1. [title] The title.\n")
@@ -2971,7 +3088,7 @@ class Form(Project):
 
     def test_a_domain_has_not_the_name_of_a_document(self):
         for name in ("model", "api-worker"):
-            self.write(f"docs/{name}/README.md", f"# {name}: index\n")
+            self.write(f"docs/{name}/README.md", readme(name))
             self.assertIn(f"the domain /{name} has the name of a document", self.check("spec", code=1))
             (self.root / f"docs/{name}/README.md").unlink()
         self.domain("models")

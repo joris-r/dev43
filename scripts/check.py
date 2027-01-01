@@ -388,15 +388,6 @@ def document_of(rel):
 
 
 INTERFACES = {"ui", "api", "outbound"}
-COMMON = "common"     # the domain every other depends on, and declares
-TECHNICAL = f"/{COMMON}/technical"   # how the software is built: it names the parts
-
-
-def common_of(document):
-    """The document of common that holds for an interface, the one of the
-    same name: /common/ui-admin for /tasks/ui-admin; None for its own."""
-    path = f"/{COMMON}/" + document.rsplit("/", 1)[-1]
-    return None if document == path else path
 
 
 def kind_of(name):
@@ -860,10 +851,13 @@ class Index:
             self.parse(rel, domain, kind, base, lines)
         for d in self.domains:
             self.targets.add("/" + d)
+        self.roots = self.find_roots()
+        self.root = self.roots[0] if len(self.roots) == 1 else None   # None: only its paths are of use
+        self.technical = self.in_root("technical")   # how the software is built: it names the parts
         # a default outcome of ui.md is cited per run or call too
         for ui, events in self.run_events.items():
             for event in events:
-                self.targets |= {event + "/" + tag for d in (ui, common_of(ui)) for tag in self.shared.get(d, ())}
+                self.targets |= {event + "/" + tag for d in (ui, self.shared_by(ui)) for tag in self.shared.get(d, ())}
 
     def parse(self, rel, domain, stem, base, lines):
         part = section_file(rel)
@@ -1013,13 +1007,31 @@ class Index:
                 return d
         return ""
 
+    def find_roots(self):
+        """The places everything else may cite: "", the top level, without
+        a domain, else the domains that declare no domain. check_root
+        reports when there is not exactly one. A folder without a document
+        of its own is none of them."""
+        if not self.domains:
+            return [""]
+        return sorted({doc_parts(rel)[0] for rel in self.tree} - {"", *(d for d, deps in self.depends.items() if deps)})
+
+    def in_root(self, name):
+        """The path of a document of the root, None without a root."""
+        return None if self.root is None else f"/{self.root}/{name}" if self.root else f"/{name}"
+
+    def shared_by(self, document):
+        """The document of the root that holds for an interface, the one of
+        the same name: /common/ui-admin for /tasks/ui-admin; None for its
+        own."""
+        path = self.in_root(document.rsplit("/", 1)[-1])
+        return None if document == path else path
+
     def deps(self, domain):
-        """The domains a domain depends on, common included, declared or
-        not; common has none."""
-        if domain == COMMON:
-            return []
+        """The domains a domain depends on, the root included, declared or
+        not."""
         out = [self.domain_of(c) or c.strip("/") for c, _ in self.depends.get(domain, [])]
-        return out + [COMMON] if domain and COMMON in self.domains and COMMON not in out else out
+        return out + [self.root] if domain and self.root and self.root not in (domain, *out) else out
 
 
 # spec
@@ -1210,44 +1222,14 @@ def check_names(index):
                 report("names", origin, f'section "{name}" also named {others}')
 
 
-def check_depends(index):
+def check_root(index):
+    """Each domain declared exists, the dependencies have no cycle, and with
+    domains, one only declares none, the root. Whether there is a root: the
+    other checks need it."""
     for d, deps in index.depends.items():
         for c, origin in deps:
             if c.strip("/") not in index.domains:
                 report("depends", origin, f"{c} is not a domain")
-            elif d == COMMON:
-                report("depends", origin, f"{c}: /{COMMON} depends on no domain")
-    if COMMON in index.domains:
-        first = {}   # domain -> its README.md, else its first document
-        for rel in sorted(index.tree, key=lambda r: (doc_parts(r)[1] != "readme", r)):
-            first.setdefault(doc_parts(rel)[0], rel)
-        for d, rel in sorted(first.items()):
-            if d != COMMON and not any(c.strip("/") == COMMON for c, _ in index.depends.get(d, [])):
-                where = f"/{d}" if d else "the top level"
-                report("depends", (rel, 1), f"{where} does not declare /{COMMON}, which every domain depends on")
-        declared = {c.strip("/") for c, _ in index.depends.get("", [])}
-        top = next((o for _, o in index.tree.get(first.get("")) or []), (DOCS.as_posix(), 0))
-        for d in sorted(first.keys() - declared - {"", COMMON}):
-            report("depends", top, f"the top level does not declare /{d}: it "
-                   "declares every domain")
-    for path, origin, rel in index.cites:
-        if doc_parts(rel)[1] == "operations":
-            d = index.domain_of(path)
-            if kind_of(path.strip("/")[len(d):].strip("/").split("/")[0]) in INTERFACES:
-                report("depends", origin, f"{path}: an operation never cites an interface")
-        if rel == "BACKLOG.md":   # the outline spans the domains
-            continue
-        own = doc_parts(rel)[0]
-        target = index.domain_of(path)
-        if not own:   # the top level may depend on every domain
-            continue
-        if not target:
-            report("depends", origin, f"{path}: no domain depends on the top level")
-        elif own == COMMON and target != own:
-            if not any(origin == o for _, o in index.depends.get(own, [])):
-                report("depends", origin, f"{path}: /{COMMON} holds for every domain, and cites no other")
-        elif target != own and target not in index.deps(own):
-            report("depends", origin, f"{path}: /{own} does not declare /{target}")
     state = {}
 
     def visit(d, trail):
@@ -1263,6 +1245,49 @@ def check_depends(index):
     for d in sorted(index.domains):
         if not state.get(d):
             visit(d, [d])
+    if index.root is not None:
+        return True
+    top = (index.tree.get("README.md") or [("", (DOCS.as_posix(), 0))])[0][1]
+    if index.roots:
+        names = ", ".join(f"/{d}" + ("" if f"{d}/README.md" in index.tree else " (no README.md)") for d in index.roots)
+        report("depends", top, f"no root: {names} declare no domain, and only one may; the others declare it. "
+               "Nothing else is checked")
+    else:
+        report("depends", top, "no root: every domain declares another, and one must declare none. "
+               "Nothing else is checked")
+    return False
+
+
+def check_depends(index):
+    if index.domains:
+        first = {}   # domain -> its README.md, else its first document
+        for rel in sorted(index.tree, key=lambda r: (doc_parts(r)[1] != "readme", r)):
+            first.setdefault(doc_parts(rel)[0], rel)
+        for d, rel in sorted(first.items()):
+            if d and d != index.root and not any(c.strip("/") == index.root for c, _ in index.depends[d]):
+                report("depends", (rel, 1), f"/{d} does not declare /{index.root}, the root, which every domain "
+                       "depends on")
+        declared = {c.strip("/") for c, _ in index.depends.get("", [])}
+        top = next((o for _, o in index.tree.get(first.get("")) or []), (DOCS.as_posix(), 0))
+        for d in sorted(first.keys() - declared - {""}):
+            report("depends", top, f"the top level does not declare /{d}: it "
+                   "declares every domain")
+    for path, origin, rel in index.cites:
+        if doc_parts(rel)[1] == "operations":
+            d = index.domain_of(path)
+            if kind_of(path.strip("/")[len(d):].strip("/").split("/")[0]) in INTERFACES:
+                report("depends", origin, f"{path}: an operation never cites an interface")
+        if rel == "BACKLOG.md":   # the outline spans the domains
+            continue
+        own = doc_parts(rel)[0]
+        target = index.domain_of(path)
+        if not own:   # the top level may depend on every domain
+            continue
+        if not target:
+            report("depends", origin, f"{path}: no domain depends on the top level")
+        elif target != own and target not in index.deps(own):
+            report("depends", origin, f"{path}: /{own} is the root, and cites no other domain" if own == index.root
+                   else f"{path}: /{own} does not declare /{target}")
     for domain, path, own, origin in index.refines:
         target = index.domain_of(path)
         ok = (path in index.targets
@@ -1303,7 +1328,7 @@ def check_reach(index):
                             "and refined by no operation"))
     made = {c for c, origin, rel in index.cites
             if doc_parts(rel)[1] in ("ui", "outbound") and (c, origin) not in index.follows}
-    for path, call in api_calls(interface_sections(index.tree)).items():
+    for path, call in api_calls(index, interface_sections(index.tree)).items():
         if call.internal and path not in made:
             notices.append(("reach", *call.sec.origin, f"{path} has no Call: nor Trigger:, and no part makes it"))
 
@@ -1788,16 +1813,16 @@ def fetches(sec):
     return any(cites_fetch(t) for t, _ in sec.clause("With"))
 
 
-def check_default_failure(all_secs, calls):
+def check_default_failure(index, all_secs, calls):
     """Default failure: holds one outcome, and one per failure or refusal
-    of the calls of its documents: its own, and for common, every one it
-    gives its defaults to."""
+    of the calls of its documents: its own, and for one of the root, every
+    one it gives its defaults to."""
     uis = {document: secs for (document, kind), secs in all_secs.items() if kind == "ui"}
     for document, secs in uis.items():
         tags = default_tags(secs, "Failure")
         if len(tags) < 2:
             continue
-        told = {tag for d, others in uis.items() if document in (d, common_of(d))
+        told = {tag for d, others in uis.items() if document in (d, index.shared_by(d))
                 for s in others for e in s.events for it in items(e.clause("Does"))
                 for path in CALLS.findall(it.text) if path in calls for tag in calls[path].told}
         if len(tags - told) != 1:
@@ -1874,13 +1899,13 @@ class ApiCall:
         self.internal = not (sec.has("Call") or sec.has("Trigger"))
 
 
-def api_calls(all_secs):
+def api_calls(index, all_secs):
     """The calls of every api.md that run an operation, by path."""
     return {sec.path: call for (document, kind), secs in all_secs.items() if kind == "api"
             for given in [general_of(secs)[1]]
             for failures in [default_tags(secs, "Failure")
-                             or default_tags(all_secs.get((common_of(document), kind), []), "Failure")]
-            for refusals in [{tag for s in [*secs, *all_secs.get((common_of(document), kind), [])] if s.general
+                             or default_tags(all_secs.get((index.shared_by(document), kind), []), "Failure")]
+            for refusals in [{tag for s in [*secs, *all_secs.get((index.shared_by(document), kind), [])] if s.general
                               for tag in tagged(s.clause("Invalid"))}]
             for sec in secs if not sec.general
             for call in [ApiCall(sec, document, given, failures, refusals)] if call.runs}
@@ -2255,17 +2280,17 @@ def check_interfaces(index):
     answering each case of the operations they run."""
     ops = parse_operations(index.tree)
     all_secs = interface_sections(index.tree)
-    calls, homes, several = api_calls(all_secs), operation_homes(index, ops), bool(software_parts(index))
+    calls, homes, several = api_calls(index, all_secs), operation_homes(index, ops), bool(software_parts(index))
     parts = {document: found[0][0] for document, found in index.parts.items() if found}
     sends = {s.path for (_, kind), secs in all_secs.items() if kind == "outbound" for s in secs if s.has("After")}
     for (document, kind), secs in all_secs.items():
         general_tags, general_inputs = general_of(secs)
-        # the defaults of common, unless the document gives its own; not its inputs
-        common = all_secs.get((common_of(document), kind), [])
-        general_tags = {**general_of(common)[0], **general_tags}
+        # the defaults of the root, unless the document gives its own; not its inputs
+        shared = all_secs.get((index.shared_by(document), kind), [])
+        general_tags = {**general_of(shared)[0], **general_tags}
         raises = raised(secs) if kind == "ui" else {}
-        defaults = {word: {**default_contents(common, word), **default_contents(secs, word)} if (kind, word) == ("ui", "Failure")
-                    else default_contents(secs, word) or default_contents(common, word)
+        defaults = {word: {**default_contents(shared, word), **default_contents(secs, word)} if (kind, word) == ("ui", "Failure")
+                    else default_contents(secs, word) or default_contents(shared, word)
                     for word in ("Failure", "Delivery")}
         border = Border(document, parts, ops, homes, calls)
         fetched = {slug(m.group(1)) for s in secs if s.general for it in items(s.clause("Default inputs"))
@@ -2295,7 +2320,7 @@ def check_interfaces(index):
     uis = [s for (_, kind), secs in all_secs.items() if kind == "ui" for s in secs]
     check_holders([s for s in uis if not s.general])
     check_routes(uis)
-    check_default_failure(all_secs, calls)
+    check_default_failure(index, all_secs, calls)
     refined = {own: path for _, path, own, _ in index.refines}
     for c, origin, rel in index.cites:
         if doc_parts(rel)[1] not in INTERFACES:
@@ -2405,7 +2430,7 @@ def check_documents(index):
     if not index.tree:
         return
     documents = {document_of(rel): lines[0][1] if lines else (rel, 1) for rel, lines in sorted(index.tree.items())}
-    for path, where in (("/security", "at the top level"), (TECHNICAL, f"in {COMMON}/")):
+    for path, where in (("/security", "at the top level"), (index.technical, f"in {index.root}/" if index.root else "at the top level")):
         if path not in documents:
             report("documents", (DOCS.as_posix(), 0), f"no {path.rsplit('/', 1)[-1]}.md {where}")
     for document, origin in documents.items():
@@ -2482,14 +2507,14 @@ def anonymous(rel, lines):
 
 def software_parts(index):
     """The parts of the software: path -> section, the `##` of the
-    technical.md of common."""
+    technical.md of the root."""
     return {s.path: s for (document, _), secs in interface_sections(index.tree, {"technical"}).items()
-            if document == TECHNICAL for s in secs if not s.general}
+            if document == index.technical for s in secs if not s.general}
 
 
 def check_technical(index):
-    """Each technical.md: its tags, and in common its clauses and the
-    parts; that of a domain or of the top level has only its conventions."""
+    """Each technical.md: its tags, and in the root its clauses and
+    the parts; any other has only its conventions."""
     parts = software_parts(index)
     for (document, _), secs in interface_sections(index.tree, {"technical"}).items():
         for sec in secs:
@@ -2501,14 +2526,14 @@ def check_technical(index):
                 elif m and origin not in citable:
                     report("technical", origin, f"[!{m.group(2)}]: a tag is under Conventions:, a rule of the "
                            "code, Stack: or Channels:, a fact of the environment, or Statements:")
-        if document != TECHNICAL:
+        if document != index.technical:
             for sec in secs:
                 if not sec.general:
-                    report("technical", sec.origin, f"{sec.path}: a part is in the technical.md of {COMMON}")
+                    report("technical", sec.origin, f"{sec.path}: a part is in the technical.md of {index.root}")
                     continue
                 for word, origin, _ in sec.clauses:
                     if word not in ("Conventions", STATEMENTS):
-                        report("technical", origin, f"{document}: {word}: is in the technical.md of {COMMON}; "
+                        report("technical", origin, f"{document}: {word}: is in the technical.md of {index.root}; "
                                "any other has only Conventions: and Statements:")
             continue
         general = next((s for s in secs if s.general), None)
@@ -2548,7 +2573,7 @@ def check_technical(index):
 
 def check_parts(index, parts):
     """With parts: each has its description and its instances, and each
-    interface is of one, but one of common that holds only defaults.
+    interface is of one, but one of the root that holds only defaults.
     Without, nothing names one."""
     for path, sec in parts.items():
         if not sec.prose:
@@ -2563,7 +2588,7 @@ def check_parts(index, parts):
                 report("technical", origin, f"{document}: Part: is for software in several parts")
             elif path in index.targets and path not in parts:
                 report("technical", origin, f"{path} is no part of technical.md")
-        only_defaults = common_of(document) is None and all(s.general for s in secs)
+        only_defaults = index.shared_by(document) is None and all(s.general for s in secs)
         if parts and kind in INTERFACES and len(cited) != 1 and (cited or not only_defaults):
             report("technical", secs[0].origin, f"{document}: an interface has Part:, its one part")
 
@@ -3074,11 +3099,14 @@ def list_changes(label, index, before, after):
 
 
 def spec_checks(tree):
-    """The index of a tree, and the findings of its checks."""
+    """The index of a tree, and the findings of its checks: without a root,
+    those of check_root alone."""
     held = {}
 
     def run():
         index = held["index"] = Index(tree)
+        if not check_root(index):
+            return
         check_paths(index)
         check_form(index)
         check_names(index)
@@ -3111,6 +3139,8 @@ def cmd_spec(args):
     docs = load_tree(DOCS)
     index, found = spec_checks(docs)
     findings.extend(found)
+    if index.root is None:
+        return
     check_no_future_in_docs()
     check_file_or_folder(DOCS)
     check_mockups(DOCS, index)
@@ -3143,6 +3173,8 @@ def cmd_spec(args):
             for f in step:   # only what the patch brings
                 if key(f) not in known:
                     report(f[0], (f"{patch.as_posix()}: {f[1]}", f[2]), f[3])
+            if last.root is None:
+                break
             known = {key(f) for f in step}
             after = operations(applied)
             list_changes(f"{patch.as_posix()}", last, ops, after)
@@ -3219,6 +3251,8 @@ def comments(lines):
 
 def cmd_tests(args):
     index = Index(load_tree(DOCS))
+    if not check_root(index):
+        return
     known = set(index.domains) | {t.strip("/").split("/")[0] for t in index.targets}
     cites = {}  # each path cited, to the comments citing it
     for f in expand(args.files) if args.files else default_test_files():

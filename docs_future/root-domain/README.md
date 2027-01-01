@@ -15,19 +15,11 @@ Decided:
 ## Done
 
 1. `docs/specification/`, and the examples 01, 02 and 04 made flat.
+2. `scripts/check.py` and its tests: the root is computed from `Depends on:`.
+   Without exactly one root, `spec` and `tests` report it and stop.
 
 ## Next
 
-2. `scripts/check.py` and its tests. Until then, the script rejects the
-   three flat examples, and only for their `technical.md` and `Part:`.
-   - `COMMON`, `TECHNICAL` and `common_of` are constants or depend on them:
-     the root is to be computed from `Depends on:`. `grep` these names, and
-     `"common"`; the rules are in `check_depends`, `deps` and
-     `check_technical`.
-   - Several domains declare nothing: name them all. Each message names the
-     actual root.
-   - Tests: a flat project, a root with another name, a root as the only
-     domain, two domains without a dependency. The five examples pass.
 3. The skills: `grep -rn common skills`.
    - `core` defines the root; the others say "the `technical.md` of the
      root".
