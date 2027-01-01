@@ -1692,7 +1692,7 @@ Does:
                       self.ui(view, "\nRules:\n- In English.\n" + view))
 
     def test_tests_cite_in_comments(self):
-        self.write("tests/test_ui.py", 'route = "/ui/nowhere"\n'
+        self.write("tests/test_ui.js", 'route = "/ui/nowhere"\n'
                    'x = 1  # /ui/page-board/show/shown\n'
                    '# a route, "GET /ui/quoted"\n'
                    '/* /ui/gone\n   /ui/also-gone */ y = "/ui/code"\n'
@@ -3230,6 +3230,26 @@ class Migrations(Project):
         self.assertIn("/users/migrations/name-trim: /tasks does not declare /users", self.check("spec", code=1))
 
 
+class Citations(Project):
+    """Where a test file cites a path: in its comments."""
+
+    def test_a_string_of_python_cites_nothing(self):
+        self.write("tests/test_add.py", TEST + 'a = "# /operations/gone"\nb = """\n# /operations/gone\n"""\n')
+        self.assertIn("All checks pass.", self.check("tests"))
+        self.write("tests/test_add.py", 'a = "# /operations/add/adds"\n')
+        self.assertIn("[coverage]", self.check("tests", code=1))
+        self.write("docs/operations.md", OPERATIONS.replace("a new task", "a new task, first"))
+        self.assertEqual("", self.check("impacted"))
+
+    def test_a_comment_after_a_string_of_python(self):
+        self.write("tests/test_add.py", TEST + 'a = "#"  # /operations/gone\n')
+        self.assertIn("tests/test_add.py:3: /operations/gone does not resolve", self.check("tests", code=1))
+
+    def test_a_file_that_python_cannot_read_is_read_as_any_other(self):
+        self.write("tests/test_add.py", TEST + 'a = """\n# /operations/gone\n')
+        self.assertIn("tests/test_add.py:4: /operations/gone does not resolve", self.check("tests", code=1))
+
+
 class Impacted(Project):
 
     def test_tests_citing_a_new_or_changed_path(self):
@@ -3340,13 +3360,23 @@ class Recite(Project):
 
     def test_write_rewrites_the_comments_alone_and_keeps_the_rest(self):
         self.land()
-        self.write("tests/test_add.py", 'a = "/operations/add/adds"  # /operations/add/adds, "/operations/add/adds"\r\n'
-                   "/* /operations/add/adds */ b = '/operations/add/adds'\n# /other/path")
+        (self.root / "tests/test_add.py").unlink()
+        self.write("tests/test_add.js", 'a = "/operations/add/adds"  // /operations/add/adds, "/operations/add/adds"\r\n'
+                   "/* /operations/add/adds */ b = '/operations/add/adds'\n// /other/path")
+        self.check("recite", "remove", "--write")
+        with open(self.root / "tests/test_add.js", newline="") as f:
+            self.assertEqual('a = "/operations/add/adds"  // /operations/create/creates, "/operations/add/adds"\r\n'
+                             "/* /operations/create/creates */ b = '/operations/add/adds'\n// /other/path", f.read())
+        self.assertIn("All checks pass.", self.check("tests"))
+
+    def test_write_leaves_the_strings_of_python(self):
+        self.land()
+        self.write("tests/test_add.py", 'é = "# /operations/add/adds"  # é /operations/add/adds\r\n'
+                   'b = """\n# /operations/add/adds\n"""\n# /other/path')
         self.check("recite", "remove", "--write")
         with open(self.root / "tests/test_add.py", newline="") as f:
-            self.assertEqual('a = "/operations/add/adds"  # /operations/create/creates, "/operations/add/adds"\r\n'
-                             "/* /operations/create/creates */ b = '/operations/add/adds'\n# /other/path", f.read())
-        self.assertIn("All checks pass.", self.check("tests"))
+            self.assertEqual('é = "# /operations/add/adds"  # é /operations/create/creates\r\n'
+                             'b = """\n# /operations/add/adds\n"""\n# /other/path', f.read())
 
     def test_write_moves_every_path_below(self):
         self.write("docs/operations.md", self.NEW.replace("creates", "adds"))

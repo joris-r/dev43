@@ -61,7 +61,7 @@ and where the paths under `## Changes of behavior` of a feature may
 also resolve. `tests`, `impacted` and `recite` read the comments,
 quoted text left out, of the given files, or by default of every
 tracked or untracked file outside docs/ and docs_future/ whose path
-contains "test".
+contains "test". In a .py file, a `#` in a string starts no comment.
 
 Prints one line per finding and exits 1 if there is any.
 """
@@ -76,6 +76,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tokenize
 import unicodedata
 from pathlib import Path
 
@@ -3225,10 +3226,28 @@ def expand(paths):
 COMMENT = re.compile(r"#|//|/\*|<!--|^\s*\*")
 
 
-def comment_spans(lines):
+def python_spans(lines):
+    """The comment_spans of Python code, where a `#` in a string starts no
+    comment; None when Python cannot read it."""
+    spans = [(0, 0)] * len(lines)
+    source = iter([text.rstrip("\r\n") + "\n" for text in lines])
+    try:
+        for token in tokenize.generate_tokens(lambda: next(source, "")):
+            if token.type == tokenize.COMMENT:
+                spans[token.start[0] - 1] = token.start[1] + 1, token.end[1]
+    except (tokenize.TokenError, SyntaxError):
+        return None
+    return spans
+
+
+def comment_spans(lines, path):
     """Where the comment of each line is, (start, end), empty for none:
     after `#` or `//`, or inside `/* */` or `<!-- -->`. Tests cite paths
-    in a comment."""
+    in a comment. In a .py file, the comments are those of Python."""
+    spans = python_spans(lines) if path.suffix == ".py" else None
+    if spans is not None:
+        yield from spans
+        return
     block = False
     for text in lines:
         start = 0
@@ -3243,9 +3262,9 @@ def comment_spans(lines):
         yield start, end.start() if end else len(text)
 
 
-def comments(lines):
+def comments(lines, path):
     """The comment of each line, "" for none."""
-    for text, (start, end) in zip(lines, comment_spans(lines)):
+    for text, (start, end) in zip(lines, comment_spans(lines, path)):
         yield text[start:end]
 
 
@@ -3260,7 +3279,7 @@ def cmd_tests(args):
             lines = f.read_text(encoding="utf-8").splitlines()
         except (UnicodeDecodeError, OSError):
             continue
-        for n, text in enumerate(comments(lines), 1):
+        for n, text in enumerate(comments(lines, f), 1):
             for c in TEST_CITE.findall(QUOTED.sub("", text)):
                 if c.strip("/").split("/")[0] not in known:
                     continue
@@ -3378,7 +3397,7 @@ def cmd_impacted(args):
             lines = f.read_text(encoding="utf-8").splitlines()
         except (UnicodeDecodeError, OSError):
             continue
-        for text in comments(lines):
+        for text in comments(lines, f):
             if set(TEST_CITE.findall(QUOTED.sub("", text))) & changed:
                 out.add(f.as_posix())
                 break
@@ -3427,13 +3446,13 @@ def moved(path, moves):
     return None
 
 
-def rewrite(lines, moves, by_hand):
+def rewrite(lines, path, moves, by_hand):
     """The lines, line ends kept, each citation with one new path
     rewritten; by_hand(n, path, new) for one with several or none. A line
     that only repeats a citation of the comment lines above it is dropped
     when the rewriting made it so."""
     out, above = [], {}   # the paths cited alone on a comment line, to whether rewritten
-    for n, (text, (start, end)) in enumerate(zip(lines, comment_spans(lines)), 1):
+    for n, (text, (start, end)) in enumerate(zip(lines, comment_spans(lines, path)), 1):
         shown = QUOTED.sub(lambda m: '"' * len(m.group(0)), text[start:end])
         new_text, last, changed = text[:start], 0, False
         for m in TEST_CITE.finditer(shown):
@@ -3491,7 +3510,7 @@ def cmd_recite(args):
         except (UnicodeDecodeError, OSError):
             continue
         lines = text.splitlines(keepends=True)
-        for n, comment in enumerate(comments(lines), 1):
+        for n, comment in enumerate(comments(lines, f), 1):
             for c in TEST_CITE.findall(QUOTED.sub("", comment)):
                 found = moved(c, moves)
                 if not found:
@@ -3503,7 +3522,7 @@ def cmd_recite(args):
             def by_hand(n, path, new):
                 report("recite", (f.as_posix(), n), f"{path}: choose by hand, "
                        + (f"among {', '.join(new)}" if new else "its statement is gone"))
-            written = "".join(rewrite(lines, moves, by_hand))
+            written = "".join(rewrite(lines, f, moves, by_hand))
             if written != text:
                 f.write_bytes(written.encode("utf-8"))
                 count += 1

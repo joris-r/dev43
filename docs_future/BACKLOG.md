@@ -25,6 +25,13 @@ Real-world feedback: see the
     independent of those who write.
   - Open: what decides, the size of the increment or of the context; the
     cost, to measure first.
+- **Tests of existing code and other languages**: `check.py` does not read
+  comments in `--`, `;`, `%`, `'` or `(* *)`; it takes a URL in a comment,
+  e.g. `/api/users`, for a citation; it reads only the files with `test` in
+  their path, so neither `login.spec.ts` nor the tests inside a Rust source
+  file. To do when a project needs it.
+  - Leads: an explicit mark before a citation; a key `tests` in
+    `.dev43.toml`.
 - **Agent safety**: secrets in context and commits, commands run, trust
   in added dependencies.
 - **Automated review as a means of coverage**: an agent check that

@@ -51,7 +51,8 @@ both a file and a folder, the mockups, and [reach].
 ## Tests
 
 `check.py tests` reads the files it is given, or by default each file with
-`test` in its path, outside `docs/` and `docs_future/`.
+`test` in its path, outside `docs/` and `docs_future/`. A citation is in a
+comment; in a `.py` file, a `#` in a string starts none.
 
 ### [coverage]
 
