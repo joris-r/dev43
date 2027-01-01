@@ -18,6 +18,10 @@ earlier project first goes to 4.17, see
 
 ### 5.1: domains optional, and plain words in the form
 
+- 5.1.1 (2027-01-01): in a `.py` test file, `check.py` no longer takes a
+  `#` or a `//` inside a string for a comment.
+  - a docstring cites nothing: a path that one cited by a line starting
+    with `*` or `#` is now reported without a test; cite it in a comment.
 - 5.1.0 (2027-01-01): a small project needs no domain; what fits no
   clause is written in plain words, under `Statements:`; `check.py`
   checks 19 more rules of the form. Run the migration step To 5.1.
